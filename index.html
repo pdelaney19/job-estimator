@@ -461,6 +461,25 @@ a.btn{text-decoration:none;color:var(--ink)}
 /* reminders tab, billing */
 .remsec{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--ink3);padding:12px 18px 4px}
 .rk-pay{background:var(--warnbg);color:var(--warn)}
+/* materials (computer): grouped by store */
+.mattools{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:0 18px 14px}
+.matgrp .ch h3{display:flex;align-items:baseline;gap:4px}
+.mtbl{display:flex;flex-direction:column}
+.mth,.mtrow{display:grid;grid-template-columns:104px minmax(220px,2fr) 128px minmax(120px,1fr) 92px 90px 30px;gap:10px;align-items:center;padding:0 18px}
+.mth{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink3);font-weight:700;padding-top:8px;padding-bottom:6px;border-bottom:1px solid var(--line2)}
+.mth .r,.mtt{text-align:right}.mtr{border-bottom:1px solid var(--line2)}.mtr:last-child{border-bottom:0}.mtr.open{background:#fafbfe}
+.mtrow{padding-top:8px;padding-bottom:8px}.mtrow .in{width:100%;min-width:0}
+.mtname small{display:block;font-size:11.5px;color:var(--ink3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mtr.mdone .mtname input{color:var(--ink3);text-decoration:line-through}
+.mstat{all:unset;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:4px;border-radius:99px;padding:5px 10px;font-size:12px;font-weight:650;white-space:nowrap;box-sizing:border-box;width:100%;border:1px solid transparent}
+.mstat:hover{border-color:currentColor}.mstat svg{width:13px;height:13px}
+.mstat.s-Draft{background:#eef0f4;color:#475569}.mstat.s-Sent{background:var(--accbg);color:var(--acc)}.mstat.s-Approved{background:var(--okbg);color:var(--ok)}
+.mtx{display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap;padding:4px 18px 14px 132px}
+@media (max-width:1100px) and (min-width:761px){.mth,.mtrow{grid-template-columns:96px minmax(160px,2fr) 116px minmax(100px,1fr) 80px 80px 30px;gap:6px;padding-left:12px;padding-right:12px}.mtx{padding-left:12px}}
+.mtx .mmsearch{display:flex;flex-direction:column;gap:6px}.mtx .mmsearch>span{font-size:12px;font-weight:600;color:var(--ink2)}.mtx .mmsearch>div{display:flex;gap:6px;flex-wrap:wrap}
+.cbar.cdone,.tb.cdone{opacity:.5}.cbar.cprog,.tb.cprog{box-shadow:inset 4px 0 0 rgba(255,255,255,.9),0 1px 2px rgba(0,0,0,.15)}
+.clgs{color:var(--ink3)}.clgprog{background:#64748b;box-shadow:inset 3px 0 0 #fff}.clgdone{background:#64748b;opacity:.5}
+.remnone{display:flex;align-items:center;gap:8px;padding:16px 18px;color:var(--ok);font-weight:600;font-size:14px}.remnone svg{width:18px;height:18px;flex:none}
 .cnt.cntred{background:#e11d48;color:#fff}
 .billseg{align-self:flex-start}.billseg button{display:inline-flex;align-items:center;gap:6px}
 .budcash{display:flex;flex-wrap:wrap;gap:6px 22px;padding:10px 18px 14px;border-top:1px solid var(--line2);font-size:13px;color:var(--ink2)}.budcash b{color:var(--ink)}
@@ -984,6 +1003,7 @@ const ACTL={'+':'Replace / install','-':'Remove only','&':'Remove & replace','R'
 const actsFor=it=>['+',...(it.r>0?['-','&']:[]),...(it.dr>0?['R']:[])];
 const defAct=it=>it.r>0?'&':'+';
 const ICON={
+ link:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a5 5 0 007 0l3-3a5 5 0 00-7-7l-1 1"/><path d="M14 10a5 5 0 00-7 0l-3 3a5 5 0 007 7l1-1"/></svg>',
  bell:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0112 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 003.4 0"/></svg>',
  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
  flag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>',
@@ -2213,7 +2233,7 @@ const canTeam=()=>{const r=PLAT.testRole||PLAT.role;return PLAT.testRole?['owner
 // actions and fields that need a permission
 const APERM={newEst:'estimates',dupEst:'estimates',updPL:'estimates',delEst:'delete',sowModal:'workorders',genSow:'workorders',subSow:'workorders',taskSow:'workorders',
  tsAssign:'projects',autoSched:'projects',syncTrades:'projects',addTask:'projects',delTask:'projects',invNew:'billing',invEdit:'billing',invDel:'billing',invSent:'billing',payNew:'billing',payDel:'billing',subPay:'billing',subPayDel:'billing',
- importCSV:'prices',newItem:'prices',saveItem:'prices',resetItem:'prices',delItem:'prices',addZip:'prices',delZip:'prices',addSub:'subs',delSub:'subs',
+ matCycle:'estimates',matAdd:'estimates',matDel:'estimates',matBuild:'estimates',importCSV:'prices',newItem:'prices',saveItem:'prices',resetItem:'prices',delItem:'prices',addZip:'prices',delZip:'prices',addSub:'subs',delSub:'subs',
  supAdd:'settings',supDel:'settings',logoDel:'settings',teamAdd:'settings',teamDel:'settings',restore:'settings'};
 const HPERM={est:'estimates',room:'estimates',item:'estimates',set:'settings',sup:'settings',team:'settings',pl:'prices',zip:'prices',sub:'subs',pm:'projects',proj:'projects',task:'projects',mat:'estimates',photo:'estimates'};
 const VPERM={list:'estimates',projects:'projects',prices:'prices',subs:'subs'};
@@ -2278,7 +2298,7 @@ function viewRem(e){const rs=remindersFor(e),t0=todayL(),now=rs.filter(r=>r.over
   const pm=teamName(e.project.pm);
   return`<div class="grid" style="gap:16px">
   <div class="card"><div class="ch"><h3>Reminders</h3><span class="muted" style="font-size:12.5px">${pm?'For '+esc(pm)+' · ':''}made from the trade dates on the Schedule tab · lead time in Settings → Team</span></div>
-   ${now.length?`<div class="remsec">Needs attention now · ${now.length}</div><div class="remlist">${now.map(r=>remRow(r,false)).join('')}</div>`:`<div class="empty" style="padding:22px 16px"><p>${ICON.check} Nothing due right now.</p></div>`}
+   ${now.length?`<div class="remsec">Needs attention now · ${now.length}</div><div class="remlist">${now.map(r=>remRow(r,false)).join('')}</div>`:`<div class="remnone">${ICON.check}Nothing due right now</div>`}
    ${later.length?`<div class="remsec">Coming up</div><div class="remlist">${later.map(r=>remRow(r,false)).join('')}</div>`:''}</div>
   <div class="card"><div class="ch"><h3>Latest updates from the field</h3><span class="muted" style="font-size:12.5px">Notes, check-ins and issues from each trade</span></div>
    ${log.length?`<div class="remlist">${log.map(({t,n})=>`<div class="remrow ${n.flag?'flagged':''}"><div class="remt" data-a="taskLog" data-id="${t.id}"><div class="remtop"><span class="remtag rk-${n.flag?'late':'pre'}">${esc(t.name)}</span><em class="remdue">${new Date(n.at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}${n.by?' · '+esc(n.by):''}</em></div><b style="font-weight:500">${esc(n.note)}</b></div></div>`).join('')}</div>`
@@ -2416,7 +2436,7 @@ function gantt(tasks){
     if(N<=35||d.getDay()===1)hd+=`<span style="left:${i*W}%;top:${N<=35?15:8}px">${N<=35?d.getDate():fshort(isoD(d))}</span>`}
   const ti=ix(todayL()),tl=ti>=0&&ti<N?`<div class="today" style="left:${(ti+.5)*W}%"></div>`:'';
   return`<div class="gantt"><div class="gn"><div></div><div class="hd">${hd}</div>
-   ${tasks.map(t=>`<div class="lbl"><b>${esc(t.name)}</b>${t.subId?`<small>${esc(subLabel(t.subId))}</small>`:''}</div><div class="trk">${bg}${tl}${t.start&&t.end?`<div class="tb ${cls(t.status)}" style="left:${ix(t.start)*W}%;width:${(ix(t.end)-ix(t.start)+1)*W}%" title="${esc(t.name)} · ${fshort(t.start)} – ${fshort(t.end)}">${esc(subLabel(t.subId)||t.name)}</div>`:''}</div>`).join('')}
+   ${tasks.map(t=>`<div class="lbl"><b>${esc(t.name)}</b>${t.subId?`<small>${esc(subLabel(t.subId))}</small>`:''}</div><div class="trk">${bg}${tl}${t.start&&t.end?`<div class="tb ${t.status==='Done'?'cdone':t.status==='In progress'?'cprog':''}" style="left:${ix(t.start)*W}%;width:${(ix(t.end)-ix(t.start)+1)*W}%;background:${tradeColor(t.trade)}" title="${esc(t.name)} · ${t.status} · ${fshort(t.start)} – ${fshort(t.end)}">${t.status==='Done'?'✓ ':''}${esc(subLabel(t.subId)||t.name)}</div>`:''}</div>`).join('')}
   </div></div>`;
 }
 function viewProjects(){
@@ -2458,6 +2478,9 @@ function sortLines(r){const pos=new Map(r.items.map((li,i)=>[li.id,i]));const ci
 /* ---------- Calendar: month view of trade dates; drag to move, drag the right edge to resize, tap to edit ---------- */
 const CAL={scope:null,month:null,push:false,drag:null};
 const CALCOLORS=['#2457d6','#0f766e','#b45309','#7c3aed','#be123c','#0369a1','#4d7c0f','#a21caf'];
+// one color per trade so the calendar and timeline are easy to read at a glance
+const TRADECOL={WTR:'#0284c7',CON:'#64748b',DMO:'#7f1d1d',CLN:'#0d9488',DRY:'#2563eb',PNT:'#db2777',INS:'#ca8a04',FRM:'#92400e',FCC:'#9333ea',FCV:'#7c3aed',FCW:'#a16207',FCT:'#0891b2',TIL:'#0e7490',FNC:'#c2410c',DOR:'#4338ca',WDW:'#0369a1',CAB:'#78350f',CNT:'#475569',PLM:'#1d4ed8',ELE:'#d97706',HVC:'#059669',RFG:'#b91c1c',SDG:'#15803d',GTR:'#4d7c0f',FEN:'#854d0e',CNC:'#57534e',APP:'#be185d',LAB:'#334155',FEE:'#6b7280',CUS:'#6d28d9'};
+const tradeColor=c=>TRADECOL[c]||'#475569';
 function addDays(s,n){const d=pD(s);d.setDate(d.getDate()+n);return isoD(d)}
 function prevWD(s){const d=pD(s);while(isWE(d))d.setDate(d.getDate()-1);return isoD(d)}
 // move a date by n workdays (n can be negative)
@@ -2482,17 +2505,17 @@ function renderCal(){
       cells+=`<div class="cday ${isWE(d)?'we':''} ${d.getMonth()!==m-1?'om':''} ${di===t0?'td':''}" data-day="${di}" style="left:${i*100/7}%;width:${100/7}%"><span>${d.getDate()===1?d.toLocaleDateString('en-US',{month:'short'})+' ':''}${d.getDate()}</span></div>`}
     const bars=segs.map(sg=>{const{e,t,pi}=sg.x,a=Math.round((pD(sg.s)-pD(wsI))/864e5),n=Math.round((pD(sg.en)-pD(sg.s))/864e5)+1,isEnd=sg.en===t.end,isStart=sg.s===t.start;
       const label=(CAL.scope==='*'?estName(e)+' · ':'')+t.name+(t.subId&&!small?' — '+subLabel(t.subId):'');
-      return`<div class="cbar tb ${cls(t.status)} ${isStart?'cs':''} ${isEnd?'ce':''}" data-cal="${e.id}|${t.id}" style="left:calc(${a*100/7}% + 2px);width:calc(${n*100/7}% - 4px);top:${top+sg.l*lh}px;${CAL.scope==='*'?'background:'+CALCOLORS[pi%CALCOLORS.length]:''}" title="${esc(label)} · ${fshort(t.start)} – ${fshort(t.end)} (${t.days} workday${t.days==1?'':'s'})">${esc(label)}${isEnd?'<i class="rz" data-rz="1"></i>':''}</div>`}).join('');
+      return`<div class="cbar ${t.status==='Done'?'cdone':t.status==='In progress'?'cprog':''} ${isStart?'cs':''} ${isEnd?'ce':''}" data-cal="${e.id}|${t.id}" style="left:calc(${a*100/7}% + 2px);width:calc(${n*100/7}% - 4px);top:${top+sg.l*lh}px;background:${tradeColor(t.trade)}" title="${esc(label)} · ${t.status} · ${fshort(t.start)} – ${fshort(t.end)} (${t.days} workday${t.days==1?'':'s'})">${t.status==='Done'?'✓ ':''}${esc(label)}${isEnd?'<i class="rz" data-rz="1"></i>':''}</div>`}).join('');
     weeks+=`<div class="cweek" style="height:${h}px">${cells}${bars}</div>`}
   const uns=items.filter(x=>!x.t.start&&x.t.status!=='Done');
   const title=CAL.scope==='*'?'All active projects':estName(ests[0]);
-  const legend=CAL.scope==='*'?ests.map((e,i)=>`<span class="clg"><i style="background:${CALCOLORS[i%CALCOLORS.length]}"></i>${esc(estName(e))}</span>`).join(''):TSTAT.map(s=>`<span class="clg"><i class="tb ${cls(s)}"></i>${s}</span>`).join('');
+  const legend=[...new Set(items.map(x=>x.t.trade))].map(c=>`<span class="clg"><i style="background:${tradeColor(c)}"></i>${esc(CATS[c]||c)}</span>`).join('')+`<span class="clg clgs"><i class="clgprog"></i>In progress</span><span class="clg clgs"><i class="clgdone"></i>✓ Done</span>`;
   $('#modal').innerHTML=`<div class="mback" data-a="bg"><div class="modal calm">
    <div class="calhd"><div class="calt"><h3>${esc(title)}</h3><p>Drag a bar to move it · drag its right edge to change the length · tap to edit</p></div>
     <div class="calnav"><button class="ib" data-a="calNav" data-v="-1" title="Previous month">${ICON.chevL}</button><b>${first.toLocaleDateString('en-US',{month:'long',year:'numeric'})}</b><button class="ib" data-a="calNav" data-v="1" title="Next month">${ICON.chevR}</button>
      <button class="btn sm" data-a="calToday">Today</button><label class="ck2"><input type="checkbox" id="calPush" ${CAL.push?'checked':''}> Push later trades</label><button class="ib" data-a="closeModal" title="Close">${ICON.x}</button></div></div>
    <div class="calbody"><div class="cdow">${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d=>`<span>${small?d[0]:d}</span>`).join('')}</div><div class="cgrid" id="calGrid">${weeks}</div>
-    ${uns.length?`<div class="ctray"><b>Not scheduled</b><span class="muted">drag onto a day, or tap to set dates</span><div class="ctrayl">${uns.map(({e,t,pi})=>`<span class="cchip" data-cal="${e.id}|${t.id}" ${CAL.scope==='*'?`style="border-color:${CALCOLORS[pi%CALCOLORS.length]}"`:''}>${esc((CAL.scope==='*'?estName(e)+' · ':'')+t.name)} <small>${t.days}d</small></span>`).join('')}</div></div>`:''}
+    ${uns.length?`<div class="ctray"><b>Not scheduled</b><span class="muted">drag onto a day, or tap to set dates</span><div class="ctrayl">${uns.map(({e,t,pi})=>`<span class="cchip" data-cal="${e.id}|${t.id}" style="border-color:${tradeColor(t.trade)};border-left-width:4px">${esc((CAL.scope==='*'?estName(e)+' · ':'')+t.name)} <small>${t.days}d</small></span>`).join('')}</div></div>`:''}
     <div class="clegend">${legend}</div></div></div></div>`;
   $('#calPush').addEventListener('change',ev=>{CAL.push=ev.target.checked});
   const grid=$('#calGrid'),body=$('#modal .calbody');
@@ -2641,6 +2664,26 @@ function mMatForm(e,m){const stores=suppliers(),b=k=>`id="mt-${m.id}-${k}" data-
   <label class="f">Product link<input class="in" ${b('url')} value="${esc(m.url||'')}" placeholder="Paste the product page link" inputmode="url"></label>
   <div class="mmsearch"><span>Search for it at</span><div>${stores.map(s=>{const u=supSearch(s,m.search||m.name);return u?`<a class="btn sm" href="${esc(u)}" target="_blank" rel="noopener">${esc(s.name)}</a>`:''}).join('')}${/^https:\/\//.test(m.url||'')?`<a class="btn sm pri" href="${esc(m.url)}" target="_blank" rel="noopener">Open product</a>`:''}</div></div>
   <div class="mrow"><button class="btn danger" data-a="matDel" data-id="${m.id}" data-mc="1">${ICON.trash}Remove</button><button class="btn pri" data-a="mClose">Done</button></div>`}
+// desktop: items grouped by store, one compact row each; click a row for link, search and remove
+function matGroups(e,stores,opts,b){const f=ui.matF||'All',ms=e.materials.filter(m=>f==='All'||m.status===f);
+  if(!ms.length)return`<div class="card"><div class="remnone" style="color:var(--ink2)">Nothing ${esc(f.toLowerCase())}.</div></div>`;
+  const groups=[...stores.map(s=>({id:s.id,name:s.name,s})),{id:'',name:'No store picked yet'}].map(g=>({g,list:ms.filter(m=>(m.store||'')===g.id||(g.id===''&&m.store&&!stores.some(s=>s.id===m.store)))})).filter(x=>x.list.length);
+  const nx=s=>MSTAT[(MSTAT.indexOf(s)+1)%MSTAT.length];
+  return groups.map(({g,list})=>{const tot=r2(list.reduce((a,m)=>a+matCost(m),0)),left=list.filter(m=>m.status!=='Picked up').length;
+   return`<div class="card matgrp"><div class="ch"><h3>${esc(g.name)} <span class="muted" style="font-weight:500;font-size:12.5px">· ${list.length} item${list.length>1?'s':''}${left<list.length?' · '+(list.length-left)+' picked up':''}</span></h3>
+    <div style="display:flex;gap:8px;align-items:center"><b class="mono">${money(tot)}</b>${g.id?`<button class="btn sm" data-a="matList" data-v="${esc(g.id)}">${ICON.list}Shopping list</button>`:''}</div></div>
+    <div class="mtbl"><div class="mth"><span>Status</span><span>Item</span><span>Buy</span><span>Store</span><span class="r">Price each</span><span class="r">Total</span><span></span></div>
+    ${list.map(m=>{const open=ui.matOpen===m.id;return`<div class="mtr ${m.status==='Picked up'?'mdone':''} ${open?'open':''}">
+     <div class="mtrow"><button class="mstat ${MSTCLS[m.status]||'s-Draft'}" data-a="matCycle" data-id="${m.id}" title="Click to mark ${nx(m.status)}">${m.status==='Picked up'?ICON.check:''}${esc(m.status)}</button>
+      <div class="mtname"><input class="in" ${b(m,'name')} value="${esc(m.name)}" placeholder="Item">${m.need?`<small>Estimate needs ${fq(m.need)} ${esc(m.needUnit||'')}${m.areas&&m.areas.length?' · '+m.areas.map(esc).join(', '):''}</small>`:''}</div>
+      <span class="qtyu"><input class="in num" ${b(m,'buy')} value="${m.buy??''}" inputmode="decimal"><input class="in" ${b(m,'unit')} value="${esc(m.unit||'')}" placeholder="unit"></span>
+      <select class="in" ${b(m,'store')}>${opts(m.store)}</select>
+      <input class="in num" ${b(m,'price')} value="${m.price!=null?fx(m.price):''}" placeholder="0.00" inputmode="decimal">
+      <b class="r mtt">${m.price!=null?money(matCost(m)):'<span class="muted">—</span>'}</b>
+      <button class="ib" data-a="matOpen" data-id="${m.id}" title="Link, store search, remove">${/^https:\/\//.test(m.url||'')?ICON.link:ICON.dots}</button></div>
+     ${open?`<div class="mtx"><label class="f" style="flex:1;min-width:260px">Product link<input class="in" ${b(m,'url')} value="${esc(m.url||'')}" placeholder="Paste the product page link" inputmode="url"></label>
+      <div class="mmsearch"><span>Search for it at</span><div>${stores.map(s=>{const u=supSearch(s,m.search||m.name);return u?`<a class="btn sm" href="${esc(u)}" target="_blank" rel="noopener">${esc(s.name)}</a>`:''}).join('')}${/^https:\/\//.test(m.url||'')?`<a class="btn sm pri" href="${esc(m.url)}" target="_blank" rel="noopener">Open product</a>`:''}</div></div>
+      <button class="btn sm ghost danger" data-a="matDel" data-id="${m.id}">${ICON.trash}Remove</button></div>`:''}</div>`}).join('')}</div></div>`}).join('')}
 function viewMaterials(e){
   if(PHONE())return mMaterials(e);
   const ms=e.materials,budget=matBudget(e),cost=r2(ms.reduce((s,m)=>s+matCost(m),0)),priced=ms.filter(m=>m.price!=null).length;
@@ -2653,23 +2696,11 @@ function viewMaterials(e){
     <div><div class="k">In your estimate</div><div class="v">${money(budget)}</div><div class="h">what the customer pays for materials</div></div>
     <div><div class="k">Your cost so far</div><div class="v">${money(cost)}</div><div class="h">${priced} of ${ms.length} item${ms.length===1?'':'s'} priced</div></div>
     <div><div class="k">Material margin</div><div class="v" style="color:${budget-cost>=0?'var(--ok)':'var(--bad)'}">${money(r2(budget-cost))}</div><div class="h">${priced<ms.length?'until everything is priced':'estimate minus your cost'}</div></div>
-    <div><div class="k">Shopping lists</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${stores.filter(s=>byStore[s.id]).map(s=>`<button class="btn sm" data-a="matList" data-v="${esc(s.id)}">${esc(s.name)} · ${money(byStore[s.id].t)}</button>`).join('')}${ms.length?`<button class="btn sm ghost" data-a="matList" data-v="*">Full list</button>`:'<span class="muted" style="font-size:12.5px">Build the list first</span>'}</div></div>
+    <div><div class="k">Progress</div><div class="v">${ms.filter(m=>m.status==='Picked up').length} <span style="font-size:14px;color:var(--ink3);font-weight:600">of ${ms.length} picked up</span></div><div class="h">${ms.filter(m=>m.status==='Ordered').length} ordered · ${ms.filter(m=>m.status==='To buy').length} to buy</div></div>
    </div>
-   <div class="infobar" style="margin-bottom:14px">Tap a store to search it for each item, then paste the product link and price you choose. Menards and Home Depot don't let other apps read their prices, so prices are entered by you.</div></div>
-  ${ms.length?`<div class="matlist">${ms.map(m=>`<div class="card mat ${m.status==='Picked up'?'done':''}">
-    <div class="mrow1"><input class="in mname" ${b(m,'name')} value="${esc(m.name)}" placeholder="Item">${m.code?`<span class="tag">${esc(m.code)}</span>`:''}<button class="ib del" data-a="matDel" data-id="${m.id}" title="Remove item">${ICON.trash}</button></div>
-    ${m.need?`<div class="muted mneed">Estimate needs ${fq(m.need)} ${esc(m.needUnit||'')}${m.areas&&m.areas.length?' · '+m.areas.map(esc).join(', '):''}</div>`:''}
-    <div class="mgrid">
-     <label class="f">Buy<span class="qtyu"><input class="in num" ${b(m,'buy')} value="${m.buy??''}" inputmode="decimal"><input class="in" ${b(m,'unit')} value="${esc(m.unit||'')}" placeholder="unit"></span></label>
-     <label class="f">Store<select class="in" ${b(m,'store')}>${opts(m.store)}</select></label>
-     <label class="f">Price each<input class="in num" ${b(m,'price')} value="${m.price!=null?fx(m.price):''}" placeholder="0.00" inputmode="decimal"></label>
-     <label class="f">Total<span class="mtot">${m.price!=null?money(matCost(m)):'—'}</span></label>
-     <label class="f mlink">Product link<input class="in" ${b(m,'url')} value="${esc(m.url||'')}" placeholder="Paste the product page link" inputmode="url"></label>
-     <label class="f">Status<select class="in" ${b(m,'status')}>${MSTAT.map(s=>`<option ${s===m.status?'selected':''}>${s}</option>`).join('')}</select></label>
-    </div>
-    <div class="mbtns"><span class="muted" style="font-size:12px">Search:</span>${stores.map(s=>{const u=supSearch(s,m.search||m.name);return u?`<a class="btn sm" href="${esc(u)}" target="_blank" rel="noopener">${esc(s.name)}</a>`:''}).join('')}
-     ${/^https:\/\//.test(m.url||'')?`<a class="btn sm ghost" href="${esc(m.url)}" target="_blank" rel="noopener">Open product</a>`:''}</div>
-   </div>`).join('')}</div>`
+   ${ms.length?`<div class="mattools"><div class="seg">${['All','To buy','Ordered','Picked up'].map(s=>`<button data-a="matF" data-v="${s}" class="${(ui.matF||'All')===s?'on':''}">${s}</button>`).join('')}</div>
+    <span class="muted" style="font-size:12.5px">Click a status to move it along · click an item for its link, store search and notes</span><span style="flex:1"></span><button class="btn sm ghost" data-a="matList" data-v="*">${ICON.doc}Full list</button></div>`:''}</div>
+  ${ms.length?matGroups(e,stores,opts,b)
   :`<div class="card"><div class="empty"><div class="ic">${ICON.list}</div><h3>No materials yet</h3><p>Build the list from this estimate's line items. Quantities are converted to what you buy at the store, such as sheets of drywall, gallons of paint or boxes of flooring.</p><button class="btn pri" data-a="matBuild">${ICON.list}Build list from estimate</button></div></div>`}
   </div>`;
 }
@@ -3156,6 +3187,8 @@ const A={
  matBuild:()=>{const e=curEst(),r=buildMaterials(e);touch(e);save();render();
    toast(r.added||r.updated||r.removed?`Materials: ${r.added} added, ${r.updated} quantities updated${r.removed?', '+r.removed+' removed':''}`:'Material list already matches the estimate')},
  matF:a=>{ui.matF=a.dataset.v;render()},
+ matOpen:a=>{ui.matOpen=ui.matOpen===a.dataset.id?null:a.dataset.id;render()},
+ matCycle:a=>{const e=curEst(),m=e&&e.materials.find(x=>x.id===a.dataset.id);if(!m)return;m.status=MSTAT[(MSTAT.indexOf(m.status)+1)%MSTAT.length];touch(e);save();render()},
  matAdd:()=>{const e=curEst(),m={id:uid(),auto:false,name:'',search:'',buy:1,unit:'each',store:'',price:null,url:'',status:'To buy'};e.materials.push(m);touch(e);save();ui.matF='All';render();if(PHONE()){ui.sheet={kind:'mat',item:m.id,fresh:true};renderSheet()}setTimeout(()=>{const el=$('#mt-'+m.id+'-name');el&&el.focus()},20)},
  matDel:a=>{const e=curEst();e.materials=e.materials.filter(m=>m.id!==a.dataset.id);touch(e);save();render()},
  matList:a=>{const e=curEst(),st=a.dataset.v;if(!e.materials.some(m=>st==='*'||m.store===st))return;
