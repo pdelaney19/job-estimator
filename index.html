@@ -443,6 +443,30 @@ a.btn{text-decoration:none;color:var(--ink)}
 .dangerfill{background:var(--bad);border-color:var(--bad);color:#fff}.dangerfill:hover{background:#a51f1f}
 #dialog:empty{display:none}
 .pvscroll{overflow-x:auto}
+.linkbtn{all:unset;cursor:pointer;color:var(--acc);font-weight:600}.linkbtn:hover{text-decoration:underline}
+/* desktop trade schedule rows */
+.tklist{display:flex;flex-direction:column}
+.tkrow{border-top:1px solid var(--line2)}.tkrow:first-child{border-top:0}.tkrow.open{background:#fafbfe}
+.tkhead{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:14px;width:100%;padding:10px 18px}
+.tkhead:hover{background:#f6f8fc}.tkhead>svg{width:16px;height:16px;color:var(--ink3);transition:transform .15s;flex:none}.tkrow.open .tkhead>svg{transform:rotate(180deg)}
+.tkdate{width:44px;text-align:center;flex:none;line-height:1.1}.tkdate small{display:block;font-size:10.5px;text-transform:uppercase;font-weight:700;color:var(--ink3)}.tkdate b{font-size:18px}
+.tkmain{flex:1;min-width:0}.tkmain b{display:block;font-weight:600}.tkmain small{color:var(--ink2);font-size:12.5px}.tkmain i{color:var(--warn);font-style:normal;font-weight:600}
+.tkdone .tkmain b{color:var(--ink3)}
+.tkn{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--ink2);font-weight:600}.tkn svg{width:14px;height:14px}
+.tkscope{font-size:12px;font-family:ui-monospace,Consolas,monospace;color:var(--ink2);background:#f1f3f6;border-radius:6px;padding:3px 7px}.tkscope.sent{background:var(--okbg);color:var(--ok)}
+.tkhead .pill svg{width:12px;height:12px}
+.tked{padding:4px 18px 14px 76px;display:flex;flex-direction:column;gap:12px}
+.tkacts{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.tkfoot{padding:8px 18px 12px;border-top:1px solid var(--line2)}
+/* reminders tab, billing */
+.remsec{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--ink3);padding:12px 18px 4px}
+.rk-pay{background:var(--warnbg);color:var(--warn)}
+.cnt.cntred{background:#e11d48;color:#fff}
+.billseg{align-self:flex-start}.billseg button{display:inline-flex;align-items:center;gap:6px}
+.budcash{display:flex;flex-wrap:wrap;gap:6px 22px;padding:10px 18px 14px;border-top:1px solid var(--line2);font-size:13px;color:var(--ink2)}.budcash b{color:var(--ink)}
+.budwarn{display:flex;align-items:center;gap:6px;color:var(--bad);font-size:12.5px;font-weight:600}.budwarn svg{width:14px;height:14px}
+.card.inv.invdue{border-color:#f3c0c0;box-shadow:0 0 0 3px #fdeeee}
+@media (max-width:760px){.billseg{align-self:stretch;flex-direction:column}.billseg button{justify-content:center}.budcash{padding:10px 14px 12px}.remsec{padding:12px 14px 4px}}
 /* logins & permissions */
 .memsec{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--ink3);margin:14px 0 4px}.memsec:first-of-type{margin-top:4px}
 .memrow{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line2);flex-wrap:wrap}.memrow:last-child{border-bottom:0}
@@ -960,6 +984,7 @@ const ACTL={'+':'Replace / install','-':'Remove only','&':'Remove & replace','R'
 const actsFor=it=>['+',...(it.r>0?['-','&']:[]),...(it.dr>0?['R']:[])];
 const defAct=it=>it.r>0?'&':'+';
 const ICON={
+ bell:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0112 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 003.4 0"/></svg>',
  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
  flag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>',
  bulb:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 00-4 12.7c.6.5 1 1.2 1 2V17h6v-.3c0-.8.4-1.5 1-2A7 7 0 0012 2z"/></svg>',
@@ -1319,7 +1344,7 @@ function render(){
   if(PLAT.state==='ready'||PLAT.state==='local'){
     const okView=vw=>vw==='est'?(can('estimates')||can('projects')):vw==='settings'||!VPERM[vw]||can(VPERM[vw]);
     if(!okView(V.view)){const to=['list','projects','settings'].find(okView);V={view:to,id:null,tab:'items',from:to}}
-    if(V.view==='est'&&((V.tab==='bill'&&!can('billing'))||(V.tab==='sched'&&!can('projects'))))V.tab='items'}
+    if(V.view==='est'&&((V.tab==='bill'&&!can('billing'))||((V.tab==='sched'||V.tab==='rem')&&!can('projects'))))V.tab='items'}
   renderNav();
   const v=$('#view');
   const auth=PLAT.state==='login'||PLAT.state==='newpass'||PLAT.state==='pending';document.body.classList.toggle('authscreen',auth);
@@ -1398,6 +1423,8 @@ function viewEst(){
    <button data-a="tab" data-v="photos" class="${V.tab==='photos'?'on':''}">${ICON.camera}Photos${e.photos.length?`<span class="cnt">${e.photos.length}</span>`:''}</button>
    <button data-a="tab" data-v="mat" class="${V.tab==='mat'?'on':''}">${ICON.tag}Materials${e.materials.length?`<span class="cnt">${e.materials.filter(m=>m.status==='Picked up').length}/${e.materials.length}</span>`:''}</button>
    <button data-a="tab" data-v="sched" style="${can('projects')?'':'display:none'}" class="${V.tab==='sched'?'on':''}" ${approved?'':'disabled title="Available once the estimate is approved"'}>${ICON.cal}Schedule${approved&&e.schedule.length?`<span class="cnt">${e.schedule.filter(x=>x.status==='Done').length}/${e.schedule.length}</span>`:''}</button>
+   ${approved&&can('projects')?(()=>{const rs=remindersFor(e),due=rs.filter(r=>r.over||r.today).length,fl=Object.keys(e.project&&e.project.remFlag||{}).length;
+     return`<button data-a="tab" data-v="rem" class="${V.tab==='rem'?'on':''}">${ICON.bell}Reminders${due||fl?`<span class="cnt cntred">${due+fl}</span>`:rs.length?`<span class="cnt">${rs.length}</span>`:''}</button>`})():''}
    <button data-a="tab" data-v="bill" style="${can('billing')?'':'display:none'}" class="${V.tab==='bill'?'on':''}" ${approved?'':'disabled title="Available once the estimate is approved"'}>${ICON.doc}Billing${approved&&e.invoices.length?`<span class="cnt">${money0(billSum(e).paid)} paid</span>`:''}</button></div>`;
   const head=PHONE()?mHead(e)+tabsH:headTop+tabsH;
   if(V.tab==='plan')return head+viewPlan(e);
@@ -1405,6 +1432,7 @@ function viewEst(){
   if(V.tab==='mat')return head+viewMaterials(e);
   if(V.tab==='sched'&&approved)return head+viewSched(e);
   if(V.tab==='bill'&&approved)return head+viewBilling(e);
+  if(V.tab==='rem'&&approved)return head+viewRem(e);
   const custH=`<div class="card"><div class="ch"><h3>Customer &amp; property</h3><span class="muted" style="font-size:12.5px">Created ${fdate(e.created)}</span></div><div class="cb grid g4">
     ${f('customer.name','Customer name','span2')}${f('customer.phone','Phone')}${f('customer.email','Email')}
     ${f('address','Property address','span2')}${f('city','City')}
@@ -2184,7 +2212,7 @@ function can(p){const r=PLAT.testRole||PLAT.role;if(!PLAT.testRole&&(!SUPA||PLAT
 const canTeam=()=>{const r=PLAT.testRole||PLAT.role;return PLAT.testRole?['owner','admin'].includes(r):(!SUPA||PLAT.legacy||['owner','admin'].includes(r))};
 // actions and fields that need a permission
 const APERM={newEst:'estimates',dupEst:'estimates',updPL:'estimates',delEst:'delete',sowModal:'workorders',genSow:'workorders',subSow:'workorders',taskSow:'workorders',
- tsAssign:'projects',autoSched:'projects',syncTrades:'projects',addTask:'projects',delTask:'projects',invNew:'billing',invEdit:'billing',invDel:'billing',invSent:'billing',payNew:'billing',payDel:'billing',
+ tsAssign:'projects',autoSched:'projects',syncTrades:'projects',addTask:'projects',delTask:'projects',invNew:'billing',invEdit:'billing',invDel:'billing',invSent:'billing',payNew:'billing',payDel:'billing',subPay:'billing',subPayDel:'billing',
  importCSV:'prices',newItem:'prices',saveItem:'prices',resetItem:'prices',delItem:'prices',addZip:'prices',delZip:'prices',addSub:'subs',delSub:'subs',
  supAdd:'settings',supDel:'settings',logoDel:'settings',teamAdd:'settings',teamDel:'settings',restore:'settings'};
 const HPERM={est:'estimates',room:'estimates',item:'estimates',set:'settings',sup:'settings',team:'settings',pl:'prices',zip:'prices',sub:'subs',pm:'projects',proj:'projects',task:'projects',mat:'estimates',photo:'estimates'};
@@ -2220,26 +2248,41 @@ function remindersFor(e){if(!e.project||!e.schedule)return[];const rl=S.settings
     if(t.status!=='In progress'&&t.start>=t0){const d=lead?shiftWD(t.start,-lead):t.start;out.push({key:`${t.id}:pre:${t.start}`,date:d<t0?t0:d,kind:'pre',t,text:who?`Check in with ${who} — ${t.name} starts ${fshort(t.start)}`:`${t.name} starts ${fshort(t.start)} — no sub assigned yet`})}
     if(t.end&&t.end>=t0)out.push({key:`${t.id}:end:${t.end}`,date:t.end,kind:'end',t,text:`Stop by — ${t.name}${who?' ('+who+')':''} should be finished ${fshort(t.end)}`});
     if(t.end&&t.end<t0)out.push({key:`${t.id}:late:${t.end}`,date:addDays(t.end,1),kind:'late',t,text:`Confirm ${t.name} is complete — was due ${fshort(t.end)}`})});
+  // work finished but the sub isn't paid in full yet
+  if(can('billing'))activeWOs(e).forEach(s=>{if(woStatus(e,s)!=='Ready to pay')return;const end=woEnd(e,s)||t0,paid=woPaid(s);
+    out.push({key:`${s.id}:pay:${paid}`,date:end>t0?t0:end,kind:'pay',sow:s,bal:r2((+s.wo.pay||0)-paid),t:{id:s.id,name:s.trades.map(c=>CATS[c]||c).join(', '),subId:s.subId,end},text:`Pay ${s.subCompany||s.subName||'the sub'}`})});
   return out.filter(r=>!done.has(r.key)).map(r=>Object.assign(r,{e,over:r.date<t0||r.kind==='late',today:r.date===t0})).sort((a,b)=>a.date.localeCompare(b.date))}
 function allReminders(days){const t0=todayL(),lim=addDays(t0,days==null?7:days);
   return S.estimates.filter(e=>e.status==='Approved'&&e.project&&e.project.status!=='Complete').flatMap(remindersFor).filter(r=>r.date<=lim)}
 function dueCount(){const t0=todayL(),me=meTeam(),all=can('all_projects');
   return allReminders(0).filter(r=>r.date<=t0&&(all?(!me||!r.e.project.pm||r.e.project.pm===me.id):(me&&r.e.project.pm===me.id))).length}
 // what each reminder asks the PM to do, and what "done" means for it
-const REMK={pre:{tag:'Check in',done:'Checked in'},end:{tag:'Site visit',done:'Visited'},late:{tag:'Overdue',done:'Trade is done'}};
+const REMK={pre:{tag:'Check in',done:'Checked in'},end:{tag:'Site visit',done:'Visited'},late:{tag:'Overdue',done:'Trade is done'},pay:{tag:'Pay sub',done:'Record payment'}};
 const fday=s=>pD(s).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
 function remRow(r,showProj){const pm=teamName(r.e.project.pm),t=r.t,who=subLabel(t.subId),k=REMK[r.kind],flag=(r.e.project.remFlag||{})[r.key];
-  const what=r.kind==='pre'?(who?`Call ${who} to confirm they're starting ${t.name}`:`Assign a sub for ${t.name} — it starts soon`)
+  const what=r.kind==='pay'?`Pay ${who||r.sow.subCompany||r.sow.subName||'the sub'} — ${money(r.bal)} left on ${r.sow.num}`:r.kind==='pre'?(who?`Call ${who} to confirm they're starting ${t.name}`:`Assign a sub for ${t.name} — it starts soon`)
     :r.kind==='end'?`Visit the site — ${t.name} should be finished`:`${t.name} is past due — confirm it's finished`;
-  const when=r.kind==='pre'?`${t.name} starts ${fday(t.start)}`:r.kind==='end'?`Due ${fday(t.end)}`:`Was due ${fday(t.end)}`;
-  const due=r.kind==='late'?'':r.over?'<em class="remdue over">Overdue</em>':r.today?'<em class="remdue tdy">Today</em>':`<em class="remdue">${fday(r.date)}</em>`;
+  const when=r.kind==='pay'?`${t.name} marked done${t.end?' · finished '+fday(t.end):''}`:r.kind==='pre'?`${t.name} starts ${fday(t.start)}`:r.kind==='end'?`Due ${fday(t.end)}`:`Was due ${fday(t.end)}`;
+  const due=r.kind==='late'||r.kind==='pay'?'':r.over?'<em class="remdue over">Overdue</em>':r.today?'<em class="remdue tdy">Today</em>':`<em class="remdue">${fday(r.date)}</em>`;
   return`<div class="remrow ${r.over?'over':r.today?'tdy':''} ${flag?'flagged':''}">
    <div class="remt" data-a="open" data-id="${r.e.id}" data-tab="sched" title="Open this project's schedule">
     <div class="remtop"><span class="remtag rk-${r.kind}">${k.tag}</span>${due}${showProj?`<span class="remproj">${esc(estName(r.e))}</span>`:''}</div>
     <b>${esc(what)}</b><small>${esc(when)}${who&&r.kind!=='pre'?' · '+esc(who):''}${pm?' · PM '+esc(pm):''}</small>
     ${flag?`<div class="remflag">${ICON.flag}Issue: ${esc(flag)}</div>`:''}</div>
    <div class="rembtns"><button class="btn sm remiss" data-a="remIssue" data-id="${r.e.id}" data-v="${esc(r.key)}" title="Flag a problem — saved to this trade's progress notes">${ICON.flag}${flag?'Update issue':'Issue'}</button>
-    <button class="btn sm remok" data-a="remDone" data-id="${r.e.id}" data-v="${esc(r.key)}" title="${k.done} — clears this reminder">${ICON.check}${flag?'Resolved':k.done}</button></div></div>`}
+    ${r.kind==='pay'?`<button class="btn sm remok" data-a="subPay" data-id="${r.e.id}" data-sow="${r.sow.id}" title="Record what you paid">${ICON.check}Record payment</button>`
+     :`<button class="btn sm remok" data-a="remDone" data-id="${r.e.id}" data-v="${esc(r.key)}" title="${k.done} — clears this reminder">${ICON.check}${flag?'Resolved':k.done}</button>`}</div></div>`}
+// project Reminders tab: what's due, coming up, and the latest notes from the field
+function viewRem(e){const rs=remindersFor(e),t0=todayL(),now=rs.filter(r=>r.over||r.today||(e.project.remFlag||{})[r.key]),later=rs.filter(r=>!now.includes(r));
+  const log=e.schedule.flatMap(t=>(t.log||[]).map(n=>({t,n}))).sort((a,b)=>b.n.at.localeCompare(a.n.at)).slice(0,12);
+  const pm=teamName(e.project.pm);
+  return`<div class="grid" style="gap:16px">
+  <div class="card"><div class="ch"><h3>Reminders</h3><span class="muted" style="font-size:12.5px">${pm?'For '+esc(pm)+' · ':''}made from the trade dates on the Schedule tab · lead time in Settings → Team</span></div>
+   ${now.length?`<div class="remsec">Needs attention now · ${now.length}</div><div class="remlist">${now.map(r=>remRow(r,false)).join('')}</div>`:`<div class="empty" style="padding:22px 16px"><p>${ICON.check} Nothing due right now.</p></div>`}
+   ${later.length?`<div class="remsec">Coming up</div><div class="remlist">${later.map(r=>remRow(r,false)).join('')}</div>`:''}</div>
+  <div class="card"><div class="ch"><h3>Latest updates from the field</h3><span class="muted" style="font-size:12.5px">Notes, check-ins and issues from each trade</span></div>
+   ${log.length?`<div class="remlist">${log.map(({t,n})=>`<div class="remrow ${n.flag?'flagged':''}"><div class="remt" data-a="taskLog" data-id="${t.id}"><div class="remtop"><span class="remtag rk-${n.flag?'late':'pre'}">${esc(t.name)}</span><em class="remdue">${new Date(n.at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}${n.by?' · '+esc(n.by):''}</em></div><b style="font-weight:500">${esc(n.note)}</b></div></div>`).join('')}</div>`
+   :`<div class="empty" style="padding:22px 16px"><p>No notes yet. Add notes and photos from a trade on the Schedule tab or the calendar.</p></div>`}</div></div>`}
 function remCard(list,title,showProj){return list.length?`<div class="card remcard"><div class="ch"><h3>${title}</h3><span class="muted" style="font-size:12.5px">${list.filter(r=>r.over||r.today).length} due now</span></div><div class="remlist">${list.map(r=>remRow(r,showProj)).join('')}</div></div>`:''}
 const cls=s=>String(s).replace(/\s/g,'');
 const pad2=n=>String(n).padStart(2,'0');
@@ -2280,7 +2323,7 @@ function syncSowSub(e,trade,oldId,newId){if((oldId||'')===(newId||''))return[];c
   e.sows.forEach(s=>{if(!s.trades.includes(trade)||(s.subId||'')!==(oldId||''))return;
     if(s.trades.length===1)setSowSub(s,newId);
     else{s.trades=s.trades.filter(c=>c!==trade);s.count=e.rooms.filter(r=>s.rooms.includes(r.id)).reduce((n,r)=>n+r.items.filter(li=>s.trades.includes(li.cat)).length,0);
-      if(s.wo){const part=s.wo.split.find(x=>x.cat===trade);if(part){s.wo.pay=Math.max(0,s.wo.pay-part.amt);s.wo.split=s.wo.split.filter(x=>x!==part)}}}
+      if(s.wo){const part=s.wo.split.find(x=>x.cat===trade);if(part){if(s.wo.calc&&s.wo.pay>0)s.wo.calc=Math.max(0,Math.round(s.wo.calc*(1-part.amt/s.wo.pay)));s.wo.pay=Math.max(0,s.wo.pay-part.amt);s.wo.split=s.wo.split.filter(x=>x!==part)}}}
     s.sentAt='';hit.push(s.num)});
   return hit}
 // trades grouped by the sub picked for them on the schedule (one combined scope + work order per sub)
@@ -2306,7 +2349,6 @@ function mSched(e){
     <label class="f span2" style="grid-column:1/-1">Project manager<select class="in" id="pj-pm" data-c="pm">${pmOpts(p.pm)}</select></label></div>
    <div class="mprog"><span class="bar"><i style="width:${pct}%"></i></span><b>${pct}%</b><span>${end?'Done by '+fshort(end):'No dates yet'}</span></div>
    ${paid?`<div class="mmoney"><span>Subs <b>${money0(paid+mat)}</b></span><span>Left for you <b style="color:var(--ok)">${money0(left)}</b>${rev?` (${Math.round(left/rev*100)}%)`:''}</span></div>`:''}</div>
-  ${remCard(remindersFor(e).filter(r=>r.date<=addDays(todayL(),14)),'Reminders',false)}
   <button class="btn pri mwide" data-a="tradeList">${ICON.doc}View scope by trade</button>
   ${(gs=>gs.length?`<div class="marea"><div class="mah"><span class="mat" style="cursor:default"><span><b>Scopes by subcontractor</b><small>Every trade a sub is picked for, in one scope &amp; work order</small></span></span></div>
    ${gs.map(x=>`<button class="mli" data-a="mSheet" data-v="subgrp" data-room="${x.subId}"><span><b>${esc(subLabel(x.subId))}</b><small>${subGroupLine(e,x)}</small></span><span class="pill ${x.sow?(x.sow.sentAt?'s-Approved':'s-Sent'):'s-Draft'}">${x.sow?(x.sow.sentAt?'Sent':'Ready'):'No scope'}</span></button>`).join('')}</div>`:'')(subGroups(e))}
@@ -2318,6 +2360,28 @@ function mSched(e){
    <div class="madd"><button data-a="addTask">${ICON.plus}Add task</button></div></div>
   <div class="card"><div class="ch"><h3>Timeline</h3><button class="btn sm" data-a="openCal" data-v="${e.id}">${ICON.cal}Calendar</button></div>
    <div class="ganttwrap" data-a="openCal" data-v="${e.id}" title="Open the calendar">${gantt(e.schedule)}</div></div>`}
+// desktop trade row: one line; click to open the editor underneath
+function tkRow(e,t,ix){const open=ui.tkOpen===t.id,d=t.start?pD(t.start):null,who=subLabel(t.subId),sw=sowFor(e,t.trade),part=sw&&sw.wo&&sw.wo.split.find(x=>x.cat===t.trade);
+  const nLog=(t.log||[]).length+(e.photos||[]).filter(p=>p.task===t.id).length,flags=Object.keys((e.project&&e.project.remFlag)||{}).filter(k=>k.startsWith(t.id+':')).length;
+  const b=k=>`id="tk-${t.id}-${k}" data-c="task" data-id="${t.id}" data-k="${k}"`;
+  return`<div class="tkrow ${open?'open':''} ${t.status==='Done'?'tkdone':''}"><button class="tkhead" data-a="tkOpen" data-id="${t.id}">
+   <span class="tkdate">${d?`<small>${d.toLocaleDateString('en-US',{month:'short'})}</small><b>${d.getDate()}</b>`:'<small>No date</small>'}</span>
+   <span class="tkmain"><b>${esc(t.name)}</b><small>${who?esc(who):'<i>No sub yet</i>'} · ${t.days} workday${t.days==1?'':'s'}${t.start&&t.end&&t.end!==t.start?' · until '+fshort(t.end):''}</small></span>
+   ${flags?`<span class="pill s-Declined" title="Open issue on a reminder">${ICON.flag}Issue</span>`:''}${nLog?`<span class="tkn" title="Progress notes & photos">${ICON.camera}${nLog}</span>`:''}
+   ${sw?`<span class="tkscope ${sw.sentAt?'sent':''}">${esc(sw.num)}${part?' · '+money0(part.amt):''}</span>`:''}
+   <span class="pill ts-${cls(t.status)}">${t.status}</span>${ICON.chev}</button>
+  ${open?`<div class="tked"><div class="grid g4">
+    <label class="f span2">Task<input class="in" ${b('name')} value="${esc(t.name)}"></label>
+    <label class="f">Trade<select class="in" ${b('trade')}>${Object.entries(CATS).map(([k,v])=>`<option value="${k}" ${k===t.trade?'selected':''}>${v}</option>`).join('')}</select></label>
+    <label class="f">Status<select class="in" ${b('status')}>${TSTAT.map(s=>`<option ${s===t.status?'selected':''}>${s}</option>`).join('')}</select></label>
+    <label class="f span2">Subcontractor<select class="in" ${b('subId')}>${subOptsH(t.subId)}</select></label>
+    <label class="f">Start<input type="date" class="in" ${b('start')} value="${t.start||''}"></label>
+    <div class="grid" style="gap:8px;grid-template-columns:76px 1fr"><label class="f">Workdays<input class="in num" ${b('days')} value="${t.days}"></label><label class="f">End<input type="date" class="in" ${b('end')} value="${t.end||''}"></label></div></div>
+   <div class="tkacts">${sw?`<button class="btn sm" data-a="tradeView" data-sow="${sw.id}" data-trade="${t.trade}">${ICON.doc}View scope · ${esc(sw.num)}</button>`:`<button class="btn sm" data-a="taskPeek" data-id="${t.id}">${ICON.doc}Preview scope</button>`}
+    <button class="btn sm" data-a="taskSow" data-id="${t.id}">${ICON.clip}Create scope &amp; work order</button>
+    <button class="btn sm" data-a="taskLog" data-id="${t.id}">${ICON.camera}Notes &amp; photos${nLog?' ('+nLog+')':''}</button>
+    <span style="flex:1"></span><button class="btn sm ghost" data-a="taskMv" data-id="${t.id}" data-v="-1" ${ix?'':'disabled'}>▲ Earlier</button><button class="btn sm ghost" data-a="taskMv" data-id="${t.id}" data-v="1" ${ix<e.schedule.length-1?'':'disabled'}>▼ Later</button>
+    <button class="btn sm ghost danger" data-a="delTask" data-id="${t.id}">${ICON.trash}Remove</button></div></div>`:''}</div>`}
 function viewSched(e){
   if(PHONE())return mSched(e);
   const p=e.project,end=projEnd(e),pct=projPct(e);
@@ -2329,29 +2393,14 @@ function viewSched(e){
    <label class="f">Est. completion<input class="in" disabled value="${end?fdate(end):'—'}"></label>
    <label class="f">Progress<span style="display:flex;align-items:center;gap:10px;height:36px"><span class="bar" style="flex:1"><i style="width:${pct}%"></i></span><b style="color:var(--ink)">${pct}%</b></span></label>
    <label class="f span2">Project manager<select class="in" id="pj-pm" data-c="pm">${pmOpts(p.pm)}</select></label>${team().length?'':'<div class="span2 muted" style="font-size:12.5px;align-self:end;padding-bottom:9px">Add your project managers under Settings → Team.</div>'}
-   ${(()=>{const t=totals(e),rev=r2(t.sub+t.oh+t.pr),paid=e.sows.reduce((s,x)=>s+(x.wo?x.wo.pay:0),0);const covered=new Set(e.sows.filter(x=>x.wo).flatMap(x=>x.trades));const open=tradesIn(e).filter(c=>!covered.has(c));
-     const mat=r2(e.sows.reduce((s,x)=>s+(x.wo&&x.wo.mat||0),0)),left=r2(rev-paid-mat);
-     return`<div class="span4 wocalc" style="flex-direction:row;flex-wrap:wrap;gap:6px 22px"><span>Contract (before tax) <b style="color:var(--ink)">${money(rev)}</b></span><span>Sub work orders <b style="color:var(--ink)">${money(paid)}</b></span>${mat?`<span>Materials you supply (est.) <b style="color:var(--ink)">${money(mat)}</b></span>`:''}<span>Left for you <b style="color:var(--ok)">${money(left)}</b>${rev?` (${Math.round(left/rev*100)}%)`:''}</span>${open.length?`<span class="muted">No work order yet: ${open.map(c=>CATS[c]||c).join(', ')}</span>`:''}</div>`})()}</div></div>
-  ${remCard(remindersFor(e).filter(r=>r.date<=addDays(todayL(),14)),'Reminders',false)}
+   ${can('billing')?(()=>{const j=jobBudget(e);return`<div class="span2" style="align-self:end;padding-bottom:9px;font-size:13px;color:var(--ink2)">Projected profit <b style="color:${j.profit>=0?'var(--ok)':'var(--bad)'}">${money0(j.profit)}</b> (${j.pct}%) · <button class="linkbtn" data-a="tab" data-v="bill">see Billing</button></div>`})():''}</div></div>
   ${(gs=>gs.length?`<div class="card"><div class="ch"><h3>Scopes by subcontractor</h3><span class="muted" style="font-size:12.5px">Every trade a sub is picked for below, combined into one scope &amp; work order</span></div>
    ${gs.map(x=>`<div class="sowl"><div><b>${esc(subLabel(x.subId))}</b> ${x.sow?`<span class="pill ${x.sow.sentAt?'s-Approved':'s-Sent'}">${x.sow.sentAt?'Sent '+fshort(x.sow.sentAt):'Ready · not sent'}</span>`:x.old?'<span class="pill s-Draft">Trades changed</span>':''}
      <div class="muted" style="font-size:12.5px">${subGroupLine(e,x)}${x.sow&&x.sow.wo?` · work order <b style="color:var(--ink)">${money(x.sow.wo.pay)}</b>`:''}</div></div>
      <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">${subGroupActs(e,x,false)}</div></div>`).join('')}</div>`:'')(subGroups(e))}
-  <div class="card"><div class="ch"><h3>Trade schedule</h3><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-a="tradeList">${ICON.doc}View scope by trade</button><button class="btn sm" data-a="autoSched">${ICON.cal}Auto-schedule</button><button class="btn sm" data-a="syncTrades">Add missing trades</button><button class="btn sm pri" data-a="addTask">${ICON.plus}Add task</button></div></div>
-   ${e.schedule.length?`<div style="overflow-x:auto"><table class="tbl sched mcards"><thead><tr><th style="min-width:170px">Task</th><th>Trade</th><th>Subcontractor</th><th>Start</th><th style="width:70px">Workdays</th><th>End</th><th>Status</th><th>Scope</th><th></th></tr></thead><tbody>
-   ${e.schedule.map((t,ix)=>{const b=k=>`id="tk-${t.id}-${k}" data-c="task" data-id="${t.id}" data-k="${k}"`;return`<tr>
-    <td class="full" data-label="Task"><input class="in" ${b('name')} value="${esc(t.name)}"></td>
-    <td data-label="Trade"><select class="in" ${b('trade')} style="max-width:150px">${Object.entries(CATS).map(([k,v])=>`<option value="${k}" ${k===t.trade?'selected':''}>${v}</option>`).join('')}</select></td>
-    <td data-label="Subcontractor"><select class="in" ${b('subId')} style="max-width:170px">${subOpts(t.subId)}</select></td>
-    <td data-label="Start"><input type="date" class="in" ${b('start')} value="${t.start}"></td>
-    <td data-label="Workdays"><input class="in num" ${b('days')} value="${t.days}"></td>
-    <td data-label="End"><input type="date" class="in" ${b('end')} value="${t.end}"></td>
-    <td data-label="Status"><select class="in pill ts-${cls(t.status)}" style="border:0" ${b('status')}>${TSTAT.map(s=>`<option ${s===t.status?'selected':''}>${s}</option>`).join('')}</select></td>
-    <td data-label="Scope">${(()=>{const sw=sowFor(e,t.trade);return sw
-      ?(()=>{const part=sw.wo&&sw.wo.split.find(x=>x.cat===t.trade);return`<button class="scopechip ${sw.sentAt?'sent':''}" data-a="tradeView" data-sow="${sw.id}" data-trade="${t.trade}" title="Quick view: ${esc(CATS[t.trade]||t.name)} only"><b>${sw.num}</b><span>${part?money(part.amt)+' · ':''}${sw.sentAt?'Sent '+fshort(sw.sentAt):'Not sent'}</span></button>`})()
-      :`<button class="btn sm ghost" data-a="taskPeek" data-id="${t.id}" title="Quick look at this trade's scope — nothing is saved">${ICON.doc}Preview</button>`})()}</td>
-    <td class="ra"><button class="ib" data-a="taskMv" data-id="${t.id}" data-v="-1" title="Move up" ${ix?'':'disabled'}>▲</button><button class="ib" data-a="taskMv" data-id="${t.id}" data-v="1" title="Move down">▼</button><button class="ib ${(t.log||[]).length||(e.photos||[]).some(p=>p.task===t.id)?'on':''}" data-a="taskLog" data-id="${t.id}" title="Progress notes & photos">${ICON.camera}</button><button class="ib" data-a="taskSow" data-id="${t.id}" title="Create a scope of work & work order for this trade">${ICON.clip}</button><button class="ib del" data-a="delTask" data-id="${t.id}" title="Remove">${ICON.trash}</button></td></tr>`}).join('')}</tbody></table></div>`
-   :`<div class="empty"><p>No tasks yet. Add the trades from the estimate or add your own tasks.</p></div>`}</div>
+  <div class="card"><div class="ch"><h3>Trade schedule <span class="muted" style="font-weight:500;font-size:12.5px">· ${e.schedule.filter(t=>t.status==='Done').length} of ${e.schedule.length} done · click a trade to edit</span></h3><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-a="tradeList">${ICON.doc}View scope by trade</button><button class="btn sm" data-a="autoSched">${ICON.cal}Auto-schedule</button><button class="btn sm pri" data-a="addTask">${ICON.plus}Add task</button></div></div>
+   ${e.schedule.length?`<div class="tklist">${e.schedule.map((t,ix)=>tkRow(e,t,ix)).join('')}</div>${tradesIn(e).some(c=>!e.schedule.some(t=>t.trade===c))?`<div class="tkfoot"><button class="btn sm ghost" data-a="syncTrades">${ICON.plus}Add trades from the estimate that aren't scheduled</button></div>`:''}`
+   :`<div class="empty"><p>No tasks yet.</p><button class="btn pri" data-a="syncTrades">${ICON.plus}Add the trades from the estimate</button></div>`}</div>
   <div class="card"><div class="ch"><h3>Timeline</h3><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="muted" style="font-size:12.5px">Tap to open the calendar and move dates</span><button class="btn sm pri" data-a="openCal" data-v="${e.id}">${ICON.cal}Open calendar</button></div></div>
    <div class="ganttwrap" data-a="openCal" data-v="${e.id}" title="Open the calendar">${gantt(e.schedule)}</div></div></div>`;
 }
@@ -2646,10 +2695,55 @@ function invStatus(i){const paid=invPaid(i);if(i.amount>0&&paid>=i.amount-.005)r
 const INV_CLS={Paid:'s-Approved','Part paid':'s-Sent',Draft:'s-Draft',Sent:'s-Sent',Overdue:'s-Declined'};
 function billSum(e){const c=totals(e).total,inv=r2(e.invoices.reduce((s,i)=>s+(+i.amount||0),0)),paid=r2(e.invoices.reduce((s,i)=>s+invPaid(i),0));
   return{c,inv,paid,toInv:r2(c-inv),bal:r2(c-paid),owed:r2(inv-paid),pct:c>0?Math.min(100,Math.round(paid/c*100)):0}}
+/* ---------- subcontractor payments & job budget ---------- */
+function woPaid(s){return r2(((s.wo&&s.wo.payments)||[]).reduce((a,p)=>a+(+p.amount||0),0))}
+function tradesDone(e,s){return s.trades.length>0&&s.trades.every(c=>{const tk=e.schedule.filter(t=>t.trade===c);return tk.length&&tk.every(t=>t.status==='Done')})}
+function woStatus(e,s){const paid=woPaid(s),pay=+s.wo.pay||0;if(pay>0&&paid>=pay-.005)return'Paid';if(tradesDone(e,s))return'Ready to pay';if(paid>0)return'Part paid';return'Not paid'}
+const WO_CLS={Paid:'s-Approved','Ready to pay':'s-Declined','Part paid':'s-Sent','Not paid':'s-Draft'};
+// work orders that count: a newer version for the same sub replaces an older one (unless money was already paid on it)
+function activeWOs(e){const L=e.sows;return L.filter((s,i)=>s.wo&&(woPaid(s)>0||!L.some((o,j)=>j>i&&o.wo&&o.subId&&o.subId===s.subId&&s.trades.every(c=>o.trades.includes(c)))))}
+function subBill(e){const wos=activeWOs(e),committed=r2(wos.reduce((a,s)=>a+(+s.wo.pay||0),0)),paid=r2(wos.reduce((a,s)=>a+woPaid(s),0));
+  return{wos,committed,paid,owed:r2(committed-paid),ready:wos.filter(s=>woStatus(e,s)==='Ready to pay')}}
+function woEnd(e,s){return e.schedule.filter(t=>s.trades.includes(t.trade)&&t.end).map(t=>t.end).sort().pop()||''}
+function jobBudget(e){const t=totals(e),rev=r2(t.sub+t.oh+t.pr),sb=subBill(e),covered=new Set(sb.wos.flatMap(s=>s.trades)),open=tradesIn(e).filter(c=>!covered.has(c));
+  const openPay=open.length?subBudget(e,open,e.rooms.map(r=>r.id),'lm',S.settings.subMargin??30).pay:0;
+  const matList=r2((e.materials||[]).reduce((a,m)=>a+matCost(m),0)),matWO=r2(sb.wos.reduce((a,s)=>a+(s.wo.type==='labor'?(+s.wo.mat||0):0),0)),mat=matList||matWO;
+  const cost=r2(sb.committed+openPay+mat),profit=r2(rev-cost);
+  const bought=r2((e.materials||[]).filter(m=>m.status!=='To buy').reduce((a,m)=>a+matCost(m),0)),cb=billSum(e);
+  return{rev,sb,open,openPay,mat,matFrom:matList?'materials list':matWO?'work orders (est.)':'',cost,profit,pct:rev?Math.round(profit/rev*100):0,collected:cb.paid,cash:r2(cb.paid-sb.paid-bought),bought}}
+function budgetCard(e){const j=jobBudget(e);
+  return`<div class="card"><div class="ch"><h3>Job budget</h3><span class="muted" style="font-size:12.5px">Contract before tax, minus what the work costs you</span></div>
+   <div class="cb grid g4 matsum">
+    <div><div class="k">Contract</div><div class="v">${money(j.rev)}</div><div class="h">before sales tax</div></div>
+    <div><div class="k">Subs</div><div class="v">${money(r2(j.sb.committed+j.openPay))}</div><div class="h">${money(j.sb.committed)} in work orders${j.openPay?` + ${money(j.openPay)} budgeted for ${j.open.length} trade${j.open.length>1?'s':''} with no work order`:''}</div></div>
+    <div><div class="k">Materials</div><div class="v">${money(j.mat)}</div><div class="h">${j.matFrom?'from '+j.matFrom:'none priced yet'}</div></div>
+    <div><div class="k">Projected profit</div><div class="v" style="color:${j.profit>=0?'var(--ok)':'var(--bad)'}">${money(j.profit)}</div><div class="h">${j.pct}% of contract</div></div>
+   </div>
+   <div class="budcash"><span>Collected from customer <b>${money(j.collected)}</b></span><span>Paid to subs <b>${money(j.sb.paid)}</b></span>${j.bought?`<span>Materials bought <b>${money(j.bought)}</b></span>`:''}<span>Cash on this job <b style="color:${j.cash>=0?'var(--ok)':'var(--bad)'}">${money(j.cash)}</b></span>${j.sb.owed>0?`<span>Still owed to subs <b style="color:var(--warn)">${money(j.sb.owed)}</b></span>`:''}</div></div>`}
+function viewSubPay(e){const sb=subBill(e);
+  if(!sb.wos.length)return`<div class="card"><div class="empty"><div class="ic">${ICON.users}</div><h3>No work orders yet</h3><p>Create a scope &amp; work order for a sub on the Schedule tab. Its amount shows up here so you can record what you pay them.</p>${can('projects')?`<button class="btn pri" data-a="tab" data-v="sched">Go to Schedule</button>`:''}</div></div>`;
+  return`<div class="invlist">${sb.wos.map(s=>{const st=woStatus(e,s),paid=woPaid(s),bal=r2((+s.wo.pay||0)-paid),over=s.wo.calc&&s.wo.pay>s.wo.calc+.5?r2(s.wo.pay-s.wo.calc):0,end=woEnd(e,s);
+   return`<div class="card inv ${st==='Ready to pay'?'invdue':''}"><div class="invtop"><div><b>${esc(s.subCompany||s.subName||'Unassigned')}</b> · <span class="mono">${esc(s.num)}</span><div class="invdesc">${s.trades.map(c=>esc(CATS[c]||c)).join(', ')} · ${s.wo.type==='labor'?'labor only':'labor &amp; materials'}${end?' · work ends '+fshort(end):''}</div></div><span class="pill ${WO_CLS[st]}">${st}</span></div>
+    <div class="invnums"><div><span>Work order</span><b>${money(+s.wo.pay||0)}</b></div><div><span>Paid</span><b style="color:var(--ok)">${money(paid)}</b></div><div><span>Balance</span><b>${money(bal)}</b></div><div><span>Budget</span><b ${over?'style="color:var(--bad)"':''}>${s.wo.calc?money(s.wo.calc):'—'}</b></div></div>
+    ${over?`<div class="budwarn">${ICON.flag}${money(over)} over the calculated budget for this work</div>`:''}
+    ${(s.wo.payments||[]).length?`<div class="invpays">${s.wo.payments.map(p=>`<div><span>${fshort(p.date)} · ${esc(p.method)}${p.ref?' #'+esc(p.ref):''}${p.note?' · '+esc(p.note):''}</span><span>${money(+p.amount)} <button class="ib del" data-a="subPayDel" data-sow="${s.id}" data-id="${p.id}" title="Remove payment">${ICON.trash}</button></span></div>`).join('')}</div>`:''}
+    <div class="mbtns">${st!=='Paid'?`<button class="btn sm ${st==='Ready to pay'?'pri':''}" data-a="subPay" data-id="${e.id}" data-sow="${s.id}">Record payment</button>`:''}<button class="btn sm ghost" data-a="viewSow" data-id="${s.id}">${ICON.doc}Work order</button></div></div>`}).join('')}</div>`}
+function subPayDialog(e,s){const due=r2((+s.wo.pay||0)-woPaid(s));
+  $('#dialog').innerHTML=`<div class="mback" style="z-index:80"><div class="modal" style="width:440px;height:auto"><div class="mh"><div><h3>Pay ${esc(s.subCompany||s.subName||'subcontractor')}</h3><p>${esc(s.num)} · ${money(due)} left of ${money(+s.wo.pay||0)}</p></div></div>
+   <div class="mbd grid g2"><label class="f">Amount<input class="in num" id="spA" value="${fx(Math.max(0,due))}" inputmode="decimal"></label><label class="f">Date<input type="date" class="in" id="spD" value="${today()}"></label>
+    <label class="f">Method<select class="in" id="spM">${PAY_METHODS.map(m=>`<option>${m}</option>`).join('')}</select></label><label class="f">Check # / reference<input class="in" id="spR"></label>
+    <label class="f span2">Note (optional)<input class="in" id="spN" placeholder="e.g. Draw 1 — rough-in complete"></label></div>
+   <div class="mf"><button class="btn" id="spNo">Cancel</button><button class="btn pri" id="spOk">Save payment</button></div></div></div>`;
+  $('#spNo').onclick=()=>{$('#dialog').innerHTML=''};
+  $('#spOk').onclick=()=>{const a=num($('#spA').value);if(!a||a<=0){toast('Enter the amount paid','bad');return}
+    (s.wo.payments=s.wo.payments||[]).push({id:uid(),amount:r2(a),date:$('#spD').value||today(),method:$('#spM').value,ref:$('#spR').value.trim(),note:$('#spN').value.trim()});
+    $('#dialog').innerHTML='';touch(e);save();render();const left=r2((+s.wo.pay||0)-woPaid(s));toast(left<=0.005?`${s.subCompany||s.subName||'Sub'} paid in full`:left<0?`Paid ${money(-left)} more than the work order`:`Payment saved — ${money(left)} left`,left<0?'bad':'')}}
 function viewBilling(e){
-  const b=billSum(e),hasDep=e.invoices.some(i=>i.type==='Deposit'),hasFinal=e.invoices.some(i=>i.type==='Final');
-  return`<div class="grid" style="gap:16px">
-  <div class="card"><div class="ch"><h3>Billing</h3><div style="display:flex;gap:8px;flex-wrap:wrap">
+  const b=billSum(e),hasDep=e.invoices.some(i=>i.type==='Deposit'),hasFinal=e.invoices.some(i=>i.type==='Final'),sb=subBill(e),seg=ui.billSeg||'cust';
+  const segH=`<div class="seg billseg"><button data-a="billSeg" data-v="cust" class="${seg==='cust'?'on':''}">Customer invoices${b.owed>0?` <span class="cnt">${money0(b.owed)} owed</span>`:''}</button><button data-a="billSeg" data-v="subs" class="${seg==='subs'?'on':''}">Subcontractor payments${sb.ready.length?` <span class="cnt cntred">${sb.ready.length} ready to pay</span>`:sb.owed>0?` <span class="cnt">${money0(sb.owed)} owed</span>`:''}</button></div>`;
+  if(seg==='subs')return`<div class="grid" style="gap:16px">${budgetCard(e)}${segH}${viewSubPay(e)}</div>`;
+  return`<div class="grid" style="gap:16px">${budgetCard(e)}${segH}
+  <div class="card"><div class="ch"><h3>Customer billing</h3><div style="display:flex;gap:8px;flex-wrap:wrap">
     <button class="btn sm ${hasDep?'':'pri'}" data-a="invNew" data-v="Deposit" ${b.toInv>0?'':'disabled'}>${ICON.plus}Deposit</button>
     <button class="btn sm ${hasDep&&!hasFinal?'pri':''}" data-a="invNew" data-v="Draw" ${b.toInv>0?'':'disabled'}>${ICON.plus}Draw</button>
     <button class="btn sm" data-a="invNew" data-v="Final" ${b.toInv>0?'':'disabled'}>${ICON.plus}Final invoice</button></div></div>
@@ -2953,6 +3047,10 @@ const A={
    if(role!=='declined'&&m.email){const lab={admin:'Admin',accounting:'Accounting',pm:'Project manager'}[role],ex=team().find(x=>(x.email||'').toLowerCase()===m.email.toLowerCase());
      if(ex)ex.role=lab;else team().push({id:uid(),name:m.name||'',role:lab,phone:'',email:m.email});save()}
    renderNav();render();toast(role==='declined'?'Access removed':`${m.name||m.email} — ${roleLabel(role)}`)},
+ billSeg:a=>{ui.billSeg=a.dataset.v;render()},
+ subPay:a=>{const e=S.estimates.find(x=>x.id===a.dataset.id)||curEst(),s=e&&e.sows.find(x=>x.id===a.dataset.sow);if(s&&s.wo)subPayDialog(e,s)},
+ subPayDel:async a=>{const e=curEst(),s=e.sows.find(x=>x.id===a.dataset.sow);if(!s||!s.wo)return;if(!await ask({title:'Remove this payment?',ok:'Remove',danger:true}))return;s.wo.payments=(s.wo.payments||[]).filter(p=>p.id!==a.dataset.id);touch(e);save();render()},
+ tkOpen:a=>{ui.tkOpen=ui.tkOpen===a.dataset.id?null:a.dataset.id;render()},
  taskLog:a=>{const e=curEst();if(!e)return;closeSheet();calEdit(e.id+'|'+a.dataset.id)},
  teamAdd:()=>{team().push({id:uid(),name:'',role:'Project manager',phone:'',email:''});save();render();setTimeout(()=>{const m=team()[team().length-1],el=$('#tm-'+m.id+'-name');el&&el.focus()},20)},
  teamDel:async a=>{const m=team().find(x=>x.id===a.dataset.id);if(!m)return;const n=S.estimates.filter(e=>e.project&&e.project.pm===m.id).length;
@@ -3003,7 +3101,7 @@ const A={
  subPeek:a=>{const e=curEst(),x=subGroups(e).find(g=>g.subId===a.dataset.sub);if(!x)return;scopePreview(e,x.trades,S.subs.find(s=>s.id===x.subId),x.start,x.end)},
  subSow:a=>{const e=curEst(),x=subGroups(e).find(g=>g.subId===a.dataset.sub);if(!x)return;if(!x.trades.length){toast('No line items for this sub\'s trades yet','bad');return}
    sowModal({trades:x.trades,subId:x.subId,start:x.start,end:x.end})},
- addTask:()=>{const e=curEst();const t=newTask('CUS');t.name='New task';e.schedule.push(t);save();render();if(PHONE()){ui.sheet={kind:'task',item:t.id,fresh:true};renderSheet()}setTimeout(()=>{const el=$('#tk-'+t.id+'-name');el&&(el.focus(),el.select())},20)},
+ addTask:()=>{const e=curEst();const t=newTask('CUS');t.name='New task';e.schedule.push(t);ui.tkOpen=t.id;save();render();if(PHONE()){ui.sheet={kind:'task',item:t.id,fresh:true};renderSheet()}setTimeout(()=>{const el=$('#tk-'+t.id+'-name');el&&(el.focus(),el.select())},20)},
  delTask:a=>{const e=curEst();e.schedule=e.schedule.filter(t=>t.id!==a.dataset.id);save();render()},
  taskMv:a=>{const e=curEst(),i=e.schedule.findIndex(t=>t.id===a.dataset.id),j=i+(+a.dataset.v);if(j<0||j>=e.schedule.length)return;const[t]=e.schedule.splice(i,1);e.schedule.splice(j,0,t);save();render()},
  sortRoom:a=>{const e=curEst(),r=e.rooms.find(x=>x.id===a.dataset.room);sortLines(r);touch(e);save();render();toast(`${r.name} organized in construction order`)},
