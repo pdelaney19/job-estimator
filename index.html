@@ -264,7 +264,8 @@ table.dt{width:100%;border-collapse:collapse}
 .ename{border:1px solid transparent;background:transparent;font-size:21px;font-weight:680;letter-spacing:-.02em;padding:3px 8px;border-radius:8px;margin-left:-8px;outline:none;min-width:160px;width:min(420px,40vw)}
 .ename:hover{border-color:var(--line)}.ename:focus{border-color:#8fb0f7;background:#fff}
 .enum{font-family:ui-monospace,Consolas,monospace;font-size:12px;color:var(--ink3);font-weight:600}
-.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin:-6px 0 18px}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin:-6px 0 18px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior:contain}
+.tabs::-webkit-scrollbar{display:none}.tabs button{white-space:nowrap!important;flex:none!important}.tabs .cnt{white-space:nowrap}
 .tabs button{all:unset;cursor:pointer;padding:9px 14px;font-weight:600;color:var(--ink2);border-bottom:2px solid transparent;margin-bottom:-1px;display:flex;align-items:center;gap:7px}
 .tabs button:hover{color:var(--ink)}
 .tabs button.on{color:var(--acc);border-bottom-color:var(--acc)}
@@ -365,6 +366,14 @@ body.authscreen main{padding:0}
 .doc.newpage{break-before:page;page-break-before:always}
 .pdfing .doc{margin:0!important;box-shadow:none;min-height:0;zoom:1!important}
 .pvzoom{display:none}.mobonly{display:none}
+/* billing */
+.invlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px}
+.inv{padding:14px;display:flex;flex-direction:column;gap:10px}
+.invtop{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.invdesc{color:var(--ink2);font-size:13px;margin-top:2px}
+.invnums{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.invnums div{display:flex;flex-direction:column;font-size:12px;color:var(--ink3)}.invnums b{font-size:14.5px;color:var(--ink)}
+.invpays{display:flex;flex-direction:column;gap:2px;font-size:12.5px;color:var(--ink2);background:var(--okbg);border-radius:8px;padding:6px 10px}.invpays div{display:flex;justify-content:space-between;align-items:center}
+.invbig{font-size:22px;font-weight:750;letter-spacing:-.02em}
+@media (max-width:760px){.invlist{grid-template-columns:1fr}.invnums{grid-template-columns:1fr 1fr}}
 /* roof from aerial */
 .modal.rmm{width:min(1240px,100%);height:calc(100vh - 40px);max-height:none}
 .rmhd{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line2);flex-wrap:wrap}
@@ -786,13 +795,16 @@ const ICON={
    STATE
    ============================================================ */
 const KEY='estimator-data-v1';
+const DEF_SUPPLIERS=[{id:'menards',name:'Menards',search:'https://www.menards.com/main/search.html?search={q}'},{id:'homedepot',name:'Home Depot',search:'https://www.homedepot.com/s/{q}'},{id:'lowes',name:'Lowe’s',search:'https://www.lowes.com/search?searchTerm={q}'},{id:'flooranddecor',name:'Floor & Decor',search:'https://www.flooranddecor.com/search?q={q}'},{id:'afs',name:'America’s Floor Source',search:'https://www.americasfloorsource.com/search?q={q}'},{id:'abc',name:'ABC Supply',search:'https://www.abcsupply.com/?s={q}'}];
+// add stores that were added to the defaults after someone's settings were first saved (only once, so deleted stores stay deleted)
+function upgradeSuppliers(st){if((st.supplierDefaultsV||1)>=2)return false;const have=new Set((st.suppliers||[]).map(s=>s.id));st.suppliers=(st.suppliers&&st.suppliers.length?st.suppliers:[]).concat(DEF_SUPPLIERS.filter(s=>!have.has(s.id)).map(s=>Object.assign({},s)));st.supplierDefaultsV=2;return true}
 function defaults(){return{settings:{company:'',phone:'',email:'',address:'',license:'',website:'',oh:10,pr:10,tax:0,esc:0.3,baseMonth:CUR,lastMonth:CUR,homeZip:'43215',nextNum:1001,subMargin:30,
- suppliers:[{id:'menards',name:'Menards',search:'https://www.menards.com/main/search.html?search={q}'},{id:'homedepot',name:'Home Depot',search:'https://www.homedepot.com/s/{q}'}],
+ suppliers:DEF_SUPPLIERS.map(s=>Object.assign({},s)),supplierDefaultsV:2,depositPct:50,dueDays:7,payInstr:'Make checks payable to the company name above. Card and Zelle payments accepted — ask for details.',invoiceNote:'Thank you for your business!',
  woTerms:'Payment is made within 7 days after the work is complete and has passed our walkthrough. Extra work must be approved in writing before it starts; unapproved extras will not be paid. Subcontractor is responsible for their own taxes, insurance and workers.',
  terms:'This estimate is valid for 30 days. Any additional work discovered during the project that is not included above will be documented and approved by the owner before it is performed. Payment terms: 50% deposit at approval, balance due at completion.',
  sowTerms:'Subcontractor shall supply all labor, tools and equipment needed to complete the work listed above in a professional manner and to local code. Protect all finished surfaces, clean the work area daily and remove all debris. Any work outside this scope must be approved in writing by the contractor before it is started. Subcontractor must carry active general liability insurance.'},
  edits:{},custom:[],customZips:{},subs:[],estimates:[]}}
-function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.settings){const df=defaults();return Object.assign(df,d,{settings:Object.assign(df.settings,d.settings)})}}catch(e){}return defaults()}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.settings){const df=defaults(),oldSup=d.settings.suppliers&&!d.settings.supplierDefaultsV;const o=Object.assign(df,d,{settings:Object.assign(df.settings,d.settings)});if(oldSup){o.settings.supplierDefaultsV=1;upgradeSuppliers(o.settings)}return o}}catch(e){}return defaults()}
 /* ---------- storage: online (claude.ai link: shared across phone + computer) or this browser only ---------- */
 // Where data lives: your Supabase project (config.js present) › claude.ai link › this browser only
 const CFG=window.ESTIMATOR_CONFIG||null;
@@ -839,13 +851,14 @@ async function bootCloud(){
     if(changed&&PLAT.state==='ready'){if(V.view==='est'&&!curEst())V={view:'list',tab:'items',from:'list'};render()}},fail);
 }
 if(!S.settings.homeZip&&!S.estimates.length)S.settings.homeZip='43215';
-function normEst(e){if(e.name==null)e.name='';if(!e.printMode)e.printMode='full';if(e.printPlan==null)e.printPlan=false;if(!e.plan)e.plan={items:[]};if(!e.schedule)e.schedule=[];if(!e.photos)e.photos=[];if(!e.materials)e.materials=[];if(e.status==='Approved'&&!e.project)initProject(e);return e}
+function normEst(e){if(e.name==null)e.name='';if(!e.printMode)e.printMode='full';if(e.printPlan==null)e.printPlan=false;if(!e.plan)e.plan={items:[]};if(!e.schedule)e.schedule=[];if(!e.photos)e.photos=[];if(!e.materials)e.materials=[];if(!e.invoices)e.invoices=[];if(e.status==='Approved'&&!e.project)initProject(e);return e}
 const estName=e=>e.name||e.customer.name||'Untitled estimate';
 /* ---------- Supabase: your own login, database and photo storage ---------- */
 let SB=null;
 const SUPA_LIB='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.0/dist/umd/supabase.min.js';
 function applyMain(c){const s=stable(c);PLAT.LAST['app/main']=s;c=JSON.parse(s);const df=defaults();
-  S.settings=Object.assign(df.settings,c.settings||{});S.edits=c.edits||{};S.custom=c.custom||[];S.customZips=c.customZips||{};S.subs=c.subs||[];invalidate()}
+  const oldSup=c.settings&&c.settings.suppliers&&!c.settings.supplierDefaultsV;
+  S.settings=Object.assign(df.settings,c.settings||{});if(oldSup){S.settings.supplierDefaultsV=1;upgradeSuppliers(S.settings);PLAT.needSave=true}S.edits=c.edits||{};S.custom=c.custom||[];S.customZips=c.customZips||{};S.subs=c.subs||[];invalidate()}
 function initialsAvatar(txt){const t=(String(txt||'?').trim()[0]||'?').toUpperCase();
   return'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" rx="20" fill="#2457d6"/><text x="20" y="26" font-family="Segoe UI,Arial" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">${t.replace(/[<&>]/g,'')}</text></svg>`)}
 async function bootSupa(){
@@ -874,7 +887,7 @@ async function startSupa(user){
     if(a.data&&a.data.data)applyMain(a.data.data);
     S.estimates=(b.data||[]).map(row=>{const s=stable(row.data);PLAT.LAST['estimates/'+row.id]=s;return normEst(JSON.parse(s))})}
   catch(e){PLAT.state='error';PLAT.err=/relation|does not exist|schema/i.test(e.message||'')?'The database tables are missing. Run supabase/schema.sql in the Supabase SQL Editor, then reload.':"Couldn't load your saved data. Check your connection and reload.";render();return}
-  PLAT.state='ready';render();
+  PLAT.state='ready';render();if(PLAT.needSave){PLAT.needSave=false;save()}
   if(S.settings.lastMonth!==CUR){const prev=S.settings.lastMonth;S.settings.lastMonth=CUR;save();toast(`New monthly price list active: ${monTag(CUR)} (was ${monTag(prev)})`)}
   // live updates from your other devices
   const onEst=pl=>{if(pl.eventType==='DELETE'){const o=pl.old||{};if(o.user_id&&o.user_id!==me)return;if(S.estimates.some(e=>e.id===o.id)){delete PLAT.LAST['estimates/'+o.id];S.estimates=S.estimates.filter(e=>e.id!==o.id);afterRemote()}return}
@@ -1061,11 +1074,13 @@ function viewEst(){
    <button data-a="tab" data-v="plan" class="${V.tab==='plan'?'on':''}">${ICON.plan}Floor plan${nPlan?`<span class="cnt">${e.plan.items.filter(i=>i.type==='room').length} rooms</span>`:''}</button>
    <button data-a="tab" data-v="photos" class="${V.tab==='photos'?'on':''}">${ICON.camera}Photos${e.photos.length?`<span class="cnt">${e.photos.length}</span>`:''}</button>
    <button data-a="tab" data-v="mat" class="${V.tab==='mat'?'on':''}">${ICON.tag}Materials${e.materials.length?`<span class="cnt">${e.materials.filter(m=>m.status==='Picked up').length}/${e.materials.length}</span>`:''}</button>
-   <button data-a="tab" data-v="sched" class="${V.tab==='sched'?'on':''}" ${approved?'':'disabled title="Available once the estimate is approved"'}>${ICON.cal}Schedule${approved&&e.schedule.length?`<span class="cnt">${e.schedule.filter(x=>x.status==='Done').length}/${e.schedule.length}</span>`:''}</button></div>`;
+   <button data-a="tab" data-v="sched" class="${V.tab==='sched'?'on':''}" ${approved?'':'disabled title="Available once the estimate is approved"'}>${ICON.cal}Schedule${approved&&e.schedule.length?`<span class="cnt">${e.schedule.filter(x=>x.status==='Done').length}/${e.schedule.length}</span>`:''}</button>
+   <button data-a="tab" data-v="bill" class="${V.tab==='bill'?'on':''}" ${approved?'':'disabled title="Available once the estimate is approved"'}>${ICON.doc}Billing${approved&&e.invoices.length?`<span class="cnt">${money0(billSum(e).paid)} paid</span>`:''}</button></div>`;
   if(V.tab==='plan')return head+viewPlan(e);
   if(V.tab==='photos')return head+viewPhotos(e);
   if(V.tab==='mat')return head+viewMaterials(e);
   if(V.tab==='sched'&&approved)return head+viewSched(e);
+  if(V.tab==='bill'&&approved)return head+viewBilling(e);
   return head+`<div class="egrid"><div class="emain">
    <div class="card"><div class="ch"><h3>Customer &amp; property</h3><span class="muted" style="font-size:12.5px">Created ${fdate(e.created)}</span></div><div class="cb grid g4">
     ${f('customer.name','Customer name','span2')}${f('customer.phone','Phone')}${f('customer.email','Email')}
@@ -1350,8 +1365,8 @@ function preview(title,html,sow){PVT=title;PVSOW=sow||null;
   $('#preview').innerHTML=`<div class="pvbar"><button class="btn ghost" data-a="closePv">${ICON.back}Back</button><b class="pvt">${esc(title)}</b><span class="sp"></span>
    <button class="btn pvzoom" data-a="pvZoom" id="pvZoomBtn">Actual size</button>
    ${sow?`<button class="btn" data-a="copyMsg">${ICON.copy}Copy message</button>`:''}
-   ${CLOUD?`<button class="btn pri" id="pdfBtn" data-a="pdf">${ICON.print}${sow?'Send PDF to sub':'Download PDF'}</button>`
-    :SUPA?`<button class="btn" data-a="doPrint">${ICON.print}Print</button><button class="btn pri" id="pdfBtn" data-a="pdf">${ICON.doc}${sow?'Send PDF to sub':'Download PDF'}</button>`
+   ${CLOUD?`<button class="btn pri" id="pdfBtn" data-a="pdf">${ICON.print}${sow?(sow.inv?'Send PDF to customer':'Send PDF to sub'):'Download PDF'}</button>`
+    :SUPA?`<button class="btn" data-a="doPrint">${ICON.print}Print</button><button class="btn pri" id="pdfBtn" data-a="pdf">${ICON.doc}${sow?(sow.inv?'Send PDF to customer':'Send PDF to sub'):'Download PDF'}</button>`
     :`<span class="muted pvtip" style="font-size:12.5px">Tip: choose “Save as PDF” in the print dialog to email it</span><button class="btn pri" data-a="doPrint">${ICON.print}Print / Save PDF</button>`}</div><div class="pvscroll">${html}</div>`;
   if(!CLOUD)document.title=title;
 }
@@ -1423,6 +1438,9 @@ function viewSettings(){
    ${f('subMargin','Your profit margin %','','30')}
    <div class="span3 muted" style="font-size:12.5px;align-self:end;padding-bottom:8px">When you create a work order, the sub's pay is the customer price for their work (including its share of overhead &amp; profit) minus this margin. For labor-only jobs the material cost comes out first. You can change the margin or the final amount on each work order.</div>
    <label class="f span4">Work order — payment terms<textarea class="in" id="st-woTerms" data-c="set" data-k="woTerms">${esc(s.woTerms)}</textarea></label></div></div>
+  <div class="card"><div class="ch"><h3>Billing &amp; invoices</h3></div><div class="cb grid g4">${f('depositPct','Default deposit %','','50')}${f('dueDays','Invoices due in (days)','','7')}
+   <label class="f span4">How to pay (prints on every invoice)<textarea class="in" id="st-payInstr" data-c="set" data-k="payInstr">${esc(s.payInstr||'')}</textarea></label>
+   ${f('invoiceNote','Thank-you note on invoices','span4')}</div></div>
   <div class="card"><div class="ch"><h3>Material suppliers</h3><button class="btn sm" data-a="supAdd">${ICON.plus}Add supplier</button></div><div class="cb">
    <p style="margin:0 0 12px;color:var(--ink2)">Each store gets a search button on the Materials tab. The search link uses <b class="mono">{q}</b> where the item name goes. To add Lowe's, use <span class="mono">https://www.lowes.com/search?searchTerm={q}</span>.</p>
    <table class="tbl mcards"><thead><tr><th>Store</th><th>Search link</th><th></th></tr></thead><tbody>
@@ -1667,6 +1685,7 @@ function viewProjects(){
      <h3>${esc(estName(e))}</h3><div class="addr">${esc([e.address,e.city].filter(Boolean).join(', ')||'No address')}</div>
      <div class="bar"><i style="width:${pct}%"></i></div><div class="row"><span>${dn} of ${e.schedule.length} trades done</span><span>${pct}%</span></div>
      <div class="row"><span>${nx?`Next: <b style="color:var(--ink)">${esc(nx.name)}</b>${nx.start?' · '+fshort(nx.start):' · not scheduled'}`:e.schedule.length?'All trades complete':'No trades scheduled'}</span></div>
+     ${e.invoices&&e.invoices.length?(()=>{const bb=billSum(e);return`<div class="row"><span>Paid ${money0(bb.paid)} of ${money0(bb.c)}</span><span>${bb.owed>0?`<span class="pill s-Sent">${money0(bb.owed)} owed</span>`:''}</span></div>`})():''}
      <div class="row"><span>${p.start?fshort(p.start):'Start TBD'} → ${end?fshort(end):'TBD'}</span><span class="enum">EST-${e.num}</span></div></div>`}).join('')}</div>`
   :`<div class="card"><div class="empty"><div class="ic">${ICON.folder}</div><h3>${all.length?'Nothing here':'No projects yet'}</h3><p>When you mark an estimate <b>Approved</b>, it shows up here as a project.</p></div></div>`}`;
 }
@@ -1866,6 +1885,93 @@ function matText(e,store){const list=e.materials.filter(m=>store==='*'||m.store=
   return`Materials — ${estName(e)}${e.address?' ('+e.address+')':''}${store!=='*'?' — '+supName(store):''}\n`+list.map(m=>`• ${fq(m.buy||0)} ${m.unit||''} — ${m.name}${m.price!=null?' @ '+money(m.price):''}${m.url?'\n  '+m.url:''}`).join('\n')}
 
 /* ============================================================
+   BILLING — deposit, progress draws and final invoice for approved jobs
+   ============================================================ */
+const PAY_METHODS=['Check','Cash','Card','ACH / Zelle','Financing','Other'];
+function invPaid(i){return r2((i.payments||[]).reduce((s,p)=>s+(+p.amount||0),0))}
+function invStatus(i){const paid=invPaid(i);if(i.amount>0&&paid>=i.amount-.005)return'Paid';if(paid>0)return'Part paid';if(!i.sentAt)return'Draft';if(i.due&&i.due<todayL())return'Overdue';return'Sent'}
+const INV_CLS={Paid:'s-Approved','Part paid':'s-Sent',Draft:'s-Draft',Sent:'s-Sent',Overdue:'s-Declined'};
+function billSum(e){const c=totals(e).total,inv=r2(e.invoices.reduce((s,i)=>s+(+i.amount||0),0)),paid=r2(e.invoices.reduce((s,i)=>s+invPaid(i),0));
+  return{c,inv,paid,toInv:r2(c-inv),bal:r2(c-paid),owed:r2(inv-paid),pct:c>0?Math.min(100,Math.round(paid/c*100)):0}}
+function viewBilling(e){
+  const b=billSum(e),hasDep=e.invoices.some(i=>i.type==='Deposit'),hasFinal=e.invoices.some(i=>i.type==='Final');
+  return`<div class="grid" style="gap:16px">
+  <div class="card"><div class="ch"><h3>Billing</h3><div style="display:flex;gap:8px;flex-wrap:wrap">
+    <button class="btn sm ${hasDep?'':'pri'}" data-a="invNew" data-v="Deposit" ${b.toInv>0?'':'disabled'}>${ICON.plus}Deposit</button>
+    <button class="btn sm ${hasDep&&!hasFinal?'pri':''}" data-a="invNew" data-v="Draw" ${b.toInv>0?'':'disabled'}>${ICON.plus}Draw</button>
+    <button class="btn sm" data-a="invNew" data-v="Final" ${b.toInv>0?'':'disabled'}>${ICON.plus}Final invoice</button></div></div>
+   <div class="cb grid g4 matsum">
+    <div><div class="k">Contract</div><div class="v">${money(b.c)}</div><div class="h">estimate total incl. tax</div></div>
+    <div><div class="k">Invoiced</div><div class="v">${money(b.inv)}</div><div class="h">${b.toInv>0?money(b.toInv)+' not invoiced yet':b.toInv<0?'over contract by '+money(-b.toInv):'fully invoiced'}</div></div>
+    <div><div class="k">Paid</div><div class="v" style="color:var(--ok)">${money(b.paid)}</div><div class="h">${b.owed>0?money(b.owed)+' invoiced, not paid':'nothing outstanding'}</div></div>
+    <div><div class="k">Balance</div><div class="v">${money(b.bal)}</div><div class="bar" style="margin-top:8px"><i style="width:${b.pct}%"></i></div><div class="h">${b.pct}% of contract collected</div></div>
+   </div></div>
+  ${e.invoices.length?`<div class="invlist">${e.invoices.map(i=>{const st=invStatus(i),paid=invPaid(i);return`<div class="card inv">
+    <div class="invtop"><div><b class="mono">${esc(i.num)}</b> · ${esc(i.type)}<div class="invdesc">${esc(i.desc||'')}</div></div><span class="pill ${INV_CLS[st]}">${st}</span></div>
+    <div class="invnums"><div><span>Amount</span><b>${money(i.amount)}</b></div><div><span>Paid</span><b style="color:var(--ok)">${money(paid)}</b></div><div><span>Due</span><b>${money(r2(i.amount-paid))}</b></div><div><span>Due date</span><b>${i.due?fshort(i.due):'—'}</b></div></div>
+    ${(i.payments||[]).length?`<div class="invpays">${i.payments.map(p=>`<div><span>${fshort(p.date)} · ${esc(p.method)}${p.ref?' #'+esc(p.ref):''}</span><span>${money(+p.amount)} <button class="ib del" data-a="payDel" data-inv="${i.id}" data-id="${p.id}" title="Remove payment">${ICON.trash}</button></span></div>`).join('')}</div>`:''}
+    <div class="mbtns"><button class="btn sm pri" data-a="invOpen" data-id="${i.id}">${ICON.doc}Open &amp; send</button>${st!=='Paid'?`<button class="btn sm" data-a="payNew" data-id="${i.id}">Record payment</button>`:''}<button class="btn sm ghost" data-a="invEdit" data-id="${i.id}">Edit</button>
+     <button class="btn sm ghost" data-a="invSent" data-id="${i.id}">${i.sentAt?'Sent '+fshort(i.sentAt):'Mark sent'}</button>${paid?'':`<button class="ib del" data-a="invDel" data-id="${i.id}" title="Delete invoice">${ICON.trash}</button>`}</div></div>`}).join('')}</div>`
+  :`<div class="card"><div class="empty"><div class="ic">${ICON.doc}</div><h3>No invoices yet</h3><p>Start with a deposit invoice (${esc(S.settings.depositPct??50)}% of the contract by default), bill progress draws as the work moves along, and finish with a final invoice for the balance.</p><button class="btn pri" data-a="invNew" data-v="Deposit">${ICON.plus}Create deposit invoice</button></div></div>`}
+  </div>`}
+function invDialog(e,inv,type){
+  const b=billSum(e),st=S.settings,editing=!!inv,draws=e.invoices.filter(i=>i.type==='Draw').length;
+  const others=r2(b.inv-(inv?inv.amount:0)),left=r2(b.c-others);
+  type=inv?inv.type:type;
+  let amt=inv?inv.amount:type==='Deposit'?r2(b.c*(+st.depositPct||50)/100):type==='Final'?left:r2(Math.min(left,b.c*.25));
+  amt=Math.max(0,amt);
+  const desc=inv?inv.desc:type==='Deposit'?`Deposit — ${+st.depositPct||50}% of contract`:type==='Final'?'Final invoice — balance of contract':`Progress draw #${draws+1}`;
+  const issued=inv?inv.issued:today(),due=inv?inv.due:addDays(today(),+st.dueDays||7);
+  $('#dialog').innerHTML=`<div class="mback" style="z-index:80"><div class="modal" style="width:480px;height:auto"><div class="mh"><div><h3>${editing?'Edit '+esc(inv.num):'New '+type.toLowerCase()+' invoice'}</h3><p>Contract ${money(b.c)} · ${money(left)} left to invoice${editing?'':''}</p></div></div>
+   <div class="mbd grid g2">
+    <label class="f span2">Type<select class="in" id="ivT">${['Deposit','Draw','Final'].map(t=>`<option ${t===type?'selected':''}>${t}</option>`).join('')}</select></label>
+    <label class="f span2">Description<input class="in" id="ivD" value="${esc(desc)}"></label>
+    <label class="f">Amount ($)<input class="in num" id="ivA" value="${fx(amt)}" inputmode="decimal"></label>
+    <label class="f">% of contract<input class="in num" id="ivP" value="${b.c>0?r2(amt/b.c*100):''}" inputmode="decimal"></label>
+    <label class="f">Invoice date<input type="date" class="in" id="ivI" value="${issued}"></label>
+    <label class="f">Due date<input type="date" class="in" id="ivU" value="${due}"></label>
+    <label class="f span2">Note on invoice (optional)<input class="in" id="ivN" value="${esc(inv?inv.note||'':'')}" placeholder="e.g. Drywall and paint complete"></label>
+   </div><div class="mf"><button class="btn" id="ivNo">Cancel</button><button class="btn pri" id="ivOk">${editing?'Save':'Create invoice'}</button></div></div></div>`;
+  const A_=$('#ivA'),P_=$('#ivP');
+  A_.addEventListener('input',()=>{const a=num(A_.value);if(a!=null&&b.c>0)P_.value=r2(a/b.c*100)});
+  P_.addEventListener('input',()=>{const p=num(P_.value);if(p!=null)A_.value=fx(r2(b.c*p/100))});
+  $('#ivT').addEventListener('change',ev=>{if(editing)return;const t=ev.target.value;const a=t==='Deposit'?r2(b.c*(+st.depositPct||50)/100):t==='Final'?left:r2(Math.min(left,b.c*.25));A_.value=fx(Math.max(0,a));P_.value=b.c>0?r2(a/b.c*100):'';$('#ivD').value=t==='Deposit'?`Deposit — ${+st.depositPct||50}% of contract`:t==='Final'?'Final invoice — balance of contract':`Progress draw #${draws+1}`});
+  $('#ivNo').onclick=()=>{$('#dialog').innerHTML=''};
+  $('#ivOk').onclick=()=>{const a=num(A_.value);if(!a||a<=0){toast('Enter an amount','bad');return}
+    const data={type:$('#ivT').value,desc:$('#ivD').value.trim(),amount:r2(a),pct:b.c>0?r2(a/b.c*100):null,issued:$('#ivI').value||today(),due:$('#ivU').value,note:$('#ivN').value.trim()};
+    if(editing)Object.assign(inv,data);else{const nums=e.invoices.map(x=>+String(x.num).split('-').pop()||0);e.invoices.push(Object.assign({id:uid(),num:`INV-${e.num}-${(nums.length?Math.max(...nums):0)+1}`,payments:[],sentAt:''},data))}
+    $('#dialog').innerHTML='';touch(e);save();render();if(r2(others+a)>b.c+.005)toast('Heads up: invoices now add up to more than the contract','bad')}}
+function payDialog(e,inv){const due=r2(inv.amount-invPaid(inv));
+  $('#dialog').innerHTML=`<div class="mback" style="z-index:80"><div class="modal" style="width:440px;height:auto"><div class="mh"><div><h3>Record payment</h3><p>${esc(inv.num)} · ${money(due)} due</p></div></div>
+   <div class="mbd grid g2"><label class="f">Amount<input class="in num" id="pyA" value="${fx(due)}" inputmode="decimal"></label><label class="f">Date<input type="date" class="in" id="pyD" value="${today()}"></label>
+    <label class="f">Method<select class="in" id="pyM">${PAY_METHODS.map(m=>`<option>${m}</option>`).join('')}</select></label><label class="f">Check # / reference<input class="in" id="pyR"></label></div>
+   <div class="mf"><button class="btn" id="pyNo">Cancel</button><button class="btn pri" id="pyOk">Save payment</button></div></div></div>`;
+  $('#pyNo').onclick=()=>{$('#dialog').innerHTML=''};
+  $('#pyOk').onclick=()=>{const a=num($('#pyA').value);if(!a||a<=0){toast('Enter the amount received','bad');return}
+    (inv.payments=inv.payments||[]).push({id:uid(),amount:r2(a),date:$('#pyD').value||today(),method:$('#pyM').value,ref:$('#pyR').value.trim()});
+    $('#dialog').innerHTML='';touch(e);save();render();toast(invStatus(inv)==='Paid'?`${inv.num} paid in full`:`Payment of ${money(a)} recorded`)}}
+function invDoc(e,inv){
+  const st=S.settings,b=billSum(e),idx=e.invoices.indexOf(inv),prior=r2(e.invoices.slice(0,idx).reduce((s,i)=>s+(+i.amount||0),0)),paid=invPaid(inv),due=r2(inv.amount-paid);
+  const paidAll=b.paid,afterBal=r2(b.c-paidAll-due);
+  return`<div class="doc"><div class="dh">${coHeader()}<div><div class="dtitle">INVOICE</div><table class="dmeta">
+   <tr><td>Invoice #</td><td><b>${esc(inv.num)}</b></td></tr><tr><td>Date</td><td>${fdate(inv.issued)}</td></tr><tr><td>Due</td><td><b>${inv.due?fdate(inv.due):'On receipt'}</b></td></tr><tr><td>Job ref</td><td>EST-${e.num}</td></tr></table></div></div>
+  <div class="dparties"><div><div class="lb">Bill to</div><b>${esc(e.customer.name||'—')}</b><br>${esc(e.address||'')}<br>${esc([e.city,[e.st,e.zip].filter(Boolean).join(' ')].filter(Boolean).join(', '))}${e.customer.email?'<br>'+esc(e.customer.email):''}</div>
+   <div><div class="lb">Project</div><b>${esc(estName(e))}</b>${e.title&&e.name?'<br>'+esc(e.title):''}${e.claim?'<br>Claim # '+esc(e.claim):''}</div>
+   <div><div class="lb">Amount due</div><div class="invbig">${money(due)}</div>${paid?`<div style="color:#047857">${money(paid)} received</div>`:''}</div></div>
+  <div class="droom"><table class="dt"><thead><tr><th>Description</th><th class="r" style="width:140px">Amount</th></tr></thead><tbody>
+   <tr><td><b>${esc(inv.desc||inv.type)}</b>${inv.pct?` <span class="muted">(${r2(inv.pct)}% of contract)</span>`:''}${inv.note?`<div class="nt">${esc(inv.note)}</div>`:''}</td><td class="r">${money(inv.amount)}</td></tr>
+   ${(inv.payments||[]).map(p=>`<tr><td class="muted">Payment received ${fdate(p.date)} · ${esc(p.method)}${p.ref?' #'+esc(p.ref):''}</td><td class="r">−${money(+p.amount)}</td></tr>`).join('')}</tbody></table>
+  <table class="dsum"><tr class="gt"><td>Amount due</td><td>${money(due)}</td></tr></table></div>
+  <div class="dnotes box"><div class="lb">Contract summary</div><table class="dsum" style="margin:6px 0 0;width:100%">
+   <tr><td>Contract total</td><td>${money(b.c)}</td></tr><tr><td>Previously invoiced</td><td>${money(prior)}</td></tr><tr><td>This invoice</td><td>${money(inv.amount)}</td></tr>
+   <tr><td>Total paid to date</td><td>${money(paidAll)}</td></tr><tr><td><b>Remaining contract balance after this payment</b></td><td><b>${money(Math.max(0,afterBal))}</b></td></tr></table></div>
+  ${st.payInstr?`<div class="dnotes"><div class="lb">How to pay</div><p>${esc(st.payInstr)}</p></div>`:''}
+  ${st.invoiceNote?`<div class="dnotes"><p>${esc(st.invoiceNote)}</p></div>`:''}</div>`}
+function invMessage(e,inv){const due=r2(inv.amount-invPaid(inv)),first=(e.customer.name||'').split(' ')[0];
+  return`Hi${first?' '+first:''}, attached is invoice ${inv.num} for ${estName(e)}: ${inv.desc||inv.type} — ${money(due)} due${inv.due?' by '+fshort(inv.due):''}. ${S.settings.payInstr||''} Thank you! ${S.settings.company||''}`.replace(/\s+/g,' ').trim()}
+function openInvoice(e,inv){preview(`${inv.num} ${estName(e)}`,invDoc(e,inv),{est:e.id,inv:inv.id})}
+
+/* ============================================================
    ROOF FROM AERIAL — trace the roof on satellite imagery of the job address
    ============================================================ */
 const RM={};
@@ -2052,7 +2158,7 @@ const A={
  delLine:a=>{const{e,r,li}=findLine(a);r.items=r.items.filter(x=>x!==li);touch(e);save();render()},
  resetOv:a=>{const{e,li}=findLine(a);li.ovUnit=null;li.ovTotal=null;touch(e);save();render()},
  updPL:()=>{const e=curEst();e.plMonth=CUR;reprice(e);touch(e);save();render();toast('Estimate repriced to the '+monTag(CUR)+' price list (custom prices kept)')},
- dupEst:()=>{const e=curEst();const c=JSON.parse(JSON.stringify(e));c.id=uid();c.num=S.settings.nextNum++;c.status='Draft';c.created=today();c.date=today();c.sows=[];c.schedule=[];c.photos=[];(c.materials||[]).forEach(m=>{m.status='To buy'});delete c.project;if(c.name)c.name+=' (copy)';c.plMonth=CUR;reprice(c);touch(c);S.estimates.push(c);save();V.id=c.id;render();toast('Duplicated as EST-'+c.num)},
+ dupEst:()=>{const e=curEst();const c=JSON.parse(JSON.stringify(e));c.id=uid();c.num=S.settings.nextNum++;c.status='Draft';c.created=today();c.date=today();c.sows=[];c.schedule=[];c.photos=[];c.invoices=[];(c.materials||[]).forEach(m=>{m.status='To buy'});delete c.project;if(c.name)c.name+=' (copy)';c.plMonth=CUR;reprice(c);touch(c);S.estimates.push(c);save();V.id=c.id;render();toast('Duplicated as EST-'+c.num)},
  delEst:async()=>{const e=curEst();if(!await ask({title:`Delete EST-${e.num}?`,msg:`${estName(e)} and its photos will be deleted. This can't be undone.`,ok:'Delete estimate',danger:true}))return;if(PLAT.assets)(e.photos||[]).forEach(p=>PLAT.assets.delete(p.asset).catch(()=>{}));S.estimates=S.estimates.filter(x=>x!==e);save();V={view:'list'};render()},
  printEst:()=>{const e=curEst();preview(`EST-${e.num} ${estName(e)}`,estDoc(e))},
  sowModal:()=>sowModal(),
@@ -2110,7 +2216,14 @@ const A={
    if(!$('#sw-sub').value&&(s.subName||s.subCompany)&&!S.subs.some(x=>(x.company||'')===s.subCompany&&(x.name||'')===s.subName))S.subs.push({id:uid(),name:s.subName,company:s.subCompany,phone:s.subPhone,email:s.subEmail,trade:trades.map(t=>CATS[t]).slice(0,2).join(', ')});
    e.sows.push(s);touch(e);save();closeModal();render();openSow(e,s)},
  viewSow:a=>{const e=curEst();const s=e.sows.find(x=>x.id===a.dataset.id);openSow(e,s)},
- copyMsg:()=>{if(!PVSOW)return;const e=S.estimates.find(x=>x.id===PVSOW.est),s=e&&e.sows.find(x=>x.id===PVSOW.sow);if(s)copyText(sowMessage(e,s))},
+ copyMsg:()=>{if(!PVSOW)return;const e=S.estimates.find(x=>x.id===PVSOW.est);if(!e)return;const s=PVSOW.sow&&e.sows.find(x=>x.id===PVSOW.sow),iv=PVSOW.inv&&e.invoices.find(x=>x.id===PVSOW.inv);if(s)copyText(sowMessage(e,s));else if(iv)copyText(invMessage(e,iv))},
+ invNew:a=>{if(a.disabled)return;invDialog(curEst(),null,a.dataset.v)},
+ invEdit:a=>{const e=curEst();invDialog(e,e.invoices.find(i=>i.id===a.dataset.id))},
+ invOpen:a=>{const e=curEst();openInvoice(e,e.invoices.find(i=>i.id===a.dataset.id))},
+ invSent:a=>{const e=curEst(),i=e.invoices.find(x=>x.id===a.dataset.id);i.sentAt=i.sentAt?'':today();touch(e);save();render()},
+ invDel:async a=>{const e=curEst(),i=e.invoices.find(x=>x.id===a.dataset.id);if(!await ask({title:'Delete '+i.num+'?',msg:'The invoice will be removed. Invoice numbers already sent to the customer are not reused.',ok:'Delete invoice',danger:true}))return;e.invoices=e.invoices.filter(x=>x!==i);touch(e);save();render()},
+ payNew:a=>{const e=curEst();payDialog(e,e.invoices.find(i=>i.id===a.dataset.id))},
+ payDel:async a=>{const e=curEst(),i=e.invoices.find(x=>x.id===a.dataset.inv);if(!await ask({title:'Remove this payment?',ok:'Remove',danger:true}))return;i.payments=i.payments.filter(p=>p.id!==a.dataset.id);touch(e);save();render()},
  markSent:a=>{const e=curEst(),s=e.sows.find(x=>x.id===a.dataset.id);s.sentAt=s.sentAt?'':today();touch(e);save();render()},
  delSow:async a=>{const e=curEst();if(!await ask({title:'Delete this scope of work?',ok:'Delete',danger:true}))return;e.sows=e.sows.filter(x=>x.id!==a.dataset.id);save();render()},
  closePv:()=>{$('#preview').innerHTML='';if(!CLOUD)document.title='Job Estimator'},
@@ -2198,7 +2311,7 @@ const H={
    else if(k==='unit'){const n=num(v);li.ovTotal=null;li.ovUnit=(n==null||Math.abs(n-li.pu)<0.005)?null:n}
    else if(k==='total'){const n=num(v);li.ovUnit=null;li.ovTotal=(n==null||Math.abs(n-r2(li.pu*li.qty))<0.005)?null:n}
    touch(e);save();render()},
- set:(t,v)=>{const k=t.dataset.k;S.settings[k]=['oh','pr','tax','esc','subMargin'].includes(k)?(num(v)||0):k==='homeZip'?v.trim():v;if(k==='baseMonth'&&!v)S.settings.baseMonth=CUR;save();render()},
+ set:(t,v)=>{const k=t.dataset.k;S.settings[k]=['oh','pr','tax','esc','subMargin','depositPct','dueDays'].includes(k)?(num(v)||0):k==='homeZip'?v.trim():v;if(k==='baseMonth'&&!v)S.settings.baseMonth=CUR;save();render()},
  zip:(t,v)=>{const z=S.customZips[t.dataset.p],k=t.dataset.k;z[k]=k==='label'?v:(num(v)||1);save();render()},
  sub:(t,v)=>{const s=S.subs.find(x=>x.id===t.dataset.id);s[t.dataset.k]=v.trim();save()},
  plan:async(t,v)=>{const e=curEst(),it=e.plan.items.find(i=>i.id===PL.sel),k=t.dataset.k;if(!it)return;
@@ -2292,10 +2405,10 @@ async function makePdf(){
     const fname=(PVT||'Document').replace(/[\\/:*?"<>|]+/g,'').trim()+'.pdf';let ok=false,shared=false;
     // On a phone, hand the PDF straight to the share sheet (Messages, Mail, etc.)
     if(SUPA&&matchMedia('(pointer:coarse)').matches&&navigator.canShare){const file=new File([blob],fname,{type:'application/pdf'});
-      if(navigator.canShare({files:[file]})){try{const se=PVSOW&&S.estimates.find(x=>x.id===PVSOW.est),ss=se&&se.sows.find(x=>x.id===PVSOW.sow);
-        await navigator.share({files:[file],title:fname,text:ss?sowMessage(se,ss):undefined});ok=shared=true}catch(err){if(err&&err.name==='AbortError')return}}}
+      if(navigator.canShare({files:[file]})){try{const se=PVSOW&&S.estimates.find(x=>x.id===PVSOW.est),ss=se&&PVSOW.sow&&se.sows.find(x=>x.id===PVSOW.sow),si=se&&PVSOW.inv&&se.invoices.find(x=>x.id===PVSOW.inv);
+        await navigator.share({files:[file],title:fname,text:ss?sowMessage(se,ss):si?invMessage(se,si):undefined});ok=shared=true}catch(err){if(err&&err.name==='AbortError')return}}}
     if(!shared)ok=await download(fname,blob,'application/pdf');
-    if(ok&&PVSOW){const e=S.estimates.find(x=>x.id===PVSOW.est),s=e&&e.sows.find(x=>x.id===PVSOW.sow);if(s&&!s.sentAt){s.sentAt=today();touch(e);save();toast('Marked as sent to the sub')}}}
+    if(ok&&PVSOW){const e=S.estimates.find(x=>x.id===PVSOW.est),s=e&&PVSOW.sow&&e.sows.find(x=>x.id===PVSOW.sow),iv=e&&PVSOW.inv&&e.invoices.find(x=>x.id===PVSOW.inv);if(s&&!s.sentAt){s.sentAt=today();touch(e);save();toast('Marked as sent to the sub')}if(iv&&!iv.sentAt){iv.sentAt=today();touch(e);save();render();toast('Invoice marked as sent')}}}
   catch(e){toast("Couldn't create the PDF — check your connection and try again",'bad')}
   finally{wrap.classList.remove('pdfing');const b=$('#pdfBtn');if(b){b.disabled=false;b.innerHTML=label}}}
 async function copyText(txt){try{await navigator.clipboard.writeText(txt);toast('Message copied — paste it into a text or email and attach the PDF');return}catch(e){}
