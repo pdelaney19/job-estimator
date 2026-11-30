@@ -533,6 +533,8 @@ a.btn{text-decoration:none;color:var(--ink)}
   #modal .modal>.mf{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));background:#fff;border-top:1px solid var(--line2)}
   #dialog .modal .mbd{max-height:calc(100dvh - 170px);overflow-y:auto;-webkit-overflow-scrolling:touch}
 }
+.cbar.cdrag,.cchip.cdrag{z-index:30;opacity:.93;box-shadow:0 10px 24px rgba(15,23,42,.3);cursor:grabbing;transition:none;pointer-events:none}
+#calTip{position:fixed;z-index:200;background:var(--ink);color:#fff;font-size:12.5px;font-weight:650;padding:5px 9px;border-radius:8px;pointer-events:none;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.2)}
 /* 2-week calendar */
 .calcard{overflow:hidden}.calcard .calhd{padding:12px 14px}.calcard .calbody{padding:10px 12px 12px}
 .calv{margin-right:6px}.calv button{padding:5px 10px}
@@ -2752,7 +2754,7 @@ function renderCal(){
   if(host)host.innerHTML=inner;else $('#modal').innerHTML=`<div class="mback" data-a="bg"><div class="modal calm">${inner}</div></div>`;
   $('#calPush').addEventListener('change',ev=>{CAL.push=ev.target.checked});
   const body=document.querySelector(host?'#calInline .calbody':'#modal .calbody');
-  body.addEventListener('pointerdown',calDown);body.addEventListener('pointermove',calMove);body.addEventListener('pointerup',calUp);body.addEventListener('pointercancel',()=>{CAL.drag=null;calHL([])});
+  body.addEventListener('pointerdown',calDown);body.addEventListener('pointermove',calMove);body.addEventListener('pointerup',calUp);body.addEventListener('pointercancel',()=>{calGhostOff(CAL.drag);CAL.drag=null});
 }
 function calFind(id){const[eid,tid]=id.split('|');const e=S.estimates.find(x=>x.id===eid);return e?{e,t:e.schedule.find(x=>x.id===tid)}:{}}
 function calDayAt(x,y){const el=document.elementsFromPoint(x,y).find(n=>n.dataset&&n.dataset.day);return el?el.dataset.day:null}
@@ -2766,9 +2768,19 @@ function calDown(ev){const bar=ev.target.closest('[data-cal]');if(!bar||ev.butto
   ev.preventDefault();const mode=bar.classList.contains('cchip')?'place':ev.target.closest('[data-rz]')?'rz':'move';
   CAL.drag={e,t,mode,x:ev.clientX,y:ev.clientY,day0:calDayAt(ev.clientX,ev.clientY)||t.start,moved:false,id:bar.dataset.cal};
   try{ev.currentTarget.setPointerCapture(ev.pointerId)}catch(err){}}
+// while dragging, the bar itself follows the pointer (or stretches when resizing) with a small date tag — no day boxes light up
+function calGhost(dr,ev){
+  if(!dr.els){dr.els=[...document.querySelectorAll(`.cbar[data-cal="${dr.id}"],.cchip[data-cal="${dr.id}"]`)];dr.w0=dr.els.map(el=>el.getBoundingClientRect().width);dr.els.forEach(el=>el.classList.add('cdrag'))}
+  const dx=ev.clientX-dr.x,dy=ev.clientY-dr.y;
+  if(dr.mode==='rz'){const i=dr.els.length-1,el=dr.els[i];if(el)el.style.width=Math.max(24,dr.w0[i]+dx)+'px'}
+  else dr.els.forEach(el=>{el.style.transform=`translate(${dx}px,${dy}px)`});
+  let tip=document.getElementById('calTip');if(!tip){tip=document.createElement('div');tip.id='calTip';document.body.appendChild(tip)}
+  tip.textContent=dr.p?`${fday(dr.p.start)}${dr.p.end!==dr.p.start?' – '+fday(dr.p.end):''}`:'';tip.style.display=dr.p?'block':'none';
+  tip.style.left=Math.min(innerWidth-170,ev.clientX+14)+'px';tip.style.top=(ev.clientY-38)+'px'}
+function calGhostOff(dr){if(dr&&dr.els)dr.els.forEach((el,i)=>{el.classList.remove('cdrag');el.style.transform='';if(dr.mode==='rz')el.style.width=''});const tip=document.getElementById('calTip');if(tip)tip.remove()}
 function calMove(ev){const dr=CAL.drag;if(!dr)return;if(!dr.moved&&Math.hypot(ev.clientX-dr.x,ev.clientY-dr.y)<6)return;dr.moved=true;
-  const p=calPreview(dr,calDayAt(ev.clientX,ev.clientY));dr.p=p;calHL(p?calRange(p.start,p.end).filter(d=>!isWE(pD(d))):[])}
-function calUp(ev){const dr=CAL.drag;CAL.drag=null;if(!dr)return;calHL([]);
+  const p=calPreview(dr,calDayAt(ev.clientX,ev.clientY));dr.p=p;calGhost(dr,ev)}
+function calUp(ev){const dr=CAL.drag;CAL.drag=null;if(!dr)return;calGhostOff(dr);
   if(!dr.moved){calEdit(dr.id);return}
   if(dr.p&&(dr.p.start!==dr.t.start||dr.p.end!==dr.t.end))calApply(dr.e,dr.t,dr.p.start,dr.p.end)}
 function calApply(e,t,start,end){
