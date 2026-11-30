@@ -1,8 +1,12 @@
 -- Job Estimator — Supabase setup
 -- Paste this whole file into Supabase → SQL Editor → New query, then click Run.
 -- Safe to run more than once.
+--
+-- One company account: the owner's data is shared with team members the owner (or an admin) approves.
+-- People sign up on the app's sign-in page, then wait as "pending" until approved with a role:
+--   admin · accounting · pm (project manager). What each role can do is set in the app (Settings → Permissions).
 
--- Settings, price list changes and subcontractors: one row per login
+-- Settings, price list changes, subcontractors and team: one row per company (keyed by the owner's login)
 create table if not exists public.app_state (
   user_id    uuid primary key default auth.uid() references auth.users(id) on delete cascade,
   data       jsonb not null default '{}'::jsonb,
@@ -18,21 +22,112 @@ create table if not exists public.estimates (
   primary key (user_id, id)
 );
 
--- Only the signed-in owner can see or change their rows
+-- One-time safety copy of the data before team access is turned on (kept out of the public API)
+create schema if not exists backup;
+revoke all on schema backup from anon, authenticated;
+do $$ begin
+  if to_regclass('backup.app_state_before_team') is null then
+    create table backup.app_state_before_team as select * from public.app_state;
+    create table backup.estimates_before_team as select * from public.estimates;
+  end if;
+end $$;
+
+-- The company: its owner is the login that already has data (or, on a new install, the first person to sign in)
+create table if not exists public.company (
+  owner_id   uuid primary key references auth.users(id) on delete cascade,
+  created_at timestamptz not null default now()
+);
+insert into public.company (owner_id)
+  select user_id from public.app_state
+  where not exists (select 1 from public.company)
+  order by updated_at asc limit 1;
+
+-- Team logins and their roles
+create table if not exists public.members (
+  user_id    uuid primary key references auth.users(id) on delete cascade,
+  owner_id   uuid not null references public.company(owner_id) on delete cascade,
+  email      text,
+  name       text,
+  role       text not null default 'pending' check (role in ('pending','admin','accounting','pm','declined')),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+-- Who am I? (owner, or an approved member) — used by every access rule below
+create or replace function public.my_company() returns uuid
+language sql stable security definer set search_path = public as $$
+  select coalesce(
+    (select owner_id from public.company where owner_id = auth.uid()),
+    (select owner_id from public.members where user_id = auth.uid() and role in ('admin','accounting','pm')))
+$$;
+create or replace function public.my_role() returns text
+language sql stable security definer set search_path = public as $$
+  select case when exists (select 1 from public.company where owner_id = auth.uid()) then 'owner'
+              else (select role from public.members where user_id = auth.uid()) end
+$$;
+create or replace function public.my_access() returns json
+language sql stable security definer set search_path = public as $$
+  select json_build_object('owner', public.my_company(), 'role', public.my_role())
+$$;
+-- Called after someone signs up: adds them as "pending" (or makes them the owner on a brand-new install)
+create or replace function public.request_access(p_name text) returns text
+language plpgsql security definer set search_path = public as $$
+declare o uuid; r text;
+begin
+  if auth.uid() is null then raise exception 'not signed in'; end if;
+  r := public.my_role();
+  if r is not null then return r; end if;
+  select owner_id into o from public.company limit 1;
+  if o is null then
+    insert into public.company (owner_id) values (auth.uid());
+    return 'owner';
+  end if;
+  insert into public.members (user_id, owner_id, email, name, role)
+    values (auth.uid(), o, (select email from auth.users where id = auth.uid()), left(coalesce(p_name, ''), 80), 'pending')
+    on conflict (user_id) do nothing;
+  return 'pending';
+end $$;
+revoke all on function public.my_company(), public.my_role(), public.my_access(), public.request_access(text) from public, anon;
+grant execute on function public.my_company(), public.my_role(), public.my_access(), public.request_access(text) to authenticated;
+
+-- Access rules: only the owner and approved members see or change the company's data
 alter table public.app_state enable row level security;
 alter table public.estimates enable row level security;
+alter table public.company   enable row level security;
+alter table public.members   enable row level security;
 
 drop policy if exists "own app_state" on public.app_state;
-create policy "own app_state" on public.app_state
+drop policy if exists "company app_state" on public.app_state;
+create policy "company app_state" on public.app_state
   for all to authenticated
-  using (user_id = (select auth.uid()))
-  with check (user_id = (select auth.uid()));
+  using (user_id = (select public.my_company()))
+  with check (user_id = (select public.my_company()));
 
 drop policy if exists "own estimates" on public.estimates;
-create policy "own estimates" on public.estimates
+drop policy if exists "company estimates" on public.estimates;
+create policy "company estimates" on public.estimates
   for all to authenticated
-  using (user_id = (select auth.uid()))
-  with check (user_id = (select auth.uid()));
+  using (user_id = (select public.my_company()))
+  with check (user_id = (select public.my_company()));
+
+drop policy if exists "see company" on public.company;
+create policy "see company" on public.company
+  for select to authenticated using (owner_id = (select public.my_company()));
+
+-- Everyone sees their own login; the owner and admins see and manage the whole team
+drop policy if exists "members read" on public.members;
+create policy "members read" on public.members
+  for select to authenticated
+  using (user_id = auth.uid() or (owner_id = (select public.my_company()) and (select public.my_role()) in ('owner','admin')));
+drop policy if exists "members manage" on public.members;
+create policy "members manage" on public.members
+  for update to authenticated
+  using (owner_id = (select public.my_company()) and (select public.my_role()) in ('owner','admin') and user_id <> auth.uid())
+  with check (owner_id = (select public.my_company()));
+drop policy if exists "members remove" on public.members;
+create policy "members remove" on public.members
+  for delete to authenticated
+  using (owner_id = (select public.my_company()) and (select public.my_role()) in ('owner','admin') and user_id <> auth.uid());
 
 -- Keep updated_at current
 create or replace function public.touch_updated_at() returns trigger
@@ -41,8 +136,10 @@ drop trigger if exists app_state_touch on public.app_state;
 create trigger app_state_touch before update on public.app_state for each row execute function public.touch_updated_at();
 drop trigger if exists estimates_touch on public.estimates;
 create trigger estimates_touch before update on public.estimates for each row execute function public.touch_updated_at();
+drop trigger if exists members_touch on public.members;
+create trigger members_touch before update on public.members for each row execute function public.touch_updated_at();
 
--- Live sync between your phone and computer
+-- Live sync between everyone's phones and computers
 do $$ begin
   alter publication supabase_realtime add table public.app_state;
 exception when duplicate_object then null; end $$;
@@ -50,22 +147,23 @@ do $$ begin
   alter publication supabase_realtime add table public.estimates;
 exception when duplicate_object then null; end $$;
 
--- Private bucket for site photos; each login can only reach files in its own folder
+-- Private bucket for site photos, stored in the company's folder; only the team can reach them
 insert into storage.buckets (id, name, public)
 values ('photos', 'photos', false)
 on conflict (id) do nothing;
 
 drop policy if exists "own photos read" on storage.objects;
-create policy "own photos read" on storage.objects
-  for select to authenticated
-  using (bucket_id = 'photos' and (storage.foldername(name))[1] = (select auth.uid())::text);
-
 drop policy if exists "own photos upload" on storage.objects;
-create policy "own photos upload" on storage.objects
-  for insert to authenticated
-  with check (bucket_id = 'photos' and (storage.foldername(name))[1] = (select auth.uid())::text);
-
 drop policy if exists "own photos delete" on storage.objects;
-create policy "own photos delete" on storage.objects
+drop policy if exists "company photos read" on storage.objects;
+create policy "company photos read" on storage.objects
+  for select to authenticated
+  using (bucket_id = 'photos' and (storage.foldername(name))[1] = (select public.my_company())::text);
+drop policy if exists "company photos upload" on storage.objects;
+create policy "company photos upload" on storage.objects
+  for insert to authenticated
+  with check (bucket_id = 'photos' and (storage.foldername(name))[1] = (select public.my_company())::text);
+drop policy if exists "company photos delete" on storage.objects;
+create policy "company photos delete" on storage.objects
   for delete to authenticated
-  using (bucket_id = 'photos' and (storage.foldername(name))[1] = (select auth.uid())::text);
+  using (bucket_id = 'photos' and (storage.foldername(name))[1] = (select public.my_company())::text);

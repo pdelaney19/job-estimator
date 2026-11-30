@@ -443,6 +443,13 @@ a.btn{text-decoration:none;color:var(--ink)}
 .dangerfill{background:var(--bad);border-color:var(--bad);color:#fff}.dangerfill:hover{background:#a51f1f}
 #dialog:empty{display:none}
 .pvscroll{overflow-x:auto}
+/* logins & permissions */
+.memsec{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--ink3);margin:14px 0 4px}.memsec:first-of-type{margin-top:4px}
+.memrow{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line2);flex-wrap:wrap}.memrow:last-child{border-bottom:0}
+.memwho{flex:1;min-width:180px}.memwho b{display:block}.memwho small{color:var(--ink3);font-size:12.5px}
+.membtn{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.membtn select{width:auto;min-width:150px}
+.permtbl td,.permtbl th{vertical-align:middle}.permtbl .c{text-align:center;width:120px}.permtbl input{width:18px;height:18px;accent-color:var(--acc)}
+@media (max-width:760px){.membtn{width:100%}.membtn select{flex:1;min-width:0}.permtbl .c{width:auto;padding:8px 6px}.permtbl th.c{font-size:11px}}
 /* team, PM reminders, trade progress log */
 .nbadge{font-style:normal;margin-left:auto;min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:#e11d48;color:#fff;font-size:11px;font-weight:700;display:inline-grid;place-items:center;line-height:1}
 .mnav .nbadge{position:absolute;top:2px;right:calc(50% - 20px);margin:0}
@@ -1075,8 +1082,18 @@ async function bootSupa(){
   if(data&&data.session)startSupa(data.session.user);else if(PLAT.state!=='newpass'){PLAT.state='login';render()}
 }
 async function startSupa(user){
-  if(PLAT.starting)return;PLAT.starting=true;PLAT.state='loading';render();const me=user.id;
-  PLAT.me={name:user.email,email:user.email,avatarUrl:initialsAvatar(user.email),isOwner:true};
+  if(PLAT.starting)return;PLAT.starting=true;PLAT.state='loading';render();
+  const nm=(user.user_metadata&&user.user_metadata.name)||'';
+  PLAT.me={name:nm||user.email,email:user.email,avatarUrl:initialsAvatar(nm||user.email),isOwner:true};
+  // which company's data this login uses, and its role (owner · admin · accounting · pm · pending · declined)
+  let acc=null;
+  try{let r=await SB.rpc('my_access');
+    if(r.error){if(/my_access|function|schema cache|PGRST202|404/i.test(r.error.message+' '+(r.error.code||'')))acc={owner:user.id,role:'owner',legacy:true};else throw r.error}
+    else{acc=r.data||{};if(!acc.role){const q=await SB.rpc('request_access',{p_name:nm});if(q.error)throw q.error;r=await SB.rpc('my_access');if(r.error)throw r.error;acc=r.data||{}}}}
+  catch(e){PLAT.state='error';PLAT.err="Couldn't check your account. Check your connection and reload.";PLAT.starting=false;render();return}
+  PLAT.role=acc.role||'pending';PLAT.legacy=!!acc.legacy;PLAT.me.isOwner=PLAT.role==='owner';
+  if(!acc.owner||PLAT.role==='pending'||PLAT.role==='declined'){PLAT.state='pending';PLAT.starting=false;render();return}
+  const me=acc.owner;PLAT.owner=me;
   // same small interface the claude.ai version uses, so saving works the same way
   PLAT.db={doc:p=>{const[c,id]=p.split('/');return{
     set:async d=>{const r=c==='app'?await SB.from('app_state').upsert({user_id:me,data:d}):await SB.from('estimates').upsert({user_id:me,id,data:d});if(r.error)throw{code:/too large|payload/i.test(r.error.message)?'invalid_argument':'unavailable',message:r.error.message}},
@@ -1091,6 +1108,7 @@ async function startSupa(user){
     S.estimates=(b.data||[]).map(row=>{const s=stable(row.data);PLAT.LAST['estimates/'+row.id]=s;return normEst(JSON.parse(s))})}
   catch(e){PLAT.state='error';PLAT.err=/relation|does not exist|schema/i.test(e.message||'')?'The database tables are missing. Run supabase/schema.sql in the Supabase SQL Editor, then reload.':"Couldn't load your saved data. Check your connection and reload.";render();return}
   PLAT.state='ready';render();if(PLAT.needSave){PLAT.needSave=false;save()}
+  if(canTeam()&&!PLAT.legacy)loadMembers();
   if(S.settings.lastMonth!==CUR){const prev=S.settings.lastMonth;S.settings.lastMonth=CUR;save();toast(`New monthly price list active: ${monTag(CUR)} (was ${monTag(prev)})`)}
   // live updates from your other devices
   const onEst=pl=>{if(pl.eventType==='DELETE'){const o=pl.old||{};if(o.user_id&&o.user_id!==me)return;if(S.estimates.some(e=>e.id===o.id)){delete PLAT.LAST['estimates/'+o.id];S.estimates=S.estimates.filter(e=>e.id!==o.id);afterRemote()}return}
@@ -1110,18 +1128,32 @@ function hydratePhotos(){if(!SUPA||!SB)return;const imgs=[...document.querySelec
   const ok=a=>PHURL[a]&&PHURL[a].exp>Date.now(),apply=()=>imgs.forEach(i=>{const c=PHURL[i.dataset.asset];if(c&&i.getAttribute('src')!==c.url)i.src=c.url});
   const need=[...new Set(imgs.map(i=>i.dataset.asset).filter(a=>!ok(a)))];if(!need.length){apply();return}
   SB.storage.from('photos').createSignedUrls(need,3600).then(r=>{(r.data||[]).forEach(x=>{if(x.signedUrl)PHURL[x.path]={url:x.signedUrl,exp:Date.now()+3300e3}});apply()}).catch(()=>{})}
-function viewLogin(){const np=PLAT.state==='newpass';
-  return`<div class="loginwrap"><div class="card loginbox"><div class="cb">
-   <div class="lgbrand"><div class="lg"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg></div><b>Job Estimator</b></div>
-   <h2>${np?'Set a new password':'Sign in'}</h2>
+function viewLogin(){const np=PLAT.state==='newpass',pend=PLAT.state==='pending',su=ui.lgMode==='signup';
+  const brand=`<div class="lgbrand"><div class="lg"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg></div><b>Job Estimator</b></div>`;
+  if(pend){const dec=PLAT.role==='declined';return`<div class="loginwrap"><div class="card loginbox"><div class="cb">${brand}
+   <h2>${dec?'Access not approved':'Waiting for approval'}</h2>
+   <p class="muted" style="margin:0 0 14px">${dec?'Your account wasn\'t approved for this company. Ask the owner if you think this is a mistake.':`You're signed in as <b>${esc(PLAT.me&&PLAT.me.email||'')}</b>. The owner or an admin needs to approve your account and give you a role. Check back once they've done that.`}</p>
+   <div class="grid">${dec?'':'<button class="btn pri lgbtn" data-a="recheck">Check again</button>'}<button class="btn lgbtn" data-a="signOutNow">Sign out</button></div></div></div></div>`}
+  return`<div class="loginwrap"><div class="card loginbox"><div class="cb">${brand}
+   <h2>${np?'Set a new password':su?'Create your account':'Sign in'}</h2>
    ${np?`<form id="newPassForm" class="grid"><label class="f">New password<input class="in" id="npPass" type="password" autocomplete="new-password" minlength="8" required></label><div class="lgerr" id="lgErr"></div><button class="btn pri lgbtn" type="submit">Save password &amp; sign in</button></form>`
+   :su?`<form id="signupForm" class="grid"><label class="f">Your name<input class="in" id="suName" autocomplete="name" required></label><label class="f">Email<input class="in" id="lgEmail" type="email" autocomplete="username" required></label>
+     <label class="f">Password<input class="in" id="suPass" type="password" autocomplete="new-password" minlength="8" required placeholder="At least 8 characters"></label><div class="lgerr" id="lgErr"></div>
+     <button class="btn pri lgbtn" type="submit">Create account</button></form><div class="muted" style="font-size:12.5px;margin-top:10px">After you confirm your email, the owner approves your account before you can see any jobs.</div>
+     <button class="btn ghost lgforgot" data-a="lgMode" data-v="">Already have an account? Sign in</button>`
    :`<form id="loginForm" class="grid"><label class="f">Email<input class="in" id="lgEmail" type="email" autocomplete="username" required></label>
      <label class="f">Password<input class="in" id="lgPass" type="password" autocomplete="current-password" required></label><div class="lgerr" id="lgErr"></div>
-     <button class="btn pri lgbtn" type="submit">Sign in</button></form><button class="btn ghost lgforgot" data-a="forgotPass">Forgot password?</button>`}
+     <button class="btn pri lgbtn" type="submit">Sign in</button></form><button class="btn ghost lgforgot" data-a="forgotPass">Forgot password?</button>
+     <button class="btn ghost lgforgot" data-a="lgMode" data-v="signup">New team member? Create an account</button>`}
   </div></div></div>`}
 document.addEventListener('submit',async ev=>{const f=ev.target;if(!f.id||!SB)return;ev.preventDefault();const err=t=>{const el=$('#lgErr');if(el)el.textContent=t};const btn=f.querySelector('button[type=submit]');
   if(f.id==='loginForm'){btn.disabled=true;btn.textContent='Signing in…';const r=await SB.auth.signInWithPassword({email:$('#lgEmail').value.trim(),password:$('#lgPass').value});
     if(r.error){btn.disabled=false;btn.textContent='Sign in';err(/invalid/i.test(r.error.message)?'That email and password don’t match.':r.error.message)}}
+  if(f.id==='signupForm'){const pw=$('#suPass').value;if(pw.length<8){err('Use at least 8 characters for the password.');return}
+    btn.disabled=true;btn.textContent='Creating…';
+    const r=await SB.auth.signUp({email:$('#lgEmail').value.trim(),password:pw,options:{data:{name:$('#suName').value.trim()},emailRedirectTo:location.origin+location.pathname}});
+    if(r.error){btn.disabled=false;btn.textContent='Create account';err(r.error.message);return}
+    if(!r.data.session){ui.lgMode='';render();const el=$('#lgErr');if(el){el.style.color='var(--ok)';el.textContent='Check your email and tap the confirmation link, then sign in here. The owner will approve your account.'}}}
   if(f.id==='newPassForm'){btn.disabled=true;const r=await SB.auth.updateUser({password:$('#npPass').value});if(r.error){btn.disabled=false;err(r.error.message);return}
     toast('Password saved');PLAT.state='loading';const u=r.data&&r.data.user;if(u)startSupa(u)}});
 function save(){
@@ -1284,9 +1316,13 @@ function render(){
   if(mouseIsDown){pendingRender=true;return}
   pendingRender=false;
   const ae=document.activeElement,fid=ae&&ae.id&&ae.closest('#view,#msheet')?ae.id:null,sel=fid&&ae.selectionStart!=null?[ae.selectionStart,ae.selectionEnd]:null;
+  if(PLAT.state==='ready'||PLAT.state==='local'){
+    const okView=vw=>vw==='est'?(can('estimates')||can('projects')):vw==='settings'||!VPERM[vw]||can(VPERM[vw]);
+    if(!okView(V.view)){const to=['list','projects','settings'].find(okView);V={view:to,id:null,tab:'items',from:to}}
+    if(V.view==='est'&&((V.tab==='bill'&&!can('billing'))||(V.tab==='sched'&&!can('projects'))))V.tab='items'}
   renderNav();
   const v=$('#view');
-  const auth=PLAT.state==='login'||PLAT.state==='newpass';document.body.classList.toggle('authscreen',auth);
+  const auth=PLAT.state==='login'||PLAT.state==='newpass'||PLAT.state==='pending';document.body.classList.toggle('authscreen',auth);
   v.innerHTML=auth?viewLogin():PLAT.state==='loading'||PLAT.state==='error'?viewLoading():V.view==='est'&&curEst()?viewEst():V.view==='projects'?viewProjects():V.view==='prices'?viewPrices():V.view==='settings'?viewSettings():V.view==='subs'?viewSubs():viewList();
   const ready=PLAT.state==='ready'||PLAT.state==='local';
   if(ready&&V.view==='est'&&V.tab==='plan'&&curEst())initPlan();
@@ -1300,13 +1336,14 @@ function render(){
 function renderNav(){
   const it=[['list','Estimates',ICON.list],['projects','Projects',ICON.folder],['prices','Price list',ICON.tag],['subs','Subcontractors',ICON.users],['settings','Settings',ICON.gear]];
   const cv=V.view==='est'?(V.from||'list'):V.view;
-  let due=0;try{due=dueCount()}catch(err){}const badge=due?`<em class="nbadge" title="${due} reminder${due>1?'s':''} due">${due}</em>`:'';
-  $('#nav').innerHTML=it.map(([k,l,i])=>`<button data-a="nav" data-v="${k}" class="${cv===k?'on':''}">${i}${l}${k==='projects'?badge:''}</button>`).join('');
+  let due=0;try{due=can('projects')?dueCount():0}catch(err){}const badge=due?`<em class="nbadge" title="${due} reminder${due>1?'s':''} due">${due}</em>`:'';
+  const np=canTeam()&&PLAT.members?PLAT.members.filter(m=>m.role==='pending').length:0,sbadge=np?`<em class="nbadge" title="${np} waiting for approval">${np}</em>`:'';
+  $('#nav').innerHTML=it.filter(([k])=>!VPERM[k]||can(VPERM[k])).map(([k,l,i])=>`<button data-a="nav" data-v="${k}" class="${cv===k?'on':''}">${i}${l}${k==='projects'?badge:k==='settings'?sbadge:''}</button>`).join('');
   $('#brandName').innerHTML=`${esc(S.settings.company||'Estimator')}<small>Estimates &amp; scopes</small>`;
   $('#sideFoot').innerHTML=`${PLAT.me?`<button class="acct" data-a="nav" data-v="settings" title="Account & settings"><img src="${esc(PLAT.me.avatarUrl)}" alt=""><span><b>${esc(PLAT.me.name||'Signed in')}</b><small>Claude account</small></span></button>`:''}<div class="syncState" id="syncState" style="margin-bottom:10px">${syncLabel()}</div>Price list active<b>${monTag(CUR)} · ${monLong(CUR)}</b>Next update ${new Date(new Date().getFullYear(),new Date().getMonth()+1,1).toLocaleDateString('en-US',{month:'short',day:'numeric'})}`;
   const more=['prices','subs','settings'].includes(cv),ready=PLAT.state==='ready'||PLAT.state==='local';
-  $('#mnav').innerHTML=`<button data-a="nav" data-v="list" class="${cv==='list'?'on':''}">${ICON.list}<span>Estimates</span></button><button data-a="nav" data-v="projects" class="${cv==='projects'?'on':''}" style="position:relative">${ICON.folder}<span>Projects</span>${badge}</button>
-   <button class="mnew" data-a="newEst" ${ready?'':'disabled'}><i>${ICON.plus}</i><span>New</span></button><button data-a="mSheet" data-v="more" class="${more?'on':''}">${ICON.grid}<span>More</span></button>`;
+  $('#mnav').innerHTML=`${can('estimates')?`<button data-a="nav" data-v="list" class="${cv==='list'?'on':''}">${ICON.list}<span>Estimates</span></button>`:''}${can('projects')?`<button data-a="nav" data-v="projects" class="${cv==='projects'?'on':''}" style="position:relative">${ICON.folder}<span>Projects</span>${badge}</button>`:''}
+   ${can('estimates')?`<button class="mnew" data-a="newEst" ${ready?'':'disabled'}><i>${ICON.plus}</i><span>New</span></button>`:''}<button data-a="mSheet" data-v="more" class="${more?'on':''}" style="position:relative">${ICON.grid}<span>More</span>${sbadge}</button>`;
 }
 function viewLoading(){
   const err=PLAT.state==='error';
@@ -1360,8 +1397,8 @@ function viewEst(){
    <button data-a="tab" data-v="plan" class="${V.tab==='plan'?'on':''}">${ICON.plan}Floor plan${nPlan?`<span class="cnt">${e.plan.items.filter(i=>i.type==='room').length} rooms</span>`:''}</button>
    <button data-a="tab" data-v="photos" class="${V.tab==='photos'?'on':''}">${ICON.camera}Photos${e.photos.length?`<span class="cnt">${e.photos.length}</span>`:''}</button>
    <button data-a="tab" data-v="mat" class="${V.tab==='mat'?'on':''}">${ICON.tag}Materials${e.materials.length?`<span class="cnt">${e.materials.filter(m=>m.status==='Picked up').length}/${e.materials.length}</span>`:''}</button>
-   <button data-a="tab" data-v="sched" class="${V.tab==='sched'?'on':''}" ${approved?'':'disabled title="Available once the estimate is approved"'}>${ICON.cal}Schedule${approved&&e.schedule.length?`<span class="cnt">${e.schedule.filter(x=>x.status==='Done').length}/${e.schedule.length}</span>`:''}</button>
-   <button data-a="tab" data-v="bill" class="${V.tab==='bill'?'on':''}" ${approved?'':'disabled title="Available once the estimate is approved"'}>${ICON.doc}Billing${approved&&e.invoices.length?`<span class="cnt">${money0(billSum(e).paid)} paid</span>`:''}</button></div>`;
+   <button data-a="tab" data-v="sched" style="${can('projects')?'':'display:none'}" class="${V.tab==='sched'?'on':''}" ${approved?'':'disabled title="Available once the estimate is approved"'}>${ICON.cal}Schedule${approved&&e.schedule.length?`<span class="cnt">${e.schedule.filter(x=>x.status==='Done').length}/${e.schedule.length}</span>`:''}</button>
+   <button data-a="tab" data-v="bill" style="${can('billing')?'':'display:none'}" class="${V.tab==='bill'?'on':''}" ${approved?'':'disabled title="Available once the estimate is approved"'}>${ICON.doc}Billing${approved&&e.invoices.length?`<span class="cnt">${money0(billSum(e).paid)} paid</span>`:''}</button></div>`;
   const head=PHONE()?mHead(e)+tabsH:headTop+tabsH;
   if(V.tab==='plan')return head+viewPlan(e);
   if(V.tab==='photos')return head+viewPhotos(e);
@@ -1498,7 +1535,8 @@ function renderSheet(){
       ${ix>0?mAct('taskMv','sort','Move earlier','',`data-id="${tk.id}" data-v="-1"`):''}${ix<e.schedule.length-1?mAct('taskMv','sort','Move later','',`data-id="${tk.id}" data-v="1"`):''}
       ${mAct('delTask','trash','Remove task','',`data-id="${tk.id}" data-mc="1"`,'bad')}</div>`}
   else if(s.kind==='more'){title='More';
-    body=`<div class="macts">${mAct('nav','tag','Price list',`${monTag(CUR)} · zip pricing`,'data-v="prices" data-mc="1"')}${mAct('nav','users','Subcontractors','','data-v="subs" data-mc="1"')}${mAct('nav','gear','Settings','Company, logo, billing, suppliers','data-v="settings" data-mc="1"')}</div>
+    const np=canTeam()&&PLAT.members?PLAT.members.filter(m=>m.role==='pending').length:0;
+    body=`<div class="macts">${can('prices')?mAct('nav','tag','Price list',`${monTag(CUR)} · zip pricing`,'data-v="prices" data-mc="1"'):''}${can('subs')?mAct('nav','users','Subcontractors','','data-v="subs" data-mc="1"'):''}${mAct('nav','gear','Settings',np?`${np} waiting for approval`:can('settings')?'Company, team, permissions':'Your account','data-v="settings" data-mc="1"')}</div>
      <div class="muted" style="font-size:12.5px;padding:4px 4px 0">${syncLabel()}</div>`}
   const sc=el.querySelector('.msb'),top=sc?sc.scrollTop:0;
   el.innerHTML=`<div class="mscrim" data-a="mClose"></div><div class="msh ${s.fresh?'in':''}" role="dialog" aria-label="${title}"><div class="mgrab"></div><div class="mshd"><h3>${title}</h3><button class="ib" data-a="mClose" aria-label="Close">${ICON.x}</button></div><div class="msb">${body}</div></div>`;
@@ -1851,7 +1889,7 @@ function viewSettings(){
   return`<div class="ph"><div><h1>Settings</h1><p class="sub">Changes save automatically as you go. Company details print on every estimate and scope of work.</p></div><div class="syncState savepill">${syncLabel()}</div></div>
   <div class="grid" style="gap:16px;max-width:980px">
   <div class="card"><div class="ch"><h3>Account</h3>${online?`<button class="btn sm" data-a="saveNow">Save now</button>`:''}</div><div class="cb acctcard">
-   ${online?`<div class="acctrow">${me?`<img src="${esc(me.avatarUrl)}" alt="">`:`<div class="acctph">${ICON.users}</div>`}<div><div style="font-weight:650;font-size:15px">${me&&me.name?'Signed in as '+esc(me.name):'Signed in with your Claude account'}</div>
+   ${online?`<div class="acctrow">${me?`<img src="${esc(me.avatarUrl)}" alt="">`:`<div class="acctph">${ICON.users}</div>`}<div><div style="font-weight:650;font-size:15px">${me&&me.name?'Signed in as '+esc(me.name)+(SUPA&&PLAT.role&&!PLAT.legacy?' · '+roleLabel(PLAT.role):''):'Signed in with your Claude account'}</div>
      <div class="muted" style="font-size:13px">${SUPA?'Everything below is saved in your Supabase database, so it\'s the same on your phone and computer.':(me&&me.isOwner?'Owner · ':'')+"Everything below is saved to your claude.ai account, so it's the same on your phone and computer."}</div></div></div>
     <div class="acctstats"><span><b>${S.estimates.length}</b> estimates</span><span><b>${S.estimates.filter(e=>e.status==='Approved').length}</b> projects</span><span><b>${S.subs.filter(s=>s.company||s.name).length}</b> subcontractors</span><span><b>${nPh}</b> photos</span><span><b>${Object.keys(S.edits).length+S.custom.length}</b> price list changes</span></div>
     <div class="muted" style="font-size:12.5px">${PLAT.lastSaved?'Last saved '+PLAT.lastSaved.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})+'. ':''}${SUPA?'':'To sign out or switch accounts, sign out of claude.ai.'}</div>
@@ -1859,6 +1897,9 @@ function viewSettings(){
    :`<div class="acctrow"><div class="acctph">${ICON.users}</div><div><div style="font-weight:650;font-size:15px">Not signed in — this copy saves on this device only</div>
      <div class="muted" style="font-size:13px">Open your Job Estimator link and sign in to claude.ai to save to your account and use it on your phone.</div></div></div>`}
   </div></div>
+  ${membersCard()}${permsCard()}
+  ${can('settings')?viewSettingsCo(s,f,k):''}</div>`}
+function viewSettingsCo(s,f,k){return`
   <div class="card"><div class="ch"><h3>Company</h3></div><div class="cb grid g3">
    <div class="span3 logorow"><div class="logobox">${s.logo?`<img src="${esc(s.logo)}" alt="Company logo">`:'<span class="muted">No logo</span>'}</div><div><b>Logo</b><div class="muted" style="font-size:12.5px">Prints at the top of estimates, scopes of work, work orders, invoices and photo reports. PNG with a clear background looks best.</div>
     <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><label class="btn sm pri" for="logoFile">${s.logo?'Change logo':'Upload logo'}</label><input type="file" id="logoFile" accept="image/*" hidden>${s.logo?'<button class="btn sm ghost danger" data-a="logoDel">Remove</button>':''}</div></div></div>${f('company','Company name','span2')}${f('license','License #')}${f('phone','Phone')}${f('email','Email')}${f('website','Website')}
@@ -1896,8 +1937,7 @@ function viewSettings(){
    ${Object.keys(S.customZips).length?`<table class="tbl mcards"><thead><tr><th>Zip prefix</th><th>Area name</th><th>Labor ×</th><th>Material ×</th><th>Built-in</th><th></th></tr></thead><tbody>${Object.entries(S.customZips).map(([p,z])=>{const b=METRO[p]||STATES[(ZR.find(r=>+p>=r[0]&&+p<=r[1])||[])[2]];return`<tr><td class="mono"><b>${p}</b>xx</td><td class="full" data-label="Area name"><input class="in" id="z-${p}-label" data-c="zip" data-p="${p}" data-k="label" value="${esc(z.label)}"></td><td data-label="Labor ×"><input class="in" style="width:80px" id="z-${p}-l" data-c="zip" data-p="${p}" data-k="l" value="${z.l}"></td><td data-label="Material ×"><input class="in" style="width:80px" id="z-${p}-m" data-c="zip" data-p="${p}" data-k="m" value="${z.m}"></td><td class="muted full" data-label="Built-in">${b?`${b[0]} · L×${b[1]} M×${b[2]}`:'—'}</td><td class="ra"><button class="ib del" data-a="delZip" data-p="${p}">${ICON.trash}</button></td></tr>`}).join('')}</tbody></table>`:'<div class="muted">No custom zip factors.</div>'}
   </div></div>
   <div class="card"><div class="ch"><h3>Data &amp; backup</h3></div><div class="cb" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-   <button class="btn" data-a="backup">Download backup</button><button class="btn" data-a="restore">Restore from backup</button><span class="muted" style="font-size:12.5px">Everything is saved in this browser on this computer. Download a backup regularly.</span></div></div>
-  </div>`;
+   <button class="btn" data-a="backup">Download backup</button><button class="btn" data-a="restore">Restore from backup</button><span class="muted" style="font-size:12.5px">Everything is saved in this browser on this computer. Download a backup regularly.</span></div></div>`;
 }
 
 /* ============================================================
@@ -2131,6 +2171,43 @@ const DUR={CON:1,WTR:3,DMO:1,RFG:2,FRM:2,PLM:2,ELE:2,HVC:1,INS:1,WDW:1,DRY:4,TIL
 const TSTAT=['Pending','Scheduled','In progress','Done'],PSTAT=['Not started','In progress','On hold','Complete'];
 /* ---------- team, project managers & reminders ---------- */
 const ROLES=['Project manager','Admin','Accounting','Other'];
+/* ---------- logins, roles & permissions ---------- */
+const PROLES=[['admin','Admin'],['accounting','Accounting'],['pm','Project manager']];
+const PERMS=[['estimates','Estimates','Create and edit estimates'],['delete','Delete estimates',''],['projects','Projects & schedule','Schedule, reminders, progress notes'],['all_projects','See every project','Off: only projects where they\'re the project manager'],
+ ['workorders','Scopes & work orders','Create scopes and work orders, see what subs are paid'],['billing','Billing','Invoices and payments'],['prices','Price list','Change prices and items'],['subs','Subcontractors','Add and edit subs'],['settings','Company settings','Company info, defaults, suppliers, team list']];
+const PDEF={admin:Object.fromEntries(PERMS.map(p=>[p[0],true])),
+ accounting:{estimates:true,delete:false,projects:true,all_projects:true,workorders:true,billing:true,prices:false,subs:true,settings:false},
+ pm:{estimates:true,delete:false,projects:true,all_projects:false,workorders:true,billing:false,prices:false,subs:true,settings:false}};
+const roleLabel=r=>({owner:'Owner',admin:'Admin',accounting:'Accounting',pm:'Project manager',pending:'Waiting for approval',declined:'No access'})[r]||r;
+function can(p){const r=PLAT.testRole||PLAT.role;if(!PLAT.testRole&&(!SUPA||PLAT.legacy||!r||r==='owner'))return true;if(r==='owner')return true;
+  const o=(S.settings.perms||{})[r]||{};return p in o?!!o[p]:!!(PDEF[r]||{})[p]}
+const canTeam=()=>{const r=PLAT.testRole||PLAT.role;return PLAT.testRole?['owner','admin'].includes(r):(!SUPA||PLAT.legacy||['owner','admin'].includes(r))};
+// actions and fields that need a permission
+const APERM={newEst:'estimates',dupEst:'estimates',updPL:'estimates',delEst:'delete',sowModal:'workorders',genSow:'workorders',subSow:'workorders',taskSow:'workorders',
+ tsAssign:'projects',autoSched:'projects',syncTrades:'projects',addTask:'projects',delTask:'projects',invNew:'billing',invEdit:'billing',invDel:'billing',invSent:'billing',payNew:'billing',payDel:'billing',
+ importCSV:'prices',newItem:'prices',saveItem:'prices',resetItem:'prices',delItem:'prices',addZip:'prices',delZip:'prices',addSub:'subs',delSub:'subs',
+ supAdd:'settings',supDel:'settings',logoDel:'settings',teamAdd:'settings',teamDel:'settings',restore:'settings'};
+const HPERM={est:'estimates',room:'estimates',item:'estimates',set:'settings',sup:'settings',team:'settings',pl:'prices',zip:'prices',sub:'subs',pm:'projects',proj:'projects',task:'projects',mat:'estimates',photo:'estimates'};
+const VPERM={list:'estimates',projects:'projects',prices:'prices',subs:'subs'};
+function denied(){toast("Your role doesn't allow that — ask the owner or an admin",'bad')}
+async function loadMembers(){if(!SB||PLAT.legacy||!canTeam())return;const r=await SB.from('members').select('user_id,email,name,role,created_at').order('created_at');
+  if(!r.error){PLAT.members=r.data||[];PLAT.membersAt=Date.now();renderNav();if(V.view==='settings')render()}}
+function membersCard(){if(!SUPA||PLAT.legacy||!canTeam())return'';const ms=PLAT.members;if(!ms||Date.now()-(PLAT.membersAt||0)>30000)setTimeout(loadMembers,0);
+  const pend=(ms||[]).filter(m=>m.role==='pending'),act=(ms||[]).filter(m=>['admin','accounting','pm'].includes(m.role)),off=(ms||[]).filter(m=>m.role==='declined');
+  const rsel=(m,def)=>`<select class="in" id="mr-${m.user_id}">${PROLES.map(([v,l])=>`<option value="${v}" ${v===(def||m.role)?'selected':''}>${l}</option>`).join('')}</select>`;
+  const row=(m,btns)=>`<div class="memrow"><div class="memwho"><b>${esc(m.name||m.email||'New user')}</b><small>${esc(m.email||'')} · since ${fdate((m.created_at||'').slice(0,10))}</small></div>${btns}</div>`;
+  return`<div class="card"><div class="ch"><h3>Logins &amp; access</h3><button class="btn sm ghost" data-a="memReload">Refresh</button></div><div class="cb">
+   <div class="muted" style="font-size:12.5px;margin-bottom:10px">Team members create their own account from the sign-in page ("New team member? Create an account"). Approve them here and pick a role. Signed in as <b>${roleLabel(PLAT.role)}</b>.</div>
+   ${ms==null?'<div class="muted">Loading…</div>':''}
+   ${pend.length?`<div class="memsec">Waiting for approval</div>${pend.map(m=>row(m,`<div class="membtn">${rsel(m,'pm')}<button class="btn sm pri" data-a="memSet" data-id="${m.user_id}">Approve</button><button class="btn sm ghost danger" data-a="memSet" data-id="${m.user_id}" data-v="declined">Decline</button></div>`)).join('')}`:''}
+   ${act.length?`<div class="memsec">People with access</div>${act.map(m=>row(m,`<div class="membtn">${rsel(m)}<button class="btn sm" data-a="memSet" data-id="${m.user_id}">Save role</button><button class="btn sm ghost danger" data-a="memSet" data-id="${m.user_id}" data-v="declined">Remove access</button></div>`)).join('')}`:ms&&!pend.length?'<div class="muted" style="font-size:13px">No team logins yet.</div>':''}
+   ${off.length?`<div class="memsec">No access</div>${off.map(m=>row(m,`<div class="membtn">${rsel(m,'pm')}<button class="btn sm" data-a="memSet" data-id="${m.user_id}">Give access</button></div>`)).join('')}`:''}
+  </div></div>`}
+function permsCard(){if(!canTeam())return'';const P=S.settings.perms||{};
+  return`<div class="card"><div class="ch"><h3>Permissions</h3><span class="muted" style="font-size:12.5px">The owner can always do everything</span></div><div class="cb" style="overflow-x:auto">
+   <table class="tbl permtbl"><thead><tr><th>What they can do</th>${PROLES.map(([,l])=>`<th class="c">${l}</th>`).join('')}</tr></thead><tbody>
+   ${PERMS.map(([k,l,d])=>`<tr><td><b>${l}</b>${d?`<div class="muted" style="font-size:12px">${d}</div>`:''}</td>${PROLES.map(([r])=>{const v=(P[r]&&k in P[r])?P[r][k]:PDEF[r][k];return`<td class="c"><input type="checkbox" data-c="perm" data-r="${r}" data-p="${k}" ${v?'checked':''}></td>`}).join('')}</tr>`).join('')}</tbody></table>
+   <div class="muted" style="font-size:12px;margin-top:8px">These control what each role sees and can change in the app. Only the owner and admins can approve logins or change permissions.</div></div></div>`}
 function team(){if(!Array.isArray(S.settings.team))S.settings.team=[];return S.settings.team}
 const teamName=id=>{const m=team().find(x=>x.id===id);return m?(m.name||m.email||'Team member'):''};
 const pmOpts=sel=>`<option value="">— No project manager —</option>${team().filter(m=>m.name||m.email).map(m=>`<option value="${m.id}" ${m.id===sel?'selected':''}>${esc(m.name||m.email)}${m.role&&m.role!=='Project manager'?' · '+esc(m.role):''}</option>`).join('')}`;
@@ -2146,7 +2223,8 @@ function remindersFor(e){if(!e.project||!e.schedule)return[];const rl=S.settings
   return out.filter(r=>!done.has(r.key)).map(r=>Object.assign(r,{e,over:r.date<t0||r.kind==='late',today:r.date===t0})).sort((a,b)=>a.date.localeCompare(b.date))}
 function allReminders(days){const t0=todayL(),lim=addDays(t0,days==null?7:days);
   return S.estimates.filter(e=>e.status==='Approved'&&e.project&&e.project.status!=='Complete').flatMap(remindersFor).filter(r=>r.date<=lim)}
-function dueCount(){const t0=todayL(),me=meTeam();return allReminders(0).filter(r=>r.date<=t0&&(!me||!r.e.project.pm||r.e.project.pm===me.id)).length}
+function dueCount(){const t0=todayL(),me=meTeam(),all=can('all_projects');
+  return allReminders(0).filter(r=>r.date<=t0&&(all?(!me||!r.e.project.pm||r.e.project.pm===me.id):(me&&r.e.project.pm===me.id))).length}
 // what each reminder asks the PM to do, and what "done" means for it
 const REMK={pre:{tag:'Check in',done:'Checked in'},end:{tag:'Site visit',done:'Visited'},late:{tag:'Overdue',done:'Trade is done'}};
 const fday=s=>pD(s).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
@@ -2294,9 +2372,9 @@ function gantt(tasks){
 }
 function viewProjects(){
   ui.pf=ui.pf||'Active';if(ui.pmF==null){const me=meTeam();ui.pmF=me&&me.role==='Project manager'?me.id:''}
-  const pmOk=e=>!ui.pmF||e.project.pm===ui.pmF;
+  const mineT=meTeam(),pmOk=e=>(!ui.pmF||e.project.pm===ui.pmF)&&(can('all_projects')||(mineT&&e.project.pm===mineT.id));
   const all=S.estimates.filter(e=>e.status==='Approved');all.forEach(e=>{if(!e.project)initProject(e)});
-  const active=all.filter(e=>e.project.status!=='Complete');
+  const active=all.filter(e=>e.project.status!=='Complete'&&pmOk(e));
   const pms=team().filter(m=>m.name||m.email),rems=allReminders(7).filter(r=>pmOk(r.e));
   const pmBar=pms.length?`<div class="pmbar"><span>Project manager</span><select class="in" id="pmFilter">${[['','Everyone'],...pms.map(m=>[m.id,m.name||m.email])].map(([v,l])=>`<option value="${v}" ${v===ui.pmF?'selected':''}>${esc(l)}</option>`).join('')}</select></div>`:'';
   const list=(ui.pf==='Active'?active:ui.pf==='Complete'?all.filter(e=>e.project.status==='Complete'):all).filter(pmOk).sort((x,y)=>(x.project.start||'9').localeCompare(y.project.start||'9'));
@@ -2863,6 +2941,18 @@ const A={
  pclear:async()=>{const e=curEst();if(!await ask({title:'Erase the floor plan?',msg:'Everything drawn will be removed. Your estimate areas and line items stay.',ok:'Erase',danger:true}))return;e.plan.items=[];PL.sel=null;delete PL.vb[e.id];planCommit()},
  // projects & schedule
  pflt:a=>{ui.pf=a.dataset.s;render()},
+ lgMode:a=>{ui.lgMode=a.dataset.v;render()},
+ recheck:async()=>{const{data}=await SB.auth.getSession();if(data&&data.session){PLAT.starting=false;startSupa(data.session.user)}else{PLAT.state='login';render()}},
+ signOutNow:async()=>{await SB.auth.signOut()},
+ memReload:()=>{PLAT.members=null;loadMembers();render()},
+ memSet:async a=>{if(!canTeam()){denied();return}const id=a.dataset.id,m=(PLAT.members||[]).find(x=>x.user_id===id);if(!m)return;
+   const role=a.dataset.v||($('#mr-'+id)||{}).value||'pm';
+   if(role==='declined'&&!await ask({title:`Remove access for ${m.name||m.email}?`,msg:'They won\'t be able to see any jobs. You can give access back later.',ok:'Remove access',danger:true}))return;
+   const r=await SB.from('members').update({role}).eq('user_id',id);if(r.error){toast("Couldn't save — "+r.error.message,'bad');return}
+   m.role=role;
+   if(role!=='declined'&&m.email){const lab={admin:'Admin',accounting:'Accounting',pm:'Project manager'}[role],ex=team().find(x=>(x.email||'').toLowerCase()===m.email.toLowerCase());
+     if(ex)ex.role=lab;else team().push({id:uid(),name:m.name||'',role:lab,phone:'',email:m.email});save()}
+   renderNav();render();toast(role==='declined'?'Access removed':`${m.name||m.email} — ${roleLabel(role)}`)},
  taskLog:a=>{const e=curEst();if(!e)return;closeSheet();calEdit(e.id+'|'+a.dataset.id)},
  teamAdd:()=>{team().push({id:uid(),name:'',role:'Project manager',phone:'',email:''});save();render();setTimeout(()=>{const m=team()[team().length-1],el=$('#tm-'+m.id+'-name');el&&el.focus()},20)},
  teamDel:async a=>{const m=team().find(x=>x.id===a.dataset.id);if(!m)return;const n=S.estimates.filter(e=>e.project&&e.project.pm===m.id).length;
@@ -3042,6 +3132,7 @@ const H={
    else if(k==='unit'){const n=num(v);li.ovTotal=null;li.ovUnit=(n==null||Math.abs(n-li.pu)<0.005)?null:n}
    else if(k==='total'){const n=num(v);li.ovUnit=null;li.ovTotal=(n==null||Math.abs(n-r2(li.pu*li.qty))<0.005)?null:n}
    touch(e);save();render()},
+ perm:(t,v)=>{if(!canTeam()){denied();render();return}const P=S.settings.perms=S.settings.perms||{},r=t.dataset.r;P[r]=Object.assign({},P[r]||{});P[r][t.dataset.p]=!!v;save();toast(`${roleLabel(r)}: ${(PERMS.find(x=>x[0]===t.dataset.p)||[])[1]} ${v?'on':'off'}`)},
  team:(t,v)=>{const m=team().find(x=>x.id===t.dataset.id);if(!m)return;m[t.dataset.k]=typeof v==='string'?v.trim():v;save();render()},
  pm:(t,v)=>{const e=curEst();if(!e)return;if(!e.project)initProject(e);e.project.pm=v;touch(e);save();render();if(v)toast(`${teamName(v)} is the project manager — reminders show on Projects`)},
  set:(t,v)=>{const k=t.dataset.k;S.settings[k]=['oh','pr','tax','esc','subMargin','depositPct','dueDays','remLead'].includes(k)?(num(v)||0):k==='homeZip'?v.trim():v;if(k==='baseMonth'&&!v)S.settings.baseMonth=CUR;save();render()},
@@ -3079,13 +3170,17 @@ const H={
    const c=S.custom.find(x=>x.code===code);if(c)c[k]=base;else{const b=BASE.find(x=>x.code===code);const ed=S.edits[code]||{};if(Math.abs(base-b[k])<0.005)delete ed[k];else ed[k]=base;if(Object.keys(ed).length)S.edits[code]=ed;else delete S.edits[code]}
    invalidate();save();render()}
 };
-document.addEventListener('click',ev=>{const a=ev.target.closest('[data-a]');if(!a||a.disabled)return;if(a.dataset.mc)closeSheet();const f=A[a.dataset.a];if(f)f(a,ev)});
+document.addEventListener('click',ev=>{const a=ev.target.closest('[data-a]');if(!a||a.disabled)return;const k=a.dataset.a;
+  if((APERM[k]&&!can(APERM[k]))||(k==='tradeScopeSel'&&a.dataset.wo&&!can('workorders'))){ev.preventDefault();denied();return}
+  if(a.dataset.mc)closeSheet();const f=A[k];if(f)f(a,ev)});
 // phones: a tap that blurs a field fires "change" before the tap lands — hold the re-render until the finger lifts
 document.addEventListener('touchstart',()=>{mouseIsDown=true},{capture:true,passive:true});
 document.addEventListener('touchend',()=>{mouseIsDown=false;if(pendingRender)setTimeout(()=>{if(pendingRender&&!mouseIsDown)render()},350)},{capture:true,passive:true});
 document.addEventListener('touchcancel',()=>{mouseIsDown=false;if(pendingRender)setTimeout(()=>{if(pendingRender&&!mouseIsDown)render()},350)},{capture:true,passive:true});
 MQ.addEventListener&&MQ.addEventListener('change',()=>{closeSheet();render()});
-document.addEventListener('change',ev=>{const t=ev.target;const c=t.dataset&&t.dataset.c;if(c&&H[c])H[c](t,t.type==='checkbox'?t.checked:t.value);
+document.addEventListener('change',ev=>{const t=ev.target;const c=t.dataset&&t.dataset.c;
+  if(c&&HPERM[c]&&!can(HPERM[c])){denied();render();return}
+  if(c&&H[c])H[c](t,t.type==='checkbox'?t.checked:t.value);
   if(t.id==='plCat'){ui.plCat=t.value;$('#plBody').innerHTML=plRows()}
   if(t.id==='logoFile'&&t.files&&t.files[0]){const fl=t.files[0];t.value='';setLogo(fl)}
   if(t.id==='pmFilter'){ui.pmF=t.value;render()}
