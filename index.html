@@ -368,6 +368,18 @@ body.authscreen main{padding:0}
 .pvzoom{display:none}.mobonly{display:none}
 .bgbox{background:var(--warnbg);border:1px solid #f3d9a8;border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px}
 .bgbox input[type=range]{width:100%}
+/* logo, units, photo report */
+.co{display:flex;gap:14px;align-items:center}.dlogo{max-height:.85in;max-width:2.1in;object-fit:contain;display:block}
+.logorow{display:flex;gap:14px;align-items:center;padding-bottom:6px;border-bottom:1px solid var(--line2);margin-bottom:4px}
+.logobox{width:150px;height:72px;border:1px dashed var(--line);border-radius:10px;display:grid;place-items:center;background:#fafbfc;flex:none;padding:6px}
+.logobox img{max-width:100%;max-height:100%;object-fit:contain}
+.li td.u{padding-top:9px!important}.li select.uom{padding:6px 2px;font-size:12.5px}
+.phin{font-size:12px;color:var(--ink2);display:flex;align-items:center;gap:6px}
+.dphotos{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.dphotos figure{margin:0;break-inside:avoid;page-break-inside:avoid}
+.dphotos img{width:100%;height:3.1in;object-fit:cover;border-radius:6px;background:#eef0f4;display:block}
+.dphotos figcaption{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;color:#374151;margin-top:4px}.dphotos figcaption span{color:#6b7280;white-space:nowrap}
+@media (max-width:760px){.logorow{flex-direction:column;align-items:flex-start}}
 /* billing */
 .invlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px}
 .inv{padding:14px;display:flex;flex-direction:column;gap:10px}
@@ -508,7 +520,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   table.li td{display:block;padding:0!important;border:0}
   table.li td:first-child{grid-column:1/-1}
   table.li td[data-label="Action"]{grid-column:span 2}
-  table.li td.u{display:none}
+  table.li td.u{display:block}
   table.li td[data-label]::before{content:attr(data-label);display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink3);font-weight:600;margin-bottom:3px}
   table.li td.ra{display:flex;align-items:flex-end;justify-content:flex-end}
   .chips{position:static;visibility:visible;box-shadow:none;background:transparent;padding:0;margin-top:4px;justify-content:flex-start;flex-wrap:wrap}
@@ -957,7 +969,7 @@ function unitCost(it,act,f,month){
 const plName=e=>(e.factor.state||'US')+((e.zip||'').slice(0,3)||'000')+'_'+monTag(e.plMonth);
 function priceLine(li,e){
   const it=itemMap()[li.code];if(!it||li.code.startsWith('CUS '))return;
-  const c=unitCost(it,li.act,e.factor,e.plMonth);li.pu=c.total;li.pm=c.mat;if(!li.customDesc)li.desc=it.d;li.unit=it.u;
+  const c=unitCost(it,li.act,e.factor,e.plMonth);li.pu=c.total;li.pm=c.mat;if(!li.customDesc)li.desc=it.d;if(!li.unitEdited)li.unit=it.u;
 }
 function reprice(e){e.rooms.forEach(r=>r.items.forEach(li=>priceLine(li,e)))}
 function lineCalc(li){
@@ -1122,6 +1134,7 @@ function viewEst(){
      <option value="area" ${e.printMode==='area'?'selected':''}>Hide line pricing — area totals only</option></select></label>
     <label class="ck2"><input type="checkbox" id="e-showOP" data-c="est" data-k="showOP" ${opShown(e)?'checked':''}> Show overhead &amp; profit${e.showOP==null?` <span class="muted" style="font-size:11.5px">(${opShown(e)?'on — insurance job':'auto-on for insurance jobs'})</span>`:''}</label>
     ${!opShown(e)&&(e.oh||e.pr)?`<div class="muted" style="font-size:11.5px;margin:-4px 0 0 24px">O&amp;P is built into the line prices — the total stays the same.</div>`:''}
+    ${(()=>{const n=reportPhotos(e).length;return`<label class="ck2"><input type="checkbox" id="e-printPhotos" data-c="est" data-k="printPhotos" ${e.printPhotos&&n?'checked':''} ${n?'':'disabled'}> Attach photo report${n?' ('+n+' photo'+(n>1?'s':'')+')':' <span class="muted">(no photos)</span>'}</label>`})()}
     <label class="ck2"><input type="checkbox" id="e-printPlan" data-c="est" data-k="printPlan" ${e.printPlan?'checked':''} ${nPlan?'':'disabled'}> Include floor plan${nPlan?'':' <span class="muted">(none drawn)</span>'}</label></div>
    <div class="sact"><button class="btn pri" data-a="printEst">${ICON.print}Preview &amp; print estimate</button>
     <button class="btn" data-a="fullScope" ${nItems?'':'disabled'}>${ICON.doc}View full scope of work</button>
@@ -1142,7 +1155,7 @@ function roomCard(e,r,t){
    <button class="ib" data-a="dupRoom" data-room="${r.id}" title="Duplicate area">${ICON.copy}</button>
    <button class="ib del" data-a="delRoom" data-room="${r.id}" title="Delete area">${ICON.trash}</button></div>
    ${m?`<div class="rmeas">${m._show.map(([l,v,u])=>`<span>${l} <b>${fq(v)}</b> ${u}</span>`).join('')}</div>`:''}
-   ${r.items.length?`<table class="li"><colgroup><col><col style="width:158px"><col style="width:100px"><col style="width:42px"><col style="width:104px"><col style="width:118px"><col style="width:66px"></colgroup>
+   ${r.items.length?`<table class="li"><colgroup><col><col style="width:158px"><col style="width:100px"><col style="width:76px"><col style="width:104px"><col style="width:118px"><col style="width:66px"></colgroup>
    <thead><tr><th>Description</th><th>Action</th><th class="r">Qty</th><th>Unit</th><th class="r">Unit price</th><th class="r">Total</th><th></th></tr></thead><tbody>
    ${r.items.map(li=>lineRow(r,li,m)).join('')}</tbody></table>`:`<div class="muted" style="padding:6px 16px 14px;font-size:13px">No line items yet.</div>`}
    <div class="rf"><button class="btn sm pri" data-a="pick" data-room="${r.id}">${ICON.plus}Add line items</button><button class="btn sm" data-a="customLine" data-room="${r.id}">${ICON.plus}Custom line</button>
@@ -1158,7 +1171,7 @@ function lineRow(r,li,m){
    ${li.showNote||li.note?`<div class="note"><input class="in" id="n-${id}" ${bind('note')} value="${esc(li.note)}" placeholder="Note (prints on estimate & scope of work)"></div>`:''}</td>
    <td data-label="Action"><select class="in" id="a-${id}" ${bind('act')} ${acts.length<2?'disabled':''}>${acts.map(a=>`<option value="${a}" ${a===li.act?'selected':''}>${ACTL[a]}</option>`).join('')}</select></td>
    <td class="qc" data-label="Qty (${esc(li.unit)})"><input class="in num" id="q-${id}" ${bind('qty')} value="${fq(li.qty)}" inputmode="decimal">${chips?`<div class="chips">${chips}</div>`:''}</td>
-   <td class="u">${esc(li.unit)}</td>
+   <td class="u" data-label="Unit"><select class="in uom" id="m-${id}" ${bind('uom')} title="Unit of measure">${UNITS.concat(UNITS.includes(li.unit)?[]:[li.unit]).map(u=>`<option ${u===li.unit?'selected':''}>${esc(u)}</option>`).join('')}</select></td>
    <td data-label="Unit price"><input class="in num ${li.ovUnit!=null?'ovf':''}" id="u-${id}" ${bind('unit')} value="${fx(c.unit)}" inputmode="decimal"></td>
    <td data-label="Total"><input class="in num ${li.ovTotal!=null?'ovf':''}" id="t-${id}" ${bind('total')} value="${fx(c.total)}" inputmode="decimal">${c.ov?`<div class="was">List ${money(c.list)}<button data-a="resetOv" data-room="${r.id}" data-item="${id}">reset</button></div>`:''}</td>
    <td class="ra"><button class="ib ${li.note?'on':''}" data-a="note" data-room="${r.id}" data-item="${id}" title="Add note">${ICON.note}</button><button class="ib del" data-a="delLine" data-room="${r.id}" data-item="${id}" title="Remove line">${ICON.trash}</button></td></tr>`;
@@ -1248,6 +1261,7 @@ function sowModal(o={}){
    <div class="grid g2"><label class="f">Start date<input type="date" class="in" id="sw-start"></label><label class="f">Completion date<input type="date" class="in" id="sw-end"></label>
    <label class="f span2">Special instructions<textarea class="in" id="sw-ins" placeholder="Access, working hours, materials supplied by contractor, site contact..."></textarea></label>
    <label class="f span2" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="sw-notes" checked> Include line item notes</label>
+   <label class="f span2" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="sw-photos" ${reportPhotos(e).length?'checked':'disabled'}> Attach photos of these areas${reportPhotos(e).length?'':' (no photos)'}</label>
    <label class="f span2" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="sw-plan" ${e.plan.items.length?'checked':'disabled'}> Include floor plan${e.plan.items.length?'':' (none drawn)'}</label></div>
   </div>
   <div class="mf"><button class="btn" data-a="closeModal">Cancel</button><button class="btn pri" data-a="genSow">${ICON.clip}Generate scope of work</button></div></div></div>`;
@@ -1285,7 +1299,7 @@ function splitPay(byTrade,pay){const ks=Object.keys(byTrade).sort((a,b)=>ORDER.i
   const diff=pay-rows.reduce((s,x)=>s+x.amt,0);if(rows.length&&diff){const big=rows.reduce((a,b)=>b.amt>a.amt?b:a);big.amt+=diff}return rows}
 
 /* ---------- Documents ---------- */
-function coHeader(){const s=S.settings;return`<div class="co"><div class="coname">${esc(s.company||'Your Company Name')}</div>${s.address?`<div>${esc(s.address).replace(/\n/g,'<br>')}</div>`:''}<div>${[s.phone,s.email,s.website].filter(Boolean).map(esc).join(' · ')}</div>${s.license?`<div>License # ${esc(s.license)}</div>`:''}</div>`}
+function coHeader(){const s=S.settings;return`<div class="co">${s.logo?`<img class="dlogo" src="${esc(s.logo)}" alt="">`:''}<div class="cotext"><div class="coname">${esc(s.company||'Your Company Name')}</div>${s.address?`<div>${esc(s.address).replace(/\n/g,'<br>')}</div>`:''}<div>${[s.phone,s.email,s.website].filter(Boolean).map(esc).join(' · ')}</div>${s.license?`<div>License # ${esc(s.license)}</div>`:''}</div></div>`}
 const descFor=li=>(li.act==='&'?'R&R ':li.act==='-'?'Remove ':li.act==='R'?'Detach & reset ':'')+li.desc;
 // Overhead & profit shown on the customer copy? Auto-on for insurance jobs (claim # or carrier entered) unless set by hand.
 const opShown=e=>e.showOP!=null?e.showOP:!!(e.carrier||e.claim);
@@ -1350,7 +1364,16 @@ function woDoc(e,s){
 // newest saved scope that includes this trade
 function sowFor(e,trade){for(let i=e.sows.length-1;i>=0;i--)if(e.sows[i].trades.includes(trade))return e.sows[i];return null}
 function openSow(e,s){const who=s.subCompany||s.subName;preview(`${s.num}${who?' '+who:''}`,sowPackage(e,s),{est:e.id,sow:s.id})}
-function sowPackage(e,s){return sowDoc(e,s)+(s.wo?woDoc(e,s):'')}
+function sowPackage(e,s){return sowDoc(e,s)+(s.wo?woDoc(e,s):'')+(s.photos?photoDoc(e,reportPhotos(e,s.rooms),'Scope '+s.num):'')}
+const UNITS=['SF','LF','SY','SQ','EA','HR','DA','LS','CY','GAL','BOX','BAG','SHT','RL','PR','SET','JOB'];
+// photos marked for reports; when areas are given, only those areas plus general (untagged) photos
+function reportPhotos(e,rooms){return(e.photos||[]).filter(p=>p.inReport!==false&&(!rooms||!p.room||rooms.includes(p.room)))}
+function photoDoc(e,list,sub){if(!list.length)return'';
+  const groups=[];e.rooms.forEach(r=>{const l=list.filter(p=>p.room===r.id);if(l.length)groups.push({name:r.name,list:l})});const gen=list.filter(p=>!p.room||!e.rooms.some(r=>r.id===p.room));if(gen.length)groups.push({name:'General',list:gen});
+  const addr=[e.address,[e.city,[e.st,e.zip].filter(Boolean).join(' ')].filter(Boolean).join(', ')].filter(Boolean).map(esc).join('<br>');
+  return`<div class="doc newpage photodoc"><div class="dh">${coHeader()}<div><div class="dtitle">PHOTO REPORT</div><table class="dmeta"><tr><td>Job ref</td><td><b>EST-${e.num}</b></td></tr><tr><td>Date</td><td>${fdate(today())}</td></tr><tr><td>Photos</td><td>${list.length}</td></tr></table></div></div>
+  <div class="dparties"><div><div class="lb">Project</div><b>${esc(estName(e))}</b></div><div><div class="lb">Property</div>${addr||'—'}</div><div><div class="lb">${sub?'For':''}</div>${esc(sub||'')}</div></div>
+  ${groups.map(g=>`<div class="droom"><h4>${esc(g.name)}<span>${g.list.length} photo${g.list.length>1?'s':''}</span></h4><div class="dphotos">${g.list.map(p=>`<figure><img src="${photoSrc(p)}" data-asset="${esc(p.asset)}" crossorigin="anonymous" alt=""><figcaption><b>${esc(p.caption||'')}</b><span>${new Date(p.at).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}</span></figcaption></figure>`).join('')}</div></div>`).join('')}</div>`}
 function sowMessage(e,s){const who=(s.subName||s.subCompany||'').split(' ')[0];const addr=[e.address,e.city].filter(Boolean).join(', ')||'the job';
   const when=s.start?` Start ${fshort(s.start)}${s.end?', complete by '+fshort(s.end):''}.`:'';
   return`Hi${who?' '+who:''}, here's the scope of work${s.wo?' and work order':''} for ${addr}: ${s.trades.map(c=>CATS[c]||c).join(', ')}.${when}${s.wo?` Work order total: ${money(s.wo.pay)} (${s.wo.type==='labor'?'labor only, we supply materials':'labor and materials'}).`:''} PDF attached — please sign and send back. Thanks, ${S.settings.company||''}`.trim()}
@@ -1372,7 +1395,12 @@ function preview(title,html,sow){PVT=title;PVSOW=sow||null;
     :SUPA?`<button class="btn" data-a="doPrint">${ICON.print}Print</button><button class="btn pri" id="pdfBtn" data-a="pdf">${ICON.doc}${sow?(sow.inv?'Send PDF to customer':'Send PDF to sub'):'Download PDF'}</button>`
     :`<span class="muted pvtip" style="font-size:12.5px">Tip: choose “Save as PDF” in the print dialog to email it</span><button class="btn pri" data-a="doPrint">${ICON.print}Print / Save PDF</button>`}</div><div class="pvscroll">${html}</div>`;
   if(!CLOUD)document.title=title;
+  setTimeout(hydratePhotos,0);
 }
+// logo is stored small, right in your settings, so it prints and goes into PDFs everywhere
+async function setLogo(file){try{const url=URL.createObjectURL(file);const img=new Image();await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src=url});
+  const sc=Math.min(1,600/img.naturalWidth,240/img.naturalHeight),c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.naturalWidth*sc));c.height=Math.max(1,Math.round(img.naturalHeight*sc));c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
+  let d=c.toDataURL('image/png');if(d.length>300000)d=c.toDataURL('image/jpeg',.9);S.settings.logo=d;save();render();toast('Logo saved — it will show on your documents')}catch(err){toast('Couldn’t read that image — try a PNG or JPG','bad')}}
 
 /* ---------- Price list view ---------- */
 function viewPrices(){
@@ -1432,7 +1460,9 @@ function viewSettings(){
    :`<div class="acctrow"><div class="acctph">${ICON.users}</div><div><div style="font-weight:650;font-size:15px">Not signed in — this copy saves on this device only</div>
      <div class="muted" style="font-size:13px">Open your Job Estimator link and sign in to claude.ai to save to your account and use it on your phone.</div></div></div>`}
   </div></div>
-  <div class="card"><div class="ch"><h3>Company</h3></div><div class="cb grid g3">${f('company','Company name','span2')}${f('license','License #')}${f('phone','Phone')}${f('email','Email')}${f('website','Website')}
+  <div class="card"><div class="ch"><h3>Company</h3></div><div class="cb grid g3">
+   <div class="span3 logorow"><div class="logobox">${s.logo?`<img src="${esc(s.logo)}" alt="Company logo">`:'<span class="muted">No logo</span>'}</div><div><b>Logo</b><div class="muted" style="font-size:12.5px">Prints at the top of estimates, scopes of work, work orders, invoices and photo reports. PNG with a clear background looks best.</div>
+    <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><label class="btn sm pri" for="logoFile">${s.logo?'Change logo':'Upload logo'}</label><input type="file" id="logoFile" accept="image/*" hidden>${s.logo?'<button class="btn sm ghost danger" data-a="logoDel">Remove</button>':''}</div></div></div>${f('company','Company name','span2')}${f('license','License #')}${f('phone','Phone')}${f('email','Email')}${f('website','Website')}
    <label class="f span3">Address<textarea class="in" id="st-address" data-c="set" data-k="address" style="min-height:56px">${esc(s.address)}</textarea></label></div></div>
   <div class="card"><div class="ch"><h3>Estimate defaults</h3></div><div class="cb grid g4">${f('oh','Overhead %')}${f('pr','Profit %')}${f('tax','Sales tax % (materials)')}${f('homeZip','Home zip code','','Default for new jobs')}
    <label class="f span4">Default estimate terms<textarea class="in" id="st-terms" data-c="set" data-k="terms">${esc(s.terms)}</textarea></label>
@@ -1923,7 +1953,7 @@ function buildMaterials(e){
   e.rooms.forEach(r=>r.items.forEach(li=>{if(!(li.act==='+'||li.act==='&')||!(li.pm>0)||!(+li.qty>0))return;
     const key=li.code+(li.customDesc?'|'+li.desc:'');const g=need.get(key)||{code:li.code,desc:li.desc,unit:li.unit,qty:0,areas:[]};g.qty+=+li.qty;if(!g.areas.includes(r.name))g.areas.push(r.name);need.set(key,g)}));
   let added=0,updated=0,removed=0;
-  need.forEach((g,key)=>{const b=BUY[g.code]||{q:g.desc,per:1,unit:g.unit,waste:0};const buy=Math.max(1,Math.ceil(g.qty*(1+(b.waste||0))/b.per-1e-9));
+  need.forEach((g,key)=>{const base=itemMap()[g.code],b=(BUY[g.code]&&(!base||g.unit===base.u))?BUY[g.code]:{q:g.desc,per:1,unit:g.unit,waste:0};const buy=Math.max(1,Math.ceil(g.qty*(1+(b.waste||0))/b.per-1e-9));
     const ex=e.materials.find(m=>m.auto&&m.key===key);
     if(ex){ex.need=r2(g.qty);ex.needUnit=g.unit;ex.areas=g.areas;if(!ex.buyEdited&&ex.buy!==buy){ex.buy=buy;updated++}}
     else{e.materials.push({id:uid(),auto:true,key,code:g.code,name:BUY[g.code]?b.q:g.desc,search:b.q,need:r2(g.qty),needUnit:g.unit,areas:g.areas,buy,unit:b.unit||g.unit,store:'',price:null,url:'',status:'To buy'});added++}});
@@ -2177,9 +2207,9 @@ function viewPhotos(e){
   const chip=(v,l,n)=>`<button data-a="phFilter" data-v="${v}" class="${f===v?'on':''}">${esc(l)}${n!=null?` <span class="muted">${n}</span>`:''}</button>`;
   const areaOpts=sel=>`<option value="">General</option>${e.rooms.map(r=>`<option value="${r.id}" ${r.id===sel?'selected':''}>${esc(r.name)}</option>`).join('')}`;
   const target=f&&f!=='general'?(e.rooms.find(r=>r.id===f)||{}).name:'';
-  return`<div class="card"><div class="ch" style="flex-wrap:wrap;gap:10px"><div><h3>Site photos</h3><div class="muted" style="font-size:12.5px">For your reference only. Photos never print on the estimate or scope of work.</div></div>
+  return`<div class="card"><div class="ch" style="flex-wrap:wrap;gap:10px"><div><h3>Site photos</h3><div class="muted" style="font-size:12.5px">Make a photo report, or attach checked photos to the estimate or a scope of work.</div></div>
    ${can?`<div style="display:flex;gap:8px;flex-wrap:wrap"><label class="btn pri" for="phCam">${ICON.camera}Take photo</label><label class="btn" for="phUp">${ICON.plus}Upload</label>
-     <input type="file" id="phCam" accept="image/*" capture="environment" hidden><input type="file" id="phUp" accept="image/*" multiple hidden></div>`:''}</div>
+     <input type="file" id="phCam" accept="image/*" capture="environment" hidden><input type="file" id="phUp" accept="image/*" multiple hidden></div>`:''}${e.photos.length?`<button class="btn" data-a="phReport">${ICON.doc}Photo report${f?' (this area)':''}</button>`:''}</div>
    <div class="toolbar"><div class="seg segwrap">${chip('','All',e.photos.length)}${chip('general','General',cnt(''))}${e.rooms.map(r=>chip(r.id,r.name,cnt(r.id))).join('')}</div>
     ${can&&target?`<span class="muted" style="font-size:12.5px">New photos go to <b>${esc(target)}</b></span>`:''}</div>
    ${!can?`<div class="infobar">${PLAT.state==='local'?'Photos are stored online. Open your Job Estimator link on your phone or computer to add them.':CLOUD&&PLAT.state==='ready'?'Only people who can edit this estimator can add photos.':'Connecting…'}</div>`:''}
@@ -2189,6 +2219,7 @@ function viewPhotos(e){
      <div class="pcb"><input class="in" id="pc-${p.id}" data-c="photo" data-id="${p.id}" data-k="caption" value="${esc(p.caption||'')}" placeholder="Add a note (e.g. water line 18&quot; up)">
       <div class="pcr"><select class="in" id="pr-${p.id}" data-c="photo" data-id="${p.id}" data-k="room">${areaOpts(p.room||'')}</select>
       ${can?`<button class="ib del" data-a="phDel" data-id="${p.id}" title="Delete photo">${ICON.trash}</button>`:''}</div>
+      <label class="ck2 phin"><input type="checkbox" id="pi-${p.id}" data-c="photo" data-id="${p.id}" data-k="inReport" ${p.inReport===false?'':'checked'}> Include in reports</label>
       <div class="muted" style="font-size:11.5px">${new Date(p.at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}</div></div></div>`).join('')}</div>`
    :`<div class="empty"><div class="ic">${ICON.camera}</div><h3>${f?'No photos here yet':'No photos yet'}</h3><p>${can?'Take or upload photos of the job site, then tag each one to an area so it shows up next to that area.':''}</p></div>`}
   </div>`;
@@ -2249,7 +2280,9 @@ const A={
  updPL:()=>{const e=curEst();e.plMonth=CUR;reprice(e);touch(e);save();render();toast('Estimate repriced to the '+monTag(CUR)+' price list (custom prices kept)')},
  dupEst:()=>{const e=curEst();const c=JSON.parse(JSON.stringify(e));c.id=uid();c.num=S.settings.nextNum++;c.status='Draft';c.created=today();c.date=today();c.sows=[];c.schedule=[];c.photos=[];c.invoices=[];(c.materials||[]).forEach(m=>{m.status='To buy'});delete c.project;if(c.name)c.name+=' (copy)';c.plMonth=CUR;reprice(c);touch(c);S.estimates.push(c);save();V.id=c.id;render();toast('Duplicated as EST-'+c.num)},
  delEst:async()=>{const e=curEst();if(!await ask({title:`Delete EST-${e.num}?`,msg:`${estName(e)} and its photos will be deleted. This can't be undone.`,ok:'Delete estimate',danger:true}))return;if(PLAT.assets)(e.photos||[]).forEach(p=>PLAT.assets.delete(p.asset).catch(()=>{}));S.estimates=S.estimates.filter(x=>x!==e);save();V={view:'list'};render()},
- printEst:()=>{const e=curEst();preview(`EST-${e.num} ${estName(e)}`,estDoc(e))},
+ printEst:()=>{const e=curEst();preview(`EST-${e.num} ${estName(e)}`,estDoc(e)+(e.printPhotos?photoDoc(e,reportPhotos(e),'Estimate EST-'+e.num):''))},
+ phReport:()=>{const e=curEst(),f=ui.photoRoom||'',list=f?photoList(e).filter(p=>p.inReport!==false):reportPhotos(e);if(!list.length){toast('No photos are checked for reports','bad');return}const rn=f&&f!=='general'?(e.rooms.find(r=>r.id===f)||{}).name:f==='general'?'General':'';preview(`Photo report ${estName(e)}${rn?' '+rn:''}`,photoDoc(e,list,rn?rn+' photos':''))},
+ logoDel:async()=>{if(!await ask({title:'Remove your logo?',ok:'Remove',danger:true}))return;S.settings.logo='';save();render()},
  sowModal:()=>sowModal(),
  tab:a=>{if(a.disabled)return;V.tab=a.dataset.v;PL.sel=null;render()},
  // floor plan
@@ -2300,7 +2333,7 @@ const A={
    const count=e.rooms.filter(r=>rooms.includes(r.id)).reduce((s,r)=>s+r.items.filter(li=>trades.includes(li.cat)).length,0);
    if(!count){toast('Select at least one trade and area with line items','bad');return}
    const nums=e.sows.map(x=>+String(x.num).split('-').pop()||0);
-   const s={id:uid(),num:`SOW-${e.num}-${(nums.length?Math.max(...nums):0)+1}`,created:new Date().toISOString(),subId:$('#sw-sub').value||'',subName:$('#sw-name').value.trim(),subCompany:$('#sw-co').value.trim(),subPhone:$('#sw-ph').value.trim(),subEmail:$('#sw-em').value.trim(),trades,rooms,start:$('#sw-start').value,end:$('#sw-end').value,instr:$('#sw-ins').value.trim(),notes:$('#sw-notes').checked,plan:$('#sw-plan').checked,count};
+   const s={id:uid(),num:`SOW-${e.num}-${(nums.length?Math.max(...nums):0)+1}`,created:new Date().toISOString(),subId:$('#sw-sub').value||'',subName:$('#sw-name').value.trim(),subCompany:$('#sw-co').value.trim(),subPhone:$('#sw-ph').value.trim(),subEmail:$('#sw-em').value.trim(),trades,rooms,start:$('#sw-start').value,end:$('#sw-end').value,instr:$('#sw-ins').value.trim(),notes:$('#sw-notes').checked,plan:$('#sw-plan').checked,photos:!!($('#sw-photos')&&$('#sw-photos').checked),count};
    if($('#sw-wo').checked){const type=$('#sw-pt').value,margin=num($('#sw-mg').value)??0,b=subBudget(e,trades,rooms,type,margin);const pay=Math.max(0,Math.round(num($('#sw-pay').value)??b.pay));
      s.wo={type,margin:b.margin,calc:b.pay,pay,custRev:b.rev,mat:type==='labor'?b.mat:0,split:splitPay(b.byTrade,pay)}}
    if(!$('#sw-sub').value&&(s.subName||s.subCompany)&&!S.subs.some(x=>(x.company||'')===s.subCompany&&(x.name||'')===s.subName))S.subs.push({id:uid(),name:s.subName,company:s.subCompany,phone:s.subPhone,email:s.subEmail,trade:trades.map(t=>CATS[t]).slice(0,2).join(', ')});
@@ -2396,6 +2429,7 @@ const H={
    if(k==='qty'){li.qty=num(v)??0}
    else if(k==='act'){li.act=v;priceLine(li,e)}
    else if(k==='note'){li.note=v}
+   else if(k==='uom'){const it=itemMap()[li.code];li.unit=v;li.unitEdited=!!(it&&v!==it.u);if(!li.unitEdited)delete li.unitEdited}
    else if(k==='desc'){const it=itemMap()[li.code],d=v.trim();
      if(!d||(it&&d===it.d)){if(it){li.desc=it.d;li.customDesc=false}}else{li.desc=d;li.customDesc=!!it}}
    else if(k==='unit'){const n=num(v);li.ovTotal=null;li.ovUnit=(n==null||Math.abs(n-li.pu)<0.005)?null:n}
@@ -2437,6 +2471,7 @@ const H={
 document.addEventListener('click',ev=>{const a=ev.target.closest('[data-a]');if(!a||a.disabled)return;const f=A[a.dataset.a];if(f)f(a,ev)});
 document.addEventListener('change',ev=>{const t=ev.target;const c=t.dataset&&t.dataset.c;if(c&&H[c])H[c](t,t.type==='checkbox'?t.checked:t.value);
   if(t.id==='plCat'){ui.plCat=t.value;$('#plBody').innerHTML=plRows()}
+  if(t.id==='logoFile'&&t.files&&t.files[0]){const fl=t.files[0];t.value='';setLogo(fl)}
   if(t.id==='planFile'&&t.files&&t.files[0]){const fl=t.files[0];t.value='';importPlanFile(fl)}
   if(t.id==='pp-bgop'){const e=curEst();if(e&&e.plan.bg){e.plan.bg.op=+t.value;touch(e);save();drawPlan()}}
   if((t.id==='phCam'||t.id==='phUp')&&t.files&&t.files.length){const fs=[...t.files];t.value='';uploadPhotos(fs)}});
@@ -2494,8 +2529,10 @@ function loadScript(src){return SCRIPTS[src]||(SCRIPTS[src]=new Promise((ok,no)=
 async function makePdf(){
   const wrap=document.querySelector('#preview .pvscroll');if(!wrap)return;const btn=$('#pdfBtn'),label=btn?btn.innerHTML:'';if(btn){btn.disabled=true;btn.textContent='Creating PDF…'}
   try{await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js');
+    hydratePhotos();await new Promise(r=>setTimeout(r,300));
+    await Promise.all([...wrap.querySelectorAll('img')].map(i=>i.complete&&i.naturalWidth?0:new Promise(r=>{i.addEventListener('load',r,{once:true});i.addEventListener('error',r,{once:true});setTimeout(r,10000)})));
     wrap.classList.add('pdfing');
-    const blob=await window.html2pdf().set({margin:[0.35,0,0.4,0],image:{type:'jpeg',quality:0.95},html2canvas:{scale:2,backgroundColor:'#ffffff'},jsPDF:{unit:'in',format:'letter',orientation:'portrait'},pagebreak:{mode:['css','legacy'],before:'.newpage',avoid:['tr','.droom h4','.dsum','.sigs','.dplan','.dnotes','.dparties']}}).from(wrap).outputPdf('blob');
+    const blob=await window.html2pdf().set({margin:[0.35,0,0.4,0],image:{type:'jpeg',quality:0.95},html2canvas:{scale:2,backgroundColor:'#ffffff',useCORS:true},jsPDF:{unit:'in',format:'letter',orientation:'portrait'},pagebreak:{mode:['css','legacy'],before:'.newpage',avoid:['tr','figure','.droom h4','.dsum','.sigs','.dplan','.dnotes','.dparties']}}).from(wrap).outputPdf('blob');
     wrap.classList.remove('pdfing');
     const fname=(PVT||'Document').replace(/[\\/:*?"<>|]+/g,'').trim()+'.pdf';let ok=false,shared=false;
     // On a phone, hand the PDF straight to the share sheet (Messages, Mail, etc.)
