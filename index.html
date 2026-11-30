@@ -547,6 +547,59 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   .up{grid-template-columns:1fr 1fr;gap:4px 10px}
   .pvbar{padding:10px max(12px,env(safe-area-inset-left,0px))}.pvbar .pvt{display:none}
   .lbx{padding:12px}
+  /* ---- streamlined phone estimate ---- */
+  .mhd{display:flex;align-items:center;gap:6px;margin:-4px 0 6px}
+  .mhd .ib{width:38px;height:38px;color:var(--ink)}.mhd .ib svg{width:20px;height:20px}
+  .mhd .mt{flex:1;min-width:0}.mhd .mt b{display:block;font-size:17px;font-weight:680;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mhd .mt span{font-size:11.5px;color:var(--ink3);font-family:ui-monospace,Consolas,monospace}
+  .mst{border:0;cursor:pointer;font:inherit;font-size:12px;font-weight:650}
+  .mcust{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;width:100%;background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 14px;margin-bottom:10px}
+  .mcust span{flex:1;min-width:0}.mcust b{display:block;font-size:14.5px}.mcust small{display:block;font-size:12.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mcust svg{width:18px;height:18px;color:var(--ink3);transition:transform .2s;flex:none}.mcust.open svg{transform:rotate(180deg)}
+  .mcustx{margin:-4px 0 12px}.mcustx>.f{margin-bottom:10px}.mcustx .card .ch{display:none}
+  .mupd{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--accbg);color:#1e3a8a;border-radius:12px;padding:8px 12px;margin-bottom:10px;font-size:13px}
+  .marea{background:#fff;border:1px solid var(--line);border-radius:14px;margin-bottom:10px;overflow:hidden}
+  .mah{display:flex;align-items:center;padding-right:6px}
+  .mat{all:unset;box-sizing:border-box;cursor:pointer;flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:12px 6px 12px 14px}
+  .mat span:first-child{flex:1;min-width:0}.mat b{display:block;font-size:15px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mat small{font-size:12px;color:var(--ink3)}
+  .mat svg{width:17px;height:17px;color:var(--ink3);transition:transform .2s;flex:none}.marea.shut .mat svg{transform:rotate(-90deg)}
+  .mah .ib{width:36px;height:36px}.mah .ib svg{width:18px;height:18px}
+  .mm{font-weight:680;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .mli{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;width:100%;padding:10px 14px;border-top:1px solid var(--line2)}
+  .mli:active,.mat:active,.mcust:active,.mact:active{background:#f5f7fb}
+  .mli span:first-child{flex:1;min-width:0}.mli b{display:block;font-weight:550;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mli small{font-size:12.5px;color:var(--ink2)}.mli i{font-style:normal;color:var(--warn);font-weight:700;font-size:11px;text-transform:uppercase}
+  .madd{display:flex;border-top:1px solid var(--line2)}
+  .madd button{all:unset;cursor:pointer;flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:12px 8px;color:var(--acc);font-weight:650;font-size:14px}
+  .madd button+button{border-left:1px solid var(--line2);color:var(--ink2);flex:none;padding:12px 16px}.madd svg{width:16px;height:16px}
+  .mtot{all:unset;box-sizing:border-box;cursor:pointer;position:fixed;z-index:39;left:12px;right:12px;bottom:calc(66px + env(safe-area-inset-bottom,0px));background:var(--side);color:#fff;border-radius:16px;padding:10px 16px;display:flex;align-items:center;gap:10px;box-shadow:0 10px 30px rgba(15,23,42,.3)}
+  .mtot span:first-child{flex:1}.mtot small{display:block;font-size:11.5px;color:#94a3b8}.mtot b{font-size:19px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .mtr{display:flex;align-items:center;gap:4px;font-size:13px;font-weight:650;color:#c7d2fe}.mtr svg{width:16px;height:16px;transform:rotate(180deg)}
+  .mfab{all:unset;cursor:pointer;position:fixed;z-index:39;right:18px;bottom:calc(134px + env(safe-area-inset-bottom,0px));width:54px;height:54px;border-radius:18px;background:var(--acc);color:#fff;display:grid;place-items:center;box-shadow:0 10px 24px rgba(36,87,214,.45)}
+  .mfab svg{width:26px;height:26px}
+  .mnav .mnew i{display:grid;place-items:center;width:42px;height:26px;border-radius:9px;background:var(--acc);color:#fff}.mnav .mnew i svg{width:18px;height:18px}
+  .mnav button[disabled]{opacity:.5}
+  #msheet .mscrim{position:fixed;inset:0;z-index:45;background:rgba(15,23,42,.38)}
+  #msheet .msh{position:fixed;left:0;right:0;bottom:0;z-index:46;background:#fff;border-radius:20px 20px 0 0;max-height:88vh;display:flex;flex-direction:column;box-shadow:0 -10px 40px rgba(0,0,0,.18);padding-bottom:env(safe-area-inset-bottom,0px)}
+  #msheet .msh.in{animation:mup .22s cubic-bezier(.2,.8,.2,1)}
+  @keyframes mup{from{transform:translateY(100%)}to{transform:none}}
+  .mgrab{width:40px;height:5px;border-radius:99px;background:#d1d5db;margin:8px auto 2px;flex:none}
+  .mshd{display:flex;align-items:center;gap:8px;padding:4px 10px 8px 16px;flex:none}.mshd h3{flex:1;margin:0;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mshd .ib{width:36px;height:36px}.mshd .ib svg{width:18px;height:18px}
+  .msb{overflow-y:auto;overscroll-behavior:contain;padding:0 16px 16px;display:flex;flex-direction:column;gap:12px}
+  .msb .grid.g2{grid-template-columns:1fr 1fr;gap:10px}
+  .mcode{font-size:12px;color:var(--ink3);font-family:ui-monospace,Consolas,monospace}
+  .mchips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:-4px}.mchips span{font-size:12px;color:var(--ink3)}
+  .mchips .chip{border:0;background:var(--accbg);color:var(--acc);border-radius:8px;padding:6px 10px;font-size:12.5px;font-weight:650;cursor:pointer}
+  .mrow{display:flex;gap:10px}.mrow .btn{flex:1;justify-content:center;padding:12px}
+  .macts{display:flex;flex-direction:column}
+  .mact{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:14px;padding:11px 4px;border-radius:12px;font-size:15.5px;font-weight:550}
+  .mact[disabled]{opacity:.45;cursor:not-allowed}
+  .mact small{display:block;font-size:12.5px;color:var(--ink3);font-weight:500}
+  .mic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:var(--accbg);color:var(--acc);flex:none}.mic svg{width:19px;height:19px}
+  .mact.bad{color:var(--bad)}.mact.bad .mic{background:var(--badbg);color:var(--bad)}
+  .mdims{display:flex;flex-wrap:wrap;gap:8px}.mdims label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--ink2)}.mdims input{width:72px}
+  .msum .plbox{border-radius:12px}.msum .sact{padding-bottom:0}
 }
 </style>
 </head>
@@ -560,6 +613,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   <main id="view"></main>
 </div>
 <nav class="mnav" id="mnav"></nav>
+<div id="msheet"></div>
 <div id="modal"></div>
 <div id="dialog"></div>
 <div id="preview"></div>
@@ -771,6 +825,9 @@ const ACTL={'+':'Replace / install','-':'Remove only','&':'Remove & replace','R'
 const actsFor=it=>['+',...(it.r>0?['-','&']:[]),...(it.dr>0?['R']:[])];
 const defAct=it=>it.r>0?'&':'+';
 const ICON={
+ dots:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
+ chev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',
+ grid:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>',
  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
  trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>',
  note:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg>',
@@ -942,7 +999,9 @@ function save(){
 window.addEventListener('pagehide',()=>{if(PLAT.state==='ready'){clearTimeout(PLAT.timer);flush()}});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&PLAT.state==='ready'){clearTimeout(PLAT.timer);flush()}});
 let V={view:'list',id:null,tab:'items',from:'list'};
-const ui={q:'',status:'All',plQ:'',plCat:'',plZip:'',pick:null,pickQ:'',pickCat:'',pickAdded:0};
+// streamlined phone layout (screens 760px wide or less)
+let MSUM='';const MQ=matchMedia('(max-width:760px)');const PHONE=()=>MQ.matches;
+const ui={mOpen:{},mCust:false,sheet:null,q:'',status:'All',plQ:'',plCat:'',plZip:'',pick:null,pickQ:'',pickCat:'',pickAdded:0};
 
 /* ---------- price list ---------- */
 function allItems(){const ed=S.edits;return[...BASE,...S.custom.map(c=>Object.assign({custom:true},c))].map(b=>ed[b.code]?Object.assign({},b,ed[b.code],{edited:true}):b)}
@@ -1015,13 +1074,14 @@ document.addEventListener('mouseup',()=>{mouseIsDown=false;if(pendingRender)setT
 function render(){
   if(mouseIsDown){pendingRender=true;return}
   pendingRender=false;
-  const ae=document.activeElement,fid=ae&&ae.id&&ae.closest('#view')?ae.id:null,sel=fid&&ae.selectionStart!=null?[ae.selectionStart,ae.selectionEnd]:null;
+  const ae=document.activeElement,fid=ae&&ae.id&&ae.closest('#view,#msheet')?ae.id:null,sel=fid&&ae.selectionStart!=null?[ae.selectionStart,ae.selectionEnd]:null;
   renderNav();
   const v=$('#view');
   const auth=PLAT.state==='login'||PLAT.state==='newpass';document.body.classList.toggle('authscreen',auth);
   v.innerHTML=auth?viewLogin():PLAT.state==='loading'||PLAT.state==='error'?viewLoading():V.view==='est'&&curEst()?viewEst():V.view==='projects'?viewProjects():V.view==='prices'?viewPrices():V.view==='settings'?viewSettings():V.view==='subs'?viewSubs():viewList();
   const ready=PLAT.state==='ready'||PLAT.state==='local';
   if(ready&&V.view==='est'&&V.tab==='plan'&&curEst())initPlan();
+  if(ui.sheet)renderSheet();
   if(ready)hydratePhotos();
   // keep the tab slider where it was (re-renders used to snap it back to the start)
   const tb=v.querySelector('.tabs');if(tb){const on=tb.querySelector('.on');tb.scrollLeft=TABSCROLL!=null?TABSCROLL:0;if(on&&(on.offsetLeft<tb.scrollLeft||on.offsetLeft+on.offsetWidth>tb.scrollLeft+tb.clientWidth))tb.scrollLeft=on.offsetLeft-8;
@@ -1034,8 +1094,9 @@ function renderNav(){
   $('#nav').innerHTML=it.map(([k,l,i])=>`<button data-a="nav" data-v="${k}" class="${cv===k?'on':''}">${i}${l}</button>`).join('');
   $('#brandName').innerHTML=`${esc(S.settings.company||'Estimator')}<small>Estimates &amp; scopes</small>`;
   $('#sideFoot').innerHTML=`${PLAT.me?`<button class="acct" data-a="nav" data-v="settings" title="Account & settings"><img src="${esc(PLAT.me.avatarUrl)}" alt=""><span><b>${esc(PLAT.me.name||'Signed in')}</b><small>Claude account</small></span></button>`:''}<div class="syncState" id="syncState" style="margin-bottom:10px">${syncLabel()}</div>Price list active<b>${monTag(CUR)} · ${monLong(CUR)}</b>Next update ${new Date(new Date().getFullYear(),new Date().getMonth()+1,1).toLocaleDateString('en-US',{month:'short',day:'numeric'})}`;
-  const mi=[['list','Estimates',ICON.list],['projects','Projects',ICON.folder],['prices','Prices',ICON.tag],['subs','Subs',ICON.users],['settings','Settings',ICON.gear]];
-  $('#mnav').innerHTML=mi.map(([k,l,i])=>`<button data-a="nav" data-v="${k}" class="${cv===k?'on':''}">${i}<span>${l}</span></button>`).join('');
+  const more=['prices','subs','settings'].includes(cv),ready=PLAT.state==='ready'||PLAT.state==='local';
+  $('#mnav').innerHTML=`<button data-a="nav" data-v="list" class="${cv==='list'?'on':''}">${ICON.list}<span>Estimates</span></button><button data-a="nav" data-v="projects" class="${cv==='projects'?'on':''}">${ICON.folder}<span>Projects</span></button>
+   <button class="mnew" data-a="newEst" ${ready?'':'disabled'}><i>${ICON.plus}</i><span>New</span></button><button data-a="mSheet" data-v="more" class="${more?'on':''}">${ICON.grid}<span>More</span></button>`;
 }
 function viewLoading(){
   const err=PLAT.state==='error';
@@ -1078,45 +1139,42 @@ function viewEst(){
   const f=(k,l,cls='',ph='')=>`<label class="f ${cls}">${l}<input class="in" id="e-${k.replace('.','-')}" data-c="est" data-k="${k}" value="${esc(getPath(e,k))}" placeholder="${ph}"></label>`;
   const back=V.from==='projects'?'Projects':'Estimates';
   const nItems=e.rooms.reduce((s,r)=>s+r.items.length,0),nPlan=e.plan.items.length;
-  const head=`<div class="eb"><button class="btn ghost" data-a="nav" data-v="${V.from||'list'}">${ICON.back}${back}</button>
+  const headTop=`<div class="eb"><button class="btn ghost" data-a="nav" data-v="${V.from||'list'}">${ICON.back}${back}</button>
    <div><input class="ename" id="e-name" data-c="est" data-k="name" value="${esc(e.name)}" placeholder="${esc(e.customer.name||'Name this estimate')}" title="Click to rename"><div class="enum">EST-${e.num}</div></div>
    <select class="status s-${e.status}" data-c="est" data-k="status">${['Draft','Sent','Approved','Declined'].map(s=>`<option ${s===e.status?'selected':''}>${s}</option>`).join('')}</select>
    <span class="sp"></span>
    <span class="hdrtot">Total<b>${money(t.total)}</b></span>
    <button class="btn ghost" data-a="dupEst" title="Duplicate">${ICON.copy}Duplicate</button>
-   <button class="btn ghost danger" data-a="delEst">${ICON.trash}Delete</button></div>
-  <div class="tabs"><button data-a="tab" data-v="items" class="${V.tab==='items'?'on':''}">${ICON.list}Estimate<span class="cnt">${nItems}</span></button>
+   <button class="btn ghost danger" data-a="delEst">${ICON.trash}Delete</button></div>`;
+  const tabsH=`<div class="tabs"><button data-a="tab" data-v="items" class="${V.tab==='items'?'on':''}">${ICON.list}Estimate<span class="cnt">${nItems}</span></button>
    <button data-a="tab" data-v="plan" class="${V.tab==='plan'?'on':''}">${ICON.plan}Floor plan${nPlan?`<span class="cnt">${e.plan.items.filter(i=>i.type==='room').length} rooms</span>`:''}</button>
    <button data-a="tab" data-v="photos" class="${V.tab==='photos'?'on':''}">${ICON.camera}Photos${e.photos.length?`<span class="cnt">${e.photos.length}</span>`:''}</button>
    <button data-a="tab" data-v="mat" class="${V.tab==='mat'?'on':''}">${ICON.tag}Materials${e.materials.length?`<span class="cnt">${e.materials.filter(m=>m.status==='Picked up').length}/${e.materials.length}</span>`:''}</button>
    <button data-a="tab" data-v="sched" class="${V.tab==='sched'?'on':''}" ${approved?'':'disabled title="Available once the estimate is approved"'}>${ICON.cal}Schedule${approved&&e.schedule.length?`<span class="cnt">${e.schedule.filter(x=>x.status==='Done').length}/${e.schedule.length}</span>`:''}</button>
    <button data-a="tab" data-v="bill" class="${V.tab==='bill'?'on':''}" ${approved?'':'disabled title="Available once the estimate is approved"'}>${ICON.doc}Billing${approved&&e.invoices.length?`<span class="cnt">${money0(billSum(e).paid)} paid</span>`:''}</button></div>`;
+  const head=PHONE()?mHead(e)+tabsH:headTop+tabsH;
   if(V.tab==='plan')return head+viewPlan(e);
   if(V.tab==='photos')return head+viewPhotos(e);
   if(V.tab==='mat')return head+viewMaterials(e);
   if(V.tab==='sched'&&approved)return head+viewSched(e);
   if(V.tab==='bill'&&approved)return head+viewBilling(e);
-  return head+`<div class="egrid"><div class="emain">
-   <div class="card"><div class="ch"><h3>Customer &amp; property</h3><span class="muted" style="font-size:12.5px">Created ${fdate(e.created)}</span></div><div class="cb grid g4">
+  const custH=`<div class="card"><div class="ch"><h3>Customer &amp; property</h3><span class="muted" style="font-size:12.5px">Created ${fdate(e.created)}</span></div><div class="cb grid g4">
     ${f('customer.name','Customer name','span2')}${f('customer.phone','Phone')}${f('customer.email','Email')}
     ${f('address','Property address','span2')}${f('city','City')}
     <div class="grid g2">${f('st','State','','TX')}${f('zip','Zip code','','Prices by zip')}</div>
     ${f('claim','Claim / reference #','','Optional')}${f('carrier','Insurance carrier','','Optional')}${f('date','Estimate date')}${f('title','Job description','','e.g. Kitchen water loss')}
-   </div></div>
-   ${e.rooms.map(r=>roomCard(e,r,t)).join('')}
-   <div class="addarea"><button class="btn" data-a="addRoom" data-t="int">${ICON.plus}Interior room</button><button class="btn" data-a="addRoom" data-t="roof">${ICON.plus}Roof / exterior</button><button class="btn" data-a="addRoom" data-t="gen">${ICON.plus}General / other area</button>${e.rooms.some(r=>r.items.length>1)?`<span style="flex:1"></span><button class="btn ghost" style="border-style:solid;border-color:transparent" data-a="sortAll">${ICON.sort}Organize all areas</button>`:''}</div>
-   <div class="card"><div class="ch"><h3>Notes &amp; terms</h3><span class="muted" style="font-size:12.5px">Shown on the printed estimate</span></div><div class="cb grid">
+   </div></div>`;
+  const addH=`<div class="addarea"><button class="btn" data-a="addRoom" data-t="int">${ICON.plus}Interior room</button><button class="btn" data-a="addRoom" data-t="roof">${ICON.plus}Roof / exterior</button><button class="btn" data-a="addRoom" data-t="gen">${ICON.plus}General / other area</button>${e.rooms.some(r=>r.items.length>1)?`<span style="flex:1"></span><button class="btn ghost" style="border-style:solid;border-color:transparent" data-a="sortAll">${ICON.sort}Organize all areas</button>`:''}</div>`;
+  const notesH=`<div class="card"><div class="ch"><h3>Notes &amp; terms</h3><span class="muted" style="font-size:12.5px">Shown on the printed estimate</span></div><div class="cb grid">
     <label class="f">Notes to customer<textarea class="in" id="e-notes" data-c="est" data-k="notes" placeholder="Scope summary, exclusions, allowances...">${esc(e.notes)}</textarea></label>
-    <label class="f">Terms &amp; conditions<textarea class="in" id="e-terms" data-c="est" data-k="terms">${esc(e.terms)}</textarea></label></div></div>
-   ${e.sows.length?(()=>{const paid=e.sows.reduce((s,x)=>s+(x.wo?x.wo.pay:0),0),mat=e.sows.reduce((s,x)=>s+(x.wo&&x.wo.mat||0),0),rev=totals(e).sub+totals(e).oh+totals(e).pr;
+    <label class="f">Terms &amp; conditions<textarea class="in" id="e-terms" data-c="est" data-k="terms">${esc(e.terms)}</textarea></label></div></div>`;
+  const sowsH=e.sows.length?(()=>{const paid=e.sows.reduce((s,x)=>s+(x.wo?x.wo.pay:0),0),mat=e.sows.reduce((s,x)=>s+(x.wo&&x.wo.mat||0),0),rev=totals(e).sub+totals(e).oh+totals(e).pr;
     return`<div class="card"><div class="ch"><h3>Scopes &amp; work orders</h3>${paid?`<span class="muted" style="font-size:12.5px">Subs: <b style="color:var(--ink)">${money(paid)}</b>${mat?` · your materials (est.): <b style="color:var(--ink)">${money(mat)}</b>`:''} · left for you: <b style="color:var(--ok)">${money(r2(rev-paid-mat))}</b> before tax</span>`:''}</div>
     ${e.sows.map(s=>`<div class="sowl"><div><b class="mono">${s.num}</b> · ${esc(s.subCompany||s.subName||'Subcontractor')}
       <div class="muted" style="font-size:12.5px">${s.trades.map(c=>CATS[c]||c).join(', ')} · ${s.count} line items${s.wo?` · <b style="color:var(--ink)">${money(s.wo.pay)}</b> ${s.wo.type==='labor'?'labor only':'labor & materials'}`:''}</div></div>
       <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end"><button class="pill ${s.sentAt?'s-Approved':'s-Draft'}" style="border:0;cursor:pointer" data-a="markSent" data-id="${s.id}" title="${s.sentAt?'Click to mark as not sent':'Click to mark as sent'}">${s.sentAt?'Sent '+fshort(s.sentAt):'Not sent'}</button>
-      <button class="btn sm" data-a="viewSow" data-id="${s.id}">${ICON.print}Open &amp; send</button> <button class="ib del" data-a="delSow" data-id="${s.id}">${ICON.trash}</button></div></div>`).join('')}</div>`})():''}
-  </div>
-  <aside class="esum"><div class="card">
-   <div class="plbox"><div class="k">Price list</div><div class="n">${plName(e)}</div><div class="loc">${esc(e.factor.label)}${e.factor.custom?' · manual factors':''}</div>
+      <button class="btn sm" data-a="viewSow" data-id="${s.id}">${ICON.print}Open &amp; send</button> <button class="ib del" data-a="delSow" data-id="${s.id}">${ICON.trash}</button></div></div>`).join('')}</div>`})():'';
+  const sumH=`<div class="plbox"><div class="k">Price list</div><div class="n">${plName(e)}</div><div class="loc">${esc(e.factor.label)}${e.factor.custom?' · manual factors':''}</div>
     <div class="fac"><label>Labor factor<input class="in" id="f-l" data-c="est" data-k="factor.l" value="${e.factor.l}"></label><label>Material factor<input class="in" id="f-m" data-c="est" data-k="factor.m" value="${e.factor.m}"></label></div>
     ${e.plMonth!==CUR?`<div class="upd"><span>${monTag(CUR)} pricing is available</span><button class="btn sm" data-a="updPL">Update</button></div>`:''}
    </div>
@@ -1139,13 +1197,92 @@ function viewEst(){
    <div class="sact"><button class="btn pri" data-a="printEst">${ICON.print}Preview &amp; print estimate</button>
     <button class="btn" data-a="fullScope" ${nItems?'':'disabled'}>${ICON.doc}View full scope of work</button>
     <button class="btn" data-a="sowModal" ${approved?'':'disabled'}>${ICON.clip}Create scope of work</button>
-    ${approved?'':`<div class="lock">Mark the estimate <b>Approved</b> to create a subcontractor scope of work.</div>`}</div>
-  </div></aside></div>`;
+    ${approved?'':`<div class="lock">Mark the estimate <b>Approved</b> to create a subcontractor scope of work.</div>`}</div>`;
+  if(PHONE()){MSUM=sumH;return head+mItems(e,t,custH,addH,notesH,sowsH)}
+  return head+`<div class="egrid"><div class="emain">${custH}${e.rooms.map(r=>roomCard(e,r,t)).join('')}${addH}${notesH}${sowsH}</div>
+  <aside class="esum"><div class="card">${sumH}</div></aside></div>`;
 }
-function roomCard(e,r,t){
-  const m=meas(r);
+/* ---------- phone layout: compact estimate + slide-up panels ---------- */
+function mHead(e){return`<div class="mhd"><button class="ib mbk" data-a="nav" data-v="${V.from||'list'}" aria-label="Back">${ICON.back}</button>
+  <div class="mt"><b>${esc(estName(e))}</b><span>EST-${e.num}</span></div>
+  <button class="pill s-${e.status} mst" data-a="mSheet" data-v="status">${e.status}</button>
+  <button class="ib mdots" data-a="mSheet" data-v="menu" aria-label="More actions">${ICON.dots}</button></div>`}
+function mItems(e,t,custH,addH,notesH,sowsH){
+  const addr=[e.address,e.city].filter(Boolean).join(', ');
+  return`<button class="mcust ${ui.mCust?'open':''}" data-a="mCust"><span><b>${esc(e.customer.name||'Add customer')}</b><small>${esc(addr||'Tap to add customer, address and zip')}</small></span>${ICON.chev}</button>
+  ${ui.mCust?`<div class="mcustx"><label class="f">Estimate name<input class="in" id="e-name" data-c="est" data-k="name" value="${esc(e.name)}" placeholder="${esc(e.customer.name||'Name this estimate')}"></label>${custH}</div>`:''}
+  ${e.plMonth!==CUR?`<div class="mupd"><span>${monTag(CUR)} pricing is available</span><button class="btn sm" data-a="updPL">Update</button></div>`:''}
+  ${e.rooms.map(r=>mRoom(e,r,t)).join('')}
+  ${e.rooms.length?'':`<div class="card"><div class="empty" style="padding:30px 16px"><p>No areas yet. Add a room, roof or general area below.</p></div></div>`}
+  ${addH}${notesH}${sowsH}
+  <div style="height:120px"></div>
+  <button class="mfab" data-a="mSheet" data-v="add" aria-label="Add">${ICON.plus}</button>
+  <button class="mtot" data-a="mSheet" data-v="total"><span><small>Total${opShown(e)?' · O&amp;P shown':''}</small><b>${money(t.total)}</b></span><span class="mtr">Details ${ICON.chev}</span></button>`}
+function mRoom(e,r,t){const open=ui.mOpen[r.id]!==false;
+  const sub=[r.items.length+' item'+(r.items.length===1?'':'s')];
+  if(r.type==='int'){if(r.shape==='poly'&&+r.fsf)sub.push(fq(+r.fsf)+' SF');else if(+r.L&&+r.W)sub.push(`${fq(+r.L)}′ × ${fq(+r.W)}′${+r.H?` × ${fq(+r.H)}′`:''}`)}
+  if(r.type==='roof'&&+r.sq)sub.push(fq(+r.sq)+' SQ');
+  return`<div class="marea ${open?'':'shut'}"><div class="mah"><button class="mat" data-a="mArea" data-room="${r.id}"><span><b>${esc(r.name)}</b><small>${sub.join(' · ')}</small></span><span class="mm">${money0(t.rooms[r.id]||0)}</span>${ICON.chev}</button>
+   <button class="ib mdots" data-a="mSheet" data-v="area" data-room="${r.id}" aria-label="Area options">${ICON.dots}</button></div>
+   ${open?`<div class="mls">${r.items.map(li=>{const c=lineCalc(li);return`<button class="mli" data-a="mSheet" data-v="line" data-room="${r.id}" data-item="${li.id}"><span><b>${esc(li.desc)}</b><small>${fq(li.qty)} ${esc(li.unit)} × ${money(c.unit)}${c.ov?' <i>custom</i>':''}${li.note?' · note':''}</small></span><span class="mm">${money0(c.total)}</span></button>`}).join('')}
+   <div class="madd"><button data-a="pick" data-room="${r.id}">${ICON.plus}Add line items</button><button data-a="customLine" data-room="${r.id}">Custom line</button></div></div>`:''}</div>`}
+function mAct(a,icon,label,sub,extra='',cls=''){return`<button class="mact ${cls}" data-a="${a}" ${extra}><span class="mic">${ICON[icon]}</span><span>${label}${sub?`<small>${sub}</small>`:''}</span></button>`}
+function mSheet(kind,a){ui.sheet={kind,room:a&&a.dataset.room,item:a&&a.dataset.item,fresh:true};renderSheet()}
+function closeSheet(){ui.sheet=null;const s=$('#msheet');if(s)s.innerHTML=''}
+function renderSheet(){
+  const s=ui.sheet,el=$('#msheet');if(!el)return;if(!s||!PHONE()){el.innerHTML='';ui.sheet=null;return}
+  const e=V.view==='est'?curEst():null;let title='',body='';
+  if(['line','area','menu','status','total','add'].includes(s.kind)&&!e){closeSheet();return}
+  if(s.kind==='line'){const r=e.rooms.find(x=>x.id===s.room),li=r&&r.items.find(x=>x.id===s.item);if(!li){closeSheet();return}title='Line item';body=mLineForm(e,r,li)}
+  else if(s.kind==='area'){const r=e.rooms.find(x=>x.id===s.room);if(!r){closeSheet();return}const m=meas(r),n=(e.photos||[]).filter(p=>p.room===r.id).length;title=esc(r.name);
+    body=`<label class="f">Area name<input class="in" id="r-${r.id}-name" data-c="room" data-room="${r.id}" data-k="name" value="${esc(r.name)}"></label>
+     ${r.type!=='gen'?`<div class="mdims">${roomDims(r)}</div>`:''}
+     ${m?`<div class="rmeas">${m._show.map(([l,v,u])=>`<span>${l} <b>${fq(v)}</b> ${u}</span>`).join('')}</div>`:''}
+     <div class="macts">${mAct('roomPhotos','camera','Photos',n?n+' photo'+(n>1?'s':''):'Add photos for this area',`data-room="${r.id}" data-mc="1"`)}
+     ${r.items.length>1?mAct('sortRoom','sort','Auto-organize','Sort lines in construction order',`data-room="${r.id}"`):''}
+     ${mAct('dupRoom','copy','Duplicate area','',`data-room="${r.id}" data-mc="1"`)}
+     ${mAct('delRoom','trash','Delete area','',`data-room="${r.id}" data-mc="1"`,'bad')}</div>`}
+  else if(s.kind==='total'){title='Estimate total';body=`<div class="msum">${MSUM}</div>`}
+  else if(s.kind==='status'){title='Status';body=`<div class="macts">${['Draft','Sent','Approved','Declined'].map(x=>`<button class="mact" data-a="mStatus" data-v="${x}" data-mc="1"><span class="pill s-${x}">${x}</span><span>${x===e.status?'<small>Current</small>':''}</span></button>`).join('')}</div>`}
+  else if(s.kind==='menu'){const ap=e.status==='Approved',nItems=e.rooms.reduce((n,r)=>n+r.items.length,0);title=`EST-${e.num}`;
+    body=`<div class="macts">${mAct('printEst','print','Preview &amp; print estimate','','data-mc="1"')}
+     ${mAct('fullScope','doc','View full scope of work','No pricing, every trade',`data-mc="1" ${nItems?'':'disabled'}`)}
+     ${mAct('sowModal','clip','Create scope of work',ap?'Pick a sub and trades':'Mark Approved first',`data-mc="1" ${ap?'':'disabled'}`)}
+     ${e.rooms.some(r=>r.items.length>1)?mAct('sortAll','sort','Organize all areas','Construction order','data-mc="1"'):''}
+     ${mAct('dupEst','copy','Duplicate','Copy as a new draft','data-mc="1"')}
+     ${mAct('delEst','trash','Delete estimate','','data-mc="1"','bad')}</div>`}
+  else if(s.kind==='add'){title='Add';
+    body=`<div class="macts">${e.rooms.map(r=>mAct('pick','list','Line items → '+esc(r.name),'',`data-room="${r.id}" data-mc="1"`)).join('')}
+     ${PLAT.assets?`<label class="mact" for="phCam"><span class="mic">${ICON.camera}</span><span>Take photo<small>Saved as a General photo</small></span></label><input type="file" id="phCam" accept="image/*" capture="environment" hidden>`:''}
+     ${mAct('addRoom','plus','Interior room','','data-t="int" data-mc="1"')}${mAct('addRoom','plus','Roof / exterior','','data-t="roof" data-mc="1"')}${mAct('addRoom','plus','General / other area','','data-t="gen" data-mc="1"')}</div>`}
+  else if(s.kind==='more'){title='More';
+    body=`<div class="macts">${mAct('nav','tag','Price list',`${monTag(CUR)} · zip pricing`,'data-v="prices" data-mc="1"')}${mAct('nav','users','Subcontractors','','data-v="subs" data-mc="1"')}${mAct('nav','gear','Settings','Company, logo, billing, suppliers','data-v="settings" data-mc="1"')}</div>
+     <div class="muted" style="font-size:12.5px;padding:4px 4px 0">${syncLabel()}</div>`}
+  const sc=el.querySelector('.msb'),top=sc?sc.scrollTop:0;
+  el.innerHTML=`<div class="mscrim" data-a="mClose"></div><div class="msh ${s.fresh?'in':''}" role="dialog" aria-label="${title}"><div class="mgrab"></div><div class="mshd"><h3>${title}</h3><button class="ib" data-a="mClose" aria-label="Close">${ICON.x}</button></div><div class="msb">${body}</div></div>`;
+  s.fresh=false;const nb=el.querySelector('.msb');if(nb&&!s.fresh)nb.scrollTop=top}
+function mLineForm(e,r,li){
+  const c=lineCalc(li),it=itemMap()[li.code],id=li.id,m=meas(r);
+  const acts=it&&!li.code.startsWith('CUS ')?actsFor(it):[li.act];
+  const bind=k=>`data-c="item" data-room="${r.id}" data-item="${id}" data-k="${k}"`;
+  const chips=m&&m[li.unit]?m[li.unit].filter(x=>x[1]).map(([l,v])=>`<button class="chip" data-a="chip" data-room="${r.id}" data-item="${id}" data-v="${r2(v)}">${l} ${fq(v)}</button>`).join(''):'';
+  return`<div class="mcode">${esc(li.code)} · ${esc(r.name)}${li.customDesc?' · edited':''}</div>
+  <label class="f">Description<input class="in" id="d-${id}" ${bind('desc')} value="${esc(li.desc)}" placeholder="${esc(it?it.d:'Description')}"></label>
+  ${acts.length>1?`<label class="f">Action<select class="in" id="a-${id}" ${bind('act')}>${acts.map(a=>`<option value="${a}" ${a===li.act?'selected':''}>${ACTL[a]}</option>`).join('')}</select></label>`:''}
+  <div class="grid g2"><label class="f">Quantity<input class="in" id="q-${id}" ${bind('qty')} value="${fq(li.qty)}" inputmode="decimal"></label>
+   <label class="f">Unit<select class="in" id="m-${id}" ${bind('uom')}>${UNITS.concat(UNITS.includes(li.unit)?[]:[li.unit]).map(u=>`<option ${u===li.unit?'selected':''}>${esc(u)}</option>`).join('')}</select></label></div>
+  ${chips?`<div class="mchips"><span>Fill from area:</span>${chips}</div>`:''}
+  <div class="grid g2"><label class="f">Unit price<input class="in ${li.ovUnit!=null?'ovf':''}" id="u-${id}" ${bind('unit')} value="${fx(c.unit)}" inputmode="decimal"></label>
+   <label class="f">Line total<input class="in ${li.ovTotal!=null?'ovf':''}" id="t-${id}" ${bind('total')} value="${fx(c.total)}" inputmode="decimal"></label></div>
+  ${c.ov?`<div class="was">Price list ${money(c.list)} <button data-a="resetOv" data-room="${r.id}" data-item="${id}">reset</button></div>`:''}
+  <label class="f">Note <span class="muted" style="font-weight:500">(prints on estimate &amp; scope)</span><input class="in" id="n-${id}" ${bind('note')} value="${esc(li.note)}" placeholder="Optional"></label>
+  <div class="mrow"><button class="btn danger" data-a="delLine" data-room="${r.id}" data-item="${id}" data-mc="1">${ICON.trash}Remove</button><button class="btn pri" data-a="mClose">Done</button></div>`}
+function roomDims(r){
   const dimIn=(k,l)=>`<label>${l}<input class="in" id="r-${r.id}-${k}" data-c="room" data-room="${r.id}" data-k="${k}" value="${esc(r[k]??'')}"></label>`;
   const dims=r.type==='int'?(r.shape==='poly'?dimIn('fsf','Floor SF')+dimIn('perim','Perim'):dimIn('L','L')+dimIn('W','W'))+dimIn('H','H')+`<label title="Floor square feet to leave out — tubs, cabinets, islands">Less SF<input class="in" id="r-${r.id}-less" data-c="room" data-room="${r.id}" data-k="less" value="${esc(r.less??'')}" ${r.lessSrc==='plan'?'readonly title="Set by blocks on the floor plan"':''} inputmode="decimal"></label>`:r.type==='roof'?dimIn('sq','Squares')+dimIn('eave','Eaves')+dimIn('rake','Rakes')+dimIn('ridge','Ridge/hips')+dimIn('valley','Valleys')+`<button class="btn sm pri" data-a="roofMeasure" data-room="${r.id}" title="Trace the roof on a satellite photo of the address">${ICON.map}${r.roofMap?'Aerial':'Measure from aerial'}</button>`:'';
+  return dims}
+function roomCard(e,r,t){
+  const m=meas(r),dims=roomDims(r);
   return`<div class="card room" data-droom="${r.id}"><div class="rh">
    <input class="rname" id="r-${r.id}-name" data-c="room" data-room="${r.id}" data-k="name" value="${esc(r.name)}">
    <span class="rtype">${{int:'Interior',roof:'Roof / exterior',gen:'General'}[r.type]}</span>
@@ -2256,11 +2393,16 @@ function newEst(){
 function newRoom(t,name){return{id:uid(),type:t,name:name||({int:'Room',roof:'Roof',gen:'General'}[t]),L:'',W:'',H:t==='int'?8:'',sq:'',eave:'',rake:'',ridge:'',items:[]}}
 function findLine(a){const e=curEst();const r=e.rooms.find(x=>x.id===a.dataset.room);return{e,r,li:r&&r.items.find(x=>x.id===a.dataset.item)}}
 const A={
- nav:a=>{V={view:a.dataset.v,id:null,tab:'items',from:a.dataset.v};closeModal();window.scrollTo(0,0);render()},
+ mSheet:a=>mSheet(a.dataset.v,a),
+ mClose:()=>closeSheet(),
+ mCust:()=>{ui.mCust=!ui.mCust;render()},
+ mArea:a=>{const id=a.dataset.room;ui.mOpen[id]=ui.mOpen[id]===false;render()},
+ mStatus:a=>H.est({dataset:{k:'status'}},a.dataset.v),
+ nav:a=>{V={view:a.dataset.v,id:null,tab:'items',from:a.dataset.v};closeModal();closeSheet();window.scrollTo(0,0);render()},
  newEst,
- open:a=>{TABSCROLL=null;V={view:'est',id:a.dataset.id,tab:a.dataset.tab||'items',from:V.view==='projects'?'projects':'list'};window.scrollTo(0,0);render()},
+ open:a=>{TABSCROLL=null;closeSheet();ui.mCust=false;V={view:'est',id:a.dataset.id,tab:a.dataset.tab||'items',from:V.view==='projects'?'projects':'list'};window.scrollTo(0,0);render()},
  flt:a=>{ui.status=a.dataset.s;render()},
- addRoom:a=>{const e=curEst();const t=a.dataset.t;const n=e.rooms.filter(r=>r.type===t).length+1;e.rooms.push(newRoom(t,t==='int'?'Room '+n:t==='roof'?(n>1?'Roof '+n:'Roof'):(n>1?'General '+n:'General'))) ;touch(e);save();render();const last=e.rooms[e.rooms.length-1];setTimeout(()=>{const el=$('#r-'+last.id+'-name');if(el){el.focus();el.select()}},20)},
+ addRoom:a=>{const e=curEst();const t=a.dataset.t;const n=e.rooms.filter(r=>r.type===t).length+1;e.rooms.push(newRoom(t,t==='int'?'Room '+n:t==='roof'?(n>1?'Roof '+n:'Roof'):(n>1?'General '+n:'General'))) ;touch(e);save();render();const last=e.rooms[e.rooms.length-1];if(PHONE()){ui.sheet={kind:'area',room:last.id,fresh:true};renderSheet()}setTimeout(()=>{const el=$('#r-'+last.id+'-name');if(el){el.focus();el.select()}},20)},
  delRoom:async a=>{const e=curEst();const r=e.rooms.find(x=>x.id===a.dataset.room);if(r.items.length&&!await ask({title:`Delete ${r.name}?`,msg:`Its ${r.items.length} line item${r.items.length>1?'s':''} will be removed too.`,ok:'Delete area',danger:true}))return;e.rooms=e.rooms.filter(x=>x!==r);e.plan.items.forEach(p=>{if(p.areaId===r.id)delete p.areaId});touch(e);save();render()},
  dupRoom:a=>{const e=curEst();const i=e.rooms.findIndex(x=>x.id===a.dataset.room);const c=JSON.parse(JSON.stringify(e.rooms[i]));c.id=uid();c.name+=' (copy)';c.items.forEach(li=>li.id=uid());e.rooms.splice(i+1,0,c);touch(e);save();render()},
  pick:a=>openPicker(a.dataset.room),
@@ -2468,19 +2610,25 @@ const H={
    const c=S.custom.find(x=>x.code===code);if(c)c[k]=base;else{const b=BASE.find(x=>x.code===code);const ed=S.edits[code]||{};if(Math.abs(base-b[k])<0.005)delete ed[k];else ed[k]=base;if(Object.keys(ed).length)S.edits[code]=ed;else delete S.edits[code]}
    invalidate();save();render()}
 };
-document.addEventListener('click',ev=>{const a=ev.target.closest('[data-a]');if(!a||a.disabled)return;const f=A[a.dataset.a];if(f)f(a,ev)});
+document.addEventListener('click',ev=>{const a=ev.target.closest('[data-a]');if(!a||a.disabled)return;if(a.dataset.mc)closeSheet();const f=A[a.dataset.a];if(f)f(a,ev)});
+// phones: a tap that blurs a field fires "change" before the tap lands — hold the re-render until the finger lifts
+document.addEventListener('touchstart',()=>{mouseIsDown=true},{capture:true,passive:true});
+document.addEventListener('touchend',()=>{mouseIsDown=false;if(pendingRender)setTimeout(()=>{if(pendingRender&&!mouseIsDown)render()},350)},{capture:true,passive:true});
+document.addEventListener('touchcancel',()=>{mouseIsDown=false;if(pendingRender)setTimeout(()=>{if(pendingRender&&!mouseIsDown)render()},350)},{capture:true,passive:true});
+MQ.addEventListener&&MQ.addEventListener('change',()=>{closeSheet();render()});
 document.addEventListener('change',ev=>{const t=ev.target;const c=t.dataset&&t.dataset.c;if(c&&H[c])H[c](t,t.type==='checkbox'?t.checked:t.value);
   if(t.id==='plCat'){ui.plCat=t.value;$('#plBody').innerHTML=plRows()}
   if(t.id==='logoFile'&&t.files&&t.files[0]){const fl=t.files[0];t.value='';setLogo(fl)}
   if(t.id==='planFile'&&t.files&&t.files[0]){const fl=t.files[0];t.value='';importPlanFile(fl)}
   if(t.id==='pp-bgop'){const e=curEst();if(e&&e.plan.bg){e.plan.bg.op=+t.value;touch(e);save();drawPlan()}}
-  if((t.id==='phCam'||t.id==='phUp')&&t.files&&t.files.length){const fs=[...t.files];t.value='';uploadPhotos(fs)}});
+  if((t.id==='phCam'||t.id==='phUp')&&t.files&&t.files.length){const fs=[...t.files];t.value='';if(t.closest('#msheet')){closeSheet();if(V.tab==='items')ui.photoRoom=''}uploadPhotos(fs)}});
 document.addEventListener('input',ev=>{const t=ev.target;
   if(t.id==='q'){ui.q=t.value;$('#estRows').innerHTML=listRows()}
   if(t.id==='pickQ'){ui.pickQ=t.value;$('#pickList').innerHTML=pickList()}
   if(t.id==='plQ'){ui.plQ=t.value;$('#plBody').innerHTML=plRows()}
   if(t.id==='plZip'){ui.plZip=t.value;const f=lookupZip(t.value);$('#plLoc').textContent=`${f.label} · L×${f.l} M×${f.m}`;$('#plBody').innerHTML=plRows()}});
 document.addEventListener('keydown',ev=>{const t=ev.target;if($('#dialog').innerHTML)return;
+  if(ev.key==='Escape'&&ui.sheet&&!$('#modal').innerHTML&&!$('#preview').innerHTML){closeSheet();return}
   const typing=/INPUT|TEXTAREA|SELECT/.test(t.tagName);
   if(V.view==='est'&&V.tab==='plan'&&!typing&&!$('#modal').innerHTML){
     if((ev.key==='Delete'||ev.key==='Backspace')&&PL.sel){ev.preventDefault();A.pdel();return}
