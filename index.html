@@ -366,6 +366,8 @@ body.authscreen main{padding:0}
 .doc.newpage{break-before:page;page-break-before:always}
 .pdfing .doc{margin:0!important;box-shadow:none;min-height:0;zoom:1!important}
 .pvzoom{display:none}.mobonly{display:none}
+.bgbox{background:var(--warnbg);border:1px solid #f3d9a8;border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.bgbox input[type=range]{width:100%}
 /* billing */
 .invlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px}
 .inv{padding:14px;display:flex;flex-direction:column;gap:10px}
@@ -779,6 +781,7 @@ const ICON={
  folder:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>',
  cursor:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3l14 8-6 2-3 6z"/></svg>',
  room:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="5" width="16" height="14"/></svg>',
+ shape:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 4h10v6h6v10H4z"/><circle cx="4" cy="4" r="1.6" fill="currentColor"/><circle cx="14" cy="10" r="1.6" fill="currentColor"/><circle cx="20" cy="20" r="1.6" fill="currentColor"/></svg>',
  map:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>',
  block:'<svgviewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="6" width="16" height="12" stroke-dasharray="3 2"/><path d="M8 18l8-12M4 14l6-8M14 18l6-8"/></svg>',
  wall:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="square"><path d="M4 20V6h16"/></svg>',
@@ -980,9 +983,9 @@ function autoMeas(it){const c=it.code;
   if(c==='RFG STRT')return'Eaves';if(c==='RFG VAL')return'Valleys';
   return null}
 function meas(r){
-  if(r.type==='int'){const L=+r.L||0,W=+r.W||0,H=+r.H||0;if(!L||!W)return null;const walls=2*(L+W)*H,ce=L*W,less=Math.min(ce,Math.max(0,+r.less||0)),fl=ce-less;
+  if(r.type==='int'){const H=+r.H||0;let ce,per;if(+r.fsf>0){ce=+r.fsf;per=+r.perim||0}else{const L=+r.L||0,W=+r.W||0;if(!L||!W)return null;ce=L*W;per=2*(L+W)}const walls=per*H,less=Math.min(ce,Math.max(0,+r.less||0)),fl=ce-less;
     // floor numbers are net of blocked area (tub, cabinets…); ceiling stays the full room
-    return{SF:[['Walls',walls],['Ceiling',ce],['Floor',fl],['W+C',walls+ce]],LF:[['Perim',2*(L+W)]],SY:[['Floor',fl/9]],_show:[['Walls',walls,'SF'],['Ceiling',ce,'SF'],[less?'Floor (net)':'Floor',fl,'SF'],...(less?[['Less',less,'SF']]:[]),['Perimeter',2*(L+W),'LF'],['Flooring',fl/9,'SY']]}}
+    return{SF:[['Walls',walls],['Ceiling',ce],['Floor',fl],['W+C',walls+ce]],LF:[['Perim',per]],SY:[['Floor',fl/9]],_show:[['Walls',walls,'SF'],['Ceiling',ce,'SF'],[less?'Floor (net)':'Floor',fl,'SF'],...(less?[['Less',less,'SF']]:[]),['Perimeter',per,'LF'],['Flooring',fl/9,'SY']]}}
   if(r.type==='roof'){const sq=+r.sq||0,ev=+r.eave||0,rd=+r.ridge||0,rk=+r.rake||0,va=+r.valley||0;if(!sq&&!ev&&!rd)return null;
     return{SQ:[['Roof',sq]],SF:[['Roof',sq*100]],LF:[['Eaves',ev],['Ridge',rd],['Eave+Rake',ev+rk],['Rakes',rk],['Valleys',va]],_show:[['Roof',sq,'SQ'],['Eaves',ev,'LF'],['Rakes',rk,'LF'],['Ridge/hips',rd,'LF'],...(va?[['Valleys',va,'LF']]:[]),...(r.pitch?[['Pitch',r.pitch,'/12']]:[])]}}
   return null;
@@ -1129,7 +1132,7 @@ function viewEst(){
 function roomCard(e,r,t){
   const m=meas(r);
   const dimIn=(k,l)=>`<label>${l}<input class="in" id="r-${r.id}-${k}" data-c="room" data-room="${r.id}" data-k="${k}" value="${esc(r[k]??'')}"></label>`;
-  const dims=r.type==='int'?dimIn('L','L')+dimIn('W','W')+dimIn('H','H')+`<label title="Floor square feet to leave out — tubs, cabinets, islands">Less SF<input class="in" id="r-${r.id}-less" data-c="room" data-room="${r.id}" data-k="less" value="${esc(r.less??'')}" ${r.lessSrc==='plan'?'readonly title="Set by blocks on the floor plan"':''} inputmode="decimal"></label>`:r.type==='roof'?dimIn('sq','Squares')+dimIn('eave','Eaves')+dimIn('rake','Rakes')+dimIn('ridge','Ridge/hips')+dimIn('valley','Valleys')+`<button class="btn sm pri" data-a="roofMeasure" data-room="${r.id}" title="Trace the roof on a satellite photo of the address">${ICON.map}${r.roofMap?'Aerial':'Measure from aerial'}</button>`:'';
+  const dims=r.type==='int'?(r.shape==='poly'?dimIn('fsf','Floor SF')+dimIn('perim','Perim'):dimIn('L','L')+dimIn('W','W'))+dimIn('H','H')+`<label title="Floor square feet to leave out — tubs, cabinets, islands">Less SF<input class="in" id="r-${r.id}-less" data-c="room" data-room="${r.id}" data-k="less" value="${esc(r.less??'')}" ${r.lessSrc==='plan'?'readonly title="Set by blocks on the floor plan"':''} inputmode="decimal"></label>`:r.type==='roof'?dimIn('sq','Squares')+dimIn('eave','Eaves')+dimIn('rake','Rakes')+dimIn('ridge','Ridge/hips')+dimIn('valley','Valleys')+`<button class="btn sm pri" data-a="roofMeasure" data-room="${r.id}" title="Trace the roof on a satellite photo of the address">${ICON.map}${r.roofMap?'Aerial':'Measure from aerial'}</button>`:'';
   return`<div class="card room" data-droom="${r.id}"><div class="rh">
    <input class="rname" id="r-${r.id}-name" data-c="room" data-room="${r.id}" data-k="name" value="${esc(r.name)}">
    <span class="rtype">${{int:'Interior',roof:'Roof / exterior',gen:'General'}[r.type]}</span>
@@ -1296,7 +1299,7 @@ function custPrices(e,t){
   return{L,rooms,fold,sub:fold?r2(t.sub+t.oh+t.pr):t.sub}}
 function estDoc(e){
   const t=totals(e);let n=0;const CP=custPrices(e,t);
-  const dim=r=>r.type==='int'&&r.L&&r.W?`${r.L}' × ${r.W}'${r.H?' × '+r.H+"'":''}`:r.type==='roof'&&r.sq?`${r.sq} SQ`:'';
+  const dim=r=>r.type==='int'&&+r.fsf>0?fq(r.fsf)+' SF':r.type==='int'&&r.L&&r.W?`${r.L}' × ${r.W}'${r.H?' × '+r.H+"'":''}`:r.type==='roof'&&r.sq?`${r.sq} SQ`:'';
   return`<div class="doc"><div class="dh">${coHeader()}<div><div class="dtitle">ESTIMATE</div><table class="dmeta">
    <tr><td>Estimate #</td><td><b>EST-${e.num}</b></td></tr><tr><td>Date</td><td>${fdate(e.date)}</td></tr><tr><td>Price list</td><td>${plName(e)}</td></tr>${e.claim?`<tr><td>Claim #</td><td>${esc(e.claim)}</td></tr>`:''}</table></div></div>
   <div class="dparties"><div><div class="lb">Prepared for</div><b>${esc(e.customer.name||'—')}</b><br>${[e.customer.phone,e.customer.email].filter(Boolean).map(esc).join('<br>')}</div>
@@ -1315,7 +1318,7 @@ function estDoc(e){
 function sowDoc(e,s){
   const rooms=e.rooms.filter(r=>s.rooms.includes(r.id)).map(r=>({r,items:r.items.filter(li=>s.trades.includes(li.cat))})).filter(x=>x.items.length);
   const verb=li=>li.act==='&'?'Remove & replace':li.act==='-'?'Remove':li.act==='R'?'Detach & reset':SERVICE.has(li.cat)?'Perform':'Install';
-  const dim=r=>r.type==='int'&&r.L&&r.W?`${r.L}' × ${r.W}'${r.H?' × '+r.H+"'":''}`:r.type==='roof'&&r.sq?`${r.sq} SQ`:'';
+  const dim=r=>r.type==='int'&&+r.fsf>0?fq(r.fsf)+' SF':r.type==='int'&&r.L&&r.W?`${r.L}' × ${r.W}'${r.H?' × '+r.H+"'":''}`:r.type==='roof'&&r.sq?`${r.sq} SQ`:'';
   let n=0;
   return`<div class="doc"><div class="dh">${coHeader()}<div><div class="dtitle">SCOPE OF WORK</div><table class="dmeta">
    <tr><td>SOW #</td><td><b>${s.num}</b></td></tr><tr><td>Issued</td><td>${fdate(s.created.slice(0,10))}</td></tr><tr><td>Job ref</td><td>EST-${e.num}</td></tr></table></div></div>
@@ -1465,14 +1468,16 @@ function viewSettings(){
 const PL={tool:'select',sel:null,drag:null,vb:{},temp:null};
 const snap=v=>Math.round(v*2)/2;
 // accepts 12 · 12.5 · 12'6" · 12' 6 · 12 6 · 12ft 6in
-function parseFt(s){s=String(s).trim().toLowerCase().replace(/feet|foot|ft/g,"'").replace(/inches|inch|in/g,'"');
-  const m=s.match(/^(\d+(?:\.\d+)?)\s*'?\s*(?:(\d+(?:\.\d+)?)\s*"?)?$/);if(!m)return null;
-  const n=+m[1]+(m[2]?+m[2]/12:0);return n>0?Math.round(n*1200)/1200:null}
+function parseFt(s){s=String(s).trim().toLowerCase().replace(/feet|foot|ft/g,"'").replace(/inches|inch|in/g,'"').replace(/[″“]/g,'"').replace(/[′’‘]/g,"'").replace(/\s+/g,' ');
+  // also takes fractions as printed on plans: 21' 11 3/8", 9 7/16", 12-6
+  const frac=x=>{x=(x||'').replace(/"/g,'').replace(/-/g,' ').trim();if(!x)return 0;let v=0;for(const p of x.split(' ')){if(p.includes('/')){const[a,b]=p.split('/');v+=(+a)/(+b||NaN)}else v+=+p}return v};
+  let fv=0,iv=0;if(s.includes("'")){const[a,b]=s.split("'");fv=+a.trim();iv=frac(b)}else if(s.endsWith('"'))iv=frac(s.slice(0,-1));else{const p=s.replace(/-/g,' ').split(' ');fv=+p[0];iv=frac(p.slice(1).join(' '))}
+  const n=fv+iv/12;return isFinite(n)&&n>0?Math.round(n*1200)/1200:null}
 const ft=v=>{v=Math.abs(v);const f=Math.floor(v+1e-9),i=Math.round((v-f)*12);return i===12?`${f+1}'`:i?`${f}' ${i}"`:`${f}'`};
-const PTOOLS=[['select','Select',ICON.cursor],['room','Room',ICON.room],['block','Block',ICON.block],['wall','Wall',ICON.wall],['door','Door',ICON.door],['window','Window',ICON.window],['label','Text',ICON.text]];
-const PHINT={select:'Click to select · drag to move · drag empty space to pan · scroll to zoom · Delete removes',room:'Drag to draw a room — snaps to 6"',block:'Drag a block over a tub, cabinets or anything that covers floor — its area comes off the room’s floor',wall:'Drag to draw a wall — snaps straight when close to level',door:'Click on a wall or room edge to place a door · R rotates · F flips swing',window:'Click on a wall or room edge to place a window · R rotates',label:'Click where the text should go'};
+const PTOOLS=[['select','Select',ICON.cursor],['room','Room',ICON.room],['shape','Trace room',ICON.shape],['block','Block',ICON.block],['wall','Wall',ICON.wall],['door','Door',ICON.door],['window','Window',ICON.window],['label','Text',ICON.text]];
+const PHINT={shape:'Tap each corner of the room in order — tap the first corner (or press Enter) to finish · Backspace removes the last corner · Esc cancels',scale:'Tap both ends of a dimension printed on the plan, then type its length',select:'Click to select · drag to move · drag empty space to pan · scroll to zoom · Delete removes',room:'Drag to draw a room — snaps to 6"',block:'Drag a block over a tub, cabinets or anything that covers floor — its area comes off the room’s floor',wall:'Drag to draw a wall — snaps straight when close to level',door:'Click on a wall or room edge to place a door · R rotates · F flips swing',window:'Click on a wall or room edge to place a window · R rotates',label:'Click where the text should go'};
 function planBBox(items){let x0=1/0,y0=1/0,x1=-1/0,y1=-1/0;const add=(x,y)=>{x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)};
-  items.forEach(i=>{if(i.type==='room'||i.type==='block'){add(i.x,i.y);add(i.x+i.w,i.y+i.h)}else if(i.type==='wall'){add(i.x1,i.y1);add(i.x2,i.y2)}else{const w=i.w||3;add(i.x-w,i.y-w);add(i.x+w,i.y+w)}});
+  items.forEach(i=>{if(i.type==='poly'){i.pts.forEach(p=>add(p[0],p[1]))}else if(i.type==='room'||i.type==='block'){add(i.x,i.y);add(i.x+i.w,i.y+i.h)}else if(i.type==='wall'){add(i.x1,i.y1);add(i.x2,i.y2)}else{const w=i.w||3;add(i.x-w,i.y-w);add(i.x+w,i.y+w)}});
   return x0===1/0?null:{x:x0,y:y0,w:x1-x0,h:y1-y0}}
 function shape(i,on){
   const A='#2457d6',K='#1e293b';
@@ -1481,6 +1486,13 @@ function shape(i,on){
     <text x="${cx}" y="${cy-fs*.15}" font-size="${fs}" text-anchor="middle" font-weight="650" fill="#0f172a">${esc(i.name)}</text>
     <text data-rdim="${i.id}" x="${cx}" y="${cy+fs*1.05}" font-size="${fs*.72}" text-anchor="middle" fill="#64748b" style="cursor:text">${ft(i.w)} × ${ft(i.h)} · ${PLANCTX&&roomBlocked(PLANCTX,i)?fq(roomNet(PLANCTX,i))+' SF net':fq(i.w*i.h)+' SF'}</text>
     ${on?`<rect data-handle="${i.id}" x="${i.x+i.w-.45}" y="${i.y+i.h-.45}" width=".9" height=".9" fill="#fff" stroke="${A}" stroke-width=".15" style="cursor:nwse-resize"/>`:''}</g>`}
+  if(i.type==='poly'){const pts=i.pts,n=pts.length;let cx=0,cy=0;pts.forEach(p=>{cx+=p[0];cy+=p[1]});cx/=n;cy/=n;
+    const bb=planBBox([i]),fs=Math.max(.4,Math.min(.9,bb.w/8,bb.h/3)),net=PLANCTX?roomNet(PLANCTX,i):r2(roomArea(i)),bl=PLANCTX?roomBlocked(PLANCTX,i):0;
+    const edges=pts.map((p,k)=>{const q=pts[(k+1)%n],L=Math.hypot(q[0]-p[0],q[1]-p[1]);if(L<1.5)return'';const mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2;return`<text x="${mx}" y="${my-.25}" font-size=".5" text-anchor="middle" fill="${on?A:'#475569'}" font-weight="600" paint-order="stroke" stroke="#fff" stroke-width=".12">${ft(L)}</text>`}).join('');
+    return`<g data-pid="${i.id}" style="cursor:move"><polygon points="${pts.map(p=>p.join(',')).join(' ')}" fill="${on?'rgba(36,87,214,.22)':'rgba(36,87,214,.12)'}" stroke="${on?A:K}" stroke-width="${on?.3:.24}" stroke-linejoin="round"/>
+    ${edges}<text x="${cx}" y="${cy-fs*.15}" font-size="${fs}" text-anchor="middle" font-weight="650" fill="#0f172a" paint-order="stroke" stroke="#fff" stroke-width=".15">${esc(i.name)}</text>
+    <text x="${cx}" y="${cy+fs*1.05}" font-size="${fs*.72}" text-anchor="middle" fill="#334155" paint-order="stroke" stroke="#fff" stroke-width=".12">${fq(net)} SF${bl?' net':''}</text>
+    ${on?pts.map((p,k)=>`<circle data-vtx="${k}" data-vid="${i.id}" cx="${p[0]}" cy="${p[1]}" r=".38" fill="#fff" stroke="${A}" stroke-width=".14" style="cursor:grab"/>`).join(''):''}</g>`}
   if(i.type==='block'){const cx=i.x+i.w/2,cy=i.y+i.h/2,fs=Math.max(.32,Math.min(.6,i.w/7,i.h/2.6));
     return`<g data-pid="${i.id}" style="cursor:move"><rect x="${i.x}" y="${i.y}" width="${i.w}" height="${i.h}" fill="url(#hatch)" stroke="${on?A:'#c98a2e'}" stroke-width="${on?.2:.12}" stroke-dasharray=".35 .2"/>
     <text x="${cx}" y="${cy-fs*.1}" font-size="${fs}" text-anchor="middle" font-weight="650" fill="#7a4504">${esc(i.name)}</text>
@@ -1494,39 +1506,101 @@ function shape(i,on){
   if(i.type==='label')return`<text data-pid="${i.id}" x="${i.x}" y="${i.y}" font-size="${i.size||.8}" fill="${on?A:'#334155'}" font-weight="550" style="cursor:move">${esc(i.text)}</text>`;
   return'';
 }
-const ORD={room:0,block:.5,wall:1,window:2,door:3,label:4};
+const ORD={poly:0,room:0,block:.5,wall:1,window:2,door:3,label:4};
 let PLANCTX=null; // the plan being drawn, so room labels can show floor area net of blocks
 const planShapes=(items,sel)=>(PLANCTX={items},[...items]).sort((a,b)=>ORD[a.type]-ORD[b.type]).map(i=>shape(i,i.id===sel)).join('');
 function planStatic(plan){const bb=planBBox(plan.items)||{x:0,y:0,w:10,h:10};const p=2;
   return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${bb.x-p} ${bb.y-p} ${bb.w+2*p} ${bb.h+2*p}" style="height:auto">${HATCH}${planShapes(plan.items,null)}</svg>`}
 function viewPlan(e){
   return`<div class="card plwrap"><div class="pltools">${PTOOLS.map(([k,l,ic])=>`<button class="tool ${PL.tool===k?'on':''}" data-a="ptool" data-v="${k}">${ic}${l}</button>`).join('')}
-   <span class="sp"></span><button class="ib" data-a="pzoom" data-v="0.8" title="Zoom in">${ICON.zin}</button><button class="ib" data-a="pzoom" data-v="1.25" title="Zoom out">${ICON.zout}</button><button class="ib" data-a="pfit" title="Fit to drawing">${ICON.fit}</button></div>
+   <span class="sp"></span><label class="tool" for="planFile" title="Upload a Houzz scan PDF or a floor plan image to trace over">${ICON.doc}Import plan</label><input type="file" id="planFile" accept="application/pdf,image/*" hidden><button class="ib" data-a="pzoom" data-v="0.8" title="Zoom in">${ICON.zin}</button><button class="ib" data-a="pzoom" data-v="1.25" title="Zoom out">${ICON.zout}</button><button class="ib" data-a="pfit" title="Fit to drawing">${ICON.fit}</button></div>
    <div class="plbody"><div class="plcanvas"><svg id="planSvg" xmlns="http://www.w3.org/2000/svg"></svg><div class="plhint">${PHINT[PL.tool]}</div></div><aside class="plside" id="planSide"></aside></div></div>`;
 }
 const HATCH=`<defs><pattern id="hatch" width=".6" height=".6" patternTransform="rotate(45)" patternUnits="userSpaceOnUse"><rect width=".6" height=".6" fill="#fff4e3"/><line x1="0" y1="0" x2="0" y2=".6" stroke="#efb563" stroke-width=".16"/></pattern></defs>`;
 const GRID=HATCH+`<defs><pattern id="g1" width="1" height="1" patternUnits="userSpaceOnUse"><path d="M1 0H0V1" fill="none" stroke="#eceff3" stroke-width=".04"/></pattern><pattern id="g5" width="5" height="5" patternUnits="userSpaceOnUse"><rect width="5" height="5" fill="url(#g1)"/><path d="M5 0H0V5" fill="none" stroke="#dbe0e7" stroke-width=".07"/></pattern></defs><rect x="-2000" y="-2000" width="4000" height="4000" fill="url(#g5)"/>`;
-function fitPlan(e){const svg=$('#planSvg');const r=svg.getBoundingClientRect();const asp=(r.width||800)/(r.height||500);const bb=planBBox(e.plan.items);
+function fitPlan(e){const svg=$('#planSvg');const r=svg.getBoundingClientRect();const asp=(r.width||800)/(r.height||500);const bgb=e.plan.bg?[{type:'room',x:e.plan.bg.x||0,y:e.plan.bg.y||0,w:e.plan.bg.pw*e.plan.bg.scale,h:e.plan.bg.ph*e.plan.bg.scale}]:[];const bb=planBBox(e.plan.items.concat(bgb));
   let w,h,cx,cy;if(!bb){w=44;h=w/asp;cx=18;cy=12}else{w=Math.max(bb.w+8,20);h=Math.max(bb.h+8,14);cx=bb.x+bb.w/2;cy=bb.y+bb.h/2}
   if(w/h<asp)w=h*asp;else h=w/asp;PL.vb[e.id]={x:cx-w/2,y:cy-h/2,w,h}}
 function drawPlan(){const e=curEst(),svg=$('#planSvg');if(!svg||!e)return;const vb=PL.vb[e.id];
   svg.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
-  svg.innerHTML=GRID+planShapes(PL.temp?[...e.plan.items,PL.temp]:e.plan.items,PL.sel)}
+  svg.innerHTML=GRID+planBg(e)+planShapes(PL.temp&&PL.temp.type!=='poly'?[...e.plan.items,PL.temp]:e.plan.items,PL.sel)+planDraft(e)}
 function svgPt(ev){const svg=$('#planSvg');return new DOMPoint(ev.clientX,ev.clientY).matrixTransform(svg.getScreenCTM().inverse())}
 function zoomAt(p,f){const e=curEst(),vb=PL.vb[e.id];const nw=Math.min(400,Math.max(6,vb.w*f));f=nw/vb.w;vb.x=p.x-(p.x-vb.x)*f;vb.y=p.y-(p.y-vb.y)*f;vb.w*=f;vb.h*=f;drawPlan()}
 function edgeSnap(e,x,y,skip){let best=null;const segs=[];
-  e.plan.items.forEach(i=>{if(i.id===skip)return;if(i.type==='room')segs.push([i.x,i.y,i.x+i.w,i.y],[i.x,i.y+i.h,i.x+i.w,i.y+i.h],[i.x,i.y,i.x,i.y+i.h],[i.x+i.w,i.y,i.x+i.w,i.y+i.h]);else if(i.type==='wall')segs.push([i.x1,i.y1,i.x2,i.y2])});
+  e.plan.items.forEach(i=>{if(i.id===skip)return;if(i.type==='poly')i.pts.forEach((p,k)=>{const q=i.pts[(k+1)%i.pts.length];segs.push([p[0],p[1],q[0],q[1]])});else if(i.type==='room')segs.push([i.x,i.y,i.x+i.w,i.y],[i.x,i.y+i.h,i.x+i.w,i.y+i.h],[i.x,i.y,i.x,i.y+i.h],[i.x+i.w,i.y,i.x+i.w,i.y+i.h]);else if(i.type==='wall')segs.push([i.x1,i.y1,i.x2,i.y2])});
   segs.forEach(([a,b,c,d])=>{const dx=c-a,dy=d-b,L2=dx*dx+dy*dy;if(!L2)return;let t=((x-a)*dx+(y-b)*dy)/L2;t=Math.max(0,Math.min(1,t));const px=a+t*dx,py=b+t*dy,dist=Math.hypot(x-px,y-py);
     if(dist<1.5&&(!best||dist<best.d))best={d:dist,x:snap(px),y:snap(py),rot:Math.round(Math.atan2(dy,dx)*180/Math.PI)}});
   return best}
-function syncPlan(e){e.plan.items.forEach(p=>{if(p.type!=='room'||!p.areaId)return;const a=e.rooms.find(r=>r.id===p.areaId);if(!a){delete p.areaId;return}a.name=p.name;a.L=p.w;a.W=p.h;if(p.H)a.H=p.H;setLess(a,roomBlocked(e.plan,p))})}
+function syncPlan(e){e.plan.items.forEach(p=>{if(!isRoom(p)||!p.areaId)return;const a=e.rooms.find(r=>r.id===p.areaId);if(!a){delete p.areaId;return}a.name=p.name;areaFromRoom(a,p);if(p.H)a.H=p.H;setLess(a,roomBlocked(e.plan,p))})}
+// traced (any-shape) rooms carry floor SF + perimeter; rectangles carry length × width
+function areaFromRoom(a,p){if(p.type==='poly'){a.shape='poly';a.fsf=r2(polyArea(p.pts));a.perim=r2(polyPerim(p.pts));a.L='';a.W=''}else{delete a.shape;a.fsf='';a.perim='';a.L=p.w;a.W=p.h}}
+const isRoom=i=>i.type==='room'||i.type==='poly';
+function polyArea(pts){let s=0;pts.forEach((p,i)=>{const q=pts[(i+1)%pts.length];s+=p[0]*q[1]-q[0]*p[1]});return Math.abs(s)/2}
+function polyPerim(pts){return pts.reduce((s,p,i)=>{const q=pts[(i+1)%pts.length];return s+Math.hypot(q[0]-p[0],q[1]-p[1])},0)}
+function roomArea(i){return i.type==='poly'?polyArea(i.pts):i.w*i.h}
+function roomPerim(i){return i.type==='poly'?polyPerim(i.pts):2*(i.w+i.h)}
+// area of a traced room covered by a rectangular block (clip the polygon to the block)
+function clipPolyRect(pts,b){let out=pts;const edges=[[p=>p[0]>=b.x,(p,q)=>{const t=(b.x-p[0])/(q[0]-p[0]);return[b.x,p[1]+t*(q[1]-p[1])]}],[p=>p[0]<=b.x+b.w,(p,q)=>{const t=(b.x+b.w-p[0])/(q[0]-p[0]);return[b.x+b.w,p[1]+t*(q[1]-p[1])]}],[p=>p[1]>=b.y,(p,q)=>{const t=(b.y-p[1])/(q[1]-p[1]);return[p[0]+t*(q[0]-p[0]),b.y]}],[p=>p[1]<=b.y+b.h,(p,q)=>{const t=(b.y+b.h-p[1])/(q[1]-p[1]);return[p[0]+t*(q[0]-p[0]),b.y+b.h]}]];
+  for(const[ins,cut]of edges){const inp=out;out=[];if(!inp.length)break;inp.forEach((p,i)=>{const q=inp[(i+1)%inp.length],pi=ins(p),qi=ins(q);if(pi){out.push(p);if(!qi)out.push(cut(p,q))}else if(qi)out.push(cut(p,q))})}return out.length>2?polyArea(out):0}
 // floor area covered by blocks (tubs, cabinets…) comes off the matching estimate area
 function setLess(a,b){if(b>0){a.less=r2(b);a.lessSrc='plan'}else if(a.lessSrc==='plan'){a.less='';delete a.lessSrc}}
 function overlapArea(a,b){return Math.max(0,Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x))*Math.max(0,Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y))}
-function roomBlocked(plan,room){return r2(Math.min(room.w*room.h,plan.items.filter(i=>i.type==='block').reduce((s,b)=>s+overlapArea(room,b),0)))}
-function roomNet(plan,room){return r2(room.w*room.h-roomBlocked(plan,room))}
+function roomBlocked(plan,room){const bl=plan.items.filter(i=>i.type==='block');return r2(Math.min(roomArea(room),bl.reduce((s,b)=>s+(room.type==='poly'?clipPolyRect(room.pts,b):overlapArea(room,b)),0)))}
+function roomNet(plan,room){return r2(roomArea(room)-roomBlocked(plan,room))}
 const BLOCKS=[['tub','Bathtub',5,2.5],['shower','Shower',3,3],['base','Base cabinets',null,2],['vanity','Vanity',null,1.75],['island','Island',6,3],['pantry','Pantry / tall cabinet',2,2],['hearth','Fireplace hearth',5,2],['stairs','Stairs',3,10],['other','Other',null,null]];
 function planCommit(){const e=curEst();syncPlan(e);touch(e);save();render()}
+/* ---------- plan image (Houzz scan PDF / photo) as a tracing background ---------- */
+const snapTo=(v,st)=>Math.round(v/st)*st;
+const planStep=e=>e.plan.bg?1/12:.5; // trace to the inch over a plan image, 6" otherwise
+function bgUrl(bg){if(!bg)return'';if(bg.src)return bg.src;if(!bg.asset)return'';if(!SUPA)return'/_blob/'+encodeURIComponent(bg.asset);
+  const c=PHURL[bg.asset];if(c&&c.exp>Date.now())return c.url;
+  if(SB&&!bg._loading){bg._loading=true;SB.storage.from('photos').createSignedUrls([bg.asset],3600).then(r=>{(r.data||[]).forEach(x=>{if(x.signedUrl)PHURL[x.path]={url:x.signedUrl,exp:Date.now()+3300e3}});delete bg._loading;drawPlan()}).catch(()=>{delete bg._loading})}return''}
+function planBg(e){const bg=e.plan.bg;if(!bg)return'';const u=bgUrl(bg);if(!u)return'';const w=bg.pw*bg.scale,h=bg.ph*bg.scale;
+  return`<image href="${esc(u)}" x="${bg.x||0}" y="${bg.y||0}" width="${w}" height="${h}" opacity="${bg.op??.6}" preserveAspectRatio="none" style="pointer-events:none"/>${bg.scaled?'':`<rect x="${bg.x||0}" y="${bg.y||0}" width="${w}" height="${h}" fill="none" stroke="#f59e0b" stroke-width=".3" stroke-dasharray="1 .6" style="pointer-events:none"/>`}`}
+// in-progress tracing and scale line
+function planDraft(e){let s='';const c=PL.cursor;
+  if(PL.temp&&PL.temp.type==='poly'){const pts=PL.temp.pts.concat(c?[[c.x,c.y]]:[]);
+    s+=`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#16a34a" stroke-width=".22" stroke-dasharray=".5 .3"/>`+PL.temp.pts.map((p,k)=>`<circle cx="${p[0]}" cy="${p[1]}" r="${k?.25:.45}" fill="${k?'#16a34a':'#fff'}" stroke="#16a34a" stroke-width=".14"/>`).join('');
+    if(c&&PL.temp.pts.length){const l=PL.temp.pts[PL.temp.pts.length-1],L=Math.hypot(c.x-l[0],c.y-l[1]);s+=`<text x="${c.x+.4}" y="${c.y-.4}" font-size=".6" font-weight="700" fill="#15803d" paint-order="stroke" stroke="#fff" stroke-width=".15">${ft(L)}</text>`}}
+  if(PL.tool==='scale'&&PL.scaleA){const a=PL.scaleA,b=c||a;s+=`<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#f59e0b" stroke-width=".22"/><circle cx="${a.x}" cy="${a.y}" r=".3" fill="#f59e0b"/>`}
+  return s}
+function shapeClick(e,p,svg){const st=planStep(e);let x=snapTo(p.x,st),y=snapTo(p.y,st);
+  if(!PL.temp||PL.temp.type!=='poly')PL.temp={id:'tmp',type:'poly',pts:[]};const pts=PL.temp.pts;
+  if(pts.length>=3){const f=pts[0],px=Math.hypot(p.x-f[0],p.y-f[1])*svg.getScreenCTM().a;if(px<16){finishShape(e);return}}
+  if(pts.length){const l=pts[pts.length-1],dx=x-l[0],dy=y-l[1];if(Math.abs(dy)<Math.abs(dx)*.1)y=l[1];else if(Math.abs(dx)<Math.abs(dy)*.1)x=l[0]} // keep walls square
+  pts.push([+x.toFixed(4),+y.toFixed(4)]);drawPlan()}
+function finishShape(e){const t=PL.temp;PL.temp=null;PL.cursor=null;if(!t||t.pts.length<3||polyArea(t.pts)<1){drawPlan();return}
+  const n=e.plan.items.filter(isRoom).length+1,it={id:uid(),type:'poly',pts:t.pts,name:'Room '+n,H:8};e.plan.items.push(it);PL.sel=it.id;PL.tool='select';planCommit();
+  toast(`${it.name}: ${fq(polyArea(it.pts))} SF traced — name it and add it to the estimate`)}
+async function scaleClick(e,p){if(!PL.scaleA){PL.scaleA={x:p.x,y:p.y};drawPlan();return}
+  const a=PL.scaleA,d=Math.hypot(p.x-a.x,p.y-a.y);PL.scaleA=null;PL.cursor=null;drawPlan();if(d<.2)return;
+  const v=await ask({title:'How long is that line?',msg:'Type the dimension printed on the plan, for example 21\' 11 3/8" or 13 10 5/8.',input:'',ok:'Set scale'});
+  const L=v&&parseFt(v);if(!L){if(v)toast('Couldn’t read that length — try 21\' 11 3/8"','bad');return}
+  const k=L/d,bg=e.plan.bg,ox=bg?bg.x||0:a.x,oy=bg?bg.y||0:a.y;
+  if(bg){bg.scale*=k;bg.scaled=true}
+  // keep anything already traced lined up with the image
+  e.plan.items.forEach(i=>{const sx=v=>ox+(v-ox)*k,sy=v=>oy+(v-oy)*k;if(i.type==='poly')i.pts=i.pts.map(q=>[sx(q[0]),sy(q[1])]);else if(i.type==='wall'){i.x1=sx(i.x1);i.y1=sy(i.y1);i.x2=sx(i.x2);i.y2=sy(i.y2)}else{if(i.x!=null){i.x=sx(i.x);i.y=sy(i.y)}if(i.type==='room'||i.type==='block'){i.w*=k;i.h*=k}}});
+  PL.tool='shape';delete PL.vb[e.id];planCommit();toast('Scale set — now trace each room: tap its corners')}
+async function importPlanFile(file){
+  const e=curEst();if(!e||!file)return;toast('Reading the plan…');
+  try{let canvas;
+    if(/pdf/i.test(file.type)||/\.pdf$/i.test(file.name)){
+      await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      const pdf=await window.pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise,page=await pdf.getPage(1),v0=page.getViewport({scale:1});
+      const sc=Math.min(4,2600/Math.max(v0.width,v0.height)),vp=page.getViewport({scale:sc});canvas=document.createElement('canvas');canvas.width=Math.round(vp.width);canvas.height=Math.round(vp.height);
+      await page.render({canvasContext:canvas.getContext('2d'),viewport:vp}).promise}
+    else{const bmp=await createImageBitmap(file),sc=Math.min(1,2600/Math.max(bmp.width,bmp.height));canvas=document.createElement('canvas');canvas.width=Math.round(bmp.width*sc);canvas.height=Math.round(bmp.height*sc);canvas.getContext('2d').drawImage(bmp,0,0,canvas.width,canvas.height)}
+    // trim the empty margin around the drawing so it fills the screen
+    const cx=canvas.getContext('2d'),W=canvas.width,H=canvas.height,px=cx.getImageData(0,0,W,H).data;let x0=W,y0=H,x1=0,y1=0;
+    for(let y=0;y<H;y+=4)for(let x=0;x<W;x+=4){const o=(y*W+x)*4;if(px[o]<200||px[o+1]<200||px[o+2]<200){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}
+    if(x1>x0&&y1>y0){const m=20;x0=Math.max(0,x0-m);y0=Math.max(0,y0-m);x1=Math.min(W,x1+m);y1=Math.min(H,y1+m);const c2=document.createElement('canvas');c2.width=x1-x0;c2.height=y1-y0;c2.getContext('2d').drawImage(canvas,x0,y0,c2.width,c2.height,0,0,c2.width,c2.height);canvas=c2}
+    const bg={pw:canvas.width,ph:canvas.height,scale:40/canvas.width,x:0,y:0,op:.6,scaled:false,name:file.name};
+    if(PLAT.assets){const blob=await new Promise(r=>canvas.toBlob(r,'image/jpeg',.85));const up=await PLAT.assets.upload(blob,{type:'image/jpeg'});bg.asset=up.id}
+    else{const sm=document.createElement('canvas'),s2=Math.min(1,1700/Math.max(canvas.width,canvas.height));sm.width=Math.round(canvas.width*s2);sm.height=Math.round(canvas.height*s2);sm.getContext('2d').drawImage(canvas,0,0,sm.width,sm.height);bg.src=sm.toDataURL('image/jpeg',.72);bg.pw=sm.width;bg.ph=sm.height;bg.scale=40/sm.width}
+    const e2=S.estimates.find(x=>x.id===e.id);e2.plan.bg=bg;PL.tool='scale';PL.sel=null;delete PL.vb[e2.id];touch(e2);save();render();
+    toast('Plan added. Set the scale: tap both ends of a printed dimension, like the 21\' 11 3/8" across the top')}
+  catch(err){console.error(err);toast('Couldn’t read that file — export the Houzz plan as a PDF or image and try again','bad')}}
 function initPlan(){
   const e=curEst(),svg=$('#planSvg');if(!svg)return;
   if(!PL.vb[e.id])fitPlan(e);drawPlan();renderPlanSide();
@@ -1537,42 +1611,57 @@ function initPlan(){
     svg.setPointerCapture(ev.pointerId);
     if(ev.button===1||(PL.tool==='select'&&!g&&!h)){PL.drag={type:'pan',sx:ev.clientX,sy:ev.clientY,vb:Object.assign({},PL.vb[e.id]),k:svg.getScreenCTM().a};if(ev.button===0&&PL.sel){PL.sel=null;drawPlan();renderPlanSide()}return}
     if(PL.tool==='select'){if(h){PL.drag={type:'resize',id:h.dataset.handle,moved:false};return}
+      const vx=ev.target.closest('[data-vtx]');if(vx){PL.drag={type:'vtx',id:vx.dataset.vid,i:+vx.dataset.vtx,moved:false};return}
       const ml=ev.target.closest('[data-wlen],[data-rdim]');
       if(ml){PL.sel=ml.dataset.wlen||ml.dataset.rdim;drawPlan();renderPlanSide();const fid=ml.dataset.wlen?'#pp-len':'#pp-w';setTimeout(()=>{const el=$(fid);if(el){el.focus();el.select()}},30);return}
       const it=items.find(i=>i.id===g.dataset.pid);PL.sel=it.id;PL.drag={type:'move',id:it.id,p0:p,o:JSON.parse(JSON.stringify(it)),moved:false};drawPlan();renderPlanSide();return}
+    if(PL.tool==='shape'){shapeClick(e,p,svg);return}
+    if(PL.tool==='scale'){scaleClick(e,p);return}
     const s={x:snap(p.x),y:snap(p.y)};
     if(PL.tool==='room'||PL.tool==='block'){PL.drag={type:'room',s};PL.temp={id:'tmp',type:PL.tool,x:s.x,y:s.y,w:0,h:0,name:''};return}
     if(PL.tool==='wall'){PL.drag={type:'wall',s};PL.temp={id:'tmp',type:'wall',x1:s.x,y1:s.y,x2:s.x,y2:s.y};return}
     if(PL.tool==='door'||PL.tool==='window'){const sn=edgeSnap(e,p.x,p.y);const it={id:uid(),type:PL.tool,x:sn?sn.x:s.x,y:sn?sn.y:s.y,w:3,rot:sn?sn.rot:0};items.push(it);PL.sel=it.id;PL.tool='select';planCommit();return}
     if(PL.tool==='label'){PL.tool='select';ask({title:'Add text to the floor plan',input:'',ok:'Add text'}).then(t=>{if(t&&t.trim()){const it={id:uid(),type:'label',x:s.x,y:s.y,text:t.trim(),size:.8};items.push(it);PL.sel=it.id}planCommit()})}
   });
-  svg.addEventListener('pointermove',ev=>{const d=PL.drag;if(!d)return;const p=svgPt(ev);
+  svg.addEventListener('pointermove',ev=>{const d=PL.drag;if(!d){if((PL.tool==='shape'&&PL.temp)||(PL.tool==='scale'&&PL.scaleA)){PL.cursor=svgPt(ev);drawPlan()}return}const p=svgPt(ev);
     if(d.type==='pan'){const vb=PL.vb[e.id];vb.x=d.vb.x-(ev.clientX-d.sx)/d.k;vb.y=d.vb.y-(ev.clientY-d.sy)/d.k;svg.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);return}
     if(d.type==='room'){const x=snap(p.x),y=snap(p.y);Object.assign(PL.temp,{x:Math.min(d.s.x,x),y:Math.min(d.s.y,y),w:Math.abs(x-d.s.x),h:Math.abs(y-d.s.y)})}
     else if(d.type==='wall'){let x=snap(p.x),y=snap(p.y);const dx=x-d.s.x,dy=y-d.s.y;if(Math.abs(dy)<Math.abs(dx)*.18)y=d.s.y;else if(Math.abs(dx)<Math.abs(dy)*.18)x=d.s.x;Object.assign(PL.temp,{x2:x,y2:y})}
     else if(d.type==='move'){const it=e.plan.items.find(i=>i.id===d.id),o=d.o,dx=snap(p.x-d.p0.x),dy=snap(p.y-d.p0.y);if(dx||dy)d.moved=true;
       if(it.type==='wall')Object.assign(it,{x1:o.x1+dx,y1:o.y1+dy,x2:o.x2+dx,y2:o.y2+dy});
       else if(it.type==='door'||it.type==='window'){const sn=edgeSnap(e,o.x+(p.x-d.p0.x),o.y+(p.y-d.p0.y),it.id);if(sn){it.x=sn.x;it.y=sn.y;it.rot=sn.rot}else{it.x=o.x+dx;it.y=o.y+dy}}
+      else if(it.type==='poly'){it.pts=o.pts.map(q=>[q[0]+dx,q[1]+dy])}
       else{it.x=o.x+dx;it.y=o.y+dy}}
+    else if(d.type==='vtx'){const it=e.plan.items.find(i=>i.id===d.id),st=planStep(e);it.pts[d.i]=[snapTo(p.x,st),snapTo(p.y,st)];d.moved=true}
     else if(d.type==='resize'){const it=e.plan.items.find(i=>i.id===d.id);it.w=Math.max(1,snap(p.x)-it.x);it.h=Math.max(1,snap(p.y)-it.y);d.moved=true}
     drawPlan()});
   const end=()=>{const d=PL.drag;if(!d)return;PL.drag=null;
     if(d.type==='room'){const t=PL.temp;PL.temp=null;if(t.w>=1&&t.h>=1){const n=e.plan.items.filter(i=>i.type===t.type).length+1;const it=Object.assign({},t,{id:uid()},t.type==='block'?{name:'Block '+n,kind:'other'}:{name:'Room '+n,H:8});e.plan.items.push(it);PL.sel=it.id;PL.tool='select';planCommit()}else drawPlan();return}
     if(d.type==='wall'){const t=PL.temp;PL.temp=null;if(Math.hypot(t.x2-t.x1,t.y2-t.y1)>=.5){t.id=uid();e.plan.items.push(t);PL.sel=t.id;planCommit()}else drawPlan();return}
-    if((d.type==='move'||d.type==='resize')&&d.moved)planCommit()};
+    if((d.type==='move'||d.type==='resize'||d.type==='vtx')&&d.moved)planCommit()};
   svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
 }
 function renderPlanSide(){
   const e=curEst(),side=$('#planSide');if(!side)return;const it=e.plan.items.find(i=>i.id===PL.sel);
-  const rooms=e.plan.items.filter(i=>i.type==='room');
+  const rooms=e.plan.items.filter(isRoom);
   const inp=(k,l,v,extra='')=>`<label class="f">${l}<input class="in" id="pp-${k}" data-c="plan" data-k="${k}" value="${esc(v)}" ${extra}></label>`;
   const del=`<button class="btn sm danger" data-a="pdel">${ICON.trash}Delete</button>`;
-  if(!it){const tot=rooms.reduce((s,r)=>s+roomNet(e.plan,r),0),unl=rooms.filter(r=>!r.areaId||!e.rooms.find(a=>a.id===r.areaId)).length;
-    side.innerHTML=`<h4>Floor plan</h4><div><div class="kv"><span>Rooms</span><b>${rooms.length}</b></div><div class="kv"><span>Total floor area</span><b>${fq(tot)} SF</b></div>${e.plan.items.some(i=>i.type==='block')?`<div class="kv"><span>Blocks</span><b>${e.plan.items.filter(i=>i.type==='block').length}</b></div>`:''}</div>
-     ${rooms.length?`<div class="rlist">${rooms.map(r=>`<button data-a="psel" data-id="${r.id}"><span>${esc(r.name)}</span><span class="muted">${fq(roomNet(e.plan,r))} SF</span></button>`).join('')}</div>`:`<p class="muted" style="margin:0;font-size:13px">Pick the <b>Room</b> tool and drag on the grid to draw your first room. Each square is 1 ft; darker lines every 5 ft.</p>`}
+  if(!it){const tot=rooms.reduce((s,r)=>s+roomNet(e.plan,r),0),unl=rooms.filter(r=>!r.areaId||!e.rooms.find(a=>a.id===r.areaId)).length,bg=e.plan.bg;
+    side.innerHTML=`<h4>Floor plan</h4>${bg?`<div class="bgbox"><div class="kv"><span>Plan image</span><b>${esc(bg.name||'Imported plan')}</b></div>
+      <div class="kv"><span>Scale</span><b>${bg.scaled?'set ✓':'<span style="color:var(--warn)">not set yet</span>'}</b></div>
+      <label class="f">Image strength<input type="range" id="pp-bgop" min="0.15" max="1" step="0.05" value="${bg.op??.6}"></label>
+      <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm ${bg.scaled?'':'pri'}" data-a="ptool" data-v="scale">${bg.scaled?'Re-set scale':'Set scale'}</button><button class="btn sm ${bg.scaled?'pri':''}" data-a="ptool" data-v="shape">Trace a room</button><button class="btn sm ghost danger" data-a="pbgdel">Remove image</button></div></div>`:''}<div><div class="kv"><span>Rooms</span><b>${rooms.length}</b></div><div class="kv"><span>Total floor area</span><b>${fq(tot)} SF</b></div>${e.plan.items.some(i=>i.type==='block')?`<div class="kv"><span>Blocks</span><b>${e.plan.items.filter(i=>i.type==='block').length}</b></div>`:''}</div>
+     ${rooms.length?`<div class="rlist">${rooms.map(r=>`<button data-a="psel" data-id="${r.id}"><span>${esc(r.name)}</span><span class="muted">${fq(roomNet(e.plan,r))} SF</span></button>`).join('')}</div>`:`<p class="muted" style="margin:0;font-size:13px">${bg?'Use <b>Trace room</b> to tap the corners of each room on the plan.':'Draw rooms with <b>Room</b> (rectangles) or <b>Trace room</b> (any shape), or use <b>Import plan</b> to bring in a Houzz scan PDF and trace over it.'}</p>`}
      ${unl?`<button class="btn sm" data-a="plinkAll">${ICON.plus}Add ${unl} room${unl>1?'s':''} to estimate</button>`:''}
      <p class="muted" style="margin:0;font-size:12px">Rooms added to the estimate stay in sync — change a size here and the area's measurements update automatically.</p>
      ${e.plan.items.length?`<button class="btn sm ghost danger" data-a="pclear">Clear floor plan</button>`:''}`;return}
+  if(it.type==='poly'){const a=it.areaId&&e.rooms.find(r=>r.id===it.areaId);const H=+it.H||8,bl=roomBlocked(e.plan,it);
+    const free=e.rooms.filter(r=>r.type==='int'&&!e.plan.items.some(p=>p.areaId===r.id));
+    side.innerHTML=`<h4>Traced room</h4>${inp('name','Name',it.name)}${inp('H','Wall height',ft(H))}<div class="muted" style="font-size:11.5px;margin-top:-6px">Drag the dots to adjust corners · ${it.pts.length} corners</div>
+     <div>${bl?`<div class="kv"><span>Floor (full)</span><b>${fq(roomArea(it))} SF</b></div><div class="kv"><span>Blocks</span><b>− ${fq(bl)} SF</b></div>`:''}<div class="kv"><span>${bl?'Net floor':'Floor'}</span><b>${fq(roomNet(e.plan,it))} SF</b></div><div class="kv"><span>Walls</span><b>${fq(roomPerim(it)*H)} SF</b></div><div class="kv"><span>Perimeter</span><b>${fq(roomPerim(it))} LF</b></div></div>
+     ${a?`<div class="linked">Linked to estimate area <b>${esc(a.name)}</b> — measurements stay in sync.</div><button class="btn sm" data-a="pgo">Go to line items</button><button class="btn sm ghost" data-a="punlink">Unlink</button>`
+       :`<button class="btn sm pri" data-a="plink">${ICON.plus}Add to estimate as area</button>${free.length?`<label class="f">…or link to an existing area<select class="in" id="pp-areaId" data-c="plan" data-k="areaId"><option value="">Choose area</option>${free.map(r=>`<option value="${r.id}">${esc(r.name)}</option>`).join('')}</select></label>`:''}`}
+     ${del}`;return}
   if(it.type==='room'){const a=it.areaId&&e.rooms.find(r=>r.id===it.areaId);const H=+it.H||8;
     const free=e.rooms.filter(r=>r.type==='int'&&!e.plan.items.some(p=>p.areaId===r.id));
     side.innerHTML=`<h4>Room</h4>${inp('name','Name',it.name)}<div class="grid g3">${inp('w','Width',ft(it.w))}${inp('h','Length',ft(it.h))}${inp('H','Wall height',ft(H))}</div><div class="muted" style="font-size:11.5px;margin-top:-6px">Type 12, 12.5 or 12'6"</div>
@@ -1593,8 +1682,8 @@ function renderPlanSide(){
 function planLink(e,p){
   // reuse a blank, unlinked interior area (like the starter "Room 1") before creating a new one
   const blank=e.rooms.find(r=>r.type==='int'&&!r.items.length&&!r.L&&!r.W&&!e.plan.items.some(x=>x.areaId===r.id));
-  if(blank){blank.name=p.name;blank.L=p.w;blank.W=p.h;blank.H=p.H||8;p.areaId=blank.id;setLess(blank,roomBlocked(e.plan,p));return}
-  const a=newRoom('int',p.name);a.L=p.w;a.W=p.h;a.H=p.H||8;setLess(a,roomBlocked(e.plan,p));e.rooms.push(a);p.areaId=a.id}
+  if(blank){blank.name=p.name;areaFromRoom(blank,p);blank.H=p.H||8;p.areaId=blank.id;setLess(blank,roomBlocked(e.plan,p));return}
+  const a=newRoom('int',p.name);areaFromRoom(a,p);a.H=p.H||8;setLess(a,roomBlocked(e.plan,p));e.rooms.push(a);p.areaId=a.id}
 
 /* ============================================================
    PROJECTS + SCHEDULING
@@ -2164,7 +2253,8 @@ const A={
  sowModal:()=>sowModal(),
  tab:a=>{if(a.disabled)return;V.tab=a.dataset.v;PL.sel=null;render()},
  // floor plan
- ptool:a=>{PL.tool=a.dataset.v;if(PL.tool!=='select')PL.sel=null;render()},
+ ptool:a=>{PL.tool=a.dataset.v;PL.temp=null;PL.scaleA=null;PL.cursor=null;if(PL.tool!=='select')PL.sel=null;if(PL.tool==='scale'&&!curEst().plan.bg)toast('Tip: Set scale is for an imported plan — use Import plan first');render()},
+ pbgdel:async()=>{const e=curEst();if(!await ask({title:'Remove the plan image?',msg:'Your traced rooms stay. Only the background picture is removed.',ok:'Remove image',danger:true}))return;const bg=e.plan.bg;delete e.plan.bg;if(bg&&bg.asset&&PLAT.assets)PLAT.assets.delete(bg.asset).catch(()=>{});PL.tool='select';planCommit()},
  pzoom:a=>{const e=curEst(),vb=PL.vb[e.id];zoomAt({x:vb.x+vb.w/2,y:vb.y+vb.h/2},+a.dataset.v)},
  pfit:()=>{fitPlan(curEst());drawPlan()},
  psel:a=>{PL.sel=a.dataset.id;drawPlan();renderPlanSide()},
@@ -2172,7 +2262,7 @@ const A={
  prot:()=>{const it=curEst().plan.items.find(i=>i.id===PL.sel);if(!it)return;if(it.type==='block'){const cx=it.x+it.w/2,cy=it.y+it.h/2;[it.w,it.h]=[it.h,it.w];it.x=snap(cx-it.w/2);it.y=snap(cy-it.h/2)}else it.rot=((it.rot||0)+90)%360;planCommit()},
  pflip:()=>{const it=curEst().plan.items.find(i=>i.id===PL.sel);if(it){it.flip=!it.flip;planCommit()}},
  plink:()=>{const e=curEst(),it=e.plan.items.find(i=>i.id===PL.sel);planLink(e,it);planCommit();toast(`"${it.name}" added to the estimate — add its line items on the Estimate tab`)},
- plinkAll:()=>{const e=curEst();let n=0;e.plan.items.forEach(p=>{if(p.type==='room'&&!(p.areaId&&e.rooms.find(r=>r.id===p.areaId))){planLink(e,p);n++}});planCommit();toast(`${n} room${n>1?'s':''} added to the estimate`)},
+ plinkAll:()=>{const e=curEst();let n=0;e.plan.items.forEach(p=>{if(isRoom(p)&&!(p.areaId&&e.rooms.find(r=>r.id===p.areaId))){planLink(e,p);n++}});planCommit();toast(`${n} room${n>1?'s':''} added to the estimate`)},
  punlink:()=>{const it=curEst().plan.items.find(i=>i.id===PL.sel);delete it.areaId;planCommit()},
  pgo:()=>{V.tab='items';PL.sel=null;render()},
  pclear:async()=>{const e=curEst();if(!await ask({title:'Erase the floor plan?',msg:'Everything drawn will be removed. Your estimate areas and line items stay.',ok:'Erase',danger:true}))return;e.plan.items=[];PL.sel=null;delete PL.vb[e.id];planCommit()},
@@ -2347,6 +2437,8 @@ const H={
 document.addEventListener('click',ev=>{const a=ev.target.closest('[data-a]');if(!a||a.disabled)return;const f=A[a.dataset.a];if(f)f(a,ev)});
 document.addEventListener('change',ev=>{const t=ev.target;const c=t.dataset&&t.dataset.c;if(c&&H[c])H[c](t,t.type==='checkbox'?t.checked:t.value);
   if(t.id==='plCat'){ui.plCat=t.value;$('#plBody').innerHTML=plRows()}
+  if(t.id==='planFile'&&t.files&&t.files[0]){const fl=t.files[0];t.value='';importPlanFile(fl)}
+  if(t.id==='pp-bgop'){const e=curEst();if(e&&e.plan.bg){e.plan.bg.op=+t.value;touch(e);save();drawPlan()}}
   if((t.id==='phCam'||t.id==='phUp')&&t.files&&t.files.length){const fs=[...t.files];t.value='';uploadPhotos(fs)}});
 document.addEventListener('input',ev=>{const t=ev.target;
   if(t.id==='q'){ui.q=t.value;$('#estRows').innerHTML=listRows()}
@@ -2359,7 +2451,10 @@ document.addEventListener('keydown',ev=>{const t=ev.target;if($('#dialog').inner
     if((ev.key==='Delete'||ev.key==='Backspace')&&PL.sel){ev.preventDefault();A.pdel();return}
     if((ev.key==='r'||ev.key==='R')&&PL.sel){A.prot();return}
     if((ev.key==='f'||ev.key==='F')&&PL.sel){A.pflip();return}
-    if(ev.key==='Escape'&&(PL.sel||PL.tool!=='select')){PL.sel=null;PL.tool='select';render();return}}
+    if(ev.key==='Escape'&&(PL.sel||PL.tool!=='select')){PL.sel=null;PL.tool='select';PL.temp=null;PL.scaleA=null;render();return}}
+  if(V.view==='est'&&V.tab==='plan'&&!typing&&PL.tool==='shape'&&PL.temp&&PL.temp.type==='poly'){
+    if(ev.key==='Enter'){ev.preventDefault();finishShape(curEst());return}
+    if(ev.key==='Backspace'){ev.preventDefault();PL.temp.pts.pop();if(!PL.temp.pts.length)PL.temp=null;drawPlan();return}}
   if(ev.key==='Escape'){if($('#modal').innerHTML)closeModal();else if($('#preview').innerHTML)A.closePv()}
   if(ev.key==='Enter'&&t.id==='pickQ'){const f=pickFiltered()[0];if(f){addItem(f.code,$('#pickList .pk-row:not(.pk-head)'));t.select()}}
   else if(ev.key==='Enter'&&t.tagName==='INPUT'&&t.dataset.c){t.dispatchEvent(new Event('change',{bubbles:true}));const el=document.getElementById(t.id);el&&el.select&&el.select();ev.preventDefault()}});

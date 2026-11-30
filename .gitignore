@@ -1,4 +1,6 @@
-# customer data and backups never go to GitHub
+# customer data, scans and backups never go to GitHub
+*.pdf
+samples/
 backups/
 *.backup.json
 estimator-backup-*.json
