@@ -1397,7 +1397,7 @@ function closeSheet(){ui.sheet=null;const s=$('#msheet');if(s)s.innerHTML=''}
 function renderSheet(){
   const s=ui.sheet,el=$('#msheet');if(!el)return;if(!s||!PHONE()){el.innerHTML='';ui.sheet=null;return}
   const e=V.view==='est'?curEst():null;let title='',body='';
-  if(['line','area','menu','status','total','add','trades','schedmenu','task','sugg'].includes(s.kind)&&!e){closeSheet();return}
+  if(['line','area','menu','status','total','add','trades','schedmenu','task','sugg','subgrp'].includes(s.kind)&&!e){closeSheet();return}
   if(s.kind==='line'){const r=e.rooms.find(x=>x.id===s.room),li=r&&r.items.find(x=>x.id===s.item);if(!li){closeSheet();return}title='Line item';body=mLineForm(e,r,li)}
   else if(s.kind==='area'){const r=e.rooms.find(x=>x.id===s.room);if(!r){closeSheet();return}const m=meas(r),n=(e.photos||[]).filter(p=>p.room===r.id).length;title=esc(r.name);
     body=`<label class="f">Area name<input class="in" id="r-${r.id}-name" data-c="room" data-room="${r.id}" data-k="name" value="${esc(r.name)}"></label>
@@ -1424,7 +1424,9 @@ function renderSheet(){
   else if(s.kind==='sugg'){const r=e.rooms.find(x=>x.id===s.room);if(!r){closeSheet();return}title='Related items · '+esc(r.name);
     body=`<div class="muted" style="font-size:13px;margin-top:-6px">Check what this job needs. Quantities fill in from the area's measurements.</div>${suggBody(e,r)}
      ${relatedFor(r).length?`<div class="mrow"><button class="btn" data-a="mClose">Not now</button><button class="btn pri" data-a="sgAdd" data-room="${r.id}">${ICON.plus}Add checked</button></div>`:''}`}
-  else if(s.kind==='trades'){title='View scope by trade';body=`<div class="muted" style="font-size:13px;margin-top:-6px">No pricing and no subcontractor named — share it with one sub or several.</div><div class="macts">${tradeScopeList(e)}</div>`}
+  else if(s.kind==='trades'){title='View scope by trade';body=`<div class="muted" style="font-size:13px;margin-top:-6px">Check one or more trades. No pricing and no subcontractor named — share it with one sub or several.</div>${tradeScopeList(e)}`}
+  else if(s.kind==='subgrp'){const x=subGroups(e).find(g=>g.subId===s.room);if(!x){closeSheet();return}title=esc(subLabel(x.subId));
+    body=`<div class="muted" style="font-size:13px;margin-top:-6px">${subGroupLine(e,x)}</div><div class="macts">${subGroupActs(e,x,true)}</div>`}
   else if(s.kind==='schedmenu'){title='Schedule';
     body=`<div class="macts">${mAct('autoSched','cal','Auto-schedule','Back-to-back from the start date','data-mc="1"')}${mAct('syncTrades','plus','Add missing trades','From the estimate line items','data-mc="1"')}${mAct('openCal','cal','Open calendar','Drag to change dates',`data-v="${e.id}" data-mc="1"`)}</div>`}
   else if(s.kind==='task'){const tk=(e.schedule||[]).find(x=>x.id===s.item);if(!tk){closeSheet();return}title=esc(tk.name);
@@ -1529,6 +1531,13 @@ function pickList(){
     const p=unitCost(i,'+',e.factor,e.plMonth).total,rr=i.r>0?unitCost(i,'&',e.factor,e.plMonth).total:null;
     return`<div class="pk-row" data-a="addItem" data-code="${esc(i.code)}"><span class="code">${esc(i.code)}</span><span>${esc(i.d)}${i.custom?'<span class="tag">Custom</span>':''}</span><span class="muted">${i.u}</span><span class="p">${money(p)}</span><span class="p">${rr!=null?money(rr):'<span class="muted">—</span>'}</span><span class="ib">${ICON.plus}</span></div>`}).join('');
 }
+// unsaved, no-price scope for one or more trades (optionally naming a sub)
+function scopePreview(e,trades,sub,start,end){
+  const rooms=e.rooms.filter(r=>r.items.some(li=>trades.includes(li.cat))).map(r=>r.id),count=e.rooms.reduce((n,r)=>n+r.items.filter(li=>trades.includes(li.cat)).length,0);
+  if(!count){toast('No line items for '+trades.map(c=>CATS[c]||c).join(', ')+' yet','bad');return}
+  const name=trades.length===1?(CATS[trades[0]]||trades[0]):trades.length+' trades';
+  const s={id:'trade',num:trades.length===1?name.toUpperCase():'PREVIEW',created:new Date().toISOString(),subName:sub?sub.name||'':'',subCompany:sub?sub.company||'':'To be assigned',subPhone:sub?sub.phone||'':'',subEmail:sub?sub.email||'':'',trades,rooms,start:start||'',end:end||'',instr:'',notes:true,plan:false,count};
+  preview(`${sub?(sub.company||sub.name)+' · ':''}${name} scope · ${estName(e)}`,sowDoc(e,s))}
 function suggModal(e,r){
   $('#modal').innerHTML=`<div class="mback" data-a="bg"><div class="modal" style="width:640px">
    <div class="mh"><div><h3>Related items · ${esc(r.name)}</h3><p>Items that usually go with what's in this area. Check what the job needs — quantities fill in from the area's measurements.</p></div><button class="ib" data-a="closeModal">${ICON.x}</button></div>
@@ -2074,8 +2083,24 @@ function projPct(e){const n=e.schedule.length;return n?Math.round(e.schedule.fil
 function subOptsH(id){return`<option value="">— Unassigned —</option>${S.subs.map(s=>`<option value="${s.id}" ${s.id===id?'selected':''}>${esc(s.company||s.name||'Sub')}</option>`).join('')}<option value="__new">+ New subcontractor…</option>`}
 // trades on the estimate, each opening a no-price scope with no sub named (to share with one or several subs)
 function tradeScopeList(e){const tr=tradesIn(e);if(!tr.length)return`<div class="muted" style="padding:10px 4px">No line items on this estimate yet.</div>`;
-  return tr.map(c=>{const n=e.rooms.reduce((s,r)=>s+r.items.filter(li=>li.cat===c).length,0),sw=sowFor(e,c);
-    return mAct('tradeScope','doc',esc(CATS[c]||c),`${n} line item${n>1?'s':''}${sw?' · saved scope '+esc(sw.num):''}`,`data-trade="${c}" data-mc="1"`)}).join('')}
+  return`<div class="sgtop"><button class="btn sm ghost" data-a="sgAll" data-v="1">Check all</button><button class="btn sm ghost" data-a="sgAll" data-v="0">Uncheck all</button></div>
+  <div class="sglist">${tr.map(c=>{const n=e.rooms.reduce((s,r)=>s+r.items.filter(li=>li.cat===c).length,0),sw=sowFor(e,c),tk=(e.schedule||[]).find(t=>t.trade===c&&t.subId);
+    return`<label class="sgrow"><input type="checkbox" class="sg" value="${c}"><span class="sgt"><b>${esc(CATS[c]||c)}</b><small>${n} line item${n>1?'s':''}${tk?' · '+esc(subLabel(tk.subId)):''}${sw?' · saved '+esc(sw.num):''}</small></span></label>`}).join('')}</div>
+  <div class="mrow" style="margin-top:12px"><button class="btn pri" data-a="tradeScopeSel">${ICON.doc}View checked trades</button></div>`}
+// trades grouped by the sub picked for them on the schedule (one combined scope + work order per sub)
+function subGroups(e){const g=new Map();
+  (e.schedule||[]).forEach(t=>{if(!t.subId||!S.subs.some(s=>s.id===t.subId))return;const x=g.get(t.subId)||{subId:t.subId,trades:[],tasks:[],start:'',end:''};
+    if(t.trade&&t.trade!=='CUS'&&!x.trades.includes(t.trade))x.trades.push(t.trade);x.tasks.push(t);
+    if(t.start&&(!x.start||t.start<x.start))x.start=t.start;if(t.end&&(!x.end||t.end>x.end))x.end=t.end;g.set(t.subId,x)});
+  return[...g.values()].map(x=>{x.trades=x.trades.filter(c=>e.rooms.some(r=>r.items.some(li=>li.cat===c)));
+    const saved=e.sows.filter(s=>s.subId===x.subId);x.sow=saved.reverse().find(s=>x.trades.every(c=>s.trades.includes(c)))||null;x.old=!x.sow&&saved.length>0;return x})}
+function subGroupActs(e,x,phone){const id=`data-sub="${x.subId}"`,mc=phone?' data-mc="1"':'';
+  if(phone)return`${x.sow?mAct('viewSow','clip','Open scope &amp; work order',`${esc(x.sow.num)}${x.sow.wo?' · '+money(x.sow.wo.pay):''} · ${x.sow.sentAt?'Sent '+fshort(x.sow.sentAt):'Not sent'}`,`data-id="${x.sow.id}"${mc}`):''}
+    ${mAct('subSow','clip',x.sow?'Create a new version':'Create scope &amp; work order',x.old?'Trades changed since the last saved scope':'Saved, with what you pay them',id+mc)}
+    ${mAct('subPeek','doc','Preview combined scope','No pricing · nothing saved',id+mc)}`;
+  return`${x.sow?`<button class="btn sm pri" data-a="viewSow" data-id="${x.sow.id}">${ICON.print}Open scope &amp; work order</button>`:`<button class="btn sm pri" data-a="subSow" ${id}>${ICON.clip}Create scope &amp; work order</button>`}
+    <button class="btn sm" data-a="subPeek" ${id}>${ICON.doc}Preview</button>${x.sow?`<button class="btn sm ghost" data-a="subSow" ${id} title="Save a new scope & work order for this sub">New version</button>`:''}`}
+function subGroupLine(e,x){return`${x.trades.map(c=>esc(CATS[c]||c)).join(', ')||'No line items for their trades yet'}${x.start?' · '+fshort(x.start)+(x.end&&x.end!==x.start?' – '+fshort(x.end):''):''}`}
 function mSched(e){
   const p=e.project,end=projEnd(e),pct=projPct(e),t=totals(e),rev=r2(t.sub+t.oh+t.pr),paid=e.sows.reduce((s,x)=>s+(x.wo?x.wo.pay:0),0),mat=r2(e.sows.reduce((s,x)=>s+(x.wo&&x.wo.mat||0),0)),left=r2(rev-paid-mat);
   const done=e.schedule.filter(x=>x.status==='Done').length;
@@ -2085,6 +2110,8 @@ function mSched(e){
    <div class="mprog"><span class="bar"><i style="width:${pct}%"></i></span><b>${pct}%</b><span>${end?'Done by '+fshort(end):'No dates yet'}</span></div>
    ${paid?`<div class="mmoney"><span>Subs <b>${money0(paid+mat)}</b></span><span>Left for you <b style="color:var(--ok)">${money0(left)}</b>${rev?` (${Math.round(left/rev*100)}%)`:''}</span></div>`:''}</div>
   <button class="btn pri mwide" data-a="tradeList">${ICON.doc}View scope by trade</button>
+  ${(gs=>gs.length?`<div class="marea"><div class="mah"><span class="mat" style="cursor:default"><span><b>Scopes by subcontractor</b><small>Every trade a sub is picked for, in one scope &amp; work order</small></span></span></div>
+   ${gs.map(x=>`<button class="mli" data-a="mSheet" data-v="subgrp" data-room="${x.subId}"><span><b>${esc(subLabel(x.subId))}</b><small>${subGroupLine(e,x)}</small></span><span class="pill ${x.sow?(x.sow.sentAt?'s-Approved':'s-Sent'):'s-Draft'}">${x.sow?(x.sow.sentAt?'Sent':'Ready'):'No scope'}</span></button>`).join('')}</div>`:'')(subGroups(e))}
   <div class="marea"><div class="mah"><span class="mat" style="cursor:default"><span><b>Trades</b><small>${e.schedule.length} task${e.schedule.length===1?'':'s'}${e.schedule.length?` · ${done} done`:''}</small></span></span>
    <button class="ib mdots" data-a="mSheet" data-v="schedmenu" aria-label="Schedule options">${ICON.dots}</button></div>
    ${e.schedule.map(tk=>{const d=tk.start?pD(tk.start):null;return`<button class="mli mtask" data-a="mSheet" data-v="task" data-item="${tk.id}"><span class="mdt">${d?`<small>${d.toLocaleDateString('en-US',{month:'short'})}</small><b>${d.getDate()}</b>`:'<small>No date</small>'}</span>
@@ -2106,6 +2133,10 @@ function viewSched(e){
    ${(()=>{const t=totals(e),rev=r2(t.sub+t.oh+t.pr),paid=e.sows.reduce((s,x)=>s+(x.wo?x.wo.pay:0),0);const covered=new Set(e.sows.filter(x=>x.wo).flatMap(x=>x.trades));const open=tradesIn(e).filter(c=>!covered.has(c));
      const mat=r2(e.sows.reduce((s,x)=>s+(x.wo&&x.wo.mat||0),0)),left=r2(rev-paid-mat);
      return`<div class="span4 wocalc" style="flex-direction:row;flex-wrap:wrap;gap:6px 22px"><span>Contract (before tax) <b style="color:var(--ink)">${money(rev)}</b></span><span>Sub work orders <b style="color:var(--ink)">${money(paid)}</b></span>${mat?`<span>Materials you supply (est.) <b style="color:var(--ink)">${money(mat)}</b></span>`:''}<span>Left for you <b style="color:var(--ok)">${money(left)}</b>${rev?` (${Math.round(left/rev*100)}%)`:''}</span>${open.length?`<span class="muted">No work order yet: ${open.map(c=>CATS[c]||c).join(', ')}</span>`:''}</div>`})()}</div></div>
+  ${(gs=>gs.length?`<div class="card"><div class="ch"><h3>Scopes by subcontractor</h3><span class="muted" style="font-size:12.5px">Every trade a sub is picked for below, combined into one scope &amp; work order</span></div>
+   ${gs.map(x=>`<div class="sowl"><div><b>${esc(subLabel(x.subId))}</b> ${x.sow?`<span class="pill ${x.sow.sentAt?'s-Approved':'s-Sent'}">${x.sow.sentAt?'Sent '+fshort(x.sow.sentAt):'Ready · not sent'}</span>`:x.old?'<span class="pill s-Draft">Trades changed</span>':''}
+     <div class="muted" style="font-size:12.5px">${subGroupLine(e,x)}${x.sow&&x.sow.wo?` · work order <b style="color:var(--ink)">${money(x.sow.wo.pay)}</b>`:''}</div></div>
+     <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">${subGroupActs(e,x,false)}</div></div>`).join('')}</div>`:'')(subGroups(e))}
   <div class="card"><div class="ch"><h3>Trade schedule</h3><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-a="tradeList">${ICON.doc}View scope by trade</button><button class="btn sm" data-a="autoSched">${ICON.cal}Auto-schedule</button><button class="btn sm" data-a="syncTrades">Add missing trades</button><button class="btn sm pri" data-a="addTask">${ICON.plus}Add task</button></div></div>
    ${e.schedule.length?`<div style="overflow-x:auto"><table class="tbl sched mcards"><thead><tr><th style="min-width:170px">Task</th><th>Trade</th><th>Subcontractor</th><th>Start</th><th style="width:70px">Workdays</th><th>End</th><th>Status</th><th>Scope</th><th></th></tr></thead><tbody>
    ${e.schedule.map((t,ix)=>{const b=k=>`id="tk-${t.id}-${k}" data-c="task" data-id="${t.id}" data-k="${k}"`;return`<tr>
@@ -2682,10 +2713,12 @@ const A={
    closeModal();closeSheet();render();toast(`Added ${picks.length} item${picks.length>1?'s':''} to ${r.name} — check the quantities`)},
  tradeList:a=>{if(a.disabled)return;const e=curEst();if(PHONE()){mSheet('trades');return}
    $('#modal').innerHTML=`<div class="mback" data-a="bg"><div class="modal" style="width:480px"><div class="mh"><div><h3>View scope by trade</h3><p>No pricing and no subcontractor named — print or share it with one sub or several.</p></div><button class="ib" data-a="closeModal">${ICON.x}</button></div><div class="mbd macts" style="padding:8px 16px 16px;max-height:60vh;overflow:auto">${tradeScopeList(e)}</div></div></div>`},
- tradeScope:a=>{const e=curEst(),c=a.dataset.trade,rooms=e.rooms.filter(r=>r.items.some(li=>li.cat===c)).map(r=>r.id),count=e.rooms.reduce((n,r)=>n+r.items.filter(li=>li.cat===c).length,0);
-   if(!count){toast(`No ${CATS[c]||c} line items on this estimate yet`,'bad');return}
-   const s={id:'trade',num:(CATS[c]||c).toUpperCase(),created:new Date().toISOString(),subName:'',subCompany:'To be assigned',subPhone:'',subEmail:'',trades:[c],rooms,start:'',end:'',instr:'',notes:true,plan:false,count};
-   preview(`${CATS[c]||c} scope · ${estName(e)}`,sowDoc(e,s))},
+ tradeScope:a=>scopePreview(curEst(),[a.dataset.trade]),
+ tradeScopeSel:a=>{const box=a.closest('#modal,#msheet'),tr=[...box.querySelectorAll('.sg:checked')].map(c=>c.value);if(!tr.length){toast('Check one or more trades','bad');return}
+   if(PHONE())closeSheet();scopePreview(curEst(),tr)},
+ subPeek:a=>{const e=curEst(),x=subGroups(e).find(g=>g.subId===a.dataset.sub);if(!x)return;scopePreview(e,x.trades,S.subs.find(s=>s.id===x.subId),x.start,x.end)},
+ subSow:a=>{const e=curEst(),x=subGroups(e).find(g=>g.subId===a.dataset.sub);if(!x)return;if(!x.trades.length){toast('No line items for this sub\'s trades yet','bad');return}
+   sowModal({trades:x.trades,subId:x.subId,start:x.start,end:x.end})},
  addTask:()=>{const e=curEst();const t=newTask('CUS');t.name='New task';e.schedule.push(t);save();render();if(PHONE()){ui.sheet={kind:'task',item:t.id,fresh:true};renderSheet()}setTimeout(()=>{const el=$('#tk-'+t.id+'-name');el&&(el.focus(),el.select())},20)},
  delTask:a=>{const e=curEst();e.schedule=e.schedule.filter(t=>t.id!==a.dataset.id);save();render()},
  taskMv:a=>{const e=curEst(),i=e.schedule.findIndex(t=>t.id===a.dataset.id),j=i+(+a.dataset.v);if(j<0||j>=e.schedule.length)return;const[t]=e.schedule.splice(i,1);e.schedule.splice(j,0,t);save();render()},
