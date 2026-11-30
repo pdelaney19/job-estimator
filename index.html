@@ -465,7 +465,7 @@ a.btn{text-decoration:none;color:var(--ink)}
 .mattools{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:0 18px 14px}
 .matgrp .ch h3{display:flex;align-items:baseline;gap:4px}
 .mtbl{display:flex;flex-direction:column}
-.mth,.mtrow{display:grid;grid-template-columns:104px minmax(220px,2fr) 128px minmax(120px,1fr) 92px 90px 30px;gap:10px;align-items:center;padding:0 18px}
+.mth,.mtrow{display:grid;grid-template-columns:104px minmax(220px,2fr) 128px minmax(120px,1fr) 92px 90px;gap:10px;align-items:center;padding:0 18px}
 .mth{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink3);font-weight:700;padding-top:8px;padding-bottom:6px;border-bottom:1px solid var(--line2)}
 .mth .r,.mtt{text-align:right}.mtr{border-bottom:1px solid var(--line2)}.mtr:last-child{border-bottom:0}.mtr.open{background:#fafbfe}
 .mtrow{padding-top:8px;padding-bottom:8px}.mtrow .in{width:100%;min-width:0}
@@ -474,11 +474,22 @@ a.btn{text-decoration:none;color:var(--ink)}
 .mstat{all:unset;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:4px;border-radius:99px;padding:5px 10px;font-size:12px;font-weight:650;white-space:nowrap;box-sizing:border-box;width:100%;border:1px solid transparent}
 .mstat:hover{border-color:currentColor}.mstat svg{width:13px;height:13px}
 .mstat.s-Draft{background:#eef0f4;color:#475569}.mstat.s-Sent{background:var(--accbg);color:var(--acc)}.mstat.s-Approved{background:var(--okbg);color:var(--ok)}
-.mtx{display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap;padding:4px 18px 14px 132px}
-@media (max-width:1100px) and (min-width:761px){.mth,.mtrow{grid-template-columns:96px minmax(160px,2fr) 116px minmax(100px,1fr) 80px 80px 30px;gap:6px;padding-left:12px;padding-right:12px}.mtx{padding-left:12px}}
+.mtx{display:flex;gap:5px;align-items:center;flex-wrap:wrap;padding:0 18px 10px 132px;font-size:12px}
+.mtx .btn.sm{padding:3px 9px;font-size:12px}
+.mtxl{color:var(--ink3);display:inline-flex}.mtxl svg{width:15px;height:15px}
+.mtx .mturl{width:190px;flex:0 1 190px;padding:4px 8px;font-size:12.5px}
+.mtxs{color:var(--ink3);margin-left:4px}
+.mtxa{color:var(--acc);font-weight:600;text-decoration:none;padding:2px 6px;border-radius:5px;background:var(--accbg);white-space:nowrap}.mtxa:hover{background:#dde7ff}
+.mtx .ib.del{margin-left:auto}
+@media (max-width:1100px) and (min-width:761px){.mth,.mtrow{grid-template-columns:96px minmax(160px,2fr) 116px minmax(100px,1fr) 80px 80px;gap:6px;padding-left:12px;padding-right:12px}.mtx{padding-left:12px}}
 .mtx .mmsearch{display:flex;flex-direction:column;gap:6px}.mtx .mmsearch>span{font-size:12px;font-weight:600;color:var(--ink2)}.mtx .mmsearch>div{display:flex;gap:6px;flex-wrap:wrap}
 .cbar.cdone,.tb.cdone{opacity:.5}.cbar.cprog,.tb.cprog{box-shadow:inset 4px 0 0 rgba(255,255,255,.9),0 1px 2px rgba(0,0,0,.15)}
 .clgs{color:var(--ink3)}.clgprog{background:#64748b;box-shadow:inset 3px 0 0 #fff}.clgdone{background:#64748b;opacity:.5}
+.ptabs{display:flex;gap:4px;background:#e9ecf1;border-radius:12px;padding:3px;margin-bottom:12px}
+.ptabs button{all:unset;cursor:pointer;flex:1;text-align:center;padding:9px 4px;border-radius:9px;font-weight:650;font-size:14px;color:var(--ink2);display:flex;align-items:center;justify-content:center;gap:6px}
+.ptabs button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(16,24,40,.1)}
+.ptabs span{font-size:11.5px;background:#dde2ea;color:var(--ink2);border-radius:99px;padding:1px 7px}.ptabs span.red{background:#e11d48;color:#fff}
+.pseg{display:flex;margin-bottom:12px}.pseg button{flex:1}
 .remnone{display:flex;align-items:center;gap:8px;padding:16px 18px;color:var(--ok);font-weight:600;font-size:14px}.remnone svg{width:18px;height:18px;flex:none}
 .cnt.cntred{background:#e11d48;color:#fff}
 .billseg{align-self:flex-start}.billseg button{display:inline-flex;align-items:center;gap:6px}
@@ -2451,16 +2462,15 @@ function viewProjects(){
   const wk=new Date(pD(t0));wk.setDate(wk.getDate()-((wk.getDay()+6)%7));const ws=isoD(wk);wk.setDate(wk.getDate()+6);const we=isoD(wk);
   const up=active.flatMap(e=>e.schedule.filter(t=>t.status!=='Done'&&t.start&&(t.status==='In progress'||(t.start<=t14&&t.end>=t0))).map(t=>({e,t}))).sort((x,y)=>x.t.start.localeCompare(y.t.start));
   const thisWeek=active.reduce((s,e)=>s+e.schedule.filter(t=>t.status!=='Done'&&t.start&&t.start<=we&&t.end>=ws).length,0);
-  return`<div class="ph"><div><h1>Projects</h1><p class="sub">Approved estimates become projects. Schedule each trade and track progress here.</p></div>
-   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn pri" data-a="openCal" data-v="*" ${active.length?'':'disabled'}>${ICON.cal}Calendar</button><div class="seg">${['Active','Complete','All'].map(s=>`<button data-a="pflt" data-s="${s}" class="${ui.pf===s?'on':''}">${s}</button>`).join('')}</div></div></div>
-  <div class="stats">
+  const headH=`<div class="ph"><div><h1>Projects</h1><p class="sub">Approved estimates become projects. Schedule each trade and track progress here.</p></div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn pri" data-a="openCal" data-v="*" ${active.length?'':'disabled'}>${ICON.cal}Calendar</button><div class="seg">${['Active','Complete','All'].map(s=>`<button data-a="pflt" data-s="${s}" class="${ui.pf===s?'on':''}">${s}</button>`).join('')}</div></div></div>`;
+  const statsH=`<div class="stats">
    <div class="card stat"><div class="k">Active projects</div><div class="v">${active.length}</div><div class="h">${active.filter(e=>e.project.status==='In progress').length} in progress</div></div>
    <div class="card stat"><div class="k">Active contract value</div><div class="v">${money0(active.reduce((s,e)=>s+totals(e).total,0))}</div><div class="h">approved work in process</div></div>
    <div class="card stat"><div class="k">Trades this week</div><div class="v">${thisWeek}</div><div class="h">${fshort(ws)} – ${fshort(we)}</div></div>
-   <div class="card stat"><div class="k">Completed</div><div class="v">${all.length-active.length}</div><div class="h">projects finished</div></div></div>
-  ${pmBar}${remCard(rems,'Reminders — next 7 days',true)}
-  ${up.length?`<div class="card" style="margin-bottom:16px"><div class="ch"><h3>Coming up — next 14 days</h3></div>${up.map(({e,t})=>`<div class="up" data-a="open" data-id="${e.id}" data-tab="sched"><span class="mono">${fshort(t.start)}${t.end!==t.start?' – '+fshort(t.end):''}</span><b>${esc(t.name)}</b><span class="muted">${esc(subLabel(t.subId)||'Unassigned')}</span><span>${esc(estName(e))}</span><span class="pill ts-${cls(t.status)}">${t.status}</span></div>`).join('')}</div>`:''}
-  ${list.length?`<div class="pgrid">${list.map(e=>{const p=e.project,pct=projPct(e),nx=e.schedule.find(t=>t.status!=='Done'),end=projEnd(e),dn=e.schedule.filter(t=>t.status==='Done').length;
+   <div class="card stat"><div class="k">Completed</div><div class="v">${all.length-active.length}</div><div class="h">projects finished</div></div></div>`;
+  const upH=up.length?`<div class="card" style="margin-bottom:16px"><div class="ch"><h3>Coming up — next 14 days</h3></div>${up.map(({e,t})=>`<div class="up" data-a="open" data-id="${e.id}" data-tab="sched"><span class="mono">${fshort(t.start)}${t.end!==t.start?' – '+fshort(t.end):''}</span><b>${esc(t.name)}</b><span class="muted">${esc(subLabel(t.subId)||'Unassigned')}</span><span>${esc(estName(e))}</span><span class="pill ts-${cls(t.status)}">${t.status}</span></div>`).join('')}</div>`:'';
+  const listH=list.length?`<div class="pgrid">${list.map(e=>{const p=e.project,pct=projPct(e),nx=e.schedule.find(t=>t.status!=='Done'),end=projEnd(e),dn=e.schedule.filter(t=>t.status==='Done').length;
     return`<div class="card proj" data-a="open" data-id="${e.id}" data-tab="sched"><div class="row"><span class="pill ps-${cls(p.status)}">${p.status}</span><b style="color:var(--ink)">${money0(totals(e).total)}</b></div>
      <h3>${esc(estName(e))}</h3><div class="addr">${esc([e.address,e.city].filter(Boolean).join(', ')||'No address')}</div>
      <div class="bar"><i style="width:${pct}%"></i></div><div class="row"><span>${dn} of ${e.schedule.length} trades done</span><span>${pct}%</span></div>
@@ -2468,7 +2478,14 @@ function viewProjects(){
      ${e.invoices&&e.invoices.length?(()=>{const bb=billSum(e);return`<div class="row"><span>Paid ${money0(bb.paid)} of ${money0(bb.c)}</span><span>${bb.owed>0?`<span class="pill s-Sent">${money0(bb.owed)} owed</span>`:''}</span></div>`})():''}
      <div class="row"><span>${p.start?fshort(p.start):'Start TBD'} → ${end?fshort(end):'TBD'}</span><span class="enum">EST-${e.num}</span></div>
      <div class="row"><span>${p.pm?'PM <b style="color:var(--ink)">'+esc(teamName(p.pm))+'</b>':'<span class="muted">No project manager</span>'}</span>${(n=>n?`<span class="pill s-Sent">${n} reminder${n>1?'s':''}</span>`:'')(remindersFor(e).filter(r=>r.over||r.today).length)}</div></div>`}).join('')}</div>`
-  :`<div class="card"><div class="empty"><div class="ic">${ICON.folder}</div><h3>${all.length?'Nothing here':'No projects yet'}</h3><p>When you mark an estimate <b>Approved</b>, it shows up here as a project.</p></div></div>`}`;
+  :`<div class="card"><div class="empty"><div class="ic">${ICON.folder}</div><h3>${all.length?'Nothing here':'No projects yet'}</h3><p>When you mark an estimate <b>Approved</b>, it shows up here as a project.</p></div></div>`;
+  if(PHONE()){const pt=ui.pTab||'list',nDue=rems.filter(r=>r.over||r.today).length;
+    const tabs=`<div class="ptabs"><button data-a="pTab" data-v="list" class="${pt==='list'?'on':''}">Projects <span>${list.length}</span></button><button data-a="pTab" data-v="rem" class="${pt==='rem'?'on':''}">Reminders ${nDue?`<span class="red">${nDue}</span>`:rems.length?`<span>${rems.length}</span>`:''}</button><button data-a="pTab" data-v="up" class="${pt==='up'?'on':''}">Upcoming ${up.length?`<span>${up.length}</span>`:''}</button></div>`;
+    const top=`<div class="ph" style="flex-direction:row;align-items:center;justify-content:space-between"><div><h1>Projects</h1></div><button class="btn pri" style="flex:none" data-a="openCal" data-v="*" ${active.length?'':'disabled'}>${ICON.cal}Calendar</button></div>${tabs}`;
+    if(pt==='rem')return top+pmBar+(rems.length?remCard(rems,'Reminders — next 7 days',true):`<div class="card"><div class="remnone">${ICON.check}Nothing due in the next 7 days</div></div>`);
+    if(pt==='up')return top+pmBar+(upH||`<div class="card"><div class="remnone" style="color:var(--ink2)">No trades scheduled in the next 14 days</div></div>`);
+    return top+`<div class="seg pseg">${['Active','Complete','All'].map(s=>`<button data-a="pflt" data-s="${s}" class="${ui.pf===s?'on':''}">${s}</button>`).join('')}</div>`+pmBar+listH}
+  return headH+statsH+pmBar+remCard(rems,'Reminders — next 7 days',true)+upH+listH;
 }
 // Logical order for estimate lines: tear-out & mitigation → structure → rough-ins → walls → cabinets → openings → trim → paint → floors → clean-up
 const LINE_ORDER=['WTR','CON','DMO','RFG','SDG','GTR','FRM','INS','PLM','ELE','HVC','DRY','TIL','CAB','CNT','APP','WDW','DOR','FNC','PNT','FCT','FCW','FCV','FCC','FEN','CNC','LAB','CUS','FEE','CLN'];
@@ -2672,18 +2689,17 @@ function matGroups(e,stores,opts,b){const f=ui.matF||'All',ms=e.materials.filter
   return groups.map(({g,list})=>{const tot=r2(list.reduce((a,m)=>a+matCost(m),0)),left=list.filter(m=>m.status!=='Picked up').length;
    return`<div class="card matgrp"><div class="ch"><h3>${esc(g.name)} <span class="muted" style="font-weight:500;font-size:12.5px">· ${list.length} item${list.length>1?'s':''}${left<list.length?' · '+(list.length-left)+' picked up':''}</span></h3>
     <div style="display:flex;gap:8px;align-items:center"><b class="mono">${money(tot)}</b>${g.id?`<button class="btn sm" data-a="matList" data-v="${esc(g.id)}">${ICON.list}Shopping list</button>`:''}</div></div>
-    <div class="mtbl"><div class="mth"><span>Status</span><span>Item</span><span>Buy</span><span>Store</span><span class="r">Price each</span><span class="r">Total</span><span></span></div>
-    ${list.map(m=>{const open=ui.matOpen===m.id;return`<div class="mtr ${m.status==='Picked up'?'mdone':''} ${open?'open':''}">
+    <div class="mtbl"><div class="mth"><span>Status</span><span>Item</span><span>Buy</span><span>Store</span><span class="r">Price each</span><span class="r">Total</span></div>
+    ${list.map(m=>{return`<div class="mtr ${m.status==='Picked up'?'mdone':''}">
      <div class="mtrow"><button class="mstat ${MSTCLS[m.status]||'s-Draft'}" data-a="matCycle" data-id="${m.id}" title="Click to mark ${nx(m.status)}">${m.status==='Picked up'?ICON.check:''}${esc(m.status)}</button>
       <div class="mtname"><input class="in" ${b(m,'name')} value="${esc(m.name)}" placeholder="Item">${m.need?`<small>Estimate needs ${fq(m.need)} ${esc(m.needUnit||'')}${m.areas&&m.areas.length?' · '+m.areas.map(esc).join(', '):''}</small>`:''}</div>
       <span class="qtyu"><input class="in num" ${b(m,'buy')} value="${m.buy??''}" inputmode="decimal"><input class="in" ${b(m,'unit')} value="${esc(m.unit||'')}" placeholder="unit"></span>
       <select class="in" ${b(m,'store')}>${opts(m.store)}</select>
       <input class="in num" ${b(m,'price')} value="${m.price!=null?fx(m.price):''}" placeholder="0.00" inputmode="decimal">
-      <b class="r mtt">${m.price!=null?money(matCost(m)):'<span class="muted">—</span>'}</b>
-      <button class="ib" data-a="matOpen" data-id="${m.id}" title="Link, store search, remove">${/^https:\/\//.test(m.url||'')?ICON.link:ICON.dots}</button></div>
-     ${open?`<div class="mtx"><label class="f" style="flex:1;min-width:260px">Product link<input class="in" ${b(m,'url')} value="${esc(m.url||'')}" placeholder="Paste the product page link" inputmode="url"></label>
-      <div class="mmsearch"><span>Search for it at</span><div>${stores.map(s=>{const u=supSearch(s,m.search||m.name);return u?`<a class="btn sm" href="${esc(u)}" target="_blank" rel="noopener">${esc(s.name)}</a>`:''}).join('')}${/^https:\/\//.test(m.url||'')?`<a class="btn sm pri" href="${esc(m.url)}" target="_blank" rel="noopener">Open product</a>`:''}</div></div>
-      <button class="btn sm ghost danger" data-a="matDel" data-id="${m.id}">${ICON.trash}Remove</button></div>`:''}</div>`}).join('')}</div></div>`}).join('')}
+      <b class="r mtt">${m.price!=null?money(matCost(m)):'<span class="muted">—</span>'}</b></div>
+     <div class="mtx"><span class="mtxl">${ICON.link}</span><input class="in mturl" ${b(m,'url')} value="${esc(m.url||'')}" placeholder="Paste the product link" inputmode="url">${/^https:\/\//.test(m.url||'')?`<a class="btn sm pri" href="${esc(m.url)}" target="_blank" rel="noopener">Open product</a>`:''}
+      <span class="mtxs">Search:</span>${stores.map(s=>{const u=supSearch(s,m.search||m.name);return u?`<a class="mtxa" href="${esc(u)}" target="_blank" rel="noopener">${esc(s.name)}</a>`:''}).join('')}
+      <button class="ib del" data-a="matDel" data-id="${m.id}" title="Remove item">${ICON.trash}</button></div></div>`}).join('')}</div></div>`}).join('')}
 function viewMaterials(e){
   if(PHONE())return mMaterials(e);
   const ms=e.materials,budget=matBudget(e),cost=r2(ms.reduce((s,m)=>s+matCost(m),0)),priced=ms.filter(m=>m.price!=null).length;
@@ -2699,7 +2715,7 @@ function viewMaterials(e){
     <div><div class="k">Progress</div><div class="v">${ms.filter(m=>m.status==='Picked up').length} <span style="font-size:14px;color:var(--ink3);font-weight:600">of ${ms.length} picked up</span></div><div class="h">${ms.filter(m=>m.status==='Ordered').length} ordered · ${ms.filter(m=>m.status==='To buy').length} to buy</div></div>
    </div>
    ${ms.length?`<div class="mattools"><div class="seg">${['All','To buy','Ordered','Picked up'].map(s=>`<button data-a="matF" data-v="${s}" class="${(ui.matF||'All')===s?'on':''}">${s}</button>`).join('')}</div>
-    <span class="muted" style="font-size:12.5px">Click a status to move it along · click an item for its link, store search and notes</span><span style="flex:1"></span><button class="btn sm ghost" data-a="matList" data-v="*">${ICON.doc}Full list</button></div>`:''}</div>
+    <span class="muted" style="font-size:12.5px">Click a status to move it along · paste a product link under each item</span><span style="flex:1"></span><button class="btn sm ghost" data-a="matList" data-v="*">${ICON.doc}Full list</button></div>`:''}</div>
   ${ms.length?matGroups(e,stores,opts,b)
   :`<div class="card"><div class="empty"><div class="ic">${ICON.list}</div><h3>No materials yet</h3><p>Build the list from this estimate's line items. Quantities are converted to what you buy at the store, such as sheets of drywall, gallons of paint or boxes of flooring.</p><button class="btn pri" data-a="matBuild">${ICON.list}Build list from estimate</button></div></div>`}
   </div>`;
@@ -3021,7 +3037,7 @@ const A={
  mCust:()=>{ui.mCust=!ui.mCust;render()},
  mArea:a=>{const id=a.dataset.room;ui.mOpen[id]=ui.mOpen[id]===false;render()},
  mStatus:a=>H.est({dataset:{k:'status'}},a.dataset.v),
- nav:a=>{V={view:a.dataset.v,id:null,tab:'items',from:a.dataset.v};closeModal();closeSheet();window.scrollTo(0,0);render()},
+ nav:a=>{if(a.dataset.v==='projects')ui.pTab='list';V={view:a.dataset.v,id:null,tab:'items',from:a.dataset.v};closeModal();closeSheet();window.scrollTo(0,0);render()},
  newEst,
  open:a=>{TABSCROLL=null;closeSheet();ui.mCust=false;V={view:'est',id:a.dataset.id,tab:a.dataset.tab||'items',from:V.view==='projects'?'projects':'list'};window.scrollTo(0,0);render()},
  flt:a=>{ui.status=a.dataset.s;render()},
@@ -3187,6 +3203,7 @@ const A={
  matBuild:()=>{const e=curEst(),r=buildMaterials(e);touch(e);save();render();
    toast(r.added||r.updated||r.removed?`Materials: ${r.added} added, ${r.updated} quantities updated${r.removed?', '+r.removed+' removed':''}`:'Material list already matches the estimate')},
  matF:a=>{ui.matF=a.dataset.v;render()},
+ pTab:a=>{ui.pTab=a.dataset.v;render();window.scrollTo(0,0)},
  matOpen:a=>{ui.matOpen=ui.matOpen===a.dataset.id?null:a.dataset.id;render()},
  matCycle:a=>{const e=curEst(),m=e&&e.materials.find(x=>x.id===a.dataset.id);if(!m)return;m.status=MSTAT[(MSTAT.indexOf(m.status)+1)%MSTAT.length];touch(e);save();render()},
  matAdd:()=>{const e=curEst(),m={id:uid(),auto:false,name:'',search:'',buy:1,unit:'each',store:'',price:null,url:'',status:'To buy'};e.materials.push(m);touch(e);save();ui.matF='All';render();if(PHONE()){ui.sheet={kind:'mat',item:m.id,fresh:true};renderSheet()}setTimeout(()=>{const el=$('#mt-'+m.id+'-name');el&&el.focus()},20)},
