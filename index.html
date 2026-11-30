@@ -448,10 +448,18 @@ a.btn{text-decoration:none;color:var(--ink)}
 .mnav .nbadge{position:absolute;top:2px;right:calc(50% - 20px);margin:0}
 .pmbar{display:flex;align-items:center;gap:10px;margin-bottom:12px;font-size:13px;font-weight:600;color:var(--ink2)}.pmbar select{width:auto;min-width:200px}
 .remcard{margin-bottom:16px}.remlist{display:flex;flex-direction:column}
-.remrow{display:flex;align-items:center;gap:12px;padding:10px 18px;border-top:1px solid var(--line2)}.remrow:first-child{border-top:0}
-.remck{all:unset;cursor:pointer;width:20px;height:20px;border-radius:50%;border:2px solid #c3cad6;flex:none;box-sizing:border-box}.remck:hover{border-color:var(--ok);background:var(--okbg)}
-.remt{flex:1;min-width:0;cursor:pointer}.remt b{display:block;font-weight:560;font-size:14px}.remt small{font-size:12.5px;color:var(--ink3)}
-.remrow.over .remt small{color:var(--bad);font-weight:600}.remrow.tdy .remt small{color:var(--warn);font-weight:600}
+.remrow{display:flex;align-items:center;gap:14px;padding:12px 18px;border-top:1px solid var(--line2);border-left:3px solid transparent}.remrow:first-child{border-top:0}
+.remrow.over{border-left-color:var(--bad)}.remrow.tdy{border-left-color:#f59e0b}.remrow.flagged{background:#fff7f7}
+.remt{flex:1;min-width:0;cursor:pointer}.remt b{display:block;font-weight:600;font-size:14.5px;margin:3px 0 1px}.remt small{font-size:12.5px;color:var(--ink2)}
+.remtop{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.remtag{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:2px 8px;border-radius:6px}
+.rk-pre{background:var(--accbg);color:var(--acc)}.rk-end{background:#f3e8ff;color:#7c3aed}.rk-late{background:var(--badbg);color:var(--bad)}
+.remdue{font-style:normal;font-size:12px;font-weight:600;color:var(--ink3)}.remdue.over{color:var(--bad)}.remdue.tdy{color:var(--warn)}
+.remproj{font-size:12px;color:var(--ink3)}.remproj::before{content:"· "}
+.remflag{display:flex;align-items:center;gap:6px;margin-top:6px;padding:6px 9px;border-radius:8px;background:var(--badbg);color:var(--bad);font-size:12.5px;font-weight:600}.remflag svg{width:14px;height:14px;flex:none}
+.rembtns{display:flex;gap:6px;flex:none}.rembtns .btn svg{width:15px;height:15px}
+.remok{background:var(--okbg);border-color:#b7e4cd;color:var(--ok)}.remok:hover{background:#d5f3e4;border-color:#8fd3b1}
+.remiss{color:var(--bad)}.remiss:hover{background:var(--badbg);border-color:#f3c0c0}
 .teamlist{display:flex;flex-direction:column;gap:10px}
 .teamrow{display:grid;grid-template-columns:1.3fr 1fr 1fr 1.4fr 30px;gap:8px;align-items:end;padding-bottom:10px;border-bottom:1px solid var(--line2)}.teamrow:last-child{border-bottom:0}
 .celog{border-top:1px solid var(--line2);padding-top:12px;display:flex;flex-direction:column;gap:10px}
@@ -462,7 +470,7 @@ a.btn{text-decoration:none;color:var(--ink)}
 .cenote{display:flex;gap:8px;align-items:flex-end}.cenote textarea{min-height:44px;flex:1}
 .cen{padding:8px 10px;background:#f8fafc;border-radius:9px;margin-bottom:6px;font-size:13.5px;white-space:pre-wrap}
 .cen small{display:flex;gap:8px;color:var(--ink3);font-size:11.5px;margin-top:3px}.cen small button{all:unset;cursor:pointer;margin-left:auto;color:var(--bad)}
-@media (max-width:760px){.teamrow{grid-template-columns:1fr 1fr;}.teamrow .ib{grid-column:2;justify-self:end}.remrow{padding:10px 14px}.pmbar select{flex:1;min-width:0}
+@media (max-width:760px){.teamrow{grid-template-columns:1fr 1fr;}.teamrow .ib{grid-column:2;justify-self:end}.remrow{padding:12px 14px;flex-direction:column;align-items:stretch;gap:10px}.rembtns .btn{flex:1;justify-content:center;padding:9px 10px}.pmbar select{flex:1;min-width:0}
   #dialog .modal .mbd{max-height:70vh;overflow:auto}.cenote{flex-direction:column;align-items:stretch}}
 .tsassign{display:flex;gap:8px;align-items:flex-end;margin-top:12px}.tsassign .f{flex:1;min-width:0}.tsassign .btn{flex:none}
 /* work order estimate on the trade checklist */
@@ -945,6 +953,8 @@ const ACTL={'+':'Replace / install','-':'Remove only','&':'Remove & replace','R'
 const actsFor=it=>['+',...(it.r>0?['-','&']:[]),...(it.dr>0?['R']:[])];
 const defAct=it=>it.r>0?'&':'+';
 const ICON={
+ check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+ flag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>',
  bulb:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 00-4 12.7c.6.5 1 1.2 1 2V17h6v-.3c0-.8.4-1.5 1-2A7 7 0 0012 2z"/></svg>',
  dots:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
  chev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',
@@ -2137,9 +2147,21 @@ function remindersFor(e){if(!e.project||!e.schedule)return[];const rl=S.settings
 function allReminders(days){const t0=todayL(),lim=addDays(t0,days==null?7:days);
   return S.estimates.filter(e=>e.status==='Approved'&&e.project&&e.project.status!=='Complete').flatMap(remindersFor).filter(r=>r.date<=lim)}
 function dueCount(){const t0=todayL(),me=meTeam();return allReminders(0).filter(r=>r.date<=t0&&(!me||!r.e.project.pm||r.e.project.pm===me.id)).length}
-function remRow(r,showProj){const pm=teamName(r.e.project.pm);
-  return`<div class="remrow ${r.over?'over':r.today?'tdy':''}"><button class="remck" data-a="remDone" data-id="${r.e.id}" data-v="${esc(r.key)}" title="Mark done" aria-label="Mark done"></button>
-   <div class="remt" data-a="open" data-id="${r.e.id}" data-tab="sched"><b>${esc(r.text)}</b><small>${r.over?'Overdue · ':r.today?'Today · ':fshort(r.date)+' · '}${showProj?esc(estName(r.e)):''}${pm?' · PM '+esc(pm):''}</small></div></div>`}
+// what each reminder asks the PM to do, and what "done" means for it
+const REMK={pre:{tag:'Check in',done:'Checked in'},end:{tag:'Site visit',done:'Visited'},late:{tag:'Overdue',done:'Trade is done'}};
+const fday=s=>pD(s).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+function remRow(r,showProj){const pm=teamName(r.e.project.pm),t=r.t,who=subLabel(t.subId),k=REMK[r.kind],flag=(r.e.project.remFlag||{})[r.key];
+  const what=r.kind==='pre'?(who?`Call ${who} to confirm they're starting ${t.name}`:`Assign a sub for ${t.name} — it starts soon`)
+    :r.kind==='end'?`Visit the site — ${t.name} should be finished`:`${t.name} is past due — confirm it's finished`;
+  const when=r.kind==='pre'?`${t.name} starts ${fday(t.start)}`:r.kind==='end'?`Due ${fday(t.end)}`:`Was due ${fday(t.end)}`;
+  const due=r.kind==='late'?'':r.over?'<em class="remdue over">Overdue</em>':r.today?'<em class="remdue tdy">Today</em>':`<em class="remdue">${fday(r.date)}</em>`;
+  return`<div class="remrow ${r.over?'over':r.today?'tdy':''} ${flag?'flagged':''}">
+   <div class="remt" data-a="open" data-id="${r.e.id}" data-tab="sched" title="Open this project's schedule">
+    <div class="remtop"><span class="remtag rk-${r.kind}">${k.tag}</span>${due}${showProj?`<span class="remproj">${esc(estName(r.e))}</span>`:''}</div>
+    <b>${esc(what)}</b><small>${esc(when)}${who&&r.kind!=='pre'?' · '+esc(who):''}${pm?' · PM '+esc(pm):''}</small>
+    ${flag?`<div class="remflag">${ICON.flag}Issue: ${esc(flag)}</div>`:''}</div>
+   <div class="rembtns"><button class="btn sm remiss" data-a="remIssue" data-id="${r.e.id}" data-v="${esc(r.key)}" title="Flag a problem — saved to this trade's progress notes">${ICON.flag}${flag?'Update issue':'Issue'}</button>
+    <button class="btn sm remok" data-a="remDone" data-id="${r.e.id}" data-v="${esc(r.key)}" title="${k.done} — clears this reminder">${ICON.check}${flag?'Resolved':k.done}</button></div></div>`}
 function remCard(list,title,showProj){return list.length?`<div class="card remcard"><div class="ch"><h3>${title}</h3><span class="muted" style="font-size:12.5px">${list.filter(r=>r.over||r.today).length} due now</span></div><div class="remlist">${list.map(r=>remRow(r,showProj)).join('')}</div></div>`:''}
 const cls=s=>String(s).replace(/\s/g,'');
 const pad2=n=>String(n).padStart(2,'0');
@@ -2846,7 +2868,16 @@ const A={
  teamDel:async a=>{const m=team().find(x=>x.id===a.dataset.id);if(!m)return;const n=S.estimates.filter(e=>e.project&&e.project.pm===m.id).length;
    if((m.name||m.email)&&!await ask({title:`Remove ${m.name||m.email}?`,msg:n?`They're the project manager on ${n} project${n>1?'s':''}; those will show no project manager.`:'',ok:'Remove',danger:true}))return;
    S.settings.team=team().filter(x=>x!==m);S.estimates.forEach(e=>{if(e.project&&e.project.pm===m.id)e.project.pm=''});save();render()},
- remDone:a=>{const e=S.estimates.find(x=>x.id===a.dataset.id);if(!e||!e.project)return;e.project.remDone=[...new Set([...(e.project.remDone||[]),a.dataset.v])].slice(-300);touch(e);save();render();toast('Reminder done')},
+ remDone:a=>{const e=S.estimates.find(x=>x.id===a.dataset.id);if(!e||!e.project)return;const key=a.dataset.v,[tid,kind]=key.split(':'),t=e.schedule.find(x=>x.id===tid);
+   const fl=e.project.remFlag||{};if(fl[key]){if(t){t.log=t.log||[];t.log.push({id:uid(),at:new Date().toISOString(),note:'Issue resolved: '+fl[key],by:meLabel()})}delete fl[key]}
+   e.project.remDone=[...new Set([...(e.project.remDone||[]),key])].slice(-300);
+   if(kind==='late'&&t&&t.status!=='Done'){t.status='Done';taskAfter(e)}
+   else if(t){t.log=t.log||[];t.log.push({id:uid(),at:new Date().toISOString(),note:(REMK[kind]||{done:'Done'}).done+(kind==='pre'&&subLabel(t.subId)?' with '+subLabel(t.subId):''),by:meLabel()})}
+   touch(e);save();render();toast(kind==='late'&&t?`${t.name} marked done`:`${(REMK[kind]||{done:'Done'}).done} — saved to ${t?t.name:'the trade'}'s progress notes`)},
+ remIssue:async a=>{const e=S.estimates.find(x=>x.id===a.dataset.id);if(!e||!e.project)return;const key=a.dataset.v,t=e.schedule.find(x=>x.id===key.split(':')[0]);const fl=e.project.remFlag=e.project.remFlag||{};
+   const v=await ask({title:`Flag an issue${t?' — '+t.name:''}`,msg:'What\'s the problem? It stays on this reminder until you mark it resolved, and it\'s saved to the trade\'s progress notes.',input:fl[key]||'',ok:'Flag issue'});
+   if(v==null||v===false)return;const note=String(v).trim();if(!note){delete fl[key]}else{fl[key]=note;if(t){t.log=t.log||[];t.log.push({id:uid(),at:new Date().toISOString(),note:'Issue: '+note,by:meLabel(),flag:true})}}
+   touch(e);save();render();if(note)toast('Issue flagged')},
  pmF:a=>{ui.pmF=a.dataset.v;render()},
  autoSched:async()=>{const e=curEst(),p=e.project;if(!e.schedule.length)return;
    if(e.schedule.some(t=>t.start&&t.status!=='Done')&&!await ask({title:'Replace existing dates?',msg:'Tasks that are not done yet will be rescheduled back-to-back from the project start date.',ok:'Reschedule'}))return;
