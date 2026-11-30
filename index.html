@@ -443,6 +443,7 @@ a.btn{text-decoration:none;color:var(--ink)}
 .dangerfill{background:var(--bad);border-color:var(--bad);color:#fff}.dangerfill:hover{background:#a51f1f}
 #dialog:empty{display:none}
 .pvscroll{overflow-x:auto}
+.tsassign{display:flex;gap:8px;align-items:flex-end;margin-top:12px}.tsassign .f{flex:1;min-width:0}.tsassign .btn{flex:none}
 /* work order estimate on the trade checklist */
 .tswo{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#f8fafc;display:flex;flex-direction:column;gap:10px}
 .tscalc{display:flex;flex-direction:column;gap:3px;font-size:13.5px}
@@ -617,6 +618,16 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   .mchips .chip{border:0;background:var(--accbg);color:var(--acc);border-radius:8px;padding:6px 10px;font-size:12.5px;font-weight:650;cursor:pointer}
   .mrow{display:flex;gap:10px}.mrow .btn{flex:1;justify-content:center;padding:12px}
   .mact{font-size:15.5px}
+  .mmsum{padding:12px 14px;margin-bottom:10px;display:grid;grid-template-columns:repeat(3,1fr);gap:4px 8px}
+  .mmsum small{display:block;font-size:11.5px;color:var(--ink2);font-weight:600}.mmsum b{font-size:17px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+  .mmnote{grid-column:1/-1;font-size:12px;color:var(--ink3);border-top:1px solid var(--line2);padding-top:7px;margin-top:4px}
+  .mmbar{display:flex;gap:8px;margin-bottom:10px}.mmbar .btn{justify-content:center;padding:11px 14px}.mmbar .btn.pri{flex:1}
+  .mmchips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:10px}.mmchips::-webkit-scrollbar{display:none}
+  .mmchips button{all:unset;cursor:pointer;flex:none;border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;font-size:13px;font-weight:600;color:var(--ink2)}
+  .mmchips button span{color:var(--ink3);font-weight:500;margin-left:2px}.mmchips button.on{background:var(--ink);border-color:var(--ink);color:#fff}.mmchips button.on span{color:#cbd5e1}
+  .mmr{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}.mmr .pill{font-size:10.5px;padding:2px 8px}.mmr i{font-style:normal;color:var(--acc);font-weight:600;font-size:13px;text-transform:none}
+  .mli.mdone b{color:var(--ink3);text-decoration:line-through}
+  .mmsearch{display:flex;flex-direction:column;gap:6px}.mmsearch>span{font-size:12px;font-weight:600;color:var(--ink2)}.mmsearch>div{display:flex;flex-wrap:wrap;gap:6px}.mmsearch .btn{padding:8px 12px}
   .mproj{padding:12px 14px;margin-bottom:10px;display:flex;flex-direction:column;gap:10px}
   .mprog{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--ink2)}.mprog .bar{flex:1}.mprog b{color:var(--ink)}
   .mmoney{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--ink2);border-top:1px solid var(--line2);padding-top:9px}.mmoney b{color:var(--ink)}
@@ -1402,7 +1413,7 @@ function closeSheet(){ui.sheet=null;const s=$('#msheet');if(s)s.innerHTML=''}
 function renderSheet(){
   const s=ui.sheet,el=$('#msheet');if(!el)return;if(!s||!PHONE()){el.innerHTML='';ui.sheet=null;return}
   const e=V.view==='est'?curEst():null;let title='',body='';
-  if(['line','area','menu','status','total','add','trades','schedmenu','task','sugg','subgrp'].includes(s.kind)&&!e){closeSheet();return}
+  if(['line','area','menu','status','total','add','trades','schedmenu','task','sugg','subgrp','mat','matmenu'].includes(s.kind)&&!e){closeSheet();return}
   if(s.kind==='line'){const r=e.rooms.find(x=>x.id===s.room),li=r&&r.items.find(x=>x.id===s.item);if(!li){closeSheet();return}title='Line item';body=mLineForm(e,r,li)}
   else if(s.kind==='area'){const r=e.rooms.find(x=>x.id===s.room);if(!r){closeSheet();return}const m=meas(r),n=(e.photos||[]).filter(p=>p.room===r.id).length;title=esc(r.name);
     body=`<label class="f">Area name<input class="in" id="r-${r.id}-name" data-c="room" data-room="${r.id}" data-k="name" value="${esc(r.name)}"></label>
@@ -1429,6 +1440,12 @@ function renderSheet(){
   else if(s.kind==='sugg'){const r=e.rooms.find(x=>x.id===s.room);if(!r){closeSheet();return}title='Related items · '+esc(r.name);
     body=`<div class="muted" style="font-size:13px;margin-top:-6px">Check what this job needs. Quantities fill in from the area's measurements.</div>${suggBody(e,r)}
      ${relatedFor(r).length?`<div class="mrow"><button class="btn" data-a="mClose">Not now</button><button class="btn pri" data-a="sgAdd" data-room="${r.id}">${ICON.plus}Add checked</button></div>`:''}`}
+  else if(s.kind==='mat'){const m=(e.materials||[]).find(x=>x.id===s.item);if(!m){closeSheet();return}title=esc(m.name||'Material');body=mMatForm(e,m)}
+  else if(s.kind==='matmenu'){const st=suppliers(),by={};e.materials.forEach(m=>{if(m.store)by[m.store]=(by[m.store]||0)+matCost(m)});title='Materials';
+    body=`<div class="macts">${mAct('matAdd','plus','Add item','Something not on the estimate','data-mc="1"')}
+     ${st.filter(x=>by[x.id]!=null).map(x=>mAct('matList','list',esc(x.name)+' shopping list',money(by[x.id]),`data-v="${esc(x.id)}" data-mc="1"`)).join('')}
+     ${e.materials.length?mAct('matList','doc','Full material list','All stores','data-v="*" data-mc="1"'):''}</div>
+     <div class="muted" style="font-size:12.5px;padding:2px 4px">Stores don't let other apps read their prices, so you search the store from an item, then paste the product link and price you pick.</div>`}
   else if(s.kind==='trades'){title='View scope by trade';body=`<div class="muted" style="font-size:13px;margin-top:-6px">Check one or more trades. No pricing and no subcontractor named — share it with one sub or several.</div>${tradeScopeList(e)}`}
   else if(s.kind==='subgrp'){const x=subGroups(e).find(g=>g.subId===s.room);if(!x){closeSheet();return}title=esc(subLabel(x.subId));
     body=`<div class="muted" style="font-size:13px;margin-top:-6px">${subGroupLine(e,x)}</div><div class="macts">${subGroupActs(e,x,true)}</div>`}
@@ -2092,6 +2109,7 @@ function tradeScopeList(e){const tr=tradesIn(e);if(!tr.length)return`<div class=
   return`<div class="sgtop"><button class="btn sm ghost" data-a="sgAll" data-v="1">Check all</button><button class="btn sm ghost" data-a="sgAll" data-v="0">Uncheck all</button></div>
   <div class="sglist">${tr.map(c=>{const n=e.rooms.reduce((s,r)=>s+r.items.filter(li=>li.cat===c).length,0),sw=sowFor(e,c),tk=(e.schedule||[]).find(t=>t.trade===c&&t.subId);
     return`<label class="sgrow"><input type="checkbox" class="sg" value="${c}"><span class="sgt"><b>${esc(CATS[c]||c)}</b><small>${n} line item${n>1?'s':''}${tk?' · '+esc(subLabel(tk.subId)):''}${sw?' · saved '+esc(sw.num):''}</small></span></label>`}).join('')}</div>
+  ${e.status==='Approved'?`<div class="tsassign"><label class="f">Assign checked trades to<select class="in" id="tsSub">${subOptsH('')}</select></label><button class="btn" data-a="tsAssign">${ICON.users}Assign</button></div>`:''}
   <div class="tswo"><div class="grid g2"><label class="f">Sub provides<select class="in" id="tsPt"><option value="lm">Labor &amp; materials</option><option value="labor">Labor only</option></select></label>
     <label class="f">Your margin %<input class="in num" id="tsMg" value="${esc(S.settings.subMargin??30)}" inputmode="decimal"></label></div>
    <div class="tscalc" id="tsCalc">${tsCalcH(e,[],'lm',S.settings.subMargin??30)}</div></div>
@@ -2371,7 +2389,32 @@ function buildMaterials(e){
     else{e.materials.push({id:uid(),auto:true,key,code:g.code,name:BUY[g.code]?b.q:g.desc,search:b.q,need:r2(g.qty),needUnit:g.unit,areas:g.areas,buy,unit:b.unit||g.unit,store:'',price:null,url:'',status:'To buy'});added++}});
   e.materials=e.materials.filter(m=>{if(!m.auto||need.has(m.key))return true;if(m.price!=null||m.url){m.auto=false;return true}removed++;return false});
   return{added,updated,removed}}
+/* phone: summary, status filter, one line per item; tap an item to edit it in a slide-up panel */
+const MSTCLS={'To buy':'s-Draft','Ordered':'s-Sent','Picked up':'s-Approved'};
+function mMaterials(e){
+  const ms=e.materials,budget=matBudget(e),cost=r2(ms.reduce((s,m)=>s+matCost(m),0)),priced=ms.filter(m=>m.price!=null).length,f=ui.matF||'All';
+  if(!ms.length)return`<div class="card"><div class="empty" style="padding:30px 18px"><div class="ic">${ICON.list}</div><h3>No materials yet</h3><p>Build the list from this estimate's line items. Quantities become what you buy at the store — sheets, gallons, boxes.</p><button class="btn pri" data-a="matBuild">${ICON.list}Build list from estimate</button></div></div>`;
+  const cnt=s=>ms.filter(m=>m.status===s).length,list=ms.filter(m=>f==='All'||m.status===f);
+  return`<div class="card mmsum"><div><small>In estimate</small><b>${money0(budget)}</b></div><div><small>Your cost</small><b>${money0(cost)}</b></div><div><small>Margin</small><b style="color:${budget-cost>=0?'var(--ok)':'var(--bad)'}">${money0(r2(budget-cost))}</b></div>
+   <div class="mmnote">${priced} of ${ms.length} priced${priced<ms.length?' · margin firms up as you add prices':''}</div></div>
+  <div class="mmbar"><button class="btn pri" data-a="matBuild">${ICON.list}Update from estimate</button><button class="btn" data-a="mSheet" data-v="matmenu">${ICON.dots}</button></div>
+  <div class="mmchips">${['All','To buy','Ordered','Picked up'].map(s=>`<button class="${f===s?'on':''}" data-a="matF" data-v="${s}">${s} <span>${s==='All'?ms.length:cnt(s)}</span></button>`).join('')}</div>
+  <div class="marea">${list.length?list.map(m=>`<button class="mli ${m.status==='Picked up'?'mdone':''}" data-a="mSheet" data-v="mat" data-item="${m.id}"><span><b>${esc(m.name||'Untitled item')}</b><small>Buy ${fq(m.buy||0)} ${esc(m.unit||'')}${m.store?' · '+esc(supName(m.store)):''}</small></span>
+    <span class="mmr"><span class="mm">${m.price!=null?money0(matCost(m)):'<i>Add price</i>'}</span><span class="pill ${MSTCLS[m.status]||'s-Draft'}">${esc(m.status)}</span></span></button>`).join('')
+    :`<div class="muted" style="padding:16px 14px;font-size:13px">Nothing ${esc(f.toLowerCase())}.</div>`}
+   <div class="madd"><button data-a="matAdd">${ICON.plus}Add item</button></div></div>`}
+function mMatForm(e,m){const stores=suppliers(),b=k=>`id="mt-${m.id}-${k}" data-c="mat" data-id="${m.id}" data-k="${k}"`;
+  return`${m.need?`<div class="mcode">Estimate needs ${fq(m.need)} ${esc(m.needUnit||'')}${m.areas&&m.areas.length?' · '+m.areas.map(esc).join(', '):''}</div>`:''}
+  <label class="f">Item<input class="in" ${b('name')} value="${esc(m.name)}" placeholder="Item"></label>
+  <div class="grid g2"><label class="f">Buy<input class="in" ${b('buy')} value="${m.buy??''}" inputmode="decimal"></label><label class="f">Unit<input class="in" ${b('unit')} value="${esc(m.unit||'')}" placeholder="each"></label></div>
+  <div class="grid g2"><label class="f">Price each<input class="in" ${b('price')} value="${m.price!=null?fx(m.price):''}" placeholder="0.00" inputmode="decimal"></label><label class="f">Total<input class="in" readonly value="${m.price!=null?money(matCost(m)):'—'}"></label></div>
+  <div class="grid g2"><label class="f">Store<select class="in" ${b('store')}><option value="">Choose store</option>${stores.map(s=>`<option value="${esc(s.id)}" ${s.id===m.store?'selected':''}>${esc(s.name)}</option>`).join('')}</select></label>
+   <label class="f">Status<select class="in" ${b('status')}>${MSTAT.map(s=>`<option ${s===m.status?'selected':''}>${s}</option>`).join('')}</select></label></div>
+  <label class="f">Product link<input class="in" ${b('url')} value="${esc(m.url||'')}" placeholder="Paste the product page link" inputmode="url"></label>
+  <div class="mmsearch"><span>Search for it at</span><div>${stores.map(s=>{const u=supSearch(s,m.search||m.name);return u?`<a class="btn sm" href="${esc(u)}" target="_blank" rel="noopener">${esc(s.name)}</a>`:''}).join('')}${/^https:\/\//.test(m.url||'')?`<a class="btn sm pri" href="${esc(m.url)}" target="_blank" rel="noopener">Open product</a>`:''}</div></div>
+  <div class="mrow"><button class="btn danger" data-a="matDel" data-id="${m.id}" data-mc="1">${ICON.trash}Remove</button><button class="btn pri" data-a="mClose">Done</button></div>`}
 function viewMaterials(e){
+  if(PHONE())return mMaterials(e);
   const ms=e.materials,budget=matBudget(e),cost=r2(ms.reduce((s,m)=>s+matCost(m),0)),priced=ms.filter(m=>m.price!=null).length;
   const stores=suppliers(),byStore={};ms.forEach(m=>{const k=m.store||'';(byStore[k]=byStore[k]||{n:0,t:0}).n++;byStore[k].t+=matCost(m)});
   const opts=sel=>`<option value="">Choose store</option>${stores.map(s=>`<option value="${esc(s.id)}" ${s.id===sel?'selected':''}>${esc(s.name)}</option>`).join('')}`;
@@ -2738,6 +2781,15 @@ const A={
  tradeList:a=>{if(a.disabled)return;const e=curEst();if(PHONE()){mSheet('trades');return}
    $('#modal').innerHTML=`<div class="mback" data-a="bg"><div class="modal" style="width:480px"><div class="mh"><div><h3>View scope by trade</h3><p>No pricing and no subcontractor named — print or share it with one sub or several.</p></div><button class="ib" data-a="closeModal">${ICON.x}</button></div><div class="mbd macts" style="padding:8px 16px 16px;max-height:60vh;overflow:auto">${tradeScopeList(e)}</div></div></div>`},
  tradeScope:a=>scopePreview(curEst(),[a.dataset.trade]),
+ tsAssign:async a=>{const e=curEst(),box=a.closest('#modal,#msheet'),st=tsState(box);if(!st.tr.length){toast('Check the trades to assign','bad');return}
+   let id=box.querySelector('#tsSub').value;
+   if(id==='__new'){const n=((await ask({title:'New subcontractor',msg:'Company name',input:'',ok:'Save'}))||'').trim();if(!n)return;
+     const s={id:uid(),name:'',company:n,trade:st.tr.map(c=>CATS[c]||c).slice(0,2).join(', '),phone:'',email:''};S.subs.push(s);id=s.id}
+   if(!e.project)initProject(e);const changed=[];
+   st.tr.forEach(c=>{let tks=e.schedule.filter(t=>t.trade===c);if(!tks.length){const t=newTask(c);e.schedule.push(t);tks=[t]}
+     tks.forEach(t=>{const old=t.subId||'';if(old===id)return;t.subId=id;changed.push(...syncSowSub(e,c,old,id))})});
+   touch(e);save();render();if(!PHONE())A.tradeList({dataset:{}});
+   toast(`${st.tr.length} trade${st.tr.length>1?'s':''} ${id?'assigned to '+subLabel(id):'unassigned'}${changed.length?' · updated '+[...new Set(changed)].join(', '):''}`)},
  tradeScopeSel:a=>{const box=a.closest('#modal,#msheet'),st=tsState(box);if(!st.tr.length){toast('Check one or more trades','bad');return}
    if(PHONE())closeSheet();scopePreview(curEst(),st.tr,null,'','',a.dataset.wo?st:null)},
  subPeek:a=>{const e=curEst(),x=subGroups(e).find(g=>g.subId===a.dataset.sub);if(!x)return;scopePreview(e,x.trades,S.subs.find(s=>s.id===x.subId),x.start,x.end)},
@@ -2797,7 +2849,8 @@ const A={
  // materials
  matBuild:()=>{const e=curEst(),r=buildMaterials(e);touch(e);save();render();
    toast(r.added||r.updated||r.removed?`Materials: ${r.added} added, ${r.updated} quantities updated${r.removed?', '+r.removed+' removed':''}`:'Material list already matches the estimate')},
- matAdd:()=>{const e=curEst(),m={id:uid(),auto:false,name:'',search:'',buy:1,unit:'each',store:'',price:null,url:'',status:'To buy'};e.materials.push(m);touch(e);save();render();setTimeout(()=>{const el=$('#mt-'+m.id+'-name');el&&el.focus()},20)},
+ matF:a=>{ui.matF=a.dataset.v;render()},
+ matAdd:()=>{const e=curEst(),m={id:uid(),auto:false,name:'',search:'',buy:1,unit:'each',store:'',price:null,url:'',status:'To buy'};e.materials.push(m);touch(e);save();ui.matF='All';render();if(PHONE()){ui.sheet={kind:'mat',item:m.id,fresh:true};renderSheet()}setTimeout(()=>{const el=$('#mt-'+m.id+'-name');el&&el.focus()},20)},
  matDel:a=>{const e=curEst();e.materials=e.materials.filter(m=>m.id!==a.dataset.id);touch(e);save();render()},
  matList:a=>{const e=curEst(),st=a.dataset.v;if(!e.materials.some(m=>st==='*'||m.store===st))return;
    preview(`Materials ${st==='*'?'':supName(st)+' '}· ${estName(e)}`,matDoc(e,st));
