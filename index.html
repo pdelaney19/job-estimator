@@ -365,6 +365,22 @@ body.authscreen main{padding:0}
 .doc.newpage{break-before:page;page-break-before:always}
 .pdfing .doc{margin:0!important;box-shadow:none;min-height:0;zoom:1!important}
 .pvzoom{display:none}.mobonly{display:none}
+/* roof from aerial */
+.modal.rmm{width:min(1240px,100%);height:calc(100vh - 40px);max-height:none}
+.rmhd{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line2);flex-wrap:wrap}
+.rmt{flex:1;min-width:200px}.rmt h3{margin:0;font-size:16px}.rmt p{margin:2px 0 0;color:var(--ink2);font-size:12.5px}
+.rmsearch{display:flex;gap:6px;flex:1;min-width:240px;max-width:420px}.rmsearch .in{padding:6px 9px}
+.rmbody{flex:1;display:flex;min-height:0}
+#rmMap{flex:1;min-width:0;background:#111;position:relative}
+.rmload{position:absolute;inset:0;display:grid;place-items:center;color:#cbd5e1;font-size:14px}
+.rmside{width:300px;flex:none;border-left:1px solid var(--line2);padding:14px;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.rmtools{display:flex;flex-wrap:wrap}.rmtools button{flex:1;text-align:center}
+.rmhelp{font-size:12.5px;color:var(--ink2);background:#f7f8fa;border-radius:8px;padding:8px 10px}
+.rmres .kv{display:flex;justify-content:space-between;font-size:13.5px;padding:3px 0;border-bottom:1px dashed var(--line2)}.rmres .kv b{color:var(--ink)}
+.rmside .btn{justify-content:center}
+.leaflet-tooltip.rmtip{background:rgba(17,24,39,.82);color:#fff;border:0;box-shadow:none;font-size:11px;font-weight:700;padding:1px 5px;border-radius:4px}
+.leaflet-tooltip.rmtip::before{display:none}
+@media (max-width:760px){.rmbody{flex-direction:column}#rmMap{flex:none;height:56vh}.rmside{width:auto;border-left:0;border-top:1px solid var(--line2)}.rmsearch{max-width:none}}
 /* calendar */
 .ganttwrap{cursor:pointer;border-radius:0 0 var(--r) var(--r)}.ganttwrap:hover{background:#fafbff}
 .modal.calm{width:min(1180px,100%);height:calc(100vh - 40px);max-height:none}
@@ -754,7 +770,8 @@ const ICON={
  folder:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>',
  cursor:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3l14 8-6 2-3 6z"/></svg>',
  room:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="5" width="16" height="14"/></svg>',
- block:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="6" width="16" height="12" stroke-dasharray="3 2"/><path d="M8 18l8-12M4 14l6-8M14 18l6-8"/></svg>',
+ map:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>',
+ block:'<svgviewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="6" width="16" height="12" stroke-dasharray="3 2"/><path d="M8 18l8-12M4 14l6-8M14 18l6-8"/></svg>',
  wall:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="square"><path d="M4 20V6h16"/></svg>',
  door:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20h16M6 20V6"/><path d="M6 6a14 14 0 0114 14" stroke-dasharray="2 2"/></svg>',
  window:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="9" width="18" height="6"/><path d="M3 12h18"/></svg>',
@@ -945,13 +962,16 @@ function autoMeas(it){const c=it.code;
   if(['FCC','FCV','FCW','FCT'].includes(it.cat)||['WTR EXT','WTR EXTH','WTR PAD','WTR ANT','CLN FIN','CLN HEPA','DMO PROT'].includes(c))return'Floor';
   if(['PNT C2','DRY AC','INS BLW'].includes(c))return'Ceiling';
   if(['PNT SEAL','PNT STN','CLN WALL'].includes(c))return'W+C';
+  if(['RFG DRIP','GTR AL5','GTR GRD'].includes(c))return c==='RFG DRIP'?'Eave+Rake':'Eaves';
+  if(['RFG RIDG','RFG RVNT'].includes(c))return'Ridge';
+  if(c==='RFG STRT')return'Eaves';if(c==='RFG VAL')return'Valleys';
   return null}
 function meas(r){
   if(r.type==='int'){const L=+r.L||0,W=+r.W||0,H=+r.H||0;if(!L||!W)return null;const walls=2*(L+W)*H,ce=L*W,less=Math.min(ce,Math.max(0,+r.less||0)),fl=ce-less;
     // floor numbers are net of blocked area (tub, cabinets…); ceiling stays the full room
     return{SF:[['Walls',walls],['Ceiling',ce],['Floor',fl],['W+C',walls+ce]],LF:[['Perim',2*(L+W)]],SY:[['Floor',fl/9]],_show:[['Walls',walls,'SF'],['Ceiling',ce,'SF'],[less?'Floor (net)':'Floor',fl,'SF'],...(less?[['Less',less,'SF']]:[]),['Perimeter',2*(L+W),'LF'],['Flooring',fl/9,'SY']]}}
-  if(r.type==='roof'){const sq=+r.sq||0,ev=+r.eave||0,rd=+r.ridge||0;if(!sq&&!ev&&!rd)return null;
-    return{SQ:[['Roof',sq]],SF:[['Roof',sq*100]],LF:[['Eaves',ev],['Ridge',rd],['Eave+Rake',ev+(+r.rake||0)]],_show:[['Roof',sq,'SQ'],['Eaves',ev,'LF'],['Rakes',+r.rake||0,'LF'],['Ridge/hips',rd,'LF']]}}
+  if(r.type==='roof'){const sq=+r.sq||0,ev=+r.eave||0,rd=+r.ridge||0,rk=+r.rake||0,va=+r.valley||0;if(!sq&&!ev&&!rd)return null;
+    return{SQ:[['Roof',sq]],SF:[['Roof',sq*100]],LF:[['Eaves',ev],['Ridge',rd],['Eave+Rake',ev+rk],['Rakes',rk],['Valleys',va]],_show:[['Roof',sq,'SQ'],['Eaves',ev,'LF'],['Rakes',rk,'LF'],['Ridge/hips',rd,'LF'],...(va?[['Valleys',va,'LF']]:[]),...(r.pitch?[['Pitch',r.pitch,'/12']]:[])]}}
   return null;
 }
 const curEst=()=>S.estimates.find(e=>e.id===V.id);
@@ -1094,7 +1114,7 @@ function viewEst(){
 function roomCard(e,r,t){
   const m=meas(r);
   const dimIn=(k,l)=>`<label>${l}<input class="in" id="r-${r.id}-${k}" data-c="room" data-room="${r.id}" data-k="${k}" value="${esc(r[k]??'')}"></label>`;
-  const dims=r.type==='int'?dimIn('L','L')+dimIn('W','W')+dimIn('H','H')+`<label title="Floor square feet to leave out — tubs, cabinets, islands">Less SF<input class="in" id="r-${r.id}-less" data-c="room" data-room="${r.id}" data-k="less" value="${esc(r.less??'')}" ${r.lessSrc==='plan'?'readonly title="Set by blocks on the floor plan"':''} inputmode="decimal"></label>`:r.type==='roof'?dimIn('sq','Squares')+dimIn('eave','Eaves')+dimIn('rake','Rakes')+dimIn('ridge','Ridge'):'';
+  const dims=r.type==='int'?dimIn('L','L')+dimIn('W','W')+dimIn('H','H')+`<label title="Floor square feet to leave out — tubs, cabinets, islands">Less SF<input class="in" id="r-${r.id}-less" data-c="room" data-room="${r.id}" data-k="less" value="${esc(r.less??'')}" ${r.lessSrc==='plan'?'readonly title="Set by blocks on the floor plan"':''} inputmode="decimal"></label>`:r.type==='roof'?dimIn('sq','Squares')+dimIn('eave','Eaves')+dimIn('rake','Rakes')+dimIn('ridge','Ridge/hips')+dimIn('valley','Valleys')+`<button class="btn sm pri" data-a="roofMeasure" data-room="${r.id}" title="Trace the roof on a satellite photo of the address">${ICON.map}${r.roofMap?'Aerial':'Measure from aerial'}</button>`:'';
   return`<div class="card room" data-droom="${r.id}"><div class="rh">
    <input class="rname" id="r-${r.id}-name" data-c="room" data-room="${r.id}" data-k="name" value="${esc(r.name)}">
    <span class="rtype">${{int:'Interior',roof:'Roof / exterior',gen:'General'}[r.type]}</span>
@@ -1156,8 +1176,8 @@ function pickList(){
 function addItem(code,el){
   const e=curEst(),r=e.rooms.find(x=>x.id===ui.pick),it=itemMap()[code];if(!it)return;
   const li={id:uid(),code,cat:it.cat,desc:it.d,unit:it.u,act:defAct(it),qty:1,note:'',pu:0,pm:0,ovUnit:null,ovTotal:null};
-  const AUTO=new Set(['WTR','CLN','DRY','PNT','INS','FCC','FCV','FCW','FCT','FNC','RFG','SDG','GTR']);
-  const m=meas(r);if(AUTO.has(it.cat)&&m&&m[it.u]){const opt=m[it.u],want=autoMeas(it),hit=(want&&opt.find(x=>x[0]===want))||opt[0];if(hit&&hit[1])li.qty=r2(hit[1])}
+  const AUTO=new Set(['WTR','CLN','DRY','PNT','INS','FCC','FCV','FCW','FCT','FNC','RFG','SDG','GTR']);if(it.code==='RFG IWS'&&meas(r)){const mm=meas(r),ev=(mm.LF.find(x=>x[0]==='Eaves')||[])[1]||0,va=(mm.LF.find(x=>x[0]==='Valleys')||[])[1]||0;if(ev||va){li.qty=r2(ev*6+va*3);}}
+  const m=meas(r);if(it.code!=='RFG IWS'&&AUTO.has(it.cat)&&m&&m[it.u]){const opt=m[it.u],want=autoMeas(it),hit=(want&&opt.find(x=>x[0]===want))||opt[0];if(hit&&hit[1])li.qty=r2(hit[1])}
   priceLine(li,e);r.items.push(li);touch(e);save();ui.pickAdded++;
   const c=$('#pickCount');if(c)c.textContent=ui.pickAdded+' added to '+r.name;
   if(el){el.classList.remove('added');void el.offsetWidth;el.classList.add('added')}
@@ -1846,6 +1866,111 @@ function matText(e,store){const list=e.materials.filter(m=>store==='*'||m.store=
   return`Materials — ${estName(e)}${e.address?' ('+e.address+')':''}${store!=='*'?' — '+supName(store):''}\n`+list.map(m=>`• ${fq(m.buy||0)} ${m.unit||''} — ${m.name}${m.price!=null?' @ '+money(m.price):''}${m.url?'\n  '+m.url:''}`).join('\n')}
 
 /* ============================================================
+   ROOF FROM AERIAL — trace the roof on satellite imagery of the job address
+   ============================================================ */
+const RM={};
+const LEAF='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/';
+const EDGE_COLORS={eave:'#2563eb',rake:'#f97316',none:'#94a3b8'},LINE_COLORS={ridge:'#dc2626',hip:'#a21caf',valley:'#0891b2'};
+const RM_HELP={outline:'Tap each corner of the roof in order. Tap the first corner again to close it. Then tap an edge to switch it between <b style="color:#2563eb">eave</b>, <b style="color:#f97316">rake</b> and <b style="color:#94a3b8">wall / no drip edge</b>.',
+  ridge:'Tap the two ends of a ridge. Points snap to corners you already placed.',hip:'Tap the two ends of each hip (where two slopes meet on an outside corner).',valley:'Tap the two ends of each valley (inside corner where slopes meet).',
+  pan:'Drag to move the map, pinch or scroll to zoom. Tap a ridge, hip or valley line to remove it.'};
+function loadCSS(href){if(document.querySelector(`link[href="${href}"]`))return;const l=document.createElement('link');l.rel='stylesheet';l.href=href;document.head.appendChild(l)}
+async function geocode(q){const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=us&q='+encodeURIComponent(q),{headers:{'Accept':'application/json'}});const j=await r.json();return j&&j[0]?[+j[0].lat,+j[0].lon]:null}
+async function openRoofMeasure(roomId){
+  const e=curEst(),room=e.rooms.find(r=>r.id===roomId);if(!room)return;
+  const addr=[e.address,e.city,[e.st,e.zip].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+  const saved=room.roofMap||null;
+  Object.assign(RM,{estId:e.id,roomId,mode:'outline',outlines:saved?JSON.parse(JSON.stringify(saved.outlines||[])):[],lines:saved?JSON.parse(JSON.stringify(saved.lines||[])):[],pitch:saved?saved.pitch:(+room.pitch||6),pending:null,hist:[],addr});
+  $('#modal').innerHTML=`<div class="mback" data-a="bg"><div class="modal rmm">
+   <div class="rmhd"><div class="rmt"><h3>Measure roof · ${esc(room.name)}</h3><p>${esc(addr||'No address on this estimate — search for it')}</p></div>
+    <form id="rmSearch" class="rmsearch"><input class="in" id="rmQ" value="${esc(addr)}" placeholder="Search an address"><button class="btn sm" type="submit">Find</button></form>
+    <button class="ib" data-a="closeModal" title="Close">${ICON.x}</button></div>
+   <div class="rmbody"><div id="rmMap"><div class="rmload">Loading satellite view…</div></div>
+    <aside class="rmside">
+     <div class="seg rmtools">${[['outline','Outline'],['ridge','Ridge'],['hip','Hip'],['valley','Valley'],['pan','Move']].map(([k,l])=>`<button data-rmmode="${k}" class="${k==='outline'?'on':''}">${l}</button>`).join('')}</div>
+     <div class="rmhelp" id="rmHelp">${RM_HELP.outline}</div>
+     <div style="display:flex;gap:6px"><button class="btn sm" id="rmUndo">Undo</button><button class="btn sm ghost danger" id="rmClear">Clear all</button></div>
+     <label class="f">Roof pitch<select class="in" id="rmPitch">${Array.from({length:19},(_,i)=>`<option value="${i}" ${i===+RM.pitch?'selected':''}>${i}/12${i===0?' (flat)':''}</option>`).join('')}</select></label>
+     <div class="rmres" id="rmRes"></div>
+     <button class="btn pri" id="rmUse">Use these measurements</button>
+     <button class="btn" id="rmSnap">${ICON.camera}Save aerial photo</button>
+     <div class="muted" style="font-size:11px">Satellite imagery © Esri, Maxar, Earthstar Geographics. Check the photo date and trace carefully — overhangs can hide the wall line.</div>
+    </aside></div></div></div>`;
+  try{loadCSS(LEAF+'leaflet.css');await loadScript(LEAF+'leaflet.js')}catch(err){$('#rmMap').innerHTML='<div class="rmload">Couldn’t load the map. Check your connection.</div>';return}
+  let center=saved&&saved.center,zoom=saved?saved.zoom:20;
+  if(!center&&addr){try{center=await geocode(addr)}catch(err){}}
+  if(!center){center=[39.96,-83.0];zoom=11;toast(addr?'Couldn’t find that address — search for it above, or pan to the house':'Search for the job address above','bad')}
+  if(!$('#rmMap'))return;$('#rmMap').innerHTML='';
+  const map=L.map('rmMap',{maxZoom:22,zoomSnap:.5,tap:true}).setView(center,zoom);RM.map=map;
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:19,maxZoom:22,crossOrigin:true,attribution:'Imagery © Esri'}).addTo(map);
+  RM.layer=L.layerGroup().addTo(map);map.on('click',rmClick);map.on('zoomend',rmDraw);
+  setTimeout(()=>map.invalidateSize(),60);
+  document.querySelectorAll('[data-rmmode]').forEach(b=>b.onclick=()=>{RM.mode=b.dataset.rmmode;RM.pending=null;document.querySelectorAll('[data-rmmode]').forEach(x=>x.classList.toggle('on',x===b));$('#rmHelp').innerHTML=RM_HELP[RM.mode];map.getContainer().style.cursor=RM.mode==='pan'?'':'crosshair';rmDraw()});
+  map.getContainer().style.cursor='crosshair';
+  $('#rmPitch').onchange=ev=>{RM.pitch=+ev.target.value;rmDraw()};
+  $('#rmUndo').onclick=()=>{if(RM.pending){RM.pending=null;rmDraw();return}const h=RM.hist.pop();if(h){const s=JSON.parse(h);RM.outlines=s.o;RM.lines=s.l;rmDraw()}};
+  $('#rmClear').onclick=async()=>{if(!RM.outlines.length&&!RM.lines.length)return;if(!await ask({title:'Clear the tracing?',ok:'Clear',danger:true}))return;rmHist();RM.outlines=[];RM.lines=[];RM.pending=null;rmDraw()};
+  $('#rmSearch').onsubmit=async ev=>{ev.preventDefault();const q=$('#rmQ').value.trim();if(!q)return;try{const c=await geocode(q);if(c)map.setView(c,20);else toast('Address not found — try adding the city and state','bad')}catch(err){toast('Address search is unavailable right now','bad')}};
+  $('#rmUse').onclick=rmUse;$('#rmSnap').onclick=rmSnap;
+  rmDraw();
+}
+function rmHist(){RM.hist.push(JSON.stringify({o:RM.outlines,l:RM.lines}));if(RM.hist.length>60)RM.hist.shift()}
+function rmSnapLL(ll){const map=RM.map,p=map.latLngToContainerPoint(ll);let best=null,bd=14;
+  const pts=[...RM.outlines.flatMap(o=>o.pts),...RM.lines.flatMap(l=>l.pts)];
+  pts.forEach(q=>{const d=p.distanceTo(map.latLngToContainerPoint(q));if(d<bd){bd=d;best=q}});return best?L.latLng(best[0],best[1]):ll}
+function rmClick(ev){const ll=rmSnapLL(ev.latlng),pt=[+ll.lat.toFixed(7),+ll.lng.toFixed(7)];
+  if(RM.mode==='pan')return;
+  if(RM.mode==='outline'){let o=RM.outlines.find(x=>!x.closed);
+    if(o&&o.pts.length>=3){const f=o.pts[0];if(RM.map.latLngToContainerPoint(ev.latlng).distanceTo(RM.map.latLngToContainerPoint(f))<16){rmHist();o.closed=true;o.edges=o.pts.map((_,i)=>o.edges[i]||'eave');rmDraw();toast('Roof outline closed — tap any gable edge to mark it as a rake');return}}
+    rmHist();if(!o){o={pts:[],edges:[],closed:false};RM.outlines.push(o)}o.pts.push(pt);o.edges.push('eave');rmDraw();return}
+  if(!RM.pending){RM.pending=pt;rmDraw();return}
+  rmHist();RM.lines.push({type:RM.mode,pts:[RM.pending,pt]});RM.pending=null;rmDraw()}
+const FT=3.28084;
+function rmLen(a,b){return RM.map.distance(L.latLng(a[0],a[1]),L.latLng(b[0],b[1]))*FT}
+function rmArea(pts){if(pts.length<3)return 0;const lat0=pts.reduce((s,p)=>s+p[0],0)/pts.length*Math.PI/180;
+  const xy=pts.map(p=>[p[1]*111320*Math.cos(lat0),p[0]*110540]);let a=0;xy.forEach((p,i)=>{const q=xy[(i+1)%xy.length];a+=p[0]*q[1]-q[0]*p[1]});return Math.abs(a)/2*10.7639}
+function rmCalc(){const p=RM.pitch/12,slope=Math.sqrt(1+p*p),hipf=Math.sqrt(1+p*p/2);
+  let foot=0,eave=0,rake=0,wall=0;RM.outlines.filter(o=>o.closed).forEach(o=>{foot+=rmArea(o.pts);o.pts.forEach((a,i)=>{const b=o.pts[(i+1)%o.pts.length],l=rmLen(a,b);if(o.edges[i]==='eave')eave+=l;else if(o.edges[i]==='rake')rake+=l*slope;else wall+=l})});
+  const sum=t=>RM.lines.filter(l=>l.type===t).reduce((s,l)=>s+rmLen(l.pts[0],l.pts[1]),0);
+  const ridge=sum('ridge'),hip=sum('hip')*hipf,valley=sum('valley')*hipf,area=foot*slope;
+  return{foot,area,sq:area/100,eave,rake,ridge,hip,valley,wall,slope}}
+function rmDraw(){const map=RM.map;if(!map)return;const g=RM.layer;g.clearLayers();const big=map.getZoom()>=19;
+  const lbl=(layer,txt)=>{if(big)layer.bindTooltip(txt,{permanent:true,direction:'center',className:'rmtip'})};
+  RM.outlines.forEach(o=>{
+    if(o.closed)L.polygon(o.pts,{stroke:false,fillColor:'#fde047',fillOpacity:.18,interactive:false}).addTo(g);
+    const n=o.closed?o.pts.length:o.pts.length-1;
+    for(let i=0;i<n;i++){const a=o.pts[i],b=o.pts[(i+1)%o.pts.length],t=o.edges[i]||'eave';
+      const line=L.polyline([a,b],{color:EDGE_COLORS[t],weight:5,opacity:.95,dashArray:t==='none'?'6 6':null,bubblingMouseEvents:false}).addTo(g);
+      lbl(line,`${Math.round(rmLen(a,b))}'`);
+      line.on('click',()=>{if(RM.mode!=='outline'&&RM.mode!=='pan')return;if(!o.closed)return;rmHist();o.edges[i]=t==='eave'?'rake':t==='rake'?'none':'eave';rmDraw()})}
+    o.pts.forEach((p,i)=>L.circleMarker(p,{radius:i===0&&!o.closed?7:4,color:'#fff',weight:2,fillColor:i===0&&!o.closed?'#16a34a':'#111827',fillOpacity:1,interactive:false}).addTo(g))});
+  RM.lines.forEach((l,i)=>{const pl=L.polyline(l.pts,{color:LINE_COLORS[l.type],weight:5,bubblingMouseEvents:false}).addTo(g);lbl(pl,`${l.type} ${Math.round(rmLen(l.pts[0],l.pts[1]))}'`);
+    pl.on('click',()=>{if(RM.mode!=='pan')return;rmHist();RM.lines.splice(i,1);rmDraw()})});
+  if(RM.pending)L.circleMarker(RM.pending,{radius:6,color:'#fff',weight:2,fillColor:LINE_COLORS[RM.mode]||'#111',fillOpacity:1,interactive:false}).addTo(g);
+  const c=rmCalc(),res=$('#rmRes');if(!res)return;
+  const row=(k,v,u)=>`<div class="kv"><span>${k}</span><b>${v} ${u}</b></div>`;
+  res.innerHTML=RM.outlines.some(o=>o.closed)?row('Footprint',fq(Math.round(c.foot)),'SF')+row(`Roof area (${RM.pitch}/12)`,fq(Math.round(c.area)),'SF')+row('Squares',c.sq.toFixed(2),'SQ')
+    +row('Eaves',Math.round(c.eave),'LF')+row('Rakes',Math.round(c.rake),'LF')+row('Ridge',Math.round(c.ridge),'LF')+row('Hips',Math.round(c.hip),'LF')+row('Valleys',Math.round(c.valley),'LF')
+    +'<div class="muted" style="font-size:11.5px">Squares are actual roof area. Waste is added on the Materials list.</div>'
+    :'<div class="muted" style="font-size:13px">Trace the roof outline to see the measurements.</div>'}
+function rmUse(){const e=S.estimates.find(x=>x.id===RM.estId),room=e&&e.rooms.find(r=>r.id===RM.roomId);if(!room)return;
+  if(!RM.outlines.some(o=>o.closed)){toast('Close the roof outline first (tap the first corner again)','bad');return}
+  const c=rmCalc(),map=RM.map,ce=map.getCenter();
+  Object.assign(room,{sq:r2(c.sq),eave:Math.round(c.eave),rake:Math.round(c.rake),ridge:Math.round(c.ridge+c.hip),valley:Math.round(c.valley),pitch:RM.pitch,
+    roofMap:{center:[+ce.lat.toFixed(7),+ce.lng.toFixed(7)],zoom:map.getZoom(),outlines:RM.outlines,lines:RM.lines,pitch:RM.pitch,measured:today()}});
+  touch(e);save();closeModal();render();toast(`${room.name}: ${c.sq.toFixed(2)} SQ · eaves ${Math.round(c.eave)}' · rakes ${Math.round(c.rake)}' · ridge/hips ${Math.round(c.ridge+c.hip)}'`)}
+async function rmSnap(){
+  if(!PLAT.assets){toast(PLAT.state==='local'?'Aerial photos save when you’re signed in to your app':'Photos aren’t available here','bad');return}
+  const btn=$('#rmSnap');btn.disabled=true;btn.textContent='Saving photo…';
+  try{await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+    const cv=await window.html2canvas($('#rmMap'),{useCORS:true,backgroundColor:'#000',logging:false,ignoreElements:el=>el.classList&&(el.classList.contains('leaflet-control-container'))});
+    const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',.85));const up=await PLAT.assets.upload(blob,{type:'image/jpeg'});
+    const e=S.estimates.find(x=>x.id===RM.estId);e.photos.push({id:uid(),asset:up.id,caption:'Aerial view'+(RM.addr?' — '+RM.addr:''),room:RM.roomId,at:new Date().toISOString()});touch(e);save();
+    toast('Aerial photo saved to Photos')}
+  catch(err){toast('Couldn’t save the aerial photo — take a screenshot instead','bad')}
+  finally{const b=$('#rmSnap');if(b){b.disabled=false;b.innerHTML=ICON.camera+'Save aerial photo'}}}
+
+/* ============================================================
    SITE PHOTOS (reference only — never printed)
    ============================================================ */
 const PH={uploading:0,lb:null};
@@ -1992,6 +2117,7 @@ const A={
  doPrint:()=>window.print(),
  pdf:()=>makePdf(),
  pvZoom:()=>{PVFIT=!PVFIT;fitPreview()},
+ roofMeasure:a=>openRoofMeasure(a.dataset.room),
  // calendar
  openCal:a=>{if(a.disabled)return;openCal(a.dataset.v)},
  calNav:a=>{const[y,m]=CAL.month.split('-').map(Number);const d=new Date(y,m-1+(+a.dataset.v),1);CAL.month=isoD(d).slice(0,7);renderCal()},
