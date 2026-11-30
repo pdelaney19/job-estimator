@@ -754,6 +754,7 @@ const ICON={
  folder:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>',
  cursor:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3l14 8-6 2-3 6z"/></svg>',
  room:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="5" width="16" height="14"/></svg>',
+ block:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="6" width="16" height="12" stroke-dasharray="3 2"/><path d="M8 18l8-12M4 14l6-8M14 18l6-8"/></svg>',
  wall:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="square"><path d="M4 20V6h16"/></svg>',
  door:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20h16M6 20V6"/><path d="M6 6a14 14 0 0114 14" stroke-dasharray="2 2"/></svg>',
  window:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="9" width="18" height="6"/><path d="M3 12h18"/></svg>',
@@ -939,9 +940,16 @@ function totals(e){
   sub=r2(sub);const oh=r2(sub*(+e.oh||0)/100),pr=r2(sub*(+e.pr||0)/100),tax=r2(taxable*(+e.tax||0)/100);
   return{sub,oh,pr,tax,total:r2(sub+oh+pr+tax),rooms,adj:r2(sub-list)};
 }
+// which room measurement fills an item's quantity when it's added (flooring uses the net floor, ceiling items the ceiling)
+function autoMeas(it){const c=it.code;
+  if(['FCC','FCV','FCW','FCT'].includes(it.cat)||['WTR EXT','WTR EXTH','WTR PAD','WTR ANT','CLN FIN','CLN HEPA','DMO PROT'].includes(c))return'Floor';
+  if(['PNT C2','DRY AC','INS BLW'].includes(c))return'Ceiling';
+  if(['PNT SEAL','PNT STN','CLN WALL'].includes(c))return'W+C';
+  return null}
 function meas(r){
-  if(r.type==='int'){const L=+r.L||0,W=+r.W||0,H=+r.H||0;if(!L||!W)return null;const walls=2*(L+W)*H,fl=L*W;
-    return{SF:[['Walls',walls],['Ceiling',fl],['Floor',fl],['W+C',walls+fl]],LF:[['Perim',2*(L+W)]],SY:[['Floor',fl/9]],_show:[['Walls',walls,'SF'],['Ceiling',fl,'SF'],['Floor',fl,'SF'],['Perimeter',2*(L+W),'LF'],['Flooring',fl/9,'SY']]}}
+  if(r.type==='int'){const L=+r.L||0,W=+r.W||0,H=+r.H||0;if(!L||!W)return null;const walls=2*(L+W)*H,ce=L*W,less=Math.min(ce,Math.max(0,+r.less||0)),fl=ce-less;
+    // floor numbers are net of blocked area (tub, cabinets…); ceiling stays the full room
+    return{SF:[['Walls',walls],['Ceiling',ce],['Floor',fl],['W+C',walls+ce]],LF:[['Perim',2*(L+W)]],SY:[['Floor',fl/9]],_show:[['Walls',walls,'SF'],['Ceiling',ce,'SF'],[less?'Floor (net)':'Floor',fl,'SF'],...(less?[['Less',less,'SF']]:[]),['Perimeter',2*(L+W),'LF'],['Flooring',fl/9,'SY']]}}
   if(r.type==='roof'){const sq=+r.sq||0,ev=+r.eave||0,rd=+r.ridge||0;if(!sq&&!ev&&!rd)return null;
     return{SQ:[['Roof',sq]],SF:[['Roof',sq*100]],LF:[['Eaves',ev],['Ridge',rd],['Eave+Rake',ev+(+r.rake||0)]],_show:[['Roof',sq,'SQ'],['Eaves',ev,'LF'],['Rakes',+r.rake||0,'LF'],['Ridge/hips',rd,'LF']]}}
   return null;
@@ -1086,7 +1094,7 @@ function viewEst(){
 function roomCard(e,r,t){
   const m=meas(r);
   const dimIn=(k,l)=>`<label>${l}<input class="in" id="r-${r.id}-${k}" data-c="room" data-room="${r.id}" data-k="${k}" value="${esc(r[k]??'')}"></label>`;
-  const dims=r.type==='int'?dimIn('L','L')+dimIn('W','W')+dimIn('H','H'):r.type==='roof'?dimIn('sq','Squares')+dimIn('eave','Eaves')+dimIn('rake','Rakes')+dimIn('ridge','Ridge'):'';
+  const dims=r.type==='int'?dimIn('L','L')+dimIn('W','W')+dimIn('H','H')+`<label title="Floor square feet to leave out — tubs, cabinets, islands">Less SF<input class="in" id="r-${r.id}-less" data-c="room" data-room="${r.id}" data-k="less" value="${esc(r.less??'')}" ${r.lessSrc==='plan'?'readonly title="Set by blocks on the floor plan"':''} inputmode="decimal"></label>`:r.type==='roof'?dimIn('sq','Squares')+dimIn('eave','Eaves')+dimIn('rake','Rakes')+dimIn('ridge','Ridge'):'';
   return`<div class="card room" data-droom="${r.id}"><div class="rh">
    <input class="rname" id="r-${r.id}-name" data-c="room" data-room="${r.id}" data-k="name" value="${esc(r.name)}">
    <span class="rtype">${{int:'Interior',roof:'Roof / exterior',gen:'General'}[r.type]}</span>
@@ -1149,7 +1157,7 @@ function addItem(code,el){
   const e=curEst(),r=e.rooms.find(x=>x.id===ui.pick),it=itemMap()[code];if(!it)return;
   const li={id:uid(),code,cat:it.cat,desc:it.d,unit:it.u,act:defAct(it),qty:1,note:'',pu:0,pm:0,ovUnit:null,ovTotal:null};
   const AUTO=new Set(['WTR','CLN','DRY','PNT','INS','FCC','FCV','FCW','FCT','FNC','RFG','SDG','GTR']);
-  const m=meas(r);if(AUTO.has(it.cat)&&m&&m[it.u]&&m[it.u][0][1])li.qty=r2(m[it.u][0][1]);
+  const m=meas(r);if(AUTO.has(it.cat)&&m&&m[it.u]){const opt=m[it.u],want=autoMeas(it),hit=(want&&opt.find(x=>x[0]===want))||opt[0];if(hit&&hit[1])li.qty=r2(hit[1])}
   priceLine(li,e);r.items.push(li);touch(e);save();ui.pickAdded++;
   const c=$('#pickCount');if(c)c.textContent=ui.pickAdded+' added to '+r.name;
   if(el){el.classList.remove('added');void el.offsetWidth;el.classList.add('added')}
@@ -1423,18 +1431,23 @@ function parseFt(s){s=String(s).trim().toLowerCase().replace(/feet|foot|ft/g,"'"
   const m=s.match(/^(\d+(?:\.\d+)?)\s*'?\s*(?:(\d+(?:\.\d+)?)\s*"?)?$/);if(!m)return null;
   const n=+m[1]+(m[2]?+m[2]/12:0);return n>0?Math.round(n*1200)/1200:null}
 const ft=v=>{v=Math.abs(v);const f=Math.floor(v+1e-9),i=Math.round((v-f)*12);return i===12?`${f+1}'`:i?`${f}' ${i}"`:`${f}'`};
-const PTOOLS=[['select','Select',ICON.cursor],['room','Room',ICON.room],['wall','Wall',ICON.wall],['door','Door',ICON.door],['window','Window',ICON.window],['label','Text',ICON.text]];
-const PHINT={select:'Click to select · drag to move · drag empty space to pan · scroll to zoom · Delete removes',room:'Drag to draw a room — snaps to 6"',wall:'Drag to draw a wall — snaps straight when close to level',door:'Click on a wall or room edge to place a door · R rotates · F flips swing',window:'Click on a wall or room edge to place a window · R rotates',label:'Click where the text should go'};
+const PTOOLS=[['select','Select',ICON.cursor],['room','Room',ICON.room],['block','Block',ICON.block],['wall','Wall',ICON.wall],['door','Door',ICON.door],['window','Window',ICON.window],['label','Text',ICON.text]];
+const PHINT={select:'Click to select · drag to move · drag empty space to pan · scroll to zoom · Delete removes',room:'Drag to draw a room — snaps to 6"',block:'Drag a block over a tub, cabinets or anything that covers floor — its area comes off the room’s floor',wall:'Drag to draw a wall — snaps straight when close to level',door:'Click on a wall or room edge to place a door · R rotates · F flips swing',window:'Click on a wall or room edge to place a window · R rotates',label:'Click where the text should go'};
 function planBBox(items){let x0=1/0,y0=1/0,x1=-1/0,y1=-1/0;const add=(x,y)=>{x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)};
-  items.forEach(i=>{if(i.type==='room'){add(i.x,i.y);add(i.x+i.w,i.y+i.h)}else if(i.type==='wall'){add(i.x1,i.y1);add(i.x2,i.y2)}else{const w=i.w||3;add(i.x-w,i.y-w);add(i.x+w,i.y+w)}});
+  items.forEach(i=>{if(i.type==='room'||i.type==='block'){add(i.x,i.y);add(i.x+i.w,i.y+i.h)}else if(i.type==='wall'){add(i.x1,i.y1);add(i.x2,i.y2)}else{const w=i.w||3;add(i.x-w,i.y-w);add(i.x+w,i.y+w)}});
   return x0===1/0?null:{x:x0,y:y0,w:x1-x0,h:y1-y0}}
 function shape(i,on){
   const A='#2457d6',K='#1e293b';
   if(i.type==='room'){const cx=i.x+i.w/2,cy=i.y+i.h/2,fs=Math.max(.4,Math.min(.9,i.w/8,i.h/3));
     return`<g data-pid="${i.id}" style="cursor:move"><rect x="${i.x}" y="${i.y}" width="${i.w}" height="${i.h}" fill="${on?'#dfe8ff':'#eef3ff'}" stroke="${on?A:K}" stroke-width="${on?.36:.3}"/>
     <text x="${cx}" y="${cy-fs*.15}" font-size="${fs}" text-anchor="middle" font-weight="650" fill="#0f172a">${esc(i.name)}</text>
-    <text data-rdim="${i.id}" x="${cx}" y="${cy+fs*1.05}" font-size="${fs*.72}" text-anchor="middle" fill="#64748b" style="cursor:text">${ft(i.w)} × ${ft(i.h)} · ${fq(i.w*i.h)} SF</text>
+    <text data-rdim="${i.id}" x="${cx}" y="${cy+fs*1.05}" font-size="${fs*.72}" text-anchor="middle" fill="#64748b" style="cursor:text">${ft(i.w)} × ${ft(i.h)} · ${PLANCTX&&roomBlocked(PLANCTX,i)?fq(roomNet(PLANCTX,i))+' SF net':fq(i.w*i.h)+' SF'}</text>
     ${on?`<rect data-handle="${i.id}" x="${i.x+i.w-.45}" y="${i.y+i.h-.45}" width=".9" height=".9" fill="#fff" stroke="${A}" stroke-width=".15" style="cursor:nwse-resize"/>`:''}</g>`}
+  if(i.type==='block'){const cx=i.x+i.w/2,cy=i.y+i.h/2,fs=Math.max(.32,Math.min(.6,i.w/7,i.h/2.6));
+    return`<g data-pid="${i.id}" style="cursor:move"><rect x="${i.x}" y="${i.y}" width="${i.w}" height="${i.h}" fill="url(#hatch)" stroke="${on?A:'#c98a2e'}" stroke-width="${on?.2:.12}" stroke-dasharray=".35 .2"/>
+    <text x="${cx}" y="${cy-fs*.1}" font-size="${fs}" text-anchor="middle" font-weight="650" fill="#7a4504">${esc(i.name)}</text>
+    <text data-rdim="${i.id}" x="${cx}" y="${cy+fs*1.05}" font-size="${fs*.8}" text-anchor="middle" fill="#a15c07" style="cursor:text">−${fq(i.w*i.h)} SF</text>
+    ${on?`<rect data-handle="${i.id}" x="${i.x+i.w-.35}" y="${i.y+i.h-.35}" width=".7" height=".7" fill="#fff" stroke="${A}" stroke-width=".12" style="cursor:nwse-resize"/>`:''}</g>`}
   if(i.type==='wall'){const len=Math.hypot(i.x2-i.x1,i.y2-i.y1),mx=(i.x1+i.x2)/2,my=(i.y1+i.y2)/2,hz=Math.abs(i.x2-i.x1)>=Math.abs(i.y2-i.y1);const L=`x1="${i.x1}" y1="${i.y1}" x2="${i.x2}" y2="${i.y2}"`;
     return`<g data-pid="${i.id}" style="cursor:move"><line ${L} stroke="transparent" stroke-width="1.4"/><line ${L} stroke="${on?A:K}" stroke-width=".45" stroke-linecap="square"/>${len>=1?`<text data-wlen="${i.id}" x="${mx+(hz?0:.6)}" y="${my+(hz?-.55:.25)}" font-size=".62" text-anchor="${hz?'middle':'start'}" fill="${on?A:'#475569'}" font-weight="600" style="cursor:text;text-decoration:underline dotted">${ft(len)}</text>`:''}</g>`}
   const w=i.w||3,tr=`transform="translate(${i.x} ${i.y}) rotate(${i.rot||0})${i.flip?' scale(1 -1)':''}"`;
@@ -1443,16 +1456,18 @@ function shape(i,on){
   if(i.type==='label')return`<text data-pid="${i.id}" x="${i.x}" y="${i.y}" font-size="${i.size||.8}" fill="${on?A:'#334155'}" font-weight="550" style="cursor:move">${esc(i.text)}</text>`;
   return'';
 }
-const ORD={room:0,wall:1,window:2,door:3,label:4};
-const planShapes=(items,sel)=>[...items].sort((a,b)=>ORD[a.type]-ORD[b.type]).map(i=>shape(i,i.id===sel)).join('');
+const ORD={room:0,block:.5,wall:1,window:2,door:3,label:4};
+let PLANCTX=null; // the plan being drawn, so room labels can show floor area net of blocks
+const planShapes=(items,sel)=>(PLANCTX={items},[...items]).sort((a,b)=>ORD[a.type]-ORD[b.type]).map(i=>shape(i,i.id===sel)).join('');
 function planStatic(plan){const bb=planBBox(plan.items)||{x:0,y:0,w:10,h:10};const p=2;
-  return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${bb.x-p} ${bb.y-p} ${bb.w+2*p} ${bb.h+2*p}" style="height:auto">${planShapes(plan.items,null)}</svg>`}
+  return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${bb.x-p} ${bb.y-p} ${bb.w+2*p} ${bb.h+2*p}" style="height:auto">${HATCH}${planShapes(plan.items,null)}</svg>`}
 function viewPlan(e){
   return`<div class="card plwrap"><div class="pltools">${PTOOLS.map(([k,l,ic])=>`<button class="tool ${PL.tool===k?'on':''}" data-a="ptool" data-v="${k}">${ic}${l}</button>`).join('')}
    <span class="sp"></span><button class="ib" data-a="pzoom" data-v="0.8" title="Zoom in">${ICON.zin}</button><button class="ib" data-a="pzoom" data-v="1.25" title="Zoom out">${ICON.zout}</button><button class="ib" data-a="pfit" title="Fit to drawing">${ICON.fit}</button></div>
    <div class="plbody"><div class="plcanvas"><svg id="planSvg" xmlns="http://www.w3.org/2000/svg"></svg><div class="plhint">${PHINT[PL.tool]}</div></div><aside class="plside" id="planSide"></aside></div></div>`;
 }
-const GRID=`<defs><pattern id="g1" width="1" height="1" patternUnits="userSpaceOnUse"><path d="M1 0H0V1" fill="none" stroke="#eceff3" stroke-width=".04"/></pattern><pattern id="g5" width="5" height="5" patternUnits="userSpaceOnUse"><rect width="5" height="5" fill="url(#g1)"/><path d="M5 0H0V5" fill="none" stroke="#dbe0e7" stroke-width=".07"/></pattern></defs><rect x="-2000" y="-2000" width="4000" height="4000" fill="url(#g5)"/>`;
+const HATCH=`<defs><pattern id="hatch" width=".6" height=".6" patternTransform="rotate(45)" patternUnits="userSpaceOnUse"><rect width=".6" height=".6" fill="#fff4e3"/><line x1="0" y1="0" x2="0" y2=".6" stroke="#efb563" stroke-width=".16"/></pattern></defs>`;
+const GRID=HATCH+`<defs><pattern id="g1" width="1" height="1" patternUnits="userSpaceOnUse"><path d="M1 0H0V1" fill="none" stroke="#eceff3" stroke-width=".04"/></pattern><pattern id="g5" width="5" height="5" patternUnits="userSpaceOnUse"><rect width="5" height="5" fill="url(#g1)"/><path d="M5 0H0V5" fill="none" stroke="#dbe0e7" stroke-width=".07"/></pattern></defs><rect x="-2000" y="-2000" width="4000" height="4000" fill="url(#g5)"/>`;
 function fitPlan(e){const svg=$('#planSvg');const r=svg.getBoundingClientRect();const asp=(r.width||800)/(r.height||500);const bb=planBBox(e.plan.items);
   let w,h,cx,cy;if(!bb){w=44;h=w/asp;cx=18;cy=12}else{w=Math.max(bb.w+8,20);h=Math.max(bb.h+8,14);cx=bb.x+bb.w/2;cy=bb.y+bb.h/2}
   if(w/h<asp)w=h*asp;else h=w/asp;PL.vb[e.id]={x:cx-w/2,y:cy-h/2,w,h}}
@@ -1466,7 +1481,13 @@ function edgeSnap(e,x,y,skip){let best=null;const segs=[];
   segs.forEach(([a,b,c,d])=>{const dx=c-a,dy=d-b,L2=dx*dx+dy*dy;if(!L2)return;let t=((x-a)*dx+(y-b)*dy)/L2;t=Math.max(0,Math.min(1,t));const px=a+t*dx,py=b+t*dy,dist=Math.hypot(x-px,y-py);
     if(dist<1.5&&(!best||dist<best.d))best={d:dist,x:snap(px),y:snap(py),rot:Math.round(Math.atan2(dy,dx)*180/Math.PI)}});
   return best}
-function syncPlan(e){e.plan.items.forEach(p=>{if(p.type!=='room'||!p.areaId)return;const a=e.rooms.find(r=>r.id===p.areaId);if(!a){delete p.areaId;return}a.name=p.name;a.L=p.w;a.W=p.h;if(p.H)a.H=p.H})}
+function syncPlan(e){e.plan.items.forEach(p=>{if(p.type!=='room'||!p.areaId)return;const a=e.rooms.find(r=>r.id===p.areaId);if(!a){delete p.areaId;return}a.name=p.name;a.L=p.w;a.W=p.h;if(p.H)a.H=p.H;setLess(a,roomBlocked(e.plan,p))})}
+// floor area covered by blocks (tubs, cabinets…) comes off the matching estimate area
+function setLess(a,b){if(b>0){a.less=r2(b);a.lessSrc='plan'}else if(a.lessSrc==='plan'){a.less='';delete a.lessSrc}}
+function overlapArea(a,b){return Math.max(0,Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x))*Math.max(0,Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y))}
+function roomBlocked(plan,room){return r2(Math.min(room.w*room.h,plan.items.filter(i=>i.type==='block').reduce((s,b)=>s+overlapArea(room,b),0)))}
+function roomNet(plan,room){return r2(room.w*room.h-roomBlocked(plan,room))}
+const BLOCKS=[['tub','Bathtub',5,2.5],['shower','Shower',3,3],['base','Base cabinets',null,2],['vanity','Vanity',null,1.75],['island','Island',6,3],['pantry','Pantry / tall cabinet',2,2],['hearth','Fireplace hearth',5,2],['stairs','Stairs',3,10],['other','Other',null,null]];
 function planCommit(){const e=curEst();syncPlan(e);touch(e);save();render()}
 function initPlan(){
   const e=curEst(),svg=$('#planSvg');if(!svg)return;
@@ -1482,7 +1503,7 @@ function initPlan(){
       if(ml){PL.sel=ml.dataset.wlen||ml.dataset.rdim;drawPlan();renderPlanSide();const fid=ml.dataset.wlen?'#pp-len':'#pp-w';setTimeout(()=>{const el=$(fid);if(el){el.focus();el.select()}},30);return}
       const it=items.find(i=>i.id===g.dataset.pid);PL.sel=it.id;PL.drag={type:'move',id:it.id,p0:p,o:JSON.parse(JSON.stringify(it)),moved:false};drawPlan();renderPlanSide();return}
     const s={x:snap(p.x),y:snap(p.y)};
-    if(PL.tool==='room'){PL.drag={type:'room',s};PL.temp={id:'tmp',type:'room',x:s.x,y:s.y,w:0,h:0,name:''};return}
+    if(PL.tool==='room'||PL.tool==='block'){PL.drag={type:'room',s};PL.temp={id:'tmp',type:PL.tool,x:s.x,y:s.y,w:0,h:0,name:''};return}
     if(PL.tool==='wall'){PL.drag={type:'wall',s};PL.temp={id:'tmp',type:'wall',x1:s.x,y1:s.y,x2:s.x,y2:s.y};return}
     if(PL.tool==='door'||PL.tool==='window'){const sn=edgeSnap(e,p.x,p.y);const it={id:uid(),type:PL.tool,x:sn?sn.x:s.x,y:sn?sn.y:s.y,w:3,rot:sn?sn.rot:0};items.push(it);PL.sel=it.id;PL.tool='select';planCommit();return}
     if(PL.tool==='label'){PL.tool='select';ask({title:'Add text to the floor plan',input:'',ok:'Add text'}).then(t=>{if(t&&t.trim()){const it={id:uid(),type:'label',x:s.x,y:s.y,text:t.trim(),size:.8};items.push(it);PL.sel=it.id}planCommit()})}
@@ -1498,7 +1519,7 @@ function initPlan(){
     else if(d.type==='resize'){const it=e.plan.items.find(i=>i.id===d.id);it.w=Math.max(1,snap(p.x)-it.x);it.h=Math.max(1,snap(p.y)-it.y);d.moved=true}
     drawPlan()});
   const end=()=>{const d=PL.drag;if(!d)return;PL.drag=null;
-    if(d.type==='room'){const t=PL.temp;PL.temp=null;if(t.w>=1&&t.h>=1){const n=e.plan.items.filter(i=>i.type==='room').length+1;const it=Object.assign({},t,{id:uid(),name:'Room '+n,H:8});e.plan.items.push(it);PL.sel=it.id;PL.tool='select';planCommit()}else drawPlan();return}
+    if(d.type==='room'){const t=PL.temp;PL.temp=null;if(t.w>=1&&t.h>=1){const n=e.plan.items.filter(i=>i.type===t.type).length+1;const it=Object.assign({},t,{id:uid()},t.type==='block'?{name:'Block '+n,kind:'other'}:{name:'Room '+n,H:8});e.plan.items.push(it);PL.sel=it.id;PL.tool='select';planCommit()}else drawPlan();return}
     if(d.type==='wall'){const t=PL.temp;PL.temp=null;if(Math.hypot(t.x2-t.x1,t.y2-t.y1)>=.5){t.id=uid();e.plan.items.push(t);PL.sel=t.id;planCommit()}else drawPlan();return}
     if((d.type==='move'||d.type==='resize')&&d.moved)planCommit()};
   svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
@@ -1508,16 +1529,16 @@ function renderPlanSide(){
   const rooms=e.plan.items.filter(i=>i.type==='room');
   const inp=(k,l,v,extra='')=>`<label class="f">${l}<input class="in" id="pp-${k}" data-c="plan" data-k="${k}" value="${esc(v)}" ${extra}></label>`;
   const del=`<button class="btn sm danger" data-a="pdel">${ICON.trash}Delete</button>`;
-  if(!it){const tot=rooms.reduce((s,r)=>s+r.w*r.h,0),unl=rooms.filter(r=>!r.areaId||!e.rooms.find(a=>a.id===r.areaId)).length;
-    side.innerHTML=`<h4>Floor plan</h4><div><div class="kv"><span>Rooms</span><b>${rooms.length}</b></div><div class="kv"><span>Total floor area</span><b>${fq(tot)} SF</b></div></div>
-     ${rooms.length?`<div class="rlist">${rooms.map(r=>`<button data-a="psel" data-id="${r.id}"><span>${esc(r.name)}</span><span class="muted">${fq(r.w*r.h)} SF</span></button>`).join('')}</div>`:`<p class="muted" style="margin:0;font-size:13px">Pick the <b>Room</b> tool and drag on the grid to draw your first room. Each square is 1 ft; darker lines every 5 ft.</p>`}
+  if(!it){const tot=rooms.reduce((s,r)=>s+roomNet(e.plan,r),0),unl=rooms.filter(r=>!r.areaId||!e.rooms.find(a=>a.id===r.areaId)).length;
+    side.innerHTML=`<h4>Floor plan</h4><div><div class="kv"><span>Rooms</span><b>${rooms.length}</b></div><div class="kv"><span>Total floor area</span><b>${fq(tot)} SF</b></div>${e.plan.items.some(i=>i.type==='block')?`<div class="kv"><span>Blocks</span><b>${e.plan.items.filter(i=>i.type==='block').length}</b></div>`:''}</div>
+     ${rooms.length?`<div class="rlist">${rooms.map(r=>`<button data-a="psel" data-id="${r.id}"><span>${esc(r.name)}</span><span class="muted">${fq(roomNet(e.plan,r))} SF</span></button>`).join('')}</div>`:`<p class="muted" style="margin:0;font-size:13px">Pick the <b>Room</b> tool and drag on the grid to draw your first room. Each square is 1 ft; darker lines every 5 ft.</p>`}
      ${unl?`<button class="btn sm" data-a="plinkAll">${ICON.plus}Add ${unl} room${unl>1?'s':''} to estimate</button>`:''}
      <p class="muted" style="margin:0;font-size:12px">Rooms added to the estimate stay in sync — change a size here and the area's measurements update automatically.</p>
      ${e.plan.items.length?`<button class="btn sm ghost danger" data-a="pclear">Clear floor plan</button>`:''}`;return}
   if(it.type==='room'){const a=it.areaId&&e.rooms.find(r=>r.id===it.areaId);const H=+it.H||8;
     const free=e.rooms.filter(r=>r.type==='int'&&!e.plan.items.some(p=>p.areaId===r.id));
     side.innerHTML=`<h4>Room</h4>${inp('name','Name',it.name)}<div class="grid g3">${inp('w','Width',ft(it.w))}${inp('h','Length',ft(it.h))}${inp('H','Wall height',ft(H))}</div><div class="muted" style="font-size:11.5px;margin-top:-6px">Type 12, 12.5 or 12'6"</div>
-     <div><div class="kv"><span>Floor</span><b>${fq(it.w*it.h)} SF</b></div><div class="kv"><span>Walls</span><b>${fq(2*(it.w+it.h)*H)} SF</b></div><div class="kv"><span>Perimeter</span><b>${fq(2*(it.w+it.h))} LF</b></div></div>
+     <div>${roomBlocked(e.plan,it)?`<div class="kv"><span>Floor (full)</span><b>${fq(it.w*it.h)} SF</b></div><div class="kv"><span>Blocks</span><b>− ${fq(roomBlocked(e.plan,it))} SF</b></div>`:''}<div class="kv"><span>${roomBlocked(e.plan,it)?'Net floor':'Floor'}</span><b>${fq(roomNet(e.plan,it))} SF</b></div><div class="kv"><span>Walls</span><b>${fq(2*(it.w+it.h)*H)} SF</b></div><div class="kv"><span>Perimeter</span><b>${fq(2*(it.w+it.h))} LF</b></div></div>
      ${a?`<div class="linked">Linked to estimate area <b>${esc(a.name)}</b> — sizes stay in sync.</div><button class="btn sm" data-a="pgo">Go to line items</button><button class="btn sm ghost" data-a="punlink">Unlink</button>`
        :`<button class="btn sm pri" data-a="plink">${ICON.plus}Add to estimate as area</button>${free.length?`<label class="f">…or link to an existing area<select class="in" id="pp-areaId" data-c="plan" data-k="areaId"><option value="">Choose area</option>${free.map(r=>`<option value="${r.id}">${esc(r.name)}</option>`).join('')}</select></label>`:''}`}
      ${del}`;return}
@@ -1525,13 +1546,17 @@ function renderPlanSide(){
     side.innerHTML=`<h4>Wall</h4><div class="grid g2">${inp('len','Length',ft(len))}${inp('H','Height',ft(H))}</div><div class="muted" style="font-size:11.5px;margin-top:-6px">Type 12, 12.5 or 12'6" — length grows from the wall's starting end</div>
      <div><div class="kv"><span>Wall area (one side)</span><b>${fq(len*H)} SF</b></div></div>${del}`;return}
   if(it.type==='door'||it.type==='window'){side.innerHTML=`<h4>${it.type==='door'?'Door':'Window'}</h4>${inp('w','Width (ft)',it.w||3)}<div style="display:flex;gap:6px"><button class="btn sm" data-a="prot">Rotate (R)</button>${it.type==='door'?`<button class="btn sm" data-a="pflip">Flip swing (F)</button>`:''}</div>${del}`;return}
+  if(it.type==='block'){const hits=e.plan.items.filter(r=>r.type==='room'&&overlapArea(r,it)>0);
+    side.innerHTML=`<h4>Block</h4><label class="f">What is it?<select class="in" id="pp-kind" data-c="plan" data-k="kind">${BLOCKS.map(b=>`<option value="${b[0]}" ${b[0]===(it.kind||'other')?'selected':''}>${b[1]}${b[2]?' ('+ft(b[2])+' × '+ft(b[3])+')':b[3]?' ('+ft(b[3])+' deep)':''}</option>`).join('')}</select></label>${inp('name','Name',it.name)}
+     <div class="grid g2">${inp('w','Width',ft(it.w))}${inp('h','Length',ft(it.h))}</div><button class="btn sm" data-a="prot">Turn 90° (R)</button>
+     <div><div class="kv"><span>Area</span><b>${fq(it.w*it.h)} SF</b></div>${hits.map(r=>`<div class="kv"><span>Off ${esc(r.name)}</span><b>− ${fq(overlapArea(r,it))} SF</b></div>`).join('')||'<div class="muted" style="font-size:12.5px">Move it inside a room to take its area off that room’s floor.</div>'}</div>${del}`;return}
   if(it.type==='label'){side.innerHTML=`<h4>Text</h4>${inp('text','Text',it.text)}${inp('size','Size',it.size||.8)}${del}`}
 }
 function planLink(e,p){
   // reuse a blank, unlinked interior area (like the starter "Room 1") before creating a new one
   const blank=e.rooms.find(r=>r.type==='int'&&!r.items.length&&!r.L&&!r.W&&!e.plan.items.some(x=>x.areaId===r.id));
-  if(blank){blank.name=p.name;blank.L=p.w;blank.W=p.h;blank.H=p.H||8;p.areaId=blank.id;return}
-  const a=newRoom('int',p.name);a.L=p.w;a.W=p.h;a.H=p.H||8;e.rooms.push(a);p.areaId=a.id}
+  if(blank){blank.name=p.name;blank.L=p.w;blank.W=p.h;blank.H=p.H||8;p.areaId=blank.id;setLess(blank,roomBlocked(e.plan,p));return}
+  const a=newRoom('int',p.name);a.L=p.w;a.W=p.h;a.H=p.H||8;setLess(a,roomBlocked(e.plan,p));e.rooms.push(a);p.areaId=a.id}
 
 /* ============================================================
    PROJECTS + SCHEDULING
@@ -1913,7 +1938,7 @@ const A={
  pfit:()=>{fitPlan(curEst());drawPlan()},
  psel:a=>{PL.sel=a.dataset.id;drawPlan();renderPlanSide()},
  pdel:()=>{const e=curEst();e.plan.items=e.plan.items.filter(i=>i.id!==PL.sel);PL.sel=null;planCommit()},
- prot:()=>{const it=curEst().plan.items.find(i=>i.id===PL.sel);if(it){it.rot=((it.rot||0)+90)%360;planCommit()}},
+ prot:()=>{const it=curEst().plan.items.find(i=>i.id===PL.sel);if(!it)return;if(it.type==='block'){const cx=it.x+it.w/2,cy=it.y+it.h/2;[it.w,it.h]=[it.h,it.w];it.x=snap(cx-it.w/2);it.y=snap(cy-it.h/2)}else it.rot=((it.rot||0)+90)%360;planCommit()},
  pflip:()=>{const it=curEst().plan.items.find(i=>i.id===PL.sel);if(it){it.flip=!it.flip;planCommit()}},
  plink:()=>{const e=curEst(),it=e.plan.items.find(i=>i.id===PL.sel);planLink(e,it);planCommit();toast(`"${it.name}" added to the estimate — add its line items on the Estimate tab`)},
  plinkAll:()=>{const e=curEst();let n=0;e.plan.items.forEach(p=>{if(p.type==='room'&&!(p.areaId&&e.rooms.find(r=>r.id===p.areaId))){planLink(e,p);n++}});planCommit();toast(`${n} room${n>1?'s':''} added to the estimate`)},
@@ -2035,7 +2060,7 @@ const H={
    if(k==='status'&&v==='Approved'){initProject(e);toast('Approved — added to Projects. Schedule trades on the Schedule tab.')}
    if(k==='status'&&v!=='Approved'&&V.tab==='sched')V.tab='items';
    touch(e);save();render()},
- room:(t,v)=>{const e=curEst(),r=e.rooms.find(x=>x.id===t.dataset.room),k=t.dataset.k;r[k]=k==='name'?(v.trim()||'Untitled'):(v===''?'':(num(v)??''));
+ room:(t,v)=>{const e=curEst(),r=e.rooms.find(x=>x.id===t.dataset.room),k=t.dataset.k;if(k==='less')delete r.lessSrc;r[k]=k==='name'?(v.trim()||'Untitled'):(v===''?'':(num(v)??''));
    const pr=e.plan.items.find(p=>p.type==='room'&&p.areaId===r.id);if(pr){if(k==='name')pr.name=r.name;if(k==='L'&&r.L>0)pr.w=+r.L;if(k==='W'&&r.W>0)pr.h=+r.W;if(k==='H')pr.H=r.H}
    touch(e);save();render()},
  item:(t,v)=>{const{e,li}=findLine(t),k=t.dataset.k;
@@ -2054,6 +2079,7 @@ const H={
    if(k==='name'||k==='text')it[k]=v.trim()||it[k];
    else if(k==='areaId'){if(v){it.areaId=v;const a=e.rooms.find(r=>r.id===v);if(a){if(+a.L>0&&+a.W>0&&!await ask({title:`Which size should ${a.name} use?`,msg:`The floor plan room is ${ft(it.w)} × ${ft(it.h)}; the estimate area is ${ft(+a.L)} × ${ft(+a.W)}.`,ok:'Use floor plan size',cancel:"Keep area's size"})){it.w=+a.L;it.h=+a.W;if(+a.H)it.H=+a.H}it.name=a.name}}}
    else if(k==='len'){const L=parseFt(v);if(L){const len=Math.hypot(it.x2-it.x1,it.y2-it.y1)||1,ux=(it.x2-it.x1)/len,uy=(it.y2-it.y1)/len;it.x2=Math.round((it.x1+ux*L)*1e4)/1e4;it.y2=Math.round((it.y1+uy*L)*1e4)/1e4}else toast('Enter a length like 12, 12.5 or 12\'6"','bad')}
+   else if(k==='kind'){const b=BLOCKS.find(x=>x[0]===v);if(b){const old=BLOCKS.find(x=>x[0]===(it.kind||'other'));if(!it.name||/^Block \d+$/.test(it.name)||(old&&it.name===old[1]))it.name=b[1]==='Other'?it.name:b[1];it.kind=v;if(b[2])it.w=b[2];if(b[3])it.h=b[3]}}
    else if(k==='w'||k==='h'||k==='H'){const L=parseFt(v);if(L)it[k]=L;else toast('Enter a size like 12, 12.5 or 12\'6"','bad')}
    else{const n=num(v);if(n&&n>0)it[k]=n}
    planCommit()},
