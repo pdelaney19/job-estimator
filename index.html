@@ -443,6 +443,15 @@ a.btn{text-decoration:none;color:var(--ink)}
 .dangerfill{background:var(--bad);border-color:var(--bad);color:#fff}.dangerfill:hover{background:#a51f1f}
 #dialog:empty{display:none}
 .pvscroll{overflow-x:auto}
+/* related items */
+.sugbtn{background:var(--warnbg);border-color:#f3d9a8;color:var(--warn)}.sugbtn:hover{background:#ffefcf;border-color:#ebc77f}
+.sgtop{display:flex;gap:6px;justify-content:flex-end;margin-bottom:2px}
+.sglist{display:flex;flex-direction:column}
+.sgrow{display:flex;align-items:center;gap:12px;padding:9px 4px;border-bottom:1px solid var(--line2);cursor:pointer}
+.sgrow:last-child{border-bottom:0}.sgrow input{width:18px;height:18px;flex:none;accent-color:var(--acc)}
+.sgt{flex:1;min-width:0}.sgt b{display:block;font-weight:560;font-size:14px}.sgt small{font-size:12.5px;color:var(--ink3)}
+.pk-sgh{display:flex;align-items:center;gap:8px;padding:9px 16px;font-size:12px;font-weight:650;color:var(--warn);background:var(--warnbg);text-transform:uppercase;letter-spacing:.03em}.pk-sgh svg{width:15px;height:15px}
+.pk-sg{background:#fffdf7}
 /* tap lists (phone panels, trade scope list) */
 .macts{display:flex;flex-direction:column}
 .mact{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:14px;padding:10px 6px;border-radius:12px;font-size:14.5px;font-weight:550}
@@ -576,6 +585,9 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   .mli:active,.mat:active,.mcust:active,.mact:active{background:#f5f7fb}
   .mli span:first-child{flex:1;min-width:0}.mli b{display:block;font-weight:550;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .mli small{font-size:12.5px;color:var(--ink2)}.mli i{font-style:normal;color:var(--warn);font-weight:700;font-size:11px;text-transform:uppercase}
+  .msug{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;width:100%;padding:10px 14px;border-top:1px solid #f3d9a8;background:var(--warnbg);color:var(--warn);font-weight:650;font-size:13.5px}
+  .msug span{flex:1}.msug svg{width:17px;height:17px;flex:none}
+  .sgrow{padding:11px 2px}
   .madd{display:flex;border-top:1px solid var(--line2)}
   .madd button{all:unset;cursor:pointer;flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:12px 8px;color:var(--acc);font-weight:650;font-size:14px}
   .madd button+button{border-left:1px solid var(--line2);color:var(--ink2);flex:none;padding:12px 16px}.madd svg{width:16px;height:16px}
@@ -798,7 +810,70 @@ LAB|SUP|Supervision / project management - per hour|HR|0|85|0|0
 FEE|PERM|Building permit|EA|350|0|0|0
 FEE|DUMP|Dump / landfill fees|EA|85|0|0|0
 FEE|MOB|Mobilization / trip charge|EA|0|145|0|0`;
-const BASE=RAW.split('\n').map(l=>{const[c,s,d,u,m,lb,r,dr]=l.split('|');return{cat:c,sel:s,code:c+' '+s,d,u,m:+m,l:+lb,r:+r,dr:+dr}});
+// items that are often left off a scope (added with the related-items checker)
+const RAW2=`WTR|BAG|Bag & dispose of wet materials - per bag|EA|1.50|8.50|0|0
+DMO|TOUT|Tear out non-salvageable materials - per hour|HR|0|58|0|0
+CLN|DUCT|Clean HVAC registers & returns after construction|EA|0|14|0|0
+CON|PADB|Pad, block & protect furniture in place - per room|EA|8|42|0|0
+DRY|TAPE|Tape joint - new to existing drywall|LF|0.35|3.40|0|0
+DRY|FLT|Float / skim coat walls - level 5 finish|SF|0.22|1.45|0|0
+DRY|HANG|Drywall - hang only, no finish|SF|0.55|0.85|0|0
+PNT|PRM|Prime new drywall - PVA primer|SF|0.14|0.42|0|0
+PNT|CAULK|Caulk - trim joints, gaps & cracks|LF|0.18|1.10|0|0
+PNT|CRN|Paint crown molding - two coats|LF|0.20|1.55|0|0
+PNT|CAS|Paint casing / trim - two coats|LF|0.16|1.20|0|0
+PNT|CLOS|Paint closet - walls, ceiling & shelf|EA|28|165|0|0
+INS|VB|Vapor barrier - 6 mil poly|SF|0.12|0.28|0|0
+INS|SEAL|Air seal penetrations - foam & caulk|EA|4|18|0|0
+FRM|BLK|Blocking / backing for fixtures & cabinets|LF|1.10|4.20|0|0
+FRM|SHIM|Shim / flatten studs or joists|LF|0.40|3.10|0|0
+FCC|TACK|Tack strip|LF|0.35|0.75|0.20|0
+FCV|PREP|Floor prep - grind, patch & level|SF|0.35|1.20|0|0
+FCV|SLC|Self-leveling compound - up to 1/4"|SF|1.10|1.35|0|0
+FCW|VB|Moisture barrier for floating floor over concrete|SF|0.18|0.15|0|0
+FCT|MEMB|Tile uncoupling membrane|SF|1.65|1.25|0|0
+FCT|SEAL|Seal grout & tile|SF|0.12|0.70|0|0
+FCT|BASE|Tile base / bullnose|LF|4.20|6.80|1.10|0
+FCT|THR|Marble threshold|EA|22|38|8|0
+TIL|CBU|Cement board - wall tile backer|SF|1.10|1.95|0.80|0
+TIL|WPRF|Waterproof membrane - shower walls (paint-on or sheet)|SF|1.35|1.40|0|0
+TIL|NICH|Shower niche - prefabricated, tiled|EA|85|195|0|0
+TIL|TRIM|Tile edge trim - metal / schluter|LF|3.10|3.40|0|0
+FNC|TRAN|Floor transition / reducer strip|LF|4.20|4.40|1.10|3.20
+FNC|STOP|Door stop|EA|6|14|3|9
+FNC|STL|Stair tread & riser trim - per step|EA|42|58|12|0
+DOR|UCUT|Undercut door for new flooring|EA|0|28|0|0
+DOR|HNG|Door hinges - set of 3|EA|18|32|6|0
+WDW|WRAP|Window exterior trim wrap - aluminum|EA|38|95|22|0
+WDW|FOAM|Insulate & seal window rough opening|EA|9|28|0|0
+CAB|HDW|Cabinet knob or pull|EA|6|5.50|1.50|4
+CAB|CRN|Cabinet crown molding|LF|6.50|8.20|1.50|0
+CAB|FILL|Cabinet filler / end panel|EA|45|38|8|25
+CNT|BS4|Countertop 4" backsplash - granite / quartz|LF|18|12|4|10
+CNT|SCUT|Sink cutout - undermount, polished|EA|0|185|0|0
+PLM|WAX|Toilet wax ring & bolts - reset|EA|9|18|0|0
+PLM|TRAP|P-trap & drain assembly|EA|18|65|12|0
+PLM|ICE|Refrigerator ice maker water line|EA|22|85|0|0
+PLM|PAN|Shower pan / liner|EA|165|385|85|0
+PLM|DRN|Shower drain assembly|EA|45|115|20|0
+ELE|UCL|Under-cabinet LED light|EA|45|75|12|40
+ELE|BOX|Electrical box extension for new wall surface|EA|4|22|0|0
+ELE|DED|Dedicated 20 amp circuit|EA|85|265|0|0
+HVC|BOOT|Register boot extension for new floor height|EA|12|38|0|0
+RFG|FELT|Roofing felt - 15 lb|SQ|9|18|6|0
+RFG|CHIM|Chimney flashing - average (32" x 36")|EA|95|285|45|0
+RFG|APRN|Counter / apron flashing|LF|4.10|5.80|1.10|0
+RFG|EXH|Exhaust cap - through roof, 6" to 8"|EA|38|62|12|0
+RFG|LAY2|Remove additional layer of shingles|SQ|0|48|0|0
+RFG|SAT|Satellite dish - detach & reset|EA|0|0|0|65
+RFG|PNT|Paint roof jacks & vents|EA|3|18|0|0
+SDG|CORN|Outside corner post - vinyl|LF|2.40|2.30|0.45|0
+SDG|BLK|Mounting block - light / outlet / vent|EA|14|28|5|18
+GTR|DS|Downspout extension / splash block|EA|12|18|3|10
+APP|HOOD|Range hood|EA|185|145|30|85
+APP|HKUP|Appliance disconnect & reconnect|EA|0|95|0|0
+FEE|HAZ|Asbestos / lead test - per sample|EA|65|35|0|0`;
+const BASE=(RAW+'\n'+RAW2).split('\n').map(l=>{const[c,s,d,u,m,lb,r,dr]=l.split('|');return{cat:c,sel:s,code:c+' '+s,d,u,m:+m,l:+lb,r:+r,dr:+dr}}).map((b,i)=>[b,i]).sort((a,b)=>(Object.keys(CATS).indexOf(a[0].cat)-Object.keys(CATS).indexOf(b[0].cat))||(a[1]-b[1])).map(x=>x[0]);
 
 /* ============================================================
    LOCATION FACTORS  (labor, material) by state + metro 3-digit zip
@@ -833,6 +908,7 @@ const ACTL={'+':'Replace / install','-':'Remove only','&':'Remove & replace','R'
 const actsFor=it=>['+',...(it.r>0?['-','&']:[]),...(it.dr>0?['R']:[])];
 const defAct=it=>it.r>0?'&':'+';
 const ICON={
+ bulb:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 00-4 12.7c.6.5 1 1.2 1 2V17h6v-.3c0-.8.4-1.5 1-2A7 7 0 0012 2z"/></svg>',
  dots:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
  chev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',
  grid:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>',
@@ -1052,6 +1128,84 @@ function totals(e){
   sub=r2(sub);const oh=r2(sub*(+e.oh||0)/100),pr=r2(sub*(+e.pr||0)/100),tax=r2(taxable*(+e.tax||0)/100);
   return{sub,oh,pr,tax,total:r2(sub+oh+pr+tax),rooms,adj:r2(sub-list)};
 }
+/* ---------- related items: what usually goes with a line, so nothing gets left off ----------
+   trigger codes → "CODE/act@when" (act: + replace, - remove, & R&R, R detach & reset; when: room-name test) */
+const RELWHEN={bath:/bath|powder|lav|shower|wc/i,kit:/kitchen|kit\b|pantry/i,stair:/stair/i};
+const RELRAW={
+ 'DRY 1/2,DRY 5/8,DRY 1/2MR,DRY HANG':'DRY TAPE,DRY TXL,DRY CB,PNT PRM,PNT W2,PNT MASK,FNC B3/R,ELE COV/R,ELE BOX,INS R13,DMO HAUL,CLN FIN',
+ 'DRY PTCH':'PNT W2,PNT MASK,DRY TXL',
+ 'DRY TXL,DRY TXK,DRY FLT':'PNT PRM,PNT W2',
+ 'DRY AC':'DMO PROT,PNT C2,FEE HAZ',
+ 'PNT W2,PNT W1':'PNT MASK,PNT C2,PNT BASE,PNT CAS,PNT DOOR,PNT CAULK,ELE COV/R,DMO PROT,CON PADB',
+ 'PNT C2':'PNT W2,PNT MASK,ELE LITE/R',
+ 'PNT STN':'PNT C2,PNT W2',
+ 'PNT CAB':'CAB HDW/R,PNT MASK',
+ 'FCV LVP':'FCW UL,FCV PREP,FNC QR,FNC B3/R,FNC TRAN,DOR UCUT,HVC BOOT,PLM TOIL/R@bath,PLM WAX@bath,APP REF/R@kit,APP DW/R@kit,APP RNG/R@kit,CON RM,DMO HAUL,CLN FIN',
+ 'FCV SHT':'FCV UL,FCV PREP,FNC QR,FNC TRAN,PLM TOIL/R@bath,PLM WAX@bath,APP REF/R@kit,APP RNG/R@kit,CON RM',
+ 'FCW LAM,FCW ENG':'FCW UL,FCW VB,FCV PREP,FNC QR,FNC B3/R,FNC TRAN,DOR UCUT,HVC BOOT,PLM TOIL/R@bath,PLM WAX@bath,APP REF/R@kit,APP RNG/R@kit,CON RM,DMO HAUL',
+ 'FCW OAK':'FCW FIN,FNC QR,FNC B3/R,FNC TRAN,DOR UCUT,HVC BOOT,CON RM,DMO HAUL',
+ 'FCW FIN':'FNC QR/&,CON RM,DMO PROT',
+ 'FCC AV,FCC HG':'FCC PAD,FCC TACK,FNC TRAN,FCC STEP@stair,DOR UCUT,CON RM,DMO HAUL',
+ 'FCC PAD':'FCC AV',
+ 'FCT CER':'FCT CBU,FCT MEMB,FCT SEAL,FCT THR,FNC B3/R,FNC TRAN,DOR UCUT,HVC BOOT,PLM TOIL/R@bath,PLM WAX@bath,PLM SUP@bath,APP REF/R@kit,APP DW/R@kit,APP RNG/R@kit,CON RM,DMO HAUL',
+ 'FCT GRT':'FCT SEAL',
+ 'TIL WALL,TIL TUB':'TIL CBU,TIL WPRF,TIL TRIM,FCT SEAL,PNT CAULK,PLM SHV/R,FRM BLK,DMO HAUL',
+ 'TIL BS':'ELE COV/R,ELE BOX,TIL TRIM,PNT CAULK,FCT SEAL',
+ 'CAB LOW':'CAB TOE,CAB HDW,CAB FILL,CNT GRN,PLM SINK/R,PLM FK/R,PLM SUP,PLM TRAP,PLM DISP/R,APP DW/R,APP RNG/R,TIL BS,FRM BLK,PNT W2,DMO HAUL',
+ 'CAB UPR':'CAB HDW,CAB CRN,APP MIC/R,APP HOOD/R,ELE UCL,FRM BLK,PNT W2',
+ 'CAB FULL':'CAB HDW,APP REF/R,PLM ICE',
+ 'CAB VAN':'CNT VAN,PLM FB/R,PLM SUP,PLM TRAP,CAB HDW,PNT CAULK',
+ 'CNT GRN':'CNT BS4,CNT SCUT,PLM SINK/R,PLM FK/R,PLM DISP/R,PLM SUP,APP DW/R,TIL BS',
+ 'CNT LAM':'PLM SINK/R,PLM FK/R,TIL BS,PNT CAULK',
+ 'CNT VAN':'PLM FB/R,PLM SUP,PLM TRAP,PNT CAULK',
+ 'PLM TOIL':'PLM SUP,PLM WAX',
+ 'PLM SINK':'PLM SUP,PLM TRAP,PLM FK',
+ 'PLM TUB':'PLM SHV,PLM DRN,TIL TUB,PNT CAULK,FRM BLK,DMO HAUL',
+ 'PLM SHV':'TIL WALL,TIL CBU,DRY PTCH',
+ 'PLM PAN':'PLM DRN,TIL WPRF,FCT CER,FCT SEAL',
+ 'PLM WH':'FEE PERM,PLM SUP',
+ 'APP REF':'PLM ICE',
+ 'APP DW':'PLM SUP,APP HKUP',
+ 'APP RNG':'APP HKUP',
+ 'ELE FAN,ELE LITE':'FRM BLK,DRY PTCH,PNT C2',
+ 'ELE EXH':'RFG EXH,DRY PTCH,PNT C2',
+ 'ELE REC':'DRY PTCH,PNT C2',
+ 'DOR INT':'FNC CAS,DOR KNOB,FNC STOP,PNT DOOR,PNT TRIM',
+ 'DOR SLAB':'DOR KNOB/R,DOR HNG,PNT DOOR',
+ 'DOR EXT':'DOR DB,FNC CAS,WDW FOAM,PNT DOOR,PNT TRIM,PNT CAULK',
+ 'DOR STRM':'PNT CAULK',
+ 'WDW V12,WDW V19':'FNC CAS,WDW SILL,WDW WRAP,WDW FOAM,WDW BLND/R,PNT TRIM,PNT CAULK',
+ 'WDW PAT':'FNC CAS,WDW WRAP,WDW FOAM,PNT TRIM,PNT CAULK',
+ 'RFG LAM,RFG 3T':'RFG SYN,RFG IWS,RFG DRIP,RFG STRT,RFG RIDG,RFG RVNT,RFG VENT,RFG PIPE,RFG STEP,RFG VAL,RFG CHIM,RFG APRN,RFG EXH,RFG LAY2,RFG STP,RFG HIGH,RFG SAT/R,RFG PNT,GTR AL5/R,DMO DUMP,FEE PERM',
+ 'RFG DECK':'RFG SYN',
+ 'SDG VIN,SDG FC':'SDG WRAP,SDG J,SDG CORN,SDG BLK,SDG SHUT/R,GTR AL5/R,ELE LITE/R,WDW WRAP,DMO DUMP',
+ 'SDG SOF':'SDG FAS,GTR AL5/R',
+ 'SDG FAS':'GTR AL5/R',
+ 'GTR AL5':'GTR GRD,GTR DS',
+ 'WTR EXT,WTR EXTH':'WTR DHM,WTR DRY,WTR AFS,WTR ANT,WTR MON,WTR EQU,WTR BAG,CON RM,CLN HEPA',
+ 'WTR FC2,WTR FC4':'DRY 1/2,DRY TAPE,INS R13,WTR ANT,FNC B3/&,PNT PRM,PNT W2,DMO HAUL',
+ 'WTR PAD':'FCC PAD,FCC STR,WTR ANT',
+ 'INS R13,INS R19':'INS VB,INS SEAL,DRY 1/2',
+ 'FRM WALL':'INS R13,DRY 1/2,ELE OUT,FNC B3,FNC CAS,PNT W2',
+ 'FRM SUB':'FCV UL'
+};
+const REL={};Object.entries(RELRAW).forEach(([k,v])=>{const list=v.split(',').map(x=>{const[a,when]=x.split('@'),m=a.match(/^(.*)\/([R&+\-])$/),code=m?m[1]:a,act=m?m[2]:'';return{code,act,when:when||''}});k.split(',').forEach(c=>REL[c]=(REL[c]||[]).concat(list))});
+// suggestions for one area: items that usually go with what's there, not already on it and not dismissed
+function relatedFor(r){
+  const have=new Set(r.items.map(li=>li.code)),off=new Set(r.sugOff||[]),im=itemMap(),out=new Map();
+  r.items.forEach(li=>(REL[li.code]||[]).forEach(s=>{
+    if(have.has(s.code)||off.has(s.code)||out.has(s.code)||!im[s.code])return;
+    if(s.when&&!RELWHEN[s.when].test(r.name||''))return;
+    if(r.type==='roof'&&!['RFG','GTR','SDG','DMO','FEE','WDW','ELE'].includes(im[s.code].cat))return;
+    const it=im[s.code],act=s.act&&actsFor(it).includes(s.act)?s.act:defAct(it);
+    out.set(s.code,{code:s.code,act,it,from:li.desc})}));
+  return[...out.values()].sort((a,b)=>ORDER.indexOf(a.it.cat)-ORDER.indexOf(b.it.cat));
+}
+function suggBody(e,r){const list=relatedFor(r);
+  if(!list.length)return`<div class="muted" style="padding:14px 4px">Nothing else to suggest for ${esc(r.name)} right now.</div>`;
+  return`<div class="sgtop"><button class="btn sm ghost" data-a="sgAll" data-v="1">Check all</button><button class="btn sm ghost" data-a="sgAll" data-v="0">Uncheck all</button></div>
+  <div class="sglist">${list.map(s=>{const p=unitCost(s.it,s.act,e.factor,e.plMonth).total;
+   return`<label class="sgrow"><input type="checkbox" class="sg" value="${esc(s.code)}" data-act="${s.act}"><span class="sgt"><b>${esc(s.it.d)}</b><small>${esc(ACTL[s.act])} · ${money(p)}/${esc(s.it.u)} · goes with ${esc(s.from)}</small></span><button type="button" class="ib" data-a="sgHide" data-room="${r.id}" data-code="${esc(s.code)}" title="Not needed in this area — stop suggesting it">${ICON.x}</button></label>`}).join('')}</div>`}
 // which room measurement fills an item's quantity when it's added (flooring uses the net floor, ceiling items the ceiling)
 function autoMeas(it){const c=it.code;
   if(['FCC','FCV','FCW','FCT'].includes(it.cat)||['WTR EXT','WTR EXTH','WTR PAD','WTR ANT','CLN FIN','CLN HEPA','DMO PROT'].includes(c))return'Floor';
@@ -1234,14 +1388,16 @@ function mRoom(e,r,t){const open=ui.mOpen[r.id]!==false;
   return`<div class="marea ${open?'':'shut'}"><div class="mah"><button class="mat" data-a="mArea" data-room="${r.id}"><span><b>${esc(r.name)}</b><small>${sub.join(' · ')}</small></span><span class="mm">${money0(t.rooms[r.id]||0)}</span>${ICON.chev}</button>
    <button class="ib mdots" data-a="mSheet" data-v="area" data-room="${r.id}" aria-label="Area options">${ICON.dots}</button></div>
    ${open?`<div class="mls">${r.items.map(li=>{const c=lineCalc(li);return`<button class="mli" data-a="mSheet" data-v="line" data-room="${r.id}" data-item="${li.id}"><span><b>${esc(li.desc)}</b><small>${fq(li.qty)} ${esc(li.unit)} × ${money(c.unit)}${c.ov?' <i>custom</i>':''}${li.note?' · note':''}</small></span><span class="mm">${money0(c.total)}</span></button>`}).join('')}
+   ${(n=>n?`<button class="msug" data-a="sugg" data-room="${r.id}">${ICON.bulb}<span>${n} related item${n>1?'s':''} to check</span>${ICON.chevR}</button>`:'')(relatedFor(r).length)}
    <div class="madd"><button data-a="pick" data-room="${r.id}">${ICON.plus}Add line items</button><button data-a="customLine" data-room="${r.id}">Custom line</button></div></div>`:''}</div>`}
+function sugBtn(r){const n=relatedFor(r).length;return n?`<button class="btn sm sugbtn" data-a="sugg" data-room="${r.id}" title="Items that usually go with what's in this area">${ICON.bulb}${n} related item${n>1?'s':''} to check</button>`:''}
 function mAct(a,icon,label,sub,extra='',cls=''){return`<button class="mact ${cls}" data-a="${a}" ${extra}><span class="mic">${ICON[icon]}</span><span>${label}${sub?`<small>${sub}</small>`:''}</span></button>`}
 function mSheet(kind,a){ui.sheet={kind,room:a&&a.dataset.room,item:a&&a.dataset.item,fresh:true};renderSheet()}
 function closeSheet(){ui.sheet=null;const s=$('#msheet');if(s)s.innerHTML=''}
 function renderSheet(){
   const s=ui.sheet,el=$('#msheet');if(!el)return;if(!s||!PHONE()){el.innerHTML='';ui.sheet=null;return}
   const e=V.view==='est'?curEst():null;let title='',body='';
-  if(['line','area','menu','status','total','add','trades','schedmenu','task'].includes(s.kind)&&!e){closeSheet();return}
+  if(['line','area','menu','status','total','add','trades','schedmenu','task','sugg'].includes(s.kind)&&!e){closeSheet();return}
   if(s.kind==='line'){const r=e.rooms.find(x=>x.id===s.room),li=r&&r.items.find(x=>x.id===s.item);if(!li){closeSheet();return}title='Line item';body=mLineForm(e,r,li)}
   else if(s.kind==='area'){const r=e.rooms.find(x=>x.id===s.room);if(!r){closeSheet();return}const m=meas(r),n=(e.photos||[]).filter(p=>p.room===r.id).length;title=esc(r.name);
     body=`<label class="f">Area name<input class="in" id="r-${r.id}-name" data-c="room" data-room="${r.id}" data-k="name" value="${esc(r.name)}"></label>
@@ -1265,6 +1421,9 @@ function renderSheet(){
     body=`<div class="macts">${e.rooms.map(r=>mAct('pick','list','Line items → '+esc(r.name),'',`data-room="${r.id}" data-mc="1"`)).join('')}
      ${PLAT.assets?`<label class="mact" for="phCam"><span class="mic">${ICON.camera}</span><span>Take photo<small>Saved as a General photo</small></span></label><input type="file" id="phCam" accept="image/*" capture="environment" hidden>`:''}
      ${mAct('addRoom','plus','Interior room','','data-t="int" data-mc="1"')}${mAct('addRoom','plus','Roof / exterior','','data-t="roof" data-mc="1"')}${mAct('addRoom','plus','General / other area','','data-t="gen" data-mc="1"')}</div>`}
+  else if(s.kind==='sugg'){const r=e.rooms.find(x=>x.id===s.room);if(!r){closeSheet();return}title='Related items · '+esc(r.name);
+    body=`<div class="muted" style="font-size:13px;margin-top:-6px">Check what this job needs. Quantities fill in from the area's measurements.</div>${suggBody(e,r)}
+     ${relatedFor(r).length?`<div class="mrow"><button class="btn" data-a="mClose">Not now</button><button class="btn pri" data-a="sgAdd" data-room="${r.id}">${ICON.plus}Add checked</button></div>`:''}`}
   else if(s.kind==='trades'){title='View scope by trade';body=`<div class="muted" style="font-size:13px;margin-top:-6px">No pricing and no subcontractor named — share it with one sub or several.</div><div class="macts">${tradeScopeList(e)}</div>`}
   else if(s.kind==='schedmenu'){title='Schedule';
     body=`<div class="macts">${mAct('autoSched','cal','Auto-schedule','Back-to-back from the start date','data-mc="1"')}${mAct('syncTrades','plus','Add missing trades','From the estimate line items','data-mc="1"')}${mAct('openCal','cal','Open calendar','Drag to change dates',`data-v="${e.id}" data-mc="1"`)}</div>`}
@@ -1321,7 +1480,7 @@ function roomCard(e,r,t){
    ${r.items.length?`<table class="li"><colgroup><col><col style="width:158px"><col style="width:100px"><col style="width:76px"><col style="width:104px"><col style="width:118px"><col style="width:66px"></colgroup>
    <thead><tr><th>Description</th><th>Action</th><th class="r">Qty</th><th>Unit</th><th class="r">Unit price</th><th class="r">Total</th><th></th></tr></thead><tbody>
    ${r.items.map(li=>lineRow(r,li,m)).join('')}</tbody></table>`:`<div class="muted" style="padding:6px 16px 14px;font-size:13px">No line items yet.</div>`}
-   <div class="rf"><button class="btn sm pri" data-a="pick" data-room="${r.id}">${ICON.plus}Add line items</button><button class="btn sm" data-a="customLine" data-room="${r.id}">${ICON.plus}Custom line</button>
+   <div class="rf"><button class="btn sm pri" data-a="pick" data-room="${r.id}">${ICON.plus}Add line items</button><button class="btn sm" data-a="customLine" data-room="${r.id}">${ICON.plus}Custom line</button>${sugBtn(r)}
    ${r.items.length>1?`<span style="flex:1"></span><button class="btn sm ghost" data-a="sortRoom" data-room="${r.id}" title="Sort lines in construction order">${ICON.sort}Auto-organize</button>`:''}</div></div>`;
 }
 function lineRow(r,li,m){
@@ -1363,19 +1522,31 @@ function pickFiltered(){
 function pickList(){
   const e=curEst();const list=pickFiltered();
   if(!list.length)return`<div class="empty"><p>No items match. Try another word, or add a custom line.</p></div>`;
-  return`<div class="pk-row pk-head"><span>Code</span><span>Description</span><span>Unit</span><span class="p">Replace</span><span class="p">R&amp;R</span><span></span></div>`+list.map(i=>{
+  const r=e.rooms.find(x=>x.id===ui.pick),sg=!ui.pickQ&&!ui.pickCat&&r?relatedFor(r).slice(0,12):[];
+  const sgH=sg.length?`<div class="pk-sgh">${ICON.bulb}Suggested for ${esc(r.name)} — goes with what's already there</div>`+sg.map(s=>{const p=unitCost(s.it,s.act,e.factor,e.plMonth).total;
+    return`<div class="pk-row pk-sg" data-a="addItem" data-code="${esc(s.code)}" data-act="${s.act}" data-sug="1"><span class="code">${esc(s.code)}</span><span>${esc(s.it.d)}<span class="tag">${esc(ACTS[s.act])}</span></span><span class="muted">${s.it.u}</span><span class="p">${money(p)}</span><span class="p"></span><span class="ib">${ICON.plus}</span></div>`}).join('')+`<div class="pk-sgh" style="background:none;color:var(--ink3)">All items</div>`:'';
+  return sgH+`<div class="pk-row pk-head"><span>Code</span><span>Description</span><span>Unit</span><span class="p">Replace</span><span class="p">R&amp;R</span><span></span></div>`+list.map(i=>{
     const p=unitCost(i,'+',e.factor,e.plMonth).total,rr=i.r>0?unitCost(i,'&',e.factor,e.plMonth).total:null;
     return`<div class="pk-row" data-a="addItem" data-code="${esc(i.code)}"><span class="code">${esc(i.code)}</span><span>${esc(i.d)}${i.custom?'<span class="tag">Custom</span>':''}</span><span class="muted">${i.u}</span><span class="p">${money(p)}</span><span class="p">${rr!=null?money(rr):'<span class="muted">—</span>'}</span><span class="ib">${ICON.plus}</span></div>`}).join('');
 }
-function addItem(code,el){
+function suggModal(e,r){
+  $('#modal').innerHTML=`<div class="mback" data-a="bg"><div class="modal" style="width:640px">
+   <div class="mh"><div><h3>Related items · ${esc(r.name)}</h3><p>Items that usually go with what's in this area. Check what the job needs — quantities fill in from the area's measurements.</p></div><button class="ib" data-a="closeModal">${ICON.x}</button></div>
+   <div class="mbd" style="padding:6px 18px 12px;max-height:62vh;overflow:auto">${suggBody(e,r)}</div>
+   <div class="mf"><span class="sp muted" style="font-size:12.5px">× hides an item for this area</span><button class="btn" data-a="closeModal">Not now</button>${relatedFor(r).length?`<button class="btn pri" data-a="sgAdd" data-room="${r.id}">${ICON.plus}Add checked</button>`:''}</div></div></div>`}
+function addItem(code,el,act,quiet){
   const e=curEst(),r=e.rooms.find(x=>x.id===ui.pick),it=itemMap()[code];if(!it)return;
-  const li={id:uid(),code,cat:it.cat,desc:it.d,unit:it.u,act:defAct(it),qty:1,note:'',pu:0,pm:0,ovUnit:null,ovTotal:null};
+  if(!act&&el&&el.dataset&&el.dataset.act)act=el.dataset.act;
+  const li={id:uid(),code,cat:it.cat,desc:it.d,unit:it.u,act:act&&actsFor(it).includes(act)?act:defAct(it),qty:1,note:'',pu:0,pm:0,ovUnit:null,ovTotal:null};
   const AUTO=new Set(['WTR','CLN','DRY','PNT','INS','FCC','FCV','FCW','FCT','FNC','RFG','SDG','GTR']);if(it.code==='RFG IWS'&&meas(r)){const mm=meas(r),ev=(mm.LF.find(x=>x[0]==='Eaves')||[])[1]||0,va=(mm.LF.find(x=>x[0]==='Valleys')||[])[1]||0;if(ev||va){li.qty=r2(ev*6+va*3);}}
-  const m=meas(r);if(it.code!=='RFG IWS'&&AUTO.has(it.cat)&&m&&m[it.u]){const opt=m[it.u],want=autoMeas(it),hit=(want&&opt.find(x=>x[0]===want))||opt[0];if(hit&&hit[1])li.qty=r2(hit[1])}
+  const NOAUTO=new Set(['RFG IWS','FNC TRAN','FCT BASE','PNT CAS','FNC STL']);if(it.code==='FNC TRAN')li.qty=3;
+  const m=meas(r);if(!NOAUTO.has(it.code)&&AUTO.has(it.cat)&&m&&m[it.u]){const opt=m[it.u],want=autoMeas(it),hit=(want&&opt.find(x=>x[0]===want))||opt[0];if(hit&&hit[1])li.qty=r2(hit[1])}
   priceLine(li,e);r.items.push(li);touch(e);save();ui.pickAdded++;
   const c=$('#pickCount');if(c)c.textContent=ui.pickAdded+' added to '+r.name;
-  if(el){el.classList.remove('added');void el.offsetWidth;el.classList.add('added')}
+  if(el&&el.classList){el.classList.remove('added');void el.offsetWidth;el.classList.add('added')}
+  if(quiet)return;
   render();
+  if(el&&el.dataset&&el.dataset.sug&&$('#pickList'))$('#pickList').innerHTML=pickList();
 }
 
 /* ---------- Custom line modal ---------- */
@@ -2498,6 +2669,17 @@ const A={
    e.schedule.forEach(t=>{if(t.status==='Done')return;t.start=cur;t.end=addWD(cur,Math.max(1,t.days)-1);cur=addWD(t.end,1);if(t.status==='Pending')t.status='Scheduled'});
    touch(e);save();render();toast('Trades scheduled back-to-back on workdays — adjust any dates as needed')},
  syncTrades:()=>{const e=curEst();const have=new Set(e.schedule.map(t=>t.trade));const add=tradesIn(e).filter(c=>!have.has(c));add.forEach(c=>e.schedule.push(newTask(c)));save();render();toast(add.length?`Added ${add.length} trade${add.length>1?'s':''}`:'All estimate trades are already on the schedule')},
+ sugg:a=>{const e=curEst(),r=e.rooms.find(x=>x.id===a.dataset.room);if(!r)return;if(PHONE()){mSheet('sugg',a);return}suggModal(e,r)},
+ sgAll:a=>{const box=a.closest('#modal,#msheet');box.querySelectorAll('.sg').forEach(c=>c.checked=a.dataset.v==='1')},
+ sgHide:(a,ev)=>{ev.preventDefault();const e=curEst(),r=e.rooms.find(x=>x.id===a.dataset.room);if(!r)return;
+   const box=a.closest('#modal,#msheet'),keep=[...box.querySelectorAll('.sg:checked')].map(c=>c.value);
+   r.sugOff=[...new Set([...(r.sugOff||[]),a.dataset.code])];touch(e);save();render();
+   if($('#modal .sglist'))suggModal(e,r);
+   const nb=document.querySelector('#modal,#msheet');document.querySelectorAll('.sg').forEach(c=>{if(keep.includes(c.value))c.checked=true})},
+ sgAdd:a=>{const e=curEst(),r=e.rooms.find(x=>x.id===a.dataset.room),box=a.closest('#modal,#msheet');if(!r||!box)return;
+   const picks=[...box.querySelectorAll('.sg:checked')].map(c=>[c.value,c.dataset.act]);if(!picks.length){toast('Check the items to add','bad');return}
+   const was=ui.pick;ui.pick=r.id;picks.forEach(([code,act])=>addItem(code,null,act,true));ui.pick=was;touch(e);save();
+   closeModal();closeSheet();render();toast(`Added ${picks.length} item${picks.length>1?'s':''} to ${r.name} — check the quantities`)},
  tradeList:a=>{if(a.disabled)return;const e=curEst();if(PHONE()){mSheet('trades');return}
    $('#modal').innerHTML=`<div class="mback" data-a="bg"><div class="modal" style="width:480px"><div class="mh"><div><h3>View scope by trade</h3><p>No pricing and no subcontractor named — print or share it with one sub or several.</p></div><button class="ib" data-a="closeModal">${ICON.x}</button></div><div class="mbd macts" style="padding:8px 16px 16px;max-height:60vh;overflow:auto">${tradeScopeList(e)}</div></div></div>`},
  tradeScope:a=>{const e=curEst(),c=a.dataset.trade,rooms=e.rooms.filter(r=>r.items.some(li=>li.cat===c)).map(r=>r.id),count=e.rooms.reduce((n,r)=>n+r.items.filter(li=>li.cat===c).length,0);
