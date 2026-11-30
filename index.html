@@ -523,6 +523,14 @@ a.btn{text-decoration:none;color:var(--ink)}
 .updot{width:10px;height:10px;border-radius:3px;flex:none}.upm{flex:1;min-width:0}.upm b{display:block;font-weight:600}.upm small{color:var(--ink2);font-size:12.5px}
 @media (min-width:761px){.ptabs{max-width:520px}}
 @media (max-width:760px){.ptools{gap:10px}.ptools .pseg,.ptools .pmbar{width:100%}.jobh,.uprow{padding-left:14px;padding-right:14px}}
+/* estimate: customer vs. line items */
+.custcard{background:#f7f9fc}.custcard .ch h3{display:flex;align-items:center;gap:8px}.custcard .ch h3 svg{width:16px;height:16px;color:var(--ink3)}
+.secthead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:26px 2px 12px;padding-top:18px;border-top:2px solid var(--line)}
+.secthead h2{margin:0;font-size:18px;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}.secthead h2 svg{width:18px;height:18px;color:var(--acc)}
+.secthead p{margin:2px 0 0;color:var(--ink2);font-size:13px}
+.secmeta{text-align:right;font-weight:700;font-size:16px;font-variant-numeric:tabular-nums}.secmeta small{display:block;font-weight:500;font-size:11.5px;color:var(--ink3)}
+.msect{display:flex;align-items:center;justify-content:space-between;margin:16px 2px 8px;padding-top:12px;border-top:2px solid var(--line);font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink2)}
+.msect span{display:flex;align-items:center;gap:6px}.msect svg{width:15px;height:15px;color:var(--acc)}.msect b{color:var(--ink);font-size:14px;letter-spacing:0}
 /* reminders agenda */
 .agstrip{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:10px}
 .agd{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 0 6px;border-radius:12px;background:#fff;border:1px solid var(--line)}
@@ -1521,7 +1529,7 @@ function viewEst(){
   if(V.tab==='sched'&&approved)return head+viewSched(e);
   if(V.tab==='bill'&&approved)return head+viewBilling(e);
   if(V.tab==='rem'&&approved)return head+viewRem(e);
-  const custH=`<div class="card"><div class="ch"><h3>Customer &amp; property</h3><span class="muted" style="font-size:12.5px">Created ${fdate(e.created)}</span></div><div class="cb grid g4">
+  const custH=`<div class="card custcard"><div class="ch"><h3>${ICON.users}Customer &amp; property</h3><span class="muted" style="font-size:12.5px">Created ${fdate(e.created)}</span></div><div class="cb grid g4">
     ${f('customer.name','Customer name','span2')}${f('customer.phone','Phone')}${f('customer.email','Email')}
     ${f('address','Property address','span2')}${f('city','City')}
     <div class="grid g2">${f('st','State','','TX')}${f('zip','Zip code','','Prices by zip')}</div>
@@ -1563,7 +1571,8 @@ function viewEst(){
     <button class="btn" data-a="sowModal" ${approved?'':'disabled'}>${ICON.clip}Create scope of work</button>
     ${approved?'':`<div class="lock">Mark the estimate <b>Approved</b> to create a subcontractor scope of work.</div>`}</div>`;
   if(PHONE()){MSUM=sumH;return head+mItems(e,t,custH,addH,notesH,sowsH)}
-  return head+`<div class="egrid"><div class="emain">${custH}${e.rooms.map(r=>roomCard(e,r,t)).join('')}${addH}${notesH}${sowsH}</div>
+  const secH=`<div class="secthead"><div><h2>${ICON.list}Areas &amp; line items</h2><p>${e.rooms.length} area${e.rooms.length===1?'':'s'} · ${nItems} line item${nItems===1?'':'s'}</p></div><span class="secmeta">${money(t.sub)}<small>line items before O&amp;P</small></span></div>`;
+  return head+`<div class="egrid"><div class="emain">${custH}${secH}${e.rooms.map(r=>roomCard(e,r,t)).join('')}${addH}${notesH}${sowsH}</div>
   <aside class="esum"><div class="card">${sumH}</div></aside></div>`;
 }
 /* ---------- phone layout: compact estimate + slide-up panels ---------- */
@@ -1576,6 +1585,7 @@ function mItems(e,t,custH,addH,notesH,sowsH){
   return`<button class="mcust ${ui.mCust?'open':''}" data-a="mCust"><span><b>${esc(e.customer.name||'Add customer')}</b><small>${esc(addr||'Tap to add customer, address and zip')}</small></span>${ICON.chev}</button>
   ${ui.mCust?`<div class="mcustx"><label class="f">Estimate name<input class="in" id="e-name" data-c="est" data-k="name" value="${esc(e.name)}" placeholder="${esc(e.customer.name||'Name this estimate')}"></label>${custH}</div>`:''}
   ${e.plMonth!==CUR?`<div class="mupd"><span>${monTag(CUR)} pricing is available</span><button class="btn sm" data-a="updPL">Update</button></div>`:''}
+  <div class="msect"><span>${ICON.list}Areas &amp; line items</span><b>${money0(t.sub)}</b></div>
   ${e.rooms.map(r=>mRoom(e,r,t)).join('')}
   ${e.rooms.length?'':`<div class="card"><div class="empty" style="padding:30px 16px"><p>No areas yet. Add a room, roof or general area below.</p></div></div>`}
   ${addH}${notesH}${sowsH}
@@ -2351,32 +2361,35 @@ const fday=s=>pD(s).toLocaleDateString('en-US',{weekday:'short',month:'short',da
 function remShort(r){const t=r.t,who=subLabel(t.subId);
   return r.kind==='pay'?`Pay ${who||r.sow.subCompany||r.sow.subName||'the sub'} ${money0(r.bal)}`:r.kind==='pre'?(who?`Call ${who} — ${t.name} starts ${fday(t.start)}`:`Assign a sub — ${t.name} starts ${fday(t.start)}`)
     :r.kind==='end'?`Site visit — ${t.name} should be finished`:`${t.name} was due ${fday(t.end)} — confirm it's done`}
-function agendaH(list){const t0=todayL(),tm=addDays(t0,1);ui.agList=list.map(r=>r.key);
-  const dayOf=r=>r.date<t0?'over':r.date;
-  const strip=Array.from({length:7},(_,i)=>{const d=addDays(t0,i),D=pD(d),n=list.filter(r=>i===0?dayOf(r)==='over'||r.date===d:r.date===d).length;
-    return`<button class="agd ${i===0?'on':''}" data-a="agJump" data-v="${i===0&&list.some(r=>dayOf(r)==='over')?'over':d}"><small>${i===0?'Today':D.toLocaleDateString('en-US',{weekday:'short'})}</small><b>${D.getDate()}</b><i class="${n?'':'z'}">${n||''}</i></button>`}).join('');
+function agendaH(all){const t0=todayL(),tm=addDays(t0,1),sel=ui.agDay&&ui.agDay>=t0?ui.agDay:'';
+  const dayOf=r=>r.date<t0?'over':r.date,inDay=(r,d)=>d===t0?r.date<=d:r.date===d;
+  const list=sel?all.filter(r=>inDay(r,sel)):all;ui.agList=list.map(r=>r.key);
+  const strip=Array.from({length:7},(_,i)=>{const d=addDays(t0,i),D=pD(d),n=all.filter(r=>inDay(r,d)).length;
+    return`<button class="agd ${sel===d?'on':''}" data-a="agDay" data-k="agDay" data-v="${d}"><small>${i===0?'Today':D.toLocaleDateString('en-US',{weekday:'short'})}</small><b>${D.getDate()}</b><i class="${n?'':'z'}">${n||''}</i></button>`}).join('');
   const keys=[...new Set(list.map(dayOf))].sort((a,b)=>a==='over'?-1:b==='over'?1:a.localeCompare(b));
   const lab=k=>k==='over'?'Overdue':k===t0?'Today':k===tm?'Tomorrow':fday(k);
   return`<div class="agstrip">${strip}</div>
-   <div class="agtools"><span class="muted">Tap a reminder to open the trade — mark it done, add notes or photos.</span><button class="btn sm" data-a="remIcsAll" ${list.length?'':'disabled'}>${ICON.cal}Add all to my calendar</button></div>
+   <div class="agtools"><span class="muted">${sel?`Showing ${list.length} reminder${list.length===1?'':'s'} for ${sel===t0?'today (and anything overdue)':fday(sel)} · <button class="linkbtn" data-a="agDay" data-k="agDay" data-v="">Show all</button>`:'Tap a day to see just that day. Tap a reminder to open the trade — mark it done, add notes or photos.'}</span><button class="btn sm" data-a="remIcsAll" ${list.length?'':'disabled'}>${ICON.cal}Add ${sel?'these':'all'} to my calendar</button></div>
    ${keys.length?keys.map(k=>`<div class="agday ${k==='over'?'over':''}" id="ag-${k}"><div class="agh">${lab(k)}<span>${list.filter(r=>dayOf(r)===k).length}</span></div><div class="card">${list.filter(r=>dayOf(r)===k).map(r=>{const flag=(r.e.project.remFlag||{})[r.key];
      return`<div class="agr ${flag?'flagged':''}"><i class="agc" style="background:${r.kind==='pay'?'#d97706':tradeColor(r.t.trade)}"></i>
       <div class="agm" data-a="remOpen" data-id="${r.e.id}" data-v="${esc(r.key)}"><div class="remtop"><span class="remtag rk-${r.kind}">${REMK[r.kind].tag}</span><span class="agjob">${esc(estName(r.e))}</span></div><b>${esc(remShort(r))}</b>${flag?`<small class="agflag">${ICON.flag}${esc(flag)}</small>`:''}</div>
       <button class="ib agcal" data-a="remIcs" data-id="${r.e.id}" data-v="${esc(r.key)}" title="Add to my calendar (iPhone, Outlook, Google)">${ICON.cal}</button></div>`}).join('')}</div></div>`).join('')
-   :`<div class="card"><div class="remnone">${ICON.check}Nothing due in the next 7 days</div></div>`}`}
+   :`<div class="card"><div class="remnone">${ICON.check}${sel?'Nothing due that day':'Nothing due in the next 7 days'}</div></div>`}`}
 // Upcoming in the same agenda style: trades by start day ("Working now" for ones already under way)
-function upAgendaH(up){const t0=todayL(),tm=addDays(t0,1);ui.upList=up.map(({e,t})=>e.id+'|'+t.id);
-  const dayOf=({t})=>t.start<t0?'now':t.start;
-  const strip=Array.from({length:7},(_,i)=>{const d=addDays(t0,i),D=pD(d),n=up.filter(x=>x.t.start<=d&&x.t.end>=d).length;
-    return`<button class="agd ${i===0?'on':''}" data-a="agJump" data-v="${i===0&&up.some(x=>dayOf(x)==='now')?'now':d}"><small>${i===0?'Today':D.toLocaleDateString('en-US',{weekday:'short'})}</small><b>${D.getDate()}</b><i class="${n?'':'z'}">${n||''}</i></button>`}).join('');
+function upAgendaH(upAll){const t0=todayL(),tm=addDays(t0,1),sel=ui.upDay&&ui.upDay>=t0?ui.upDay:'';
+  const onDay=(x,d)=>x.t.start<=d&&(x.t.end||x.t.start)>=d;
+  const up=sel?upAll.filter(x=>onDay(x,sel)):upAll;ui.upList=up.map(({e,t})=>e.id+'|'+t.id);
+  const dayOf=({t})=>sel?'sel':t.start<t0?'now':t.start;
+  const strip=Array.from({length:7},(_,i)=>{const d=addDays(t0,i),D=pD(d),n=upAll.filter(x=>onDay(x,d)).length;
+    return`<button class="agd ${sel===d?'on':''}" data-a="agDay" data-k="upDay" data-v="${d}"><small>${i===0?'Today':D.toLocaleDateString('en-US',{weekday:'short'})}</small><b>${D.getDate()}</b><i class="${n?'':'z'}">${n||''}</i></button>`}).join('');
   const keys=[...new Set(up.map(dayOf))].sort((a,b)=>a==='now'?-1:b==='now'?1:a.localeCompare(b));
-  const lab=k=>k==='now'?'Working now':k===t0?'Starting today':k===tm?'Starting tomorrow':'Starting '+fday(k);
+  const lab=k=>k==='sel'?'On site '+(sel===t0?'today':sel===tm?'tomorrow':fday(sel)):k==='now'?'Working now':k===t0?'Starting today':k===tm?'Starting tomorrow':'Starting '+fday(k);
   return`<div class="agstrip">${strip}</div>
-   <div class="agtools"><span class="muted">Numbers show how many trades are on site each day. Tap a trade to open it.</span><button class="btn sm" data-a="tradeIcsAll" ${up.length?'':'disabled'}>${ICON.cal}Add all to my calendar</button></div>
+   <div class="agtools"><span class="muted">${sel?`Showing ${up.length} trade${up.length===1?'':'s'} on site ${sel===t0?'today':fday(sel)} · <button class="linkbtn" data-a="agDay" data-k="upDay" data-v="">Show all</button>`:'Numbers show trades on site each day — tap a day to see just those. Tap a trade to open it.'}</span><button class="btn sm" data-a="tradeIcsAll" ${up.length?'':'disabled'}>${ICON.cal}Add ${sel?'these':'all'} to my calendar</button></div>
    ${keys.length?keys.map(k=>{const L=up.filter(x=>dayOf(x)===k);return`<div class="agday" id="ag-${k}"><div class="agh">${lab(k)}<span>${L.length}</span></div><div class="card">${L.map(({e,t})=>`<div class="agr"><i class="agc" style="background:${tradeColor(t.trade)}"></i>
       <div class="agm" data-a="tkWin" data-id="${e.id}" data-v="${t.id}"><div class="remtop"><span class="pill ts-${cls(t.status)}" style="font-size:10.5px;padding:2px 8px">${t.status}</span><span class="agjob">${esc(estName(e))}</span></div><b>${esc(t.name)} · ${esc(subLabel(t.subId)||'No sub yet')}</b><small class="agsub">${fday(t.start)}${t.end!==t.start?' – '+fday(t.end):''} · ${t.days} workday${t.days==1?'':'s'}</small></div>
       <button class="ib agcal" data-a="tradeIcs" data-id="${e.id}" data-v="${t.id}" title="Add to my calendar (iPhone, Outlook, Google)">${ICON.cal}</button></div>`).join('')}</div></div>`}).join('')
-   :`<div class="card"><div class="remnone" style="color:var(--ink2)">No trades scheduled in the next 14 days</div></div>`}`}
+   :`<div class="card"><div class="remnone" style="color:var(--ink2)">${sel?'No trades on site that day':'No trades scheduled in the next 14 days'}</div></div>`}`}
 function icsTrade(e,t){const addr=[e.address,e.city,[e.st,e.zip].filter(Boolean).join(' ')].filter(Boolean).join(', '),stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,''),who=subLabel(t.subId),sp=(S.subs.find(s=>s.id===t.subId)||{}).phone;
   const desc=[`${t.name} — ${t.days} workday${t.days==1?'':'s'}`,`Job: ${estName(e)} (EST-${e.num})`,who?`Sub: ${who}${sp?' · '+sp:''}`:'No sub assigned yet',e.project&&e.project.pm?`PM: ${teamName(e.project.pm)}`:'',location.origin+location.pathname].filter(Boolean).join('\n');
   return['BEGIN:VEVENT',`UID:trade-${t.id}@job-estimator`,`DTSTAMP:${stamp}`,`DTSTART;VALUE=DATE:${t.start.replace(/-/g,'')}`,`DTEND;VALUE=DATE:${addDays(t.end||t.start,1).replace(/-/g,'')}`,`SUMMARY:${icsEsc(t.name+(who?' ('+who+')':'')+' — '+estName(e))}`,`DESCRIPTION:${icsEsc(desc)}`,addr?`LOCATION:${icsEsc(addr)}`:'','END:VEVENT'].filter(Boolean).join('\r\n')}
@@ -3291,6 +3304,7 @@ const A={
  subPay:a=>{const e=S.estimates.find(x=>x.id===a.dataset.id)||curEst(),s=e&&e.sows.find(x=>x.id===a.dataset.sow);if(s&&s.wo)subPayDialog(e,s)},
  subPayDel:async a=>{const e=curEst(),s=e.sows.find(x=>x.id===a.dataset.sow);if(!s||!s.wo)return;if(!await ask({title:'Remove this payment?',ok:'Remove',danger:true}))return;s.wo.payments=(s.wo.payments||[]).filter(p=>p.id!==a.dataset.id);touch(e);save();render()},
  tkOpen:a=>{ui.tkOpen=ui.tkOpen===a.dataset.id?null:a.dataset.id;render()},
+ agDay:a=>{const k=a.dataset.k,v=a.dataset.v;ui[k]=ui[k]===v?'':v;render()},
  agJump:a=>{const el=document.getElementById('ag-'+a.dataset.v);document.querySelectorAll('.agd').forEach(b=>b.classList.toggle('on',b===a));if(el)el.scrollIntoView({behavior:'smooth',block:'start'});else toast('Nothing that day')},
  remIcs:a=>{const r=findRem(a.dataset.id,a.dataset.v);if(!r)return;download(`${REMK[r.kind].tag.replace(/\s/g,'-')}-${estName(r.e).replace(/[^\w]+/g,'-')}-${r.date}.ics`,icsFile([r]),'text/calendar')},
  remIcsAll:()=>{const keys=new Set(ui.agList||[]),rs=S.estimates.flatMap(e=>e.status==='Approved'&&e.project?remindersFor(e):[]).filter(r=>keys.has(r.key));if(!rs.length)return;download(`reminders-${todayL()}.ics`,icsFile(rs),'text/calendar');toast(`${rs.length} reminder${rs.length>1?'s':''} — open the file to add them to your calendar`)},
@@ -3411,7 +3425,7 @@ const A={
  expRcpt:(a,ev)=>{ev.stopPropagation();const x=(S.expenses||[]).find(y=>y.id===a.dataset.id);if(x&&x.receipt)openReceipt(x.receipt)},
  expCsv:()=>{const r=finRange(),rows=[['date','amount','vendor','category','job','payment','note','receipt']].concat((S.expenses||[]).filter(x=>inR(x.date,r)).sort((a,b)=>a.date.localeCompare(b.date)).map(x=>{const e=S.estimates.find(y=>y.id===x.job);return[x.date,x.amount,x.vendor||'',x.category||'',e?estName(e)+' EST-'+e.num:'Overhead',x.method||'',x.note||'',x.receipt?'yes':'']}));
    download(`expenses-${r.label.replace(/\s+/g,'-')}.csv`,rows.map(rw=>rw.map(v=>/[",\n]/.test(String(v))?'"'+String(v).replace(/"/g,'""')+'"':v).join(',')).join('\n'),'text/csv')},
- pTab:a=>{ui.pTab=a.dataset.v;render();window.scrollTo(0,0)},
+ pTab:a=>{ui.pTab=a.dataset.v;ui.agDay='';ui.upDay='';render();window.scrollTo(0,0)},
  matOpen:a=>{ui.matOpen=ui.matOpen===a.dataset.id?null:a.dataset.id;render()},
  matCycle:a=>{const e=curEst(),m=e&&e.materials.find(x=>x.id===a.dataset.id);if(!m)return;m.status=MSTAT[(MSTAT.indexOf(m.status)+1)%MSTAT.length];touch(e);save();render()},
  matAdd:()=>{const e=curEst(),m={id:uid(),auto:false,name:'',search:'',buy:1,unit:'each',store:'',price:null,url:'',status:'To buy'};e.materials.push(m);touch(e);save();ui.matF='All';render();if(PHONE()){ui.sheet={kind:'mat',item:m.id,fresh:true};renderSheet()}setTimeout(()=>{const el=$('#mt-'+m.id+'-name');el&&el.focus()},20)},
