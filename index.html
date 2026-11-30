@@ -443,6 +443,13 @@ a.btn{text-decoration:none;color:var(--ink)}
 .dangerfill{background:var(--bad);border-color:var(--bad);color:#fff}.dangerfill:hover{background:#a51f1f}
 #dialog:empty{display:none}
 .pvscroll{overflow-x:auto}
+/* tap lists (phone panels, trade scope list) */
+.macts{display:flex;flex-direction:column}
+.mact{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:14px;padding:10px 6px;border-radius:12px;font-size:14.5px;font-weight:550}
+.mact:hover{background:#f5f7fb}.mact[disabled]{opacity:.45;cursor:not-allowed}
+.mact small{display:block;font-size:12.5px;color:var(--ink3);font-weight:500}
+.mic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:var(--accbg);color:var(--acc);flex:none}.mic svg{width:19px;height:19px}
+.mact.bad{color:var(--bad)}.mact.bad .mic{background:var(--badbg);color:var(--bad)}
 /* mobile nav */
 .mnav{display:none}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -592,12 +599,13 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   .mchips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:-4px}.mchips span{font-size:12px;color:var(--ink3)}
   .mchips .chip{border:0;background:var(--accbg);color:var(--acc);border-radius:8px;padding:6px 10px;font-size:12.5px;font-weight:650;cursor:pointer}
   .mrow{display:flex;gap:10px}.mrow .btn{flex:1;justify-content:center;padding:12px}
-  .macts{display:flex;flex-direction:column}
-  .mact{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:14px;padding:11px 4px;border-radius:12px;font-size:15.5px;font-weight:550}
-  .mact[disabled]{opacity:.45;cursor:not-allowed}
-  .mact small{display:block;font-size:12.5px;color:var(--ink3);font-weight:500}
-  .mic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:var(--accbg);color:var(--acc);flex:none}.mic svg{width:19px;height:19px}
-  .mact.bad{color:var(--bad)}.mact.bad .mic{background:var(--badbg);color:var(--bad)}
+  .mact{font-size:15.5px}
+  .mproj{padding:12px 14px;margin-bottom:10px;display:flex;flex-direction:column;gap:10px}
+  .mprog{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--ink2)}.mprog .bar{flex:1}.mprog b{color:var(--ink)}
+  .mmoney{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--ink2);border-top:1px solid var(--line2);padding-top:9px}.mmoney b{color:var(--ink)}
+  .mwide{width:100%;justify-content:center;padding:12px;margin-bottom:10px;font-size:15px}
+  .mtask .mdt{width:42px;flex:none!important;text-align:center;line-height:1.1}.mtask .mdt small{display:block;font-size:10.5px;text-transform:uppercase;font-weight:700;color:var(--ink3)}.mtask .mdt b{font-size:18px;font-weight:700}
+  .mtask .pill{flex:none;font-size:11px}.mtask>span:nth-child(2){flex:1;min-width:0}
   .mdims{display:flex;flex-wrap:wrap;gap:8px}.mdims label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--ink2)}.mdims input{width:72px}
   .msum .plbox{border-radius:12px}.msum .sact{padding-bottom:0}
 }
@@ -1196,6 +1204,7 @@ function viewEst(){
     <label class="ck2"><input type="checkbox" id="e-printPlan" data-c="est" data-k="printPlan" ${e.printPlan?'checked':''} ${nPlan?'':'disabled'}> Include floor plan${nPlan?'':' <span class="muted">(none drawn)</span>'}</label></div>
    <div class="sact"><button class="btn pri" data-a="printEst">${ICON.print}Preview &amp; print estimate</button>
     <button class="btn" data-a="fullScope" ${nItems?'':'disabled'}>${ICON.doc}View full scope of work</button>
+    <button class="btn" data-a="tradeList" ${nItems?'':'disabled'}>${ICON.doc}View scope by trade</button>
     <button class="btn" data-a="sowModal" ${approved?'':'disabled'}>${ICON.clip}Create scope of work</button>
     ${approved?'':`<div class="lock">Mark the estimate <b>Approved</b> to create a subcontractor scope of work.</div>`}</div>`;
   if(PHONE()){MSUM=sumH;return head+mItems(e,t,custH,addH,notesH,sowsH)}
@@ -1232,7 +1241,7 @@ function closeSheet(){ui.sheet=null;const s=$('#msheet');if(s)s.innerHTML=''}
 function renderSheet(){
   const s=ui.sheet,el=$('#msheet');if(!el)return;if(!s||!PHONE()){el.innerHTML='';ui.sheet=null;return}
   const e=V.view==='est'?curEst():null;let title='',body='';
-  if(['line','area','menu','status','total','add'].includes(s.kind)&&!e){closeSheet();return}
+  if(['line','area','menu','status','total','add','trades','schedmenu','task'].includes(s.kind)&&!e){closeSheet();return}
   if(s.kind==='line'){const r=e.rooms.find(x=>x.id===s.room),li=r&&r.items.find(x=>x.id===s.item);if(!li){closeSheet();return}title='Line item';body=mLineForm(e,r,li)}
   else if(s.kind==='area'){const r=e.rooms.find(x=>x.id===s.room);if(!r){closeSheet();return}const m=meas(r),n=(e.photos||[]).filter(p=>p.room===r.id).length;title=esc(r.name);
     body=`<label class="f">Area name<input class="in" id="r-${r.id}-name" data-c="room" data-room="${r.id}" data-k="name" value="${esc(r.name)}"></label>
@@ -1247,6 +1256,7 @@ function renderSheet(){
   else if(s.kind==='menu'){const ap=e.status==='Approved',nItems=e.rooms.reduce((n,r)=>n+r.items.length,0);title=`EST-${e.num}`;
     body=`<div class="macts">${mAct('printEst','print','Preview &amp; print estimate','','data-mc="1"')}
      ${mAct('fullScope','doc','View full scope of work','No pricing, every trade',`data-mc="1" ${nItems?'':'disabled'}`)}
+     ${mAct('tradeList','doc','View scope by trade','One trade at a time, no sub needed',`${nItems?'':'disabled'}`)}
      ${mAct('sowModal','clip','Create scope of work',ap?'Pick a sub and trades':'Mark Approved first',`data-mc="1" ${ap?'':'disabled'}`)}
      ${e.rooms.some(r=>r.items.length>1)?mAct('sortAll','sort','Organize all areas','Construction order','data-mc="1"'):''}
      ${mAct('dupEst','copy','Duplicate','Copy as a new draft','data-mc="1"')}
@@ -1255,6 +1265,22 @@ function renderSheet(){
     body=`<div class="macts">${e.rooms.map(r=>mAct('pick','list','Line items → '+esc(r.name),'',`data-room="${r.id}" data-mc="1"`)).join('')}
      ${PLAT.assets?`<label class="mact" for="phCam"><span class="mic">${ICON.camera}</span><span>Take photo<small>Saved as a General photo</small></span></label><input type="file" id="phCam" accept="image/*" capture="environment" hidden>`:''}
      ${mAct('addRoom','plus','Interior room','','data-t="int" data-mc="1"')}${mAct('addRoom','plus','Roof / exterior','','data-t="roof" data-mc="1"')}${mAct('addRoom','plus','General / other area','','data-t="gen" data-mc="1"')}</div>`}
+  else if(s.kind==='trades'){title='View scope by trade';body=`<div class="muted" style="font-size:13px;margin-top:-6px">No pricing and no subcontractor named — share it with one sub or several.</div><div class="macts">${tradeScopeList(e)}</div>`}
+  else if(s.kind==='schedmenu'){title='Schedule';
+    body=`<div class="macts">${mAct('autoSched','cal','Auto-schedule','Back-to-back from the start date','data-mc="1"')}${mAct('syncTrades','plus','Add missing trades','From the estimate line items','data-mc="1"')}${mAct('openCal','cal','Open calendar','Drag to change dates',`data-v="${e.id}" data-mc="1"`)}</div>`}
+  else if(s.kind==='task'){const tk=(e.schedule||[]).find(x=>x.id===s.item);if(!tk){closeSheet();return}title=esc(tk.name);
+    const b=k=>`id="tk-${tk.id}-${k}" data-c="task" data-id="${tk.id}" data-k="${k}"`,ix=e.schedule.indexOf(tk),sw=sowFor(e,tk.trade),part=sw&&sw.wo&&sw.wo.split.find(x=>x.cat===tk.trade);
+    body=`<label class="f">Task<input class="in" ${b('name')} value="${esc(tk.name)}"></label>
+     <div class="grid g2"><label class="f">Trade<select class="in" ${b('trade')}>${Object.entries(CATS).map(([k,v])=>`<option value="${k}" ${k===tk.trade?'selected':''}>${v}</option>`).join('')}</select></label>
+      <label class="f">Status<select class="in" ${b('status')}>${TSTAT.map(x=>`<option ${x===tk.status?'selected':''}>${x}</option>`).join('')}</select></label></div>
+     <label class="f">Subcontractor<select class="in" ${b('subId')}>${subOptsH(tk.subId)}</select></label>
+     <div class="grid g2"><label class="f">Start<input type="date" class="in" ${b('start')} value="${tk.start||''}"></label><label class="f">Workdays<input class="in" inputmode="numeric" ${b('days')} value="${tk.days}"></label></div>
+     <label class="f">End<input type="date" class="in" ${b('end')} value="${tk.end||''}"></label>
+     <div class="macts">${sw?mAct('tradeView','doc','View scope',`${esc(sw.num)}${part?' · '+money(part.amt):''} · ${sw.sentAt?'Sent '+fshort(sw.sentAt):'Not sent'}`,`data-sow="${sw.id}" data-trade="${tk.trade}" data-mc="1"`)
+       :mAct('tradeScope','doc','View scope','Preview — no sub needed',`data-trade="${tk.trade}" data-mc="1"`)}
+      ${mAct('taskSow','clip','Create scope &amp; work order','Saved, with what you pay the sub',`data-id="${tk.id}" data-mc="1"`)}
+      ${ix>0?mAct('taskMv','sort','Move earlier','',`data-id="${tk.id}" data-v="-1"`):''}${ix<e.schedule.length-1?mAct('taskMv','sort','Move later','',`data-id="${tk.id}" data-v="1"`):''}
+      ${mAct('delTask','trash','Remove task','',`data-id="${tk.id}" data-mc="1"`,'bad')}</div>`}
   else if(s.kind==='more'){title='More';
     body=`<div class="macts">${mAct('nav','tag','Price list',`${monTag(CUR)} · zip pricing`,'data-v="prices" data-mc="1"')}${mAct('nav','users','Subcontractors','','data-v="subs" data-mc="1"')}${mAct('nav','gear','Settings','Company, logo, billing, suppliers','data-v="settings" data-mc="1"')}</div>
      <div class="muted" style="font-size:12.5px;padding:4px 4px 0">${syncLabel()}</div>`}
@@ -1874,9 +1900,32 @@ function newTask(c){return{id:uid(),trade:c,name:CATS[c]||'Task',subId:'',start:
 function initProject(e){if(!e.project)e.project={status:'Not started',start:'',approved:today()};if(!e.schedule)e.schedule=[];if(!e.schedule.length)e.schedule=tradesIn(e).map(newTask)}
 function projEnd(e){return e.schedule.reduce((m,t)=>t.end&&t.end>m?t.end:m,'')}
 function projPct(e){const n=e.schedule.length;return n?Math.round(e.schedule.filter(t=>t.status==='Done').length/n*100):0}
+function subOptsH(id){return`<option value="">— Unassigned —</option>${S.subs.map(s=>`<option value="${s.id}" ${s.id===id?'selected':''}>${esc(s.company||s.name||'Sub')}</option>`).join('')}<option value="__new">+ New subcontractor…</option>`}
+// trades on the estimate, each opening a no-price scope with no sub named (to share with one or several subs)
+function tradeScopeList(e){const tr=tradesIn(e);if(!tr.length)return`<div class="muted" style="padding:10px 4px">No line items on this estimate yet.</div>`;
+  return tr.map(c=>{const n=e.rooms.reduce((s,r)=>s+r.items.filter(li=>li.cat===c).length,0),sw=sowFor(e,c);
+    return mAct('tradeScope','doc',esc(CATS[c]||c),`${n} line item${n>1?'s':''}${sw?' · saved scope '+esc(sw.num):''}`,`data-trade="${c}" data-mc="1"`)}).join('')}
+function mSched(e){
+  const p=e.project,end=projEnd(e),pct=projPct(e),t=totals(e),rev=r2(t.sub+t.oh+t.pr),paid=e.sows.reduce((s,x)=>s+(x.wo?x.wo.pay:0),0),mat=r2(e.sows.reduce((s,x)=>s+(x.wo&&x.wo.mat||0),0)),left=r2(rev-paid-mat);
+  const done=e.schedule.filter(x=>x.status==='Done').length;
+  return`<div class="card mproj"><div class="grid g2">
+    <label class="f">Project status<select class="in" id="pj-status" data-c="proj" data-k="status">${PSTAT.map(s=>`<option ${s===p.status?'selected':''}>${s}</option>`).join('')}</select></label>
+    <label class="f">Start date<input type="date" class="in" id="pj-start" data-c="proj" data-k="start" value="${p.start||''}"></label></div>
+   <div class="mprog"><span class="bar"><i style="width:${pct}%"></i></span><b>${pct}%</b><span>${end?'Done by '+fshort(end):'No dates yet'}</span></div>
+   ${paid?`<div class="mmoney"><span>Subs <b>${money0(paid+mat)}</b></span><span>Left for you <b style="color:var(--ok)">${money0(left)}</b>${rev?` (${Math.round(left/rev*100)}%)`:''}</span></div>`:''}</div>
+  <button class="btn pri mwide" data-a="tradeList">${ICON.doc}View scope by trade</button>
+  <div class="marea"><div class="mah"><span class="mat" style="cursor:default"><span><b>Trades</b><small>${e.schedule.length} task${e.schedule.length===1?'':'s'}${e.schedule.length?` · ${done} done`:''}</small></span></span>
+   <button class="ib mdots" data-a="mSheet" data-v="schedmenu" aria-label="Schedule options">${ICON.dots}</button></div>
+   ${e.schedule.map(tk=>{const d=tk.start?pD(tk.start):null;return`<button class="mli mtask" data-a="mSheet" data-v="task" data-item="${tk.id}"><span class="mdt">${d?`<small>${d.toLocaleDateString('en-US',{month:'short'})}</small><b>${d.getDate()}</b>`:'<small>No date</small>'}</span>
+    <span><b>${esc(tk.name)}</b><small>${esc(subLabel(tk.subId)||'No sub yet')} · ${tk.days} day${tk.days==1?'':'s'}</small></span><span class="pill ts-${cls(tk.status)}">${tk.status}</span></button>`}).join('')}
+   ${e.schedule.length?'':`<div class="muted" style="padding:12px 14px;font-size:13px;border-top:1px solid var(--line2)">No tasks yet. Tap ⋯ to add the trades from the estimate.</div>`}
+   <div class="madd"><button data-a="addTask">${ICON.plus}Add task</button></div></div>
+  <div class="card"><div class="ch"><h3>Timeline</h3><button class="btn sm" data-a="openCal" data-v="${e.id}">${ICON.cal}Calendar</button></div>
+   <div class="ganttwrap" data-a="openCal" data-v="${e.id}" title="Open the calendar">${gantt(e.schedule)}</div></div>`}
 function viewSched(e){
+  if(PHONE())return mSched(e);
   const p=e.project,end=projEnd(e),pct=projPct(e);
-  const subOpts=id=>`<option value="">— Unassigned —</option>${S.subs.map(s=>`<option value="${s.id}" ${s.id===id?'selected':''}>${esc(s.company||s.name||'Sub')}</option>`).join('')}<option value="__new">+ New subcontractor…</option>`;
+  const subOpts=subOptsH;
   return`<div class="grid" style="gap:16px">
   <div class="card"><div class="ch"><h3>Project</h3><span class="muted" style="font-size:12.5px">Approved ${fdate(p.approved)} · contract ${money(totals(e).total)}</span></div><div class="cb grid g4">
    <label class="f">Project status<select class="in" id="pj-status" data-c="proj" data-k="status">${PSTAT.map(s=>`<option ${s===p.status?'selected':''}>${s}</option>`).join('')}</select></label>
@@ -1886,7 +1935,7 @@ function viewSched(e){
    ${(()=>{const t=totals(e),rev=r2(t.sub+t.oh+t.pr),paid=e.sows.reduce((s,x)=>s+(x.wo?x.wo.pay:0),0);const covered=new Set(e.sows.filter(x=>x.wo).flatMap(x=>x.trades));const open=tradesIn(e).filter(c=>!covered.has(c));
      const mat=r2(e.sows.reduce((s,x)=>s+(x.wo&&x.wo.mat||0),0)),left=r2(rev-paid-mat);
      return`<div class="span4 wocalc" style="flex-direction:row;flex-wrap:wrap;gap:6px 22px"><span>Contract (before tax) <b style="color:var(--ink)">${money(rev)}</b></span><span>Sub work orders <b style="color:var(--ink)">${money(paid)}</b></span>${mat?`<span>Materials you supply (est.) <b style="color:var(--ink)">${money(mat)}</b></span>`:''}<span>Left for you <b style="color:var(--ok)">${money(left)}</b>${rev?` (${Math.round(left/rev*100)}%)`:''}</span>${open.length?`<span class="muted">No work order yet: ${open.map(c=>CATS[c]||c).join(', ')}</span>`:''}</div>`})()}</div></div>
-  <div class="card"><div class="ch"><h3>Trade schedule</h3><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-a="autoSched">${ICON.cal}Auto-schedule</button><button class="btn sm" data-a="syncTrades">Add missing trades</button><button class="btn sm pri" data-a="addTask">${ICON.plus}Add task</button></div></div>
+  <div class="card"><div class="ch"><h3>Trade schedule</h3><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-a="tradeList">${ICON.doc}View scope by trade</button><button class="btn sm" data-a="autoSched">${ICON.cal}Auto-schedule</button><button class="btn sm" data-a="syncTrades">Add missing trades</button><button class="btn sm pri" data-a="addTask">${ICON.plus}Add task</button></div></div>
    ${e.schedule.length?`<div style="overflow-x:auto"><table class="tbl sched mcards"><thead><tr><th style="min-width:170px">Task</th><th>Trade</th><th>Subcontractor</th><th>Start</th><th style="width:70px">Workdays</th><th>End</th><th>Status</th><th>Scope</th><th></th></tr></thead><tbody>
    ${e.schedule.map((t,ix)=>{const b=k=>`id="tk-${t.id}-${k}" data-c="task" data-id="${t.id}" data-k="${k}"`;return`<tr>
     <td class="full" data-label="Task"><input class="in" ${b('name')} value="${esc(t.name)}"></td>
@@ -2449,7 +2498,13 @@ const A={
    e.schedule.forEach(t=>{if(t.status==='Done')return;t.start=cur;t.end=addWD(cur,Math.max(1,t.days)-1);cur=addWD(t.end,1);if(t.status==='Pending')t.status='Scheduled'});
    touch(e);save();render();toast('Trades scheduled back-to-back on workdays — adjust any dates as needed')},
  syncTrades:()=>{const e=curEst();const have=new Set(e.schedule.map(t=>t.trade));const add=tradesIn(e).filter(c=>!have.has(c));add.forEach(c=>e.schedule.push(newTask(c)));save();render();toast(add.length?`Added ${add.length} trade${add.length>1?'s':''}`:'All estimate trades are already on the schedule')},
- addTask:()=>{const e=curEst();const t=newTask('CUS');t.name='New task';e.schedule.push(t);save();render();setTimeout(()=>{const el=$('#tk-'+t.id+'-name');el&&(el.focus(),el.select())},20)},
+ tradeList:a=>{if(a.disabled)return;const e=curEst();if(PHONE()){mSheet('trades');return}
+   $('#modal').innerHTML=`<div class="mback" data-a="bg"><div class="modal" style="width:480px"><div class="mh"><div><h3>View scope by trade</h3><p>No pricing and no subcontractor named — print or share it with one sub or several.</p></div><button class="ib" data-a="closeModal">${ICON.x}</button></div><div class="mbd macts" style="padding:8px 16px 16px;max-height:60vh;overflow:auto">${tradeScopeList(e)}</div></div></div>`},
+ tradeScope:a=>{const e=curEst(),c=a.dataset.trade,rooms=e.rooms.filter(r=>r.items.some(li=>li.cat===c)).map(r=>r.id),count=e.rooms.reduce((n,r)=>n+r.items.filter(li=>li.cat===c).length,0);
+   if(!count){toast(`No ${CATS[c]||c} line items on this estimate yet`,'bad');return}
+   const s={id:'trade',num:(CATS[c]||c).toUpperCase(),created:new Date().toISOString(),subName:'',subCompany:'To be assigned',subPhone:'',subEmail:'',trades:[c],rooms,start:'',end:'',instr:'',notes:true,plan:false,count};
+   preview(`${CATS[c]||c} scope · ${estName(e)}`,sowDoc(e,s))},
+ addTask:()=>{const e=curEst();const t=newTask('CUS');t.name='New task';e.schedule.push(t);save();render();if(PHONE()){ui.sheet={kind:'task',item:t.id,fresh:true};renderSheet()}setTimeout(()=>{const el=$('#tk-'+t.id+'-name');el&&(el.focus(),el.select())},20)},
  delTask:a=>{const e=curEst();e.schedule=e.schedule.filter(t=>t.id!==a.dataset.id);save();render()},
  taskMv:a=>{const e=curEst(),i=e.schedule.findIndex(t=>t.id===a.dataset.id),j=i+(+a.dataset.v);if(j<0||j>=e.schedule.length)return;const[t]=e.schedule.splice(i,1);e.schedule.splice(j,0,t);save();render()},
  sortRoom:a=>{const e=curEst(),r=e.rooms.find(x=>x.id===a.dataset.room);sortLines(r);touch(e);save();render();toast(`${r.name} organized in construction order`)},
