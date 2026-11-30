@@ -443,6 +443,27 @@ a.btn{text-decoration:none;color:var(--ink)}
 .dangerfill{background:var(--bad);border-color:var(--bad);color:#fff}.dangerfill:hover{background:#a51f1f}
 #dialog:empty{display:none}
 .pvscroll{overflow-x:auto}
+/* team, PM reminders, trade progress log */
+.nbadge{font-style:normal;margin-left:auto;min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:#e11d48;color:#fff;font-size:11px;font-weight:700;display:inline-grid;place-items:center;line-height:1}
+.mnav .nbadge{position:absolute;top:2px;right:calc(50% - 20px);margin:0}
+.pmbar{display:flex;align-items:center;gap:10px;margin-bottom:12px;font-size:13px;font-weight:600;color:var(--ink2)}.pmbar select{width:auto;min-width:200px}
+.remcard{margin-bottom:16px}.remlist{display:flex;flex-direction:column}
+.remrow{display:flex;align-items:center;gap:12px;padding:10px 18px;border-top:1px solid var(--line2)}.remrow:first-child{border-top:0}
+.remck{all:unset;cursor:pointer;width:20px;height:20px;border-radius:50%;border:2px solid #c3cad6;flex:none;box-sizing:border-box}.remck:hover{border-color:var(--ok);background:var(--okbg)}
+.remt{flex:1;min-width:0;cursor:pointer}.remt b{display:block;font-weight:560;font-size:14px}.remt small{font-size:12.5px;color:var(--ink3)}
+.remrow.over .remt small{color:var(--bad);font-weight:600}.remrow.tdy .remt small{color:var(--warn);font-weight:600}
+.teamlist{display:flex;flex-direction:column;gap:10px}
+.teamrow{display:grid;grid-template-columns:1.3fr 1fr 1fr 1.4fr 30px;gap:8px;align-items:end;padding-bottom:10px;border-bottom:1px solid var(--line2)}.teamrow:last-child{border-bottom:0}
+.celog{border-top:1px solid var(--line2);padding-top:12px;display:flex;flex-direction:column;gap:10px}
+.celh{display:flex;align-items:center;justify-content:space-between;gap:8px}.celh span{display:flex;gap:6px}
+.cephotos{display:flex;gap:6px;flex-wrap:wrap}.cephotos:empty{display:none}
+.ceth{all:unset;cursor:pointer;width:72px;height:72px;border-radius:9px;overflow:hidden;position:relative;background:#eef0f4}.ceth img{width:100%;height:100%;object-fit:cover}
+.ceth span{position:absolute;left:4px;bottom:3px;font-size:10px;font-weight:700;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.7)}
+.cenote{display:flex;gap:8px;align-items:flex-end}.cenote textarea{min-height:44px;flex:1}
+.cen{padding:8px 10px;background:#f8fafc;border-radius:9px;margin-bottom:6px;font-size:13.5px;white-space:pre-wrap}
+.cen small{display:flex;gap:8px;color:var(--ink3);font-size:11.5px;margin-top:3px}.cen small button{all:unset;cursor:pointer;margin-left:auto;color:var(--bad)}
+@media (max-width:760px){.teamrow{grid-template-columns:1fr 1fr;}.teamrow .ib{grid-column:2;justify-self:end}.remrow{padding:10px 14px}.pmbar select{flex:1;min-width:0}
+  #dialog .modal .mbd{max-height:70vh;overflow:auto}.cenote{flex-direction:column;align-items:stretch}}
 .tsassign{display:flex;gap:8px;align-items:flex-end;margin-top:12px}.tsassign .f{flex:1;min-width:0}.tsassign .btn{flex:none}
 /* work order estimate on the trade checklist */
 .tswo{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#f8fafc;display:flex;flex-direction:column;gap:10px}
@@ -1269,11 +1290,12 @@ function render(){
 function renderNav(){
   const it=[['list','Estimates',ICON.list],['projects','Projects',ICON.folder],['prices','Price list',ICON.tag],['subs','Subcontractors',ICON.users],['settings','Settings',ICON.gear]];
   const cv=V.view==='est'?(V.from||'list'):V.view;
-  $('#nav').innerHTML=it.map(([k,l,i])=>`<button data-a="nav" data-v="${k}" class="${cv===k?'on':''}">${i}${l}</button>`).join('');
+  let due=0;try{due=dueCount()}catch(err){}const badge=due?`<em class="nbadge" title="${due} reminder${due>1?'s':''} due">${due}</em>`:'';
+  $('#nav').innerHTML=it.map(([k,l,i])=>`<button data-a="nav" data-v="${k}" class="${cv===k?'on':''}">${i}${l}${k==='projects'?badge:''}</button>`).join('');
   $('#brandName').innerHTML=`${esc(S.settings.company||'Estimator')}<small>Estimates &amp; scopes</small>`;
   $('#sideFoot').innerHTML=`${PLAT.me?`<button class="acct" data-a="nav" data-v="settings" title="Account & settings"><img src="${esc(PLAT.me.avatarUrl)}" alt=""><span><b>${esc(PLAT.me.name||'Signed in')}</b><small>Claude account</small></span></button>`:''}<div class="syncState" id="syncState" style="margin-bottom:10px">${syncLabel()}</div>Price list active<b>${monTag(CUR)} · ${monLong(CUR)}</b>Next update ${new Date(new Date().getFullYear(),new Date().getMonth()+1,1).toLocaleDateString('en-US',{month:'short',day:'numeric'})}`;
   const more=['prices','subs','settings'].includes(cv),ready=PLAT.state==='ready'||PLAT.state==='local';
-  $('#mnav').innerHTML=`<button data-a="nav" data-v="list" class="${cv==='list'?'on':''}">${ICON.list}<span>Estimates</span></button><button data-a="nav" data-v="projects" class="${cv==='projects'?'on':''}">${ICON.folder}<span>Projects</span></button>
+  $('#mnav').innerHTML=`<button data-a="nav" data-v="list" class="${cv==='list'?'on':''}">${ICON.list}<span>Estimates</span></button><button data-a="nav" data-v="projects" class="${cv==='projects'?'on':''}" style="position:relative">${ICON.folder}<span>Projects</span>${badge}</button>
    <button class="mnew" data-a="newEst" ${ready?'':'disabled'}><i>${ICON.plus}</i><span>New</span></button><button data-a="mSheet" data-v="more" class="${more?'on':''}">${ICON.grid}<span>More</span></button>`;
 }
 function viewLoading(){
@@ -1461,6 +1483,7 @@ function renderSheet(){
      <label class="f">End<input type="date" class="in" ${b('end')} value="${tk.end||''}"></label>
      <div class="macts">${sw?mAct('tradeView','doc','View scope',`${esc(sw.num)}${part?' · '+money(part.amt):''} · ${sw.sentAt?'Sent '+fshort(sw.sentAt):'Not sent'}`,`data-sow="${sw.id}" data-trade="${tk.trade}" data-mc="1"`)
        :mAct('tradeScope','doc','View scope','Preview — no sub needed',`data-trade="${tk.trade}" data-mc="1"`)}
+      ${(n=>mAct('taskLog','camera','Progress notes &amp; photos',n?n+' so far':'Add notes or photos for this trade',`data-id="${tk.id}"`))((tk.log||[]).length+(e.photos||[]).filter(p=>p.task===tk.id).length)}
       ${mAct('taskSow','clip','Create scope &amp; work order','Saved, with what you pay the sub',`data-id="${tk.id}" data-mc="1"`)}
       ${ix>0?mAct('taskMv','sort','Move earlier','',`data-id="${tk.id}" data-v="-1"`):''}${ix<e.schedule.length-1?mAct('taskMv','sort','Move later','',`data-id="${tk.id}" data-v="1"`):''}
       ${mAct('delTask','trash','Remove task','',`data-id="${tk.id}" data-mc="1"`,'bad')}</div>`}
@@ -1833,6 +1856,15 @@ function viewSettings(){
   <div class="card"><div class="ch"><h3>Estimate defaults</h3></div><div class="cb grid g4">${f('oh','Overhead %')}${f('pr','Profit %')}${f('tax','Sales tax % (materials)')}${f('homeZip','Home zip code','','Default for new jobs')}
    <label class="f span4">Default estimate terms<textarea class="in" id="st-terms" data-c="set" data-k="terms">${esc(s.terms)}</textarea></label>
    <label class="f span4">Scope of work — general requirements<textarea class="in" id="st-sowTerms" data-c="set" data-k="sowTerms">${esc(s.sowTerms)}</textarea></label></div></div>
+  <div class="card"><div class="ch"><h3>Team</h3><button class="btn sm" data-a="teamAdd">${ICON.plus}Add person</button></div><div class="cb">
+   <div class="muted" style="font-size:12.5px;margin-bottom:10px">Your project managers and office staff. Pick a project manager on each project; their reminders show on the Projects page.</div>
+   ${team().length?`<div class="teamlist">${team().map(m=>{const b=k=>`id="tm-${m.id}-${k}" data-c="team" data-id="${m.id}" data-k="${k}"`;return`<div class="teamrow">
+     <label class="f">Name<input class="in" ${b('name')} value="${esc(m.name)}" placeholder="Full name"></label>
+     <label class="f">Role<select class="in" ${b('role')}>${ROLES.map(r=>`<option ${r===m.role?'selected':''}>${r}</option>`).join('')}</select></label>
+     <label class="f">Phone<input class="in" ${b('phone')} value="${esc(m.phone||'')}"></label>
+     <label class="f">Email<input class="in" ${b('email')} value="${esc(m.email||'')}" inputmode="email"></label>
+     <button class="ib del" data-a="teamDel" data-id="${m.id}" title="Remove">${ICON.trash}</button></div>`}).join('')}</div>`:`<div class="muted" style="font-size:13px">No one added yet.</div>`}
+   <div class="grid g4" style="margin-top:12px">${f('remLead','Remind before a trade starts (workdays)','','1')}</div></div></div>
   <div class="card"><div class="ch"><h3>Subcontractor pay</h3></div><div class="cb grid g4">
    ${f('subMargin','Your profit margin %','','30')}
    <div class="span3 muted" style="font-size:12.5px;align-self:end;padding-bottom:8px">When you create a work order, the sub's pay is the customer price for their work (including its share of overhead &amp; profit) minus this margin. For labor-only jobs the material cost comes out first. You can change the margin or the final amount on each work order.</div>
@@ -2087,6 +2119,28 @@ function planLink(e,p){
 const ORDER=['CON','WTR','DMO','RFG','FRM','PLM','ELE','HVC','INS','WDW','DRY','TIL','FCT','CAB','CNT','PNT','FNC','DOR','FCW','FCV','FCC','APP','SDG','GTR','FEN','CNC','LAB','CUS','CLN'];
 const DUR={CON:1,WTR:3,DMO:1,RFG:2,FRM:2,PLM:2,ELE:2,HVC:1,INS:1,WDW:1,DRY:4,TIL:3,FCT:3,CAB:2,CNT:1,PNT:3,FNC:2,DOR:1,FCW:3,FCV:2,FCC:1,APP:1,SDG:4,GTR:1,FEN:2,CNC:2,LAB:1,CUS:1,CLN:1};
 const TSTAT=['Pending','Scheduled','In progress','Done'],PSTAT=['Not started','In progress','On hold','Complete'];
+/* ---------- team, project managers & reminders ---------- */
+const ROLES=['Project manager','Admin','Accounting','Other'];
+function team(){if(!Array.isArray(S.settings.team))S.settings.team=[];return S.settings.team}
+const teamName=id=>{const m=team().find(x=>x.id===id);return m?(m.name||m.email||'Team member'):''};
+const pmOpts=sel=>`<option value="">— No project manager —</option>${team().filter(m=>m.name||m.email).map(m=>`<option value="${m.id}" ${m.id===sel?'selected':''}>${esc(m.name||m.email)}${m.role&&m.role!=='Project manager'?' · '+esc(m.role):''}</option>`).join('')}`;
+// the signed-in person, if their email is on the team list
+function meLabel(){const m=meTeam();return m&&m.name||(PLAT.me&&(PLAT.me.name||PLAT.me.email))||''}
+function meTeam(){const em=(PLAT.me&&PLAT.me.email||'').toLowerCase();return em?team().find(m=>(m.email||'').toLowerCase()===em)||null:null}
+// reminders made from the schedule: check in before a trade starts, stop by when it should finish, follow up if it's late
+function remindersFor(e){if(!e.project||!e.schedule)return[];const rl=S.settings.remLead,lead=Math.max(0,Math.round(rl==null||rl===''?1:+rl||0)),t0=todayL(),done=new Set(e.project.remDone||[]),out=[];
+  e.schedule.forEach(t=>{if(t.status==='Done'||!t.start)return;const who=subLabel(t.subId);
+    if(t.status!=='In progress'&&t.start>=t0){const d=lead?shiftWD(t.start,-lead):t.start;out.push({key:`${t.id}:pre:${t.start}`,date:d<t0?t0:d,kind:'pre',t,text:who?`Check in with ${who} — ${t.name} starts ${fshort(t.start)}`:`${t.name} starts ${fshort(t.start)} — no sub assigned yet`})}
+    if(t.end&&t.end>=t0)out.push({key:`${t.id}:end:${t.end}`,date:t.end,kind:'end',t,text:`Stop by — ${t.name}${who?' ('+who+')':''} should be finished ${fshort(t.end)}`});
+    if(t.end&&t.end<t0)out.push({key:`${t.id}:late:${t.end}`,date:addDays(t.end,1),kind:'late',t,text:`Confirm ${t.name} is complete — was due ${fshort(t.end)}`})});
+  return out.filter(r=>!done.has(r.key)).map(r=>Object.assign(r,{e,over:r.date<t0||r.kind==='late',today:r.date===t0})).sort((a,b)=>a.date.localeCompare(b.date))}
+function allReminders(days){const t0=todayL(),lim=addDays(t0,days==null?7:days);
+  return S.estimates.filter(e=>e.status==='Approved'&&e.project&&e.project.status!=='Complete').flatMap(remindersFor).filter(r=>r.date<=lim)}
+function dueCount(){const t0=todayL(),me=meTeam();return allReminders(0).filter(r=>r.date<=t0&&(!me||!r.e.project.pm||r.e.project.pm===me.id)).length}
+function remRow(r,showProj){const pm=teamName(r.e.project.pm);
+  return`<div class="remrow ${r.over?'over':r.today?'tdy':''}"><button class="remck" data-a="remDone" data-id="${r.e.id}" data-v="${esc(r.key)}" title="Mark done" aria-label="Mark done"></button>
+   <div class="remt" data-a="open" data-id="${r.e.id}" data-tab="sched"><b>${esc(r.text)}</b><small>${r.over?'Overdue · ':r.today?'Today · ':fshort(r.date)+' · '}${showProj?esc(estName(r.e)):''}${pm?' · PM '+esc(pm):''}</small></div></div>`}
+function remCard(list,title,showProj){return list.length?`<div class="card remcard"><div class="ch"><h3>${title}</h3><span class="muted" style="font-size:12.5px">${list.filter(r=>r.over||r.today).length} due now</span></div><div class="remlist">${list.map(r=>remRow(r,showProj)).join('')}</div></div>`:''}
 const cls=s=>String(s).replace(/\s/g,'');
 const pad2=n=>String(n).padStart(2,'0');
 const isoD=d=>`${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
@@ -2148,9 +2202,11 @@ function mSched(e){
   const done=e.schedule.filter(x=>x.status==='Done').length;
   return`<div class="card mproj"><div class="grid g2">
     <label class="f">Project status<select class="in" id="pj-status" data-c="proj" data-k="status">${PSTAT.map(s=>`<option ${s===p.status?'selected':''}>${s}</option>`).join('')}</select></label>
-    <label class="f">Start date<input type="date" class="in" id="pj-start" data-c="proj" data-k="start" value="${p.start||''}"></label></div>
+    <label class="f">Start date<input type="date" class="in" id="pj-start" data-c="proj" data-k="start" value="${p.start||''}"></label>
+    <label class="f span2" style="grid-column:1/-1">Project manager<select class="in" id="pj-pm" data-c="pm">${pmOpts(p.pm)}</select></label></div>
    <div class="mprog"><span class="bar"><i style="width:${pct}%"></i></span><b>${pct}%</b><span>${end?'Done by '+fshort(end):'No dates yet'}</span></div>
    ${paid?`<div class="mmoney"><span>Subs <b>${money0(paid+mat)}</b></span><span>Left for you <b style="color:var(--ok)">${money0(left)}</b>${rev?` (${Math.round(left/rev*100)}%)`:''}</span></div>`:''}</div>
+  ${remCard(remindersFor(e).filter(r=>r.date<=addDays(todayL(),14)),'Reminders',false)}
   <button class="btn pri mwide" data-a="tradeList">${ICON.doc}View scope by trade</button>
   ${(gs=>gs.length?`<div class="marea"><div class="mah"><span class="mat" style="cursor:default"><span><b>Scopes by subcontractor</b><small>Every trade a sub is picked for, in one scope &amp; work order</small></span></span></div>
    ${gs.map(x=>`<button class="mli" data-a="mSheet" data-v="subgrp" data-room="${x.subId}"><span><b>${esc(subLabel(x.subId))}</b><small>${subGroupLine(e,x)}</small></span><span class="pill ${x.sow?(x.sow.sentAt?'s-Approved':'s-Sent'):'s-Draft'}">${x.sow?(x.sow.sentAt?'Sent':'Ready'):'No scope'}</span></button>`).join('')}</div>`:'')(subGroups(e))}
@@ -2172,9 +2228,11 @@ function viewSched(e){
    <label class="f">Start date<input type="date" class="in" id="pj-start" data-c="proj" data-k="start" value="${p.start||''}"></label>
    <label class="f">Est. completion<input class="in" disabled value="${end?fdate(end):'—'}"></label>
    <label class="f">Progress<span style="display:flex;align-items:center;gap:10px;height:36px"><span class="bar" style="flex:1"><i style="width:${pct}%"></i></span><b style="color:var(--ink)">${pct}%</b></span></label>
+   <label class="f span2">Project manager<select class="in" id="pj-pm" data-c="pm">${pmOpts(p.pm)}</select></label>${team().length?'':'<div class="span2 muted" style="font-size:12.5px;align-self:end;padding-bottom:9px">Add your project managers under Settings → Team.</div>'}
    ${(()=>{const t=totals(e),rev=r2(t.sub+t.oh+t.pr),paid=e.sows.reduce((s,x)=>s+(x.wo?x.wo.pay:0),0);const covered=new Set(e.sows.filter(x=>x.wo).flatMap(x=>x.trades));const open=tradesIn(e).filter(c=>!covered.has(c));
      const mat=r2(e.sows.reduce((s,x)=>s+(x.wo&&x.wo.mat||0),0)),left=r2(rev-paid-mat);
      return`<div class="span4 wocalc" style="flex-direction:row;flex-wrap:wrap;gap:6px 22px"><span>Contract (before tax) <b style="color:var(--ink)">${money(rev)}</b></span><span>Sub work orders <b style="color:var(--ink)">${money(paid)}</b></span>${mat?`<span>Materials you supply (est.) <b style="color:var(--ink)">${money(mat)}</b></span>`:''}<span>Left for you <b style="color:var(--ok)">${money(left)}</b>${rev?` (${Math.round(left/rev*100)}%)`:''}</span>${open.length?`<span class="muted">No work order yet: ${open.map(c=>CATS[c]||c).join(', ')}</span>`:''}</div>`})()}</div></div>
+  ${remCard(remindersFor(e).filter(r=>r.date<=addDays(todayL(),14)),'Reminders',false)}
   ${(gs=>gs.length?`<div class="card"><div class="ch"><h3>Scopes by subcontractor</h3><span class="muted" style="font-size:12.5px">Every trade a sub is picked for below, combined into one scope &amp; work order</span></div>
    ${gs.map(x=>`<div class="sowl"><div><b>${esc(subLabel(x.subId))}</b> ${x.sow?`<span class="pill ${x.sow.sentAt?'s-Approved':'s-Sent'}">${x.sow.sentAt?'Sent '+fshort(x.sow.sentAt):'Ready · not sent'}</span>`:x.old?'<span class="pill s-Draft">Trades changed</span>':''}
      <div class="muted" style="font-size:12.5px">${subGroupLine(e,x)}${x.sow&&x.sow.wo?` · work order <b style="color:var(--ink)">${money(x.sow.wo.pay)}</b>`:''}</div></div>
@@ -2192,7 +2250,7 @@ function viewSched(e){
     <td data-label="Scope">${(()=>{const sw=sowFor(e,t.trade);return sw
       ?(()=>{const part=sw.wo&&sw.wo.split.find(x=>x.cat===t.trade);return`<button class="scopechip ${sw.sentAt?'sent':''}" data-a="tradeView" data-sow="${sw.id}" data-trade="${t.trade}" title="Quick view: ${esc(CATS[t.trade]||t.name)} only"><b>${sw.num}</b><span>${part?money(part.amt)+' · ':''}${sw.sentAt?'Sent '+fshort(sw.sentAt):'Not sent'}</span></button>`})()
       :`<button class="btn sm ghost" data-a="taskPeek" data-id="${t.id}" title="Quick look at this trade's scope — nothing is saved">${ICON.doc}Preview</button>`})()}</td>
-    <td class="ra"><button class="ib" data-a="taskMv" data-id="${t.id}" data-v="-1" title="Move up" ${ix?'':'disabled'}>▲</button><button class="ib" data-a="taskMv" data-id="${t.id}" data-v="1" title="Move down">▼</button><button class="ib" data-a="taskSow" data-id="${t.id}" title="Create a scope of work & work order for this trade">${ICON.clip}</button><button class="ib del" data-a="delTask" data-id="${t.id}" title="Remove">${ICON.trash}</button></td></tr>`}).join('')}</tbody></table></div>`
+    <td class="ra"><button class="ib" data-a="taskMv" data-id="${t.id}" data-v="-1" title="Move up" ${ix?'':'disabled'}>▲</button><button class="ib" data-a="taskMv" data-id="${t.id}" data-v="1" title="Move down">▼</button><button class="ib ${(t.log||[]).length||(e.photos||[]).some(p=>p.task===t.id)?'on':''}" data-a="taskLog" data-id="${t.id}" title="Progress notes & photos">${ICON.camera}</button><button class="ib" data-a="taskSow" data-id="${t.id}" title="Create a scope of work & work order for this trade">${ICON.clip}</button><button class="ib del" data-a="delTask" data-id="${t.id}" title="Remove">${ICON.trash}</button></td></tr>`}).join('')}</tbody></table></div>`
    :`<div class="empty"><p>No tasks yet. Add the trades from the estimate or add your own tasks.</p></div>`}</div>
   <div class="card"><div class="ch"><h3>Timeline</h3><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="muted" style="font-size:12.5px">Tap to open the calendar and move dates</span><button class="btn sm pri" data-a="openCal" data-v="${e.id}">${ICON.cal}Open calendar</button></div></div>
    <div class="ganttwrap" data-a="openCal" data-v="${e.id}" title="Open the calendar">${gantt(e.schedule)}</div></div></div>`;
@@ -2213,10 +2271,13 @@ function gantt(tasks){
   </div></div>`;
 }
 function viewProjects(){
-  ui.pf=ui.pf||'Active';
+  ui.pf=ui.pf||'Active';if(ui.pmF==null){const me=meTeam();ui.pmF=me&&me.role==='Project manager'?me.id:''}
+  const pmOk=e=>!ui.pmF||e.project.pm===ui.pmF;
   const all=S.estimates.filter(e=>e.status==='Approved');all.forEach(e=>{if(!e.project)initProject(e)});
   const active=all.filter(e=>e.project.status!=='Complete');
-  const list=(ui.pf==='Active'?active:ui.pf==='Complete'?all.filter(e=>e.project.status==='Complete'):all).sort((x,y)=>(x.project.start||'9').localeCompare(y.project.start||'9'));
+  const pms=team().filter(m=>m.name||m.email),rems=allReminders(7).filter(r=>pmOk(r.e));
+  const pmBar=pms.length?`<div class="pmbar"><span>Project manager</span><select class="in" id="pmFilter">${[['','Everyone'],...pms.map(m=>[m.id,m.name||m.email])].map(([v,l])=>`<option value="${v}" ${v===ui.pmF?'selected':''}>${esc(l)}</option>`).join('')}</select></div>`:'';
+  const list=(ui.pf==='Active'?active:ui.pf==='Complete'?all.filter(e=>e.project.status==='Complete'):all).filter(pmOk).sort((x,y)=>(x.project.start||'9').localeCompare(y.project.start||'9'));
   const t0=todayL(),d=pD(t0);d.setDate(d.getDate()+14);const t14=isoD(d);
   const wk=new Date(pD(t0));wk.setDate(wk.getDate()-((wk.getDay()+6)%7));const ws=isoD(wk);wk.setDate(wk.getDate()+6);const we=isoD(wk);
   const up=active.flatMap(e=>e.schedule.filter(t=>t.status!=='Done'&&t.start&&(t.status==='In progress'||(t.start<=t14&&t.end>=t0))).map(t=>({e,t}))).sort((x,y)=>x.t.start.localeCompare(y.t.start));
@@ -2228,6 +2289,7 @@ function viewProjects(){
    <div class="card stat"><div class="k">Active contract value</div><div class="v">${money0(active.reduce((s,e)=>s+totals(e).total,0))}</div><div class="h">approved work in process</div></div>
    <div class="card stat"><div class="k">Trades this week</div><div class="v">${thisWeek}</div><div class="h">${fshort(ws)} – ${fshort(we)}</div></div>
    <div class="card stat"><div class="k">Completed</div><div class="v">${all.length-active.length}</div><div class="h">projects finished</div></div></div>
+  ${pmBar}${remCard(rems,'Reminders — next 7 days',true)}
   ${up.length?`<div class="card" style="margin-bottom:16px"><div class="ch"><h3>Coming up — next 14 days</h3></div>${up.map(({e,t})=>`<div class="up" data-a="open" data-id="${e.id}" data-tab="sched"><span class="mono">${fshort(t.start)}${t.end!==t.start?' – '+fshort(t.end):''}</span><b>${esc(t.name)}</b><span class="muted">${esc(subLabel(t.subId)||'Unassigned')}</span><span>${esc(estName(e))}</span><span class="pill ts-${cls(t.status)}">${t.status}</span></div>`).join('')}</div>`:''}
   ${list.length?`<div class="pgrid">${list.map(e=>{const p=e.project,pct=projPct(e),nx=e.schedule.find(t=>t.status!=='Done'),end=projEnd(e),dn=e.schedule.filter(t=>t.status==='Done').length;
     return`<div class="card proj" data-a="open" data-id="${e.id}" data-tab="sched"><div class="row"><span class="pill ps-${cls(p.status)}">${p.status}</span><b style="color:var(--ink)">${money0(totals(e).total)}</b></div>
@@ -2235,7 +2297,8 @@ function viewProjects(){
      <div class="bar"><i style="width:${pct}%"></i></div><div class="row"><span>${dn} of ${e.schedule.length} trades done</span><span>${pct}%</span></div>
      <div class="row"><span>${nx?`Next: <b style="color:var(--ink)">${esc(nx.name)}</b>${nx.start?' · '+fshort(nx.start):' · not scheduled'}`:e.schedule.length?'All trades complete':'No trades scheduled'}</span></div>
      ${e.invoices&&e.invoices.length?(()=>{const bb=billSum(e);return`<div class="row"><span>Paid ${money0(bb.paid)} of ${money0(bb.c)}</span><span>${bb.owed>0?`<span class="pill s-Sent">${money0(bb.owed)} owed</span>`:''}</span></div>`})():''}
-     <div class="row"><span>${p.start?fshort(p.start):'Start TBD'} → ${end?fshort(end):'TBD'}</span><span class="enum">EST-${e.num}</span></div></div>`}).join('')}</div>`
+     <div class="row"><span>${p.start?fshort(p.start):'Start TBD'} → ${end?fshort(end):'TBD'}</span><span class="enum">EST-${e.num}</span></div>
+     <div class="row"><span>${p.pm?'PM <b style="color:var(--ink)">'+esc(teamName(p.pm))+'</b>':'<span class="muted">No project manager</span>'}</span>${(n=>n?`<span class="pill s-Sent">${n} reminder${n>1?'s':''}</span>`:'')(remindersFor(e).filter(r=>r.over||r.today).length)}</div></div>`}).join('')}</div>`
   :`<div class="card"><div class="empty"><div class="ic">${ICON.folder}</div><h3>${all.length?'Nothing here':'No projects yet'}</h3><p>When you mark an estimate <b>Approved</b>, it shows up here as a project.</p></div></div>`}`;
 }
 // Logical order for estimate lines: tear-out & mitigation → structure → rough-ins → walls → cabinets → openings → trim → paint → floors → clean-up
@@ -2317,8 +2380,22 @@ function calEdit(id){const{e,t}=calFind(id);if(!t)return;
   $('#dialog').innerHTML=`<div class="mback" style="z-index:80"><div class="modal" style="width:440px;height:auto"><div class="mh"><div><h3>${esc(t.name)}</h3><p>${esc(estName(e))}</p></div></div>
    <div class="mbd grid g3"><label class="f">Start<input type="date" class="in" id="ceS" value="${t.start||''}"></label><label class="f">Workdays<input class="in num" id="ceD" value="${t.days||1}" inputmode="numeric"></label><label class="f">End<input type="date" class="in" id="ceE" value="${t.end||''}"></label>
     <label class="f span3">Subcontractor<select class="in" id="ceSub">${subOpts}</select></label>
-    <label class="f span3">Status<select class="in" id="ceSt">${TSTAT.map(s=>`<option ${s===t.status?'selected':''}>${s}</option>`).join('')}</select></label></div>
+    <label class="f span3">Status<select class="in" id="ceSt">${TSTAT.map(s=>`<option ${s===t.status?'selected':''}>${s}</option>`).join('')}</select></label>
+    <div class="span3 celog"><div class="celh"><b>Progress notes &amp; photos</b>${PLAT.assets?`<span><label class="btn sm" for="ceCam">${ICON.camera}Photo</label><label class="btn sm ghost" for="ceUp">Upload</label></span><input type="file" id="ceCam" accept="image/*" capture="environment" hidden><input type="file" id="ceUp" accept="image/*" multiple hidden>`:''}</div>
+     <div class="cephotos" id="cePh"></div>
+     <div class="cenote"><textarea class="in" id="ceNote" placeholder="Add a note — what you saw, what's left, issues..."></textarea><button class="btn sm pri" id="ceAdd" type="button">Add note</button></div>
+     <div id="ceLog"></div>${PLAT.assets?'':'<div class="muted" style="font-size:12px">Photos need your online account — open your Job Estimator link to add them.</div>'}</div></div>
    <div class="mf">${t.start?'<button class="btn danger" id="ceClr" style="margin-right:auto">Clear dates</button>':''}<button class="btn" id="ceNo">Cancel</button><button class="btn pri" id="ceOk">Save</button></div></div></div>`;
+  const drawLog=()=>{const ph=(e.photos||[]).filter(p=>p.task===t.id),lg=(t.log||[]).slice().reverse();
+    $('#cePh').innerHTML=ph.map(p=>`<button type="button" class="ceth" data-ph="${p.id}"><img src="${photoSrc(p)}" data-asset="${esc(p.asset)}" alt="${esc(p.caption||'Progress photo')}"><span>${new Date(p.at).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</span></button>`).join('')+(PH.uploading?'<span class="muted" style="font-size:12px;align-self:center">Uploading…</span>':'');
+    $('#ceLog').innerHTML=lg.length?lg.map(n=>`<div class="cen"><div>${esc(n.note)}</div><small>${new Date(n.at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}${n.by?' · '+esc(n.by):''}<button type="button" data-del="${n.id}">Delete</button></small></div>`).join(''):'<div class="muted" style="font-size:12.5px">No notes yet.</div>';
+    hydratePhotos()};
+  drawLog();
+  const up=ev=>{const fs=[...ev.target.files];ev.target.value='';if(fs.length)uploadPhotos(fs,{est:e,task:t.id,after:()=>{if($('#cePh'))drawLog()}}).then(()=>{if($('#cePh'))drawLog()})};
+  if($('#ceCam')){$('#ceCam').addEventListener('change',up);$('#ceUp').addEventListener('change',up)}
+  $('#ceAdd').onclick=()=>{const v=$('#ceNote').value.trim();if(!v)return;t.log=t.log||[];t.log.push({id:uid(),at:new Date().toISOString(),note:v,by:meLabel()});$('#ceNote').value='';touch(e);save();drawLog()};
+  $('#ceLog').onclick=ev=>{const d=ev.target.closest('[data-del]');if(!d)return;t.log=(t.log||[]).filter(n=>n.id!==d.dataset.del);touch(e);save();drawLog()};
+  $('#cePh').onclick=ev=>{const b=ev.target.closest('[data-ph]');if(!b)return;const p=e.photos.find(x=>x.id===b.dataset.ph);if(p){const src=$('#cePh img[data-asset="'+p.asset+'"]');window.open(src&&src.src||photoSrc(p),'_blank','noopener')}};
   const S_=$('#ceS'),D_=$('#ceD'),E_=$('#ceE');
   const fromStart=()=>{if(S_.value){const d=Math.max(1,Math.round(num(D_.value)||1));E_.value=addWD(nextWD(S_.value),d-1)}};
   S_.addEventListener('change',fromStart);D_.addEventListener('input',fromStart);
@@ -2327,7 +2404,9 @@ function calEdit(id){const{e,t}=calFind(id);if(!t)return;
   $('#ceNo').onclick=close;
   if($('#ceClr'))$('#ceClr').onclick=()=>{close();calApply(e,t,'','')};
   $('#ceOk').onclick=()=>{let s=S_.value,en=E_.value;if(s)s=nextWD(s);if(s&&(!en||en<s))en=addWD(s,Math.max(1,Math.round(num(D_.value)||1))-1);
-    t.subId=$('#ceSub').value;const st=$('#ceSt').value;close();
+    const ns=$('#ceSub').value,os=t.subId||'';if(ns!==os){t.subId=ns;const hit=syncSowSub(e,t.trade,os,ns);if(hit.length)toast(`${hit.join(', ')} updated — ${ns?'now '+subLabel(ns):'subcontractor unassigned'}`)}
+    const nt=$('#ceNote').value.trim();if(nt){t.log=t.log||[];t.log.push({id:uid(),at:new Date().toISOString(),note:nt,by:meLabel()})}
+    const st=$('#ceSt').value;close();
     if(s!==t.start||en!==t.end)calApply(e,t,s,en);
     if(st!==t.status){t.status=st;taskAfter(e);touch(e);save();render();renderCal()}else{touch(e);save();render();renderCal()}};
   setTimeout(()=>S_.focus(),30)}
@@ -2683,13 +2762,14 @@ async function shrinkPhoto(file){
   try{const bmp=await createImageBitmap(file,{imageOrientation:'from-image'});const s=Math.min(1,1800/Math.max(bmp.width,bmp.height));
     const c=document.createElement('canvas');c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);bmp.close&&bmp.close();
     const b=await new Promise(r=>c.toBlob(r,'image/jpeg',0.82));return b||file}catch(e){return file}}
-async function uploadPhotos(files){
-  const est=curEst();if(!est||!PLAT.assets||!files.length)return;const id=est.id,f=ui.photoRoom||'',room=f&&f!=='general'?f:'';
+async function uploadPhotos(files,o={}){
+  const est=o.est||curEst();if(!est||!PLAT.assets||!files.length)return;const id=est.id,f=ui.photoRoom||'',room=o.task?'':f&&f!=='general'?f:'';
   PH.uploading+=files.length;render();
   for(const file of files){
     try{const blob=await shrinkPhoto(file);const type=['image/jpeg','image/png','image/webp','image/gif'].includes(blob.type)?blob.type:'image/jpeg';
       const r=await PLAT.assets.upload(blob,{type});const e=S.estimates.find(x=>x.id===id);
-      if(e){e.photos.push({id:uid(),asset:r.id,caption:'',room,at:new Date().toISOString()});touch(e);save()}}
+      if(e){const p={id:uid(),asset:r.id,caption:o.caption||'',room,at:new Date().toISOString()};if(o.task){p.task=o.task;const tk=e.schedule.find(x=>x.id===o.task);if(tk)p.trade=tk.trade;p.by=meLabel()}
+        e.photos.push(p);touch(e);save();if(o.after)o.after()}}
     catch(err){const c=err&&err.code;toast(c==='unsupported_type'?"That photo format isn't supported — on iPhone set Camera → Formats → Most Compatible":c==='too_large'?'That photo is too large to upload':c==='quota_or_state'?'Photo storage is full — delete some photos first':"A photo didn't upload — check your connection and try again",'bad')}
     PH.uploading--;render()}
 }
@@ -2761,6 +2841,13 @@ const A={
  pclear:async()=>{const e=curEst();if(!await ask({title:'Erase the floor plan?',msg:'Everything drawn will be removed. Your estimate areas and line items stay.',ok:'Erase',danger:true}))return;e.plan.items=[];PL.sel=null;delete PL.vb[e.id];planCommit()},
  // projects & schedule
  pflt:a=>{ui.pf=a.dataset.s;render()},
+ taskLog:a=>{const e=curEst();if(!e)return;closeSheet();calEdit(e.id+'|'+a.dataset.id)},
+ teamAdd:()=>{team().push({id:uid(),name:'',role:'Project manager',phone:'',email:''});save();render();setTimeout(()=>{const m=team()[team().length-1],el=$('#tm-'+m.id+'-name');el&&el.focus()},20)},
+ teamDel:async a=>{const m=team().find(x=>x.id===a.dataset.id);if(!m)return;const n=S.estimates.filter(e=>e.project&&e.project.pm===m.id).length;
+   if((m.name||m.email)&&!await ask({title:`Remove ${m.name||m.email}?`,msg:n?`They're the project manager on ${n} project${n>1?'s':''}; those will show no project manager.`:'',ok:'Remove',danger:true}))return;
+   S.settings.team=team().filter(x=>x!==m);S.estimates.forEach(e=>{if(e.project&&e.project.pm===m.id)e.project.pm=''});save();render()},
+ remDone:a=>{const e=S.estimates.find(x=>x.id===a.dataset.id);if(!e||!e.project)return;e.project.remDone=[...new Set([...(e.project.remDone||[]),a.dataset.v])].slice(-300);touch(e);save();render();toast('Reminder done')},
+ pmF:a=>{ui.pmF=a.dataset.v;render()},
  autoSched:async()=>{const e=curEst(),p=e.project;if(!e.schedule.length)return;
    if(e.schedule.some(t=>t.start&&t.status!=='Done')&&!await ask({title:'Replace existing dates?',msg:'Tasks that are not done yet will be rescheduled back-to-back from the project start date.',ok:'Reschedule'}))return;
    if(!p.start)p.start=nextWD(todayL());let cur=nextWD(p.start);
@@ -2924,7 +3011,9 @@ const H={
    else if(k==='unit'){const n=num(v);li.ovTotal=null;li.ovUnit=(n==null||Math.abs(n-li.pu)<0.005)?null:n}
    else if(k==='total'){const n=num(v);li.ovUnit=null;li.ovTotal=(n==null||Math.abs(n-r2(li.pu*li.qty))<0.005)?null:n}
    touch(e);save();render()},
- set:(t,v)=>{const k=t.dataset.k;S.settings[k]=['oh','pr','tax','esc','subMargin','depositPct','dueDays'].includes(k)?(num(v)||0):k==='homeZip'?v.trim():v;if(k==='baseMonth'&&!v)S.settings.baseMonth=CUR;save();render()},
+ team:(t,v)=>{const m=team().find(x=>x.id===t.dataset.id);if(!m)return;m[t.dataset.k]=typeof v==='string'?v.trim():v;save();render()},
+ pm:(t,v)=>{const e=curEst();if(!e)return;if(!e.project)initProject(e);e.project.pm=v;touch(e);save();render();if(v)toast(`${teamName(v)} is the project manager — reminders show on Projects`)},
+ set:(t,v)=>{const k=t.dataset.k;S.settings[k]=['oh','pr','tax','esc','subMargin','depositPct','dueDays','remLead'].includes(k)?(num(v)||0):k==='homeZip'?v.trim():v;if(k==='baseMonth'&&!v)S.settings.baseMonth=CUR;save();render()},
  zip:(t,v)=>{const z=S.customZips[t.dataset.p],k=t.dataset.k;z[k]=k==='label'?v:(num(v)||1);save();render()},
  sub:(t,v)=>{const s=S.subs.find(x=>x.id===t.dataset.id);s[t.dataset.k]=v.trim();save()},
  plan:async(t,v)=>{const e=curEst(),it=e.plan.items.find(i=>i.id===PL.sel),k=t.dataset.k;if(!it)return;
@@ -2968,6 +3057,7 @@ MQ.addEventListener&&MQ.addEventListener('change',()=>{closeSheet();render()});
 document.addEventListener('change',ev=>{const t=ev.target;const c=t.dataset&&t.dataset.c;if(c&&H[c])H[c](t,t.type==='checkbox'?t.checked:t.value);
   if(t.id==='plCat'){ui.plCat=t.value;$('#plBody').innerHTML=plRows()}
   if(t.id==='logoFile'&&t.files&&t.files[0]){const fl=t.files[0];t.value='';setLogo(fl)}
+  if(t.id==='pmFilter'){ui.pmF=t.value;render()}
   if(t.id==='planFile'&&t.files&&t.files[0]){const fl=t.files[0];t.value='';importPlanFile(fl)}
   if(t.id==='pp-bgop'){const e=curEst();if(e&&e.plan.bg){e.plan.bg.op=+t.value;touch(e);save();drawPlan()}}
   if((t.id==='phCam'||t.id==='phUp')&&t.files&&t.files.length){const fs=[...t.files];t.value='';if(t.closest('#msheet')){closeSheet();if(V.tab==='items')ui.photoRoom=''}uploadPhotos(fs)}});
