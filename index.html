@@ -535,6 +535,18 @@ a.btn{text-decoration:none;color:var(--ink)}
 }
 .cbar.cdrag,.cchip.cdrag{z-index:30;opacity:.93;box-shadow:0 10px 24px rgba(15,23,42,.3);cursor:grabbing;transition:none;pointer-events:none}
 #calTip{position:fixed;z-index:200;background:var(--ink);color:#fff;font-size:12.5px;font-weight:650;padding:5px 9px;border-radius:8px;pointer-events:none;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+/* 7-day mini calendar on the Trades tab */
+.wmini{padding:12px 14px 14px;margin-bottom:14px}
+.wmh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}.wmh b{font-size:14px}.wmh .linkbtn{font-size:12.5px}
+.wmgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px 3px;grid-auto-flow:row dense}
+.wmd{display:flex;flex-direction:column;align-items:center;padding:4px 0 6px;border-radius:8px;background:#f4f6fa}.wmd small{font-size:10.5px;font-weight:700;color:var(--ink3);text-transform:uppercase}.wmd b{font-size:15px}
+.wmd.we{background:#eceff4}.wmd.td{background:var(--ink)}.wmd.td small,.wmd.td b{color:#fff}
+.wmbar{all:unset;box-sizing:border-box;cursor:pointer;min-width:0;border-radius:7px;color:#fff;padding:4px 8px;display:flex;flex-direction:column;line-height:1.2;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.wmbar b{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wmbar small{font-size:10.5px;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wmbar.cont{border-top-left-radius:0;border-bottom-left-radius:0}.wmbar.more{border-top-right-radius:0;border-bottom-right-radius:0}.wmbar:hover{filter:brightness(1.08)}
+.wmbar.wmlate{outline:2px solid var(--bad);outline-offset:1px}.wmbar.wmlate small::before{content:"Late · "}
+.wmnone{grid-column:1/-1;text-align:center;color:var(--ink3);font-size:13px;padding:10px 0 2px}
+@media (max-width:760px){.wmbar{padding:3px 5px}.wmbar b{font-size:11px}.wmbar small{font-size:9.5px}.wmd b{font-size:14px}}
 /* 2-week calendar */
 .calcard{overflow:hidden}.calcard .calhd{padding:12px 14px}.calcard .calbody{padding:10px 12px 12px}
 .calv{margin-right:6px}.calv button{padding:5px 10px}
@@ -2592,6 +2604,15 @@ function schedRow(e,t){const who=subLabel(t.subId),sw=sowFor(e,t.trade),flag=Obj
   return`<div class="agr ${t.status==='Done'?'agdone':''}"><i class="agc" style="background:${tradeColor(t.trade)}"></i><div class="agm" data-a="tkWin" data-id="${e.id}" data-v="${t.id}">
    <div class="remtop"><span class="pill ts-${cls(t.status)}" style="font-size:10.5px;padding:2px 8px">${t.status}</span>${flag?`<span class="pill s-Declined" style="font-size:10.5px;padding:2px 8px">${ICON.flag}Issue</span>`:''}${sw?`<span class="tkscope ${sw.sentAt?'sent':''}">${esc(sw.num)}</span>`:''}${nLog?`<span class="tkn">${ICON.camera}${nLog}</span>`:''}</div>
    <b>${esc(t.name)} · ${who?esc(who):'<i class="nosub">No sub yet</i>'}</b><small class="agsub">${dates}</small></div><span class="agchev">${ICON.chevR}</span></div>`}
+// next 7 days at a glance: one colored bar per trade across the days it's on site (tap to open; move them on the Timeline tab)
+function weekMini(e){const t0=todayL(),days=Array.from({length:7},(_,i)=>addDays(t0,i)),last=days[6];
+  const late=t=>t.status==='In progress'&&t.start&&(t.end||t.start)<t0;
+  const ts=e.schedule.filter(t=>t.start&&((t.end||t.start)>=t0&&t.start<=last||late(t))).sort((a,b)=>a.start.localeCompare(b.start));
+  const head=days.map((d,i)=>{const D=pD(d);return`<div class="wmd ${isWE(D)?'we':''} ${i===0?'td':''}"><small>${i===0?'Today':D.toLocaleDateString('en-US',{weekday:'short'})}</small><b>${D.getDate()}</b></div>`}).join('');
+  const rows=ts.map(t=>{const lt=late(t),s=t.start<t0?0:days.indexOf(t.start),en=lt?0:(t.end||t.start)>last?6:days.indexOf(t.end||t.start);
+    return`<button class="wmbar ${t.status==='Done'?'cdone':''} ${t.start<t0?'cont':''} ${(t.end||t.start)>last?'more':''} ${lt?'wmlate':''}" ${lt?`data-late="was due ${fshort(t.end||t.start)}"`:''} style="grid-column:${s+1}/${en+2};background:${tradeColor(t.trade)}" data-a="tkWin" data-id="${e.id}" data-v="${t.id}" title="${esc(t.name)} · ${fshort(t.start)} – ${fshort(t.end||t.start)}"><b>${t.status==='Done'?'✓ ':''}${esc(t.name)}</b><small>${esc(subLabel(t.subId)||'No sub yet')}</small></button>`}).join('');
+  return`<div class="card wmini"><div class="wmh"><b>Next 7 days</b><button class="linkbtn" data-a="schedV" data-v="time">Open calendar to move trades ›</button></div>
+   <div class="wmgrid">${head}${rows||`<div class="wmnone">Nothing scheduled in the next 7 days</div>`}</div></div>`}
 function schedV2(e){const p=e.project,end=projEnd(e),pct=projPct(e),t0=todayL(),L=e.schedule,sv=ui.schedV||'trades';
   const done=L.filter(t=>t.status==='Done'),live=L.filter(t=>t.status!=='Done');
   const prog=live.filter(t=>t.status==='In progress'||(t.start&&t.start<=t0&&(t.end||t.start)>=t0));
@@ -2615,7 +2636,7 @@ function schedV2(e){const p=e.project,end=projEnd(e),pct=projPct(e),t0=todayL(),
      <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">${subGroupActs(e,x,false)}</div></div>`).join('')}</div>`
     :`<div class="card"><div class="remnone" style="color:var(--ink2)">No subs picked yet. Open a trade and choose its sub, or use View scope by trade to assign several at once.</div></div>`}`;
   else body=`<div class="schbar"><button class="btn sm pri" data-a="addTask">${ICON.plus}Add trade</button><span style="flex:1"></span><button class="btn sm" data-a="autoSched" title="Line up trades back-to-back from the start date"><span class="dskonly">Auto-schedule</span><span class="phonly">Auto</span></button><button class="btn sm" data-a="openCal" data-v="${e.id}">${ICON.cal}Calendar</button></div>
-    ${L.length?sec('In progress',prog)+sec('Up next',next)+sec('Not scheduled',uns,'agwarn')
+    ${L.length?weekMini(e)+sec('In progress',prog)+sec('Up next',next)+sec('Not scheduled',uns,'agwarn')
       +(done.length?`<button class="schdone" data-a="showDone">${ui.showDone?'Hide':'Show'} ${done.length} done trade${done.length>1?'s':''} ${ui.showDone?ICON.chev:ICON.chevR}</button>${ui.showDone?sec('Done',done,'agok'):''}`:'')
       +(tradesIn(e).some(c=>!L.some(t=>t.trade===c))?`<button class="schdone" data-a="syncTrades">${ICON.plus}Add trades from the estimate that aren't scheduled</button>`:'')
     :`<div class="card"><div class="empty"><p>No trades yet.</p><button class="btn pri" data-a="syncTrades">${ICON.plus}Add the trades from the estimate</button></div></div>`}`;
