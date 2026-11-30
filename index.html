@@ -364,7 +364,21 @@ body.authscreen main{padding:0}
 .kvr{display:flex;justify-content:space-between;gap:10px;color:var(--ink2)}.kvr.tot{border-top:1px solid var(--line);padding-top:6px;margin-top:2px;color:var(--ink)}
 .doc.newpage{break-before:page;page-break-before:always}
 .pdfing .doc{margin:0!important;box-shadow:none;min-height:0;zoom:1!important}
-.pvzoom{display:none}
+.pvzoom{display:none}.mobonly{display:none}
+/* materials */
+.matsum .k{font-size:12px;color:var(--ink2);font-weight:550}.matsum .v{font-size:21px;font-weight:700;letter-spacing:-.02em;margin-top:2px}.matsum .h{font-size:12px;color:var(--ink3)}
+.matlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px}
+.mat{padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.mat.done{opacity:.7;background:var(--okbg)}
+.mrow1{display:flex;gap:8px;align-items:center}.mrow1 .mname{flex:1;font-weight:600;min-width:0}
+.mneed{font-size:12px}
+.mgrid{display:grid;grid-template-columns:1.3fr 1fr 1fr .8fr;gap:8px}
+.mgrid .mlink{grid-column:span 3}
+.qtyu{display:flex;gap:4px}.qtyu .in:first-child{width:64px;flex:none}.qtyu .in:last-child{min-width:0}
+.mtot{display:flex;align-items:center;height:36px;font-weight:700}
+a.btn{text-decoration:none;color:var(--ink)}
+.mbtns{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+@media (max-width:760px){.matlist{grid-template-columns:1fr}.mgrid{grid-template-columns:1fr 1fr}.mgrid .mlink{grid-column:1/-1}.matsum .v{font-size:18px}}
 @media (max-width:760px){.pvzoom{display:inline-flex}}
 .dangerfill{background:var(--bad);border-color:var(--bad);color:#fff}.dangerfill:hover{background:#a51f1f}
 #dialog:empty{display:none}
@@ -387,13 +401,45 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   .mnav button.on{color:#fff;background:#1d2a47}
   .mnav svg{width:20px;height:20px}
   h1{font-size:20px}
-  .g3,.g4{grid-template-columns:1fr 1fr}.span3{grid-column:span 2}
+  .g3,.g4{grid-template-columns:1fr 1fr}.span3,.span4,.g2>.span2,.g3>.span2,.g4>.span2{grid-column:1/-1}
   .stats{gap:10px}.stat{padding:12px 14px}.stat .v{font-size:20px}
   /* estimates list: hide secondary columns */
   .estlist th:nth-child(3),.estlist td:nth-child(3),.estlist th:nth-child(4),.estlist td:nth-child(4),.estlist th:nth-child(6),.estlist td:nth-child(6){display:none}
   .card>div[style*="overflow"],.card .sched{max-width:100%}
-  .subs-wrap,.card .cb:has(table){overflow-x:auto}
-  .subs-wrap .in{min-width:120px}
+  /* wide tables become stacked cards so nothing slides sideways */
+  table.mcards,table.mcards tbody{display:block;width:100%}
+  table.mcards thead{display:none}
+  table.mcards tr{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;padding:12px 14px;border-bottom:1px solid var(--line2);align-items:end}
+  table.mcards td{display:block;padding:0!important;border:0!important;min-width:0}
+  table.mcards td[data-label]::before{content:attr(data-label);display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink3);font-weight:600;margin-bottom:3px}
+  table.mcards td.full,table.mcards td.mono,table.mcards tr.cathead td{grid-column:1/-1}
+  table.mcards td.ra{grid-column:1/-1;display:flex;justify-content:flex-end;gap:4px;flex-wrap:wrap}
+  table.mcards td.r{text-align:left}
+  table.mcards .in,table.mcards select.in{width:100%!important;min-width:0!important;max-width:none!important;text-align:left}
+  table.mcards tr.cathead{display:block;padding:0}
+  table.mcards tr.cathead td{padding:8px 14px!important;background:#f7f8fa}
+  .mobonly{display:inline!important}.deskonly{display:none!important}
+  .subs-wrap,.card .cb:has(table),div[style*="overflow-x:auto"],div[style*="overflow:auto"]{overflow-x:visible!important}
+  .scopechip{white-space:normal}
+  .estlist{table-layout:fixed}.estlist th:nth-child(2),.estlist td:nth-child(2){display:none}
+  .estlist th:first-child,.estlist td:first-child{width:auto}.estlist th:nth-child(5),.estlist td:nth-child(5){width:92px}.estlist th:last-child,.estlist td:last-child{width:96px}
+  .estlist td{padding:10px 8px;overflow-wrap:anywhere}.estlist td:first-child{padding-left:14px}
+  .ph>div:last-child:not(:first-child){display:flex;flex-wrap:wrap;gap:6px}
+  .ph .btn{flex:1 1 auto;justify-content:center}
+  #modal .modal{width:100%!important;max-width:100%!important;min-width:0}
+  #dialog .modal{width:100%!important;max-width:420px!important}
+  .pk-body,.pk-list,.mbd{min-width:0;max-width:100%}
+  .pk-cats{min-width:0;max-width:100%}
+  /* timeline fits the screen */
+  .gantt{padding:10px 12px 14px}.gn{min-width:0!important;grid-template-columns:96px 1fr}
+  .gn .lbl{font-size:12px;padding-right:6px}.gn .lbl small{display:none}
+  .gn .hd span{font-size:9.5px}.gn .tb{font-size:10px;padding:0 4px}
+  .sowl{flex-direction:column;align-items:stretch;gap:8px;padding:12px 14px}
+  .pvbar{flex-wrap:wrap;gap:6px}.pvbar .btn{padding:7px 10px}
+  .card .ch{flex-wrap:wrap;gap:8px}
+  .toolbar .search{min-width:0;flex:1 1 100%;max-width:none}
+  .toolbar select.in{width:100%!important}
+  .toolbar label.f{width:100%;justify-content:space-between}
   /* editor header */
   .eb{gap:8px}.ename{font-size:18px;width:100%;min-width:0}.eb>div:nth-child(2){flex:1 1 100%;order:-1}
   .eb .btn.ghost{padding:6px 8px}
@@ -702,6 +748,7 @@ const ICON={
    ============================================================ */
 const KEY='estimator-data-v1';
 function defaults(){return{settings:{company:'',phone:'',email:'',address:'',license:'',website:'',oh:10,pr:10,tax:0,esc:0.3,baseMonth:CUR,lastMonth:CUR,homeZip:'43215',nextNum:1001,subMargin:30,
+ suppliers:[{id:'menards',name:'Menards',search:'https://www.menards.com/main/search.html?search={q}'},{id:'homedepot',name:'Home Depot',search:'https://www.homedepot.com/s/{q}'}],
  woTerms:'Payment is made within 7 days after the work is complete and has passed our walkthrough. Extra work must be approved in writing before it starts; unapproved extras will not be paid. Subcontractor is responsible for their own taxes, insurance and workers.',
  terms:'This estimate is valid for 30 days. Any additional work discovered during the project that is not included above will be documented and approved by the owner before it is performed. Payment terms: 50% deposit at approval, balance due at completion.',
  sowTerms:'Subcontractor shall supply all labor, tools and equipment needed to complete the work listed above in a professional manner and to local code. Protect all finished surfaces, clean the work area daily and remove all debris. Any work outside this scope must be approved in writing by the contractor before it is started. Subcontractor must carry active general liability insurance.'},
@@ -753,7 +800,7 @@ async function bootCloud(){
     if(changed&&PLAT.state==='ready'){if(V.view==='est'&&!curEst())V={view:'list',tab:'items',from:'list'};render()}},fail);
 }
 if(!S.settings.homeZip&&!S.estimates.length)S.settings.homeZip='43215';
-function normEst(e){if(e.name==null)e.name='';if(!e.printMode)e.printMode='full';if(e.printPlan==null)e.printPlan=false;if(!e.plan)e.plan={items:[]};if(!e.schedule)e.schedule=[];if(!e.photos)e.photos=[];if(e.status==='Approved'&&!e.project)initProject(e);return e}
+function normEst(e){if(e.name==null)e.name='';if(!e.printMode)e.printMode='full';if(e.printPlan==null)e.printPlan=false;if(!e.plan)e.plan={items:[]};if(!e.schedule)e.schedule=[];if(!e.photos)e.photos=[];if(!e.materials)e.materials=[];if(e.status==='Approved'&&!e.project)initProject(e);return e}
 const estName=e=>e.name||e.customer.name||'Untitled estimate';
 /* ---------- Supabase: your own login, database and photo storage ---------- */
 let SB=null;
@@ -964,9 +1011,11 @@ function viewEst(){
   <div class="tabs"><button data-a="tab" data-v="items" class="${V.tab==='items'?'on':''}">${ICON.list}Estimate<span class="cnt">${nItems}</span></button>
    <button data-a="tab" data-v="plan" class="${V.tab==='plan'?'on':''}">${ICON.plan}Floor plan${nPlan?`<span class="cnt">${e.plan.items.filter(i=>i.type==='room').length} rooms</span>`:''}</button>
    <button data-a="tab" data-v="photos" class="${V.tab==='photos'?'on':''}">${ICON.camera}Photos${e.photos.length?`<span class="cnt">${e.photos.length}</span>`:''}</button>
+   <button data-a="tab" data-v="mat" class="${V.tab==='mat'?'on':''}">${ICON.tag}Materials${e.materials.length?`<span class="cnt">${e.materials.filter(m=>m.status==='Picked up').length}/${e.materials.length}</span>`:''}</button>
    <button data-a="tab" data-v="sched" class="${V.tab==='sched'?'on':''}" ${approved?'':'disabled title="Available once the estimate is approved"'}>${ICON.cal}Schedule${approved&&e.schedule.length?`<span class="cnt">${e.schedule.filter(x=>x.status==='Done').length}/${e.schedule.length}</span>`:''}</button></div>`;
   if(V.tab==='plan')return head+viewPlan(e);
   if(V.tab==='photos')return head+viewPhotos(e);
+  if(V.tab==='mat')return head+viewMaterials(e);
   if(V.tab==='sched'&&approved)return head+viewSched(e);
   return head+`<div class="egrid"><div class="emain">
    <div class="card"><div class="ch"><h3>Customer &amp; property</h3><span class="muted" style="font-size:12.5px">Created ${fdate(e.created)}</span></div><div class="cb grid g4">
@@ -1100,7 +1149,7 @@ function customLineModal(roomId){
    <label class="f span4" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="cl-s"> Also save to my price list (base price, before zip adjustment)</label>
   </div>
   <div class="mf"><button class="btn" data-a="closeModal">Cancel</button><button class="btn pri" data-a="saveCustomLine" data-room="${roomId}">Add line</button></div></div></div>`;
-  setTimeout(()=>$('#cl-d').focus(),20);
+  setTimeout(()=>{const el=$('#cl-d');el&&el.focus()},20);
 }
 
 /* ---------- SOW modal ---------- */
@@ -1267,16 +1316,16 @@ function viewPrices(){
    <select class="in" style="width:220px" id="plCat"><option value="">All categories</option>${Object.entries(CATS).map(([k,v])=>`<option value="${k}" ${ui.plCat===k?'selected':''}>${v}</option>`).join('')}</select>
    <span class="sp" style="flex:1"></span><label class="f" style="flex-direction:row;align-items:center;gap:8px">Show prices for zip<input class="in" id="plZip" style="width:90px" value="${esc(z)}" placeholder="Zip"></label>
    <span class="muted" style="font-size:12.5px" id="plLoc">${esc(f.label)} · L×${f.l} M×${f.m}</span></div>
-  <div style="overflow:auto"><table class="tbl pltbl"><thead><tr><th>Code</th><th>Description</th><th>Unit</th><th class="r">Material</th><th class="r">Labor</th><th class="r">Remove</th><th class="r">Detach &amp; reset</th><th class="r">Replace @ zip</th><th class="r">R&amp;R @ zip</th><th></th></tr></thead><tbody id="plBody">${plRows()}</tbody></table></div></div>`;
+  <div style="overflow:auto"><table class="tbl pltbl mcards"><thead><tr><th>Code</th><th>Description</th><th>Unit</th><th class="r">Material</th><th class="r">Labor</th><th class="r">Remove</th><th class="r">Detach &amp; reset</th><th class="r">Replace @ zip</th><th class="r">R&amp;R @ zip</th><th></th></tr></thead><tbody id="plBody">${plRows()}</tbody></table></div></div>`;
 }
 function plRows(){
   const z=ui.plZip||S.settings.homeZip;const f=lookupZip(z);const toks=ui.plQ.toLowerCase().split(/\s+/).filter(Boolean);
   const list=allItems().filter(i=>(!ui.plCat||i.cat===ui.plCat)&&toks.every(t=>(i.code+' '+i.d).toLowerCase().includes(t)));
-  let last='';const k=escIdx(CUR);
+  let last='';const k=escIdx(CUR);const PLLBL={m:'Material',l:'Labor',r:'Remove',dr:'Detach & reset'};
   return list.map(i=>{const h=i.cat!==last?`<tr class="cathead"><td colspan="10">${CATS[i.cat]}</td></tr>`:'';last=i.cat;
-    const inp=key=>{const base=BASE.find(b=>b.code===i.code);const ed=base&&S.edits[i.code]&&S.edits[i.code][key]!=null&&S.edits[i.code][key]!==base[key];return`<td class="r"><input class="in ${ed?'ed':''}" data-c="pl" data-code="${esc(i.code)}" data-k="${key}" value="${fx(i[key]*k)}"></td>`};
-    return h+`<tr><td class="mono"><b>${esc(i.code)}</b></td><td>${esc(i.d)}${i.custom?'<span class="tag">Custom</span>':''}${i.edited?'<span class="tag" style="background:var(--warnbg);color:var(--warn)">Edited</span>':''}</td><td class="muted">${i.u}</td>${inp('m')}${inp('l')}${inp('r')}${inp('dr')}
-     <td class="r"><b>${money(unitCost(i,'+',f,CUR).total)}</b></td><td class="r">${i.r>0?money(unitCost(i,'&',f,CUR).total):'<span class="muted">—</span>'}</td>
+    const inp=key=>{const base=BASE.find(b=>b.code===i.code);const ed=base&&S.edits[i.code]&&S.edits[i.code][key]!=null&&S.edits[i.code][key]!==base[key];return`<td class="r" data-label="${PLLBL[key]}"><input class="in ${ed?'ed':''}" data-c="pl" data-code="${esc(i.code)}" data-k="${key}" value="${fx(i[key]*k)}"></td>`};
+    return h+`<tr><td class="mono"><b>${esc(i.code)}</b> <span class="muted mobonly">· ${i.u}</span></td><td class="full">${esc(i.d)}${i.custom?'<span class="tag">Custom</span>':''}${i.edited?'<span class="tag" style="background:var(--warnbg);color:var(--warn)">Edited</span>':''}</td><td class="muted deskonly">${i.u}</td>${inp('m')}${inp('l')}${inp('r')}${inp('dr')}
+     <td class="r" data-label="Replace @ zip"><b>${money(unitCost(i,'+',f,CUR).total)}</b></td><td class="r" data-label="R&amp;R @ zip">${i.r>0?money(unitCost(i,'&',f,CUR).total):'<span class="muted">—</span>'}</td>
      <td class="ra">${i.edited?`<button class="btn sm ghost" data-a="resetItem" data-code="${esc(i.code)}">Reset</button>`:''}${i.custom?`<button class="ib del" data-a="delItem" data-code="${esc(i.code)}">${ICON.trash}</button>`:''}</td></tr>`}).join('')||`<tr><td colspan="10" class="empty">No items match.</td></tr>`;
 }
 function newItemModal(){
@@ -1295,8 +1344,8 @@ function newItemModal(){
 /* ---------- Subcontractors ---------- */
 function viewSubs(){
   return`<div class="ph"><div><h1>Subcontractors</h1><p class="sub">Saved subs can be picked when you generate a scope of work.</p></div><button class="btn pri" data-a="addSub">${ICON.plus}Add subcontractor</button></div>
-  <div class="card subs-wrap">${S.subs.length?`<table class="tbl"><thead><tr><th>Company</th><th>Contact</th><th>Trade</th><th>Phone</th><th>Email</th><th></th></tr></thead><tbody>
-  ${S.subs.map(s=>{const b=k=>`<td><input class="in" id="sb-${s.id}-${k}" data-c="sub" data-id="${s.id}" data-k="${k}" value="${esc(s[k]||'')}"></td>`;return`<tr>${b('company')}${b('name')}${b('trade')}${b('phone')}${b('email')}<td class="ra"><button class="ib del" data-a="delSub" data-id="${s.id}">${ICON.trash}</button></td></tr>`}).join('')}</tbody></table>`
+  <div class="card subs-wrap">${S.subs.length?`<table class="tbl mcards"><thead><tr><th>Company</th><th>Contact</th><th>Trade</th><th>Phone</th><th>Email</th><th></th></tr></thead><tbody>
+  ${S.subs.map(s=>{const b=(k,l)=>`<td data-label="${l}"><input class="in" id="sb-${s.id}-${k}" data-c="sub" data-id="${s.id}" data-k="${k}" value="${esc(s[k]||'')}"></td>`;return`<tr>${b('company','Company')}${b('name','Contact')}${b('trade','Trade')}${b('phone','Phone')}${b('email','Email')}<td class="ra"><button class="ib del" data-a="delSub" data-id="${s.id}">${ICON.trash}</button></td></tr>`}).join('')}</tbody></table>`
   :`<div class="empty"><div class="ic">${ICON.users}</div><h3>No subcontractors saved</h3><p>Add your regular subs to pick them quickly on a scope of work.</p></div>`}</div>`;
 }
 
@@ -1325,12 +1374,18 @@ function viewSettings(){
    ${f('subMargin','Your profit margin %','','30')}
    <div class="span3 muted" style="font-size:12.5px;align-self:end;padding-bottom:8px">When you create a work order, the sub's pay is the customer price for their work (including its share of overhead &amp; profit) minus this margin. For labor-only jobs the material cost comes out first. You can change the margin or the final amount on each work order.</div>
    <label class="f span4">Work order — payment terms<textarea class="in" id="st-woTerms" data-c="set" data-k="woTerms">${esc(s.woTerms)}</textarea></label></div></div>
+  <div class="card"><div class="ch"><h3>Material suppliers</h3><button class="btn sm" data-a="supAdd">${ICON.plus}Add supplier</button></div><div class="cb">
+   <p style="margin:0 0 12px;color:var(--ink2)">Each store gets a search button on the Materials tab. The search link uses <b class="mono">{q}</b> where the item name goes. To add Lowe's, use <span class="mono">https://www.lowes.com/search?searchTerm={q}</span>.</p>
+   <table class="tbl mcards"><thead><tr><th>Store</th><th>Search link</th><th></th></tr></thead><tbody>
+   ${suppliers().map(sp=>`<tr><td data-label="Store"><input class="in" id="sp-${esc(sp.id)}-name" data-c="sup" data-id="${esc(sp.id)}" data-k="name" value="${esc(sp.name)}" placeholder="Store name"></td>
+     <td class="full" data-label="Search link"><input class="in" id="sp-${esc(sp.id)}-search" data-c="sup" data-id="${esc(sp.id)}" data-k="search" value="${esc(sp.search)}" placeholder="https://…{q}"></td>
+     <td class="ra"><button class="ib del" data-a="supDel" data-id="${esc(sp.id)}" title="Remove supplier">${ICON.trash}</button></td></tr>`).join('')}</tbody></table></div></div>
   <div class="card"><div class="ch"><h3>Monthly pricing updates</h3></div><div class="cb">
    <p style="margin:0 0 12px;color:var(--ink2)">On the 1st of every month a new price list (e.g. <b class="mono">${monTag(CUR)}</b>) becomes active. Prices escalate by the monthly rate below from the base list dated <b>${monLong(s.baseMonth)}</b> (currently ×${k.toFixed(4)}). Importing a new monthly CSV resets the base to that month. Existing estimates keep their pricing until you click <b>Update</b> on the estimate.</p>
    <div class="grid g4">${f('esc','Monthly escalation %')}<label class="f">Base list month<input class="in" type="month" id="st-baseMonth" data-c="set" data-k="baseMonth" value="${s.baseMonth}"></label></div></div></div>
   <div class="card"><div class="ch"><h3>Zip code factors</h3><button class="btn sm" data-a="addZip">${ICON.plus}Add zip prefix</button></div><div class="cb">
    <p style="margin:0 0 12px;color:var(--ink2)">Built-in factors cover every state plus 50+ metro areas. Add your own for the markets you work in — your numbers override the built-in ones for that 3-digit zip prefix. 1.00 = national average.</p>
-   ${Object.keys(S.customZips).length?`<table class="tbl"><thead><tr><th>Zip prefix</th><th>Area name</th><th>Labor ×</th><th>Material ×</th><th>Built-in</th><th></th></tr></thead><tbody>${Object.entries(S.customZips).map(([p,z])=>{const b=METRO[p]||STATES[(ZR.find(r=>+p>=r[0]&&+p<=r[1])||[])[2]];return`<tr><td class="mono"><b>${p}</b>xx</td><td><input class="in" id="z-${p}-label" data-c="zip" data-p="${p}" data-k="label" value="${esc(z.label)}"></td><td><input class="in" style="width:80px" id="z-${p}-l" data-c="zip" data-p="${p}" data-k="l" value="${z.l}"></td><td><input class="in" style="width:80px" id="z-${p}-m" data-c="zip" data-p="${p}" data-k="m" value="${z.m}"></td><td class="muted">${b?`${b[0]} · L×${b[1]} M×${b[2]}`:'—'}</td><td><button class="ib del" data-a="delZip" data-p="${p}">${ICON.trash}</button></td></tr>`}).join('')}</tbody></table>`:'<div class="muted">No custom zip factors.</div>'}
+   ${Object.keys(S.customZips).length?`<table class="tbl mcards"><thead><tr><th>Zip prefix</th><th>Area name</th><th>Labor ×</th><th>Material ×</th><th>Built-in</th><th></th></tr></thead><tbody>${Object.entries(S.customZips).map(([p,z])=>{const b=METRO[p]||STATES[(ZR.find(r=>+p>=r[0]&&+p<=r[1])||[])[2]];return`<tr><td class="mono"><b>${p}</b>xx</td><td class="full" data-label="Area name"><input class="in" id="z-${p}-label" data-c="zip" data-p="${p}" data-k="label" value="${esc(z.label)}"></td><td data-label="Labor ×"><input class="in" style="width:80px" id="z-${p}-l" data-c="zip" data-p="${p}" data-k="l" value="${z.l}"></td><td data-label="Material ×"><input class="in" style="width:80px" id="z-${p}-m" data-c="zip" data-p="${p}" data-k="m" value="${z.m}"></td><td class="muted full" data-label="Built-in">${b?`${b[0]} · L×${b[1]} M×${b[2]}`:'—'}</td><td class="ra"><button class="ib del" data-a="delZip" data-p="${p}">${ICON.trash}</button></td></tr>`}).join('')}</tbody></table>`:'<div class="muted">No custom zip factors.</div>'}
   </div></div>
   <div class="card"><div class="ch"><h3>Data &amp; backup</h3></div><div class="cb" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
    <button class="btn" data-a="backup">Download backup</button><button class="btn" data-a="restore">Restore from backup</button><span class="muted" style="font-size:12.5px">Everything is saved in this browser on this computer. Download a backup regularly.</span></div></div>
@@ -1492,16 +1547,16 @@ function viewSched(e){
      const mat=r2(e.sows.reduce((s,x)=>s+(x.wo&&x.wo.mat||0),0)),left=r2(rev-paid-mat);
      return`<div class="span4 wocalc" style="flex-direction:row;flex-wrap:wrap;gap:6px 22px"><span>Contract (before tax) <b style="color:var(--ink)">${money(rev)}</b></span><span>Sub work orders <b style="color:var(--ink)">${money(paid)}</b></span>${mat?`<span>Materials you supply (est.) <b style="color:var(--ink)">${money(mat)}</b></span>`:''}<span>Left for you <b style="color:var(--ok)">${money(left)}</b>${rev?` (${Math.round(left/rev*100)}%)`:''}</span>${open.length?`<span class="muted">No work order yet: ${open.map(c=>CATS[c]||c).join(', ')}</span>`:''}</div>`})()}</div></div>
   <div class="card"><div class="ch"><h3>Trade schedule</h3><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-a="autoSched">${ICON.cal}Auto-schedule</button><button class="btn sm" data-a="syncTrades">Add missing trades</button><button class="btn sm pri" data-a="addTask">${ICON.plus}Add task</button></div></div>
-   ${e.schedule.length?`<div style="overflow-x:auto"><table class="tbl sched"><thead><tr><th style="min-width:170px">Task</th><th>Trade</th><th>Subcontractor</th><th>Start</th><th style="width:70px">Workdays</th><th>End</th><th>Status</th><th>Scope</th><th></th></tr></thead><tbody>
+   ${e.schedule.length?`<div style="overflow-x:auto"><table class="tbl sched mcards"><thead><tr><th style="min-width:170px">Task</th><th>Trade</th><th>Subcontractor</th><th>Start</th><th style="width:70px">Workdays</th><th>End</th><th>Status</th><th>Scope</th><th></th></tr></thead><tbody>
    ${e.schedule.map((t,ix)=>{const b=k=>`id="tk-${t.id}-${k}" data-c="task" data-id="${t.id}" data-k="${k}"`;return`<tr>
-    <td><input class="in" ${b('name')} value="${esc(t.name)}"></td>
-    <td><select class="in" ${b('trade')} style="max-width:150px">${Object.entries(CATS).map(([k,v])=>`<option value="${k}" ${k===t.trade?'selected':''}>${v}</option>`).join('')}</select></td>
-    <td><select class="in" ${b('subId')} style="max-width:170px">${subOpts(t.subId)}</select></td>
-    <td><input type="date" class="in" ${b('start')} value="${t.start}"></td>
-    <td><input class="in num" ${b('days')} value="${t.days}"></td>
-    <td><input type="date" class="in" ${b('end')} value="${t.end}"></td>
-    <td><select class="in pill ts-${cls(t.status)}" style="border:0" ${b('status')}>${TSTAT.map(s=>`<option ${s===t.status?'selected':''}>${s}</option>`).join('')}</select></td>
-    <td>${(()=>{const sw=sowFor(e,t.trade);return sw
+    <td class="full" data-label="Task"><input class="in" ${b('name')} value="${esc(t.name)}"></td>
+    <td data-label="Trade"><select class="in" ${b('trade')} style="max-width:150px">${Object.entries(CATS).map(([k,v])=>`<option value="${k}" ${k===t.trade?'selected':''}>${v}</option>`).join('')}</select></td>
+    <td data-label="Subcontractor"><select class="in" ${b('subId')} style="max-width:170px">${subOpts(t.subId)}</select></td>
+    <td data-label="Start"><input type="date" class="in" ${b('start')} value="${t.start}"></td>
+    <td data-label="Workdays"><input class="in num" ${b('days')} value="${t.days}"></td>
+    <td data-label="End"><input type="date" class="in" ${b('end')} value="${t.end}"></td>
+    <td data-label="Status"><select class="in pill ts-${cls(t.status)}" style="border:0" ${b('status')}>${TSTAT.map(s=>`<option ${s===t.status?'selected':''}>${s}</option>`).join('')}</select></td>
+    <td data-label="Scope">${(()=>{const sw=sowFor(e,t.trade);return sw
       ?(()=>{const part=sw.wo&&sw.wo.split.find(x=>x.cat===t.trade);return`<button class="scopechip ${sw.sentAt?'sent':''}" data-a="tradeView" data-sow="${sw.id}" data-trade="${t.trade}" title="Quick view: ${esc(CATS[t.trade]||t.name)} only"><b>${sw.num}</b><span>${part?money(part.amt)+' · ':''}${sw.sentAt?'Sent '+fshort(sw.sentAt):'Not sent'}</span></button>`})()
       :`<button class="btn sm ghost" data-a="taskPeek" data-id="${t.id}" title="Quick look at this trade's scope — nothing is saved">${ICON.doc}Preview</button>`})()}</td>
     <td class="ra"><button class="ib" data-a="taskMv" data-id="${t.id}" data-v="-1" title="Move up" ${ix?'':'disabled'}>▲</button><button class="ib" data-a="taskMv" data-id="${t.id}" data-v="1" title="Move down">▼</button><button class="ib" data-a="taskSow" data-id="${t.id}" title="Create a scope of work & work order for this trade">${ICON.clip}</button><button class="ib del" data-a="delTask" data-id="${t.id}" title="Remove">${ICON.trash}</button></td></tr>`}).join('')}</tbody></table></div>`
@@ -1555,6 +1610,105 @@ function sortLines(r){const pos=new Map(r.items.map((li,i)=>[li.id,i]));const ci
   r.items.sort((a,b)=>ci(a.cat)-ci(b.cat)||(ACT_ORDER[a.act]??2)-(ACT_ORDER[b.act]??2)||pos.get(a.id)-pos.get(b.id))}
 function taskAfter(e){const p=e.project;if(e.schedule.length&&e.schedule.every(t=>t.status==='Done')&&p.status!=='Complete'){p.status='Complete';toast('All trades done — project marked Complete')}
   else if(p.status==='Not started'&&e.schedule.some(t=>t.status==='In progress'||t.status==='Done'))p.status='In progress'}
+
+/* ============================================================
+   MATERIALS — buy list built from the estimate, sourced from suppliers
+   ============================================================ */
+// How each price-list item is bought at the store: search words, estimate units per store unit, store unit, waste
+const BUY={
+ 'DRY 1/2':{q:'1/2 in. x 4 ft. x 8 ft. drywall panel',per:32,unit:'sheet',waste:.1},'DRY 5/8':{q:'5/8 in. x 4 ft. x 8 ft. type x drywall',per:32,unit:'sheet',waste:.1},
+ 'DRY 1/2MR':{q:'1/2 in. moisture resistant drywall 4 x 8',per:32,unit:'sheet',waste:.1},'DRY PTCH':{q:'drywall repair patch kit',per:1,unit:'kit'},
+ 'DRY TXL':{q:'wall texture spray',per:150,unit:'can'},'DRY TXK':{q:'knockdown wall texture',per:400,unit:'bag'},'DRY AC':{q:'popcorn ceiling texture',per:200,unit:'bag'},
+ 'DRY CB':{q:'metal drywall corner bead 8 ft',per:8,unit:'piece'},
+ 'PNT W2':{q:'interior eggshell paint gallon',per:175,unit:'gal'},'PNT W1':{q:'interior eggshell paint gallon',per:350,unit:'gal'},'PNT C2':{q:'ceiling paint flat white gallon',per:175,unit:'gal'},
+ 'PNT SEAL':{q:'interior drywall primer gallon',per:300,unit:'gal'},'PNT STN':{q:'stain blocking primer gallon',per:300,unit:'gal'},'PNT BASE':{q:'interior semi-gloss trim paint quart',per:100,unit:'qt'},
+ 'PNT DOOR':{q:'interior semi-gloss paint quart',per:4,unit:'qt'},'PNT TRIM':{q:'interior semi-gloss paint quart',per:6,unit:'qt'},'PNT CAB':{q:'cabinet enamel paint gallon',per:25,unit:'gal'},
+ 'PNT EXT':{q:'exterior satin paint gallon',per:150,unit:'gal'},'PNT MASK':{q:'painters tape and plastic drop cloth',per:1,unit:'kit'},
+ 'INS R13':{q:'R-13 kraft faced insulation batts 15 in',per:40,unit:'bag'},'INS R19':{q:'R-19 kraft faced insulation batts 15 in',per:48,unit:'bag'},'INS BLW':{q:'blown in insulation',per:40,unit:'bag'},
+ 'FRM WALL':{q:'2 in. x 4 in. x 8 ft. stud',per:8,unit:'stud',waste:.1},'FRM STUD':{q:'2 in. x 4 in. x 8 ft. stud',per:8,unit:'stud',waste:.1},
+ 'FRM SHTH':{q:'7/16 in. OSB sheathing 4 x 8',per:32,unit:'sheet',waste:.1},'FRM SUB':{q:'3/4 in. tongue and groove plywood subfloor 4 x 8',per:32,unit:'sheet',waste:.1},
+ 'FCC AV':{q:'carpet',per:9,unit:'sq yd',waste:.1},'FCC HG':{q:'premium carpet',per:9,unit:'sq yd',waste:.1},'FCC PAD':{q:'carpet pad 7/16',per:9,unit:'sq yd',waste:.1},
+ 'FCV LVP':{q:'luxury vinyl plank flooring',per:20,unit:'box',waste:.1},'FCV SHT':{q:'sheet vinyl flooring',per:9,unit:'sq yd',waste:.1},'FCV UL':{q:'1/4 in. lauan plywood underlayment 4 x 8',per:32,unit:'sheet',waste:.1},
+ 'FCW OAK':{q:'red oak solid hardwood flooring unfinished',per:20,unit:'box',waste:.1},'FCW FIN':{q:'water based polyurethane floor finish gallon',per:500,unit:'gal'},
+ 'FCW LAM':{q:'laminate flooring',per:20,unit:'box',waste:.1},'FCW ENG':{q:'engineered hardwood flooring',per:20,unit:'box',waste:.1},'FCW UL':{q:'laminate flooring underlayment roll',per:100,unit:'roll'},
+ 'FCT CER':{q:'porcelain floor tile',per:1,unit:'sq ft',waste:.12},'FCT CBU':{q:'1/2 in. cement board 3 ft x 5 ft',per:15,unit:'sheet',waste:.1},'FCT GRT':{q:'sanded grout',per:50,unit:'bag'},
+ 'TIL WALL':{q:'ceramic wall tile',per:1,unit:'sq ft',waste:.12},'TIL BS':{q:'backsplash tile',per:1,unit:'sq ft',waste:.12},'TIL TUB':{q:'tub surround wall tile',per:1/75,unit:'sq ft',waste:.12},
+ 'FNC B3':{q:'3-1/4 in. primed MDF baseboard molding 16 ft',per:16,unit:'piece (16 ft)',waste:.1},'FNC B5':{q:'5-1/4 in. primed MDF baseboard molding 16 ft',per:16,unit:'piece (16 ft)',waste:.1},
+ 'FNC QR':{q:'quarter round molding 8 ft',per:8,unit:'piece (8 ft)',waste:.1},'FNC SHOE':{q:'shoe molding 8 ft',per:8,unit:'piece (8 ft)',waste:.1},
+ 'FNC CAS':{q:'2-1/4 in. door casing 7 ft',per:7,unit:'piece (7 ft)',waste:.1},'FNC CRN':{q:'3-1/4 in. crown molding 16 ft',per:16,unit:'piece (16 ft)',waste:.1},
+ 'FNC SHLF':{q:'closet shelf and rod kit',per:6,unit:'kit'},
+ 'RFG LAM':{q:'architectural shingles bundle',per:1/3,unit:'bundle',waste:.1},'RFG 3T':{q:'3 tab shingles bundle',per:1/3,unit:'bundle',waste:.1},
+ 'RFG SYN':{q:'synthetic roofing underlayment roll',per:10,unit:'roll',waste:.1},'RFG IWS':{q:'ice and water shield roll',per:200,unit:'roll'},'RFG DRIP':{q:'drip edge 10 ft',per:10,unit:'piece (10 ft)',waste:.05},
+ 'RFG RIDG':{q:'hip and ridge cap shingles',per:33,unit:'bundle'},'RFG STRT':{q:'starter strip shingles',per:105,unit:'bundle'},'RFG RVNT':{q:'shingle over ridge vent 4 ft',per:4,unit:'piece'},
+ 'RFG STEP':{q:'step flashing',per:.42,unit:'piece'},'RFG VAL':{q:'valley flashing roll',per:50,unit:'roll'},'RFG DECK':{q:'7/16 in. OSB roof sheathing 4 x 8',per:32,unit:'sheet',waste:.1},
+ 'SDG VIN':{q:'vinyl siding',per:200,unit:'box (2 sq)',waste:.1},'SDG WRAP':{q:'house wrap 9 ft x 150 ft',per:1350,unit:'roll'},'SDG SOF':{q:'vinyl soffit panel',per:16,unit:'panel',waste:.1},
+ 'SDG FAS':{q:'aluminum fascia 6 in coil',per:50,unit:'coil'},'SDG J':{q:'vinyl j channel 12.5 ft',per:12.5,unit:'piece',waste:.1},'SDG FC':{q:'fiber cement lap siding 12 ft',per:7,unit:'board',waste:.1},
+ 'GTR AL5':{q:'5 in. aluminum K-style gutter 10 ft',per:10,unit:'piece (10 ft)',waste:.05},'GTR GRD':{q:'gutter guard 5 in',per:4,unit:'piece'},
+ 'FEN WD6':{q:'6 ft cedar fence picket',per:.46,unit:'picket',waste:.05},'FEN CL4':{q:'4 ft chain link fence fabric 50 ft roll',per:50,unit:'roll'},
+ 'CNC SLAB':{q:'concrete mix 80 lb',per:1.8,unit:'bag'},'CNC FLAT':{q:'concrete mix 80 lb',per:1.8,unit:'bag'}
+};
+const MSTAT=['To buy','Ordered','Picked up'];
+function suppliers(){return(S.settings.suppliers&&S.settings.suppliers.length?S.settings.suppliers:defaults().settings.suppliers)}
+function supName(id){const s=suppliers().find(x=>x.id===id);return s?s.name:(id?'Other store':'')}
+function supSearch(s,q){return/^https:\/\//.test(s.search||'')?s.search.replace('{q}',encodeURIComponent(q)):''}
+function storeFromUrl(u){try{const h=new URL(u).hostname.replace(/^www\./,'');const s=suppliers().find(x=>{try{return new URL(x.search.replace('{q}','x')).hostname.replace(/^www\./,'')===h}catch(e){return false}});return s?s.id:''}catch(e){return''}}
+// what the estimate charges the customer for materials (including its share of overhead & profit)
+function matBudget(e){const t=totals(e),k=t.sub>0?(t.sub+t.oh+t.pr)/t.sub:1;let b=0;e.rooms.forEach(r=>r.items.forEach(li=>{const c=lineCalc(li),sh=li.pu>0?li.pm/li.pu:(li.taxable?1:0);b+=c.total*sh*k}));return r2(b)}
+function matCost(m){return m.price!=null&&m.buy?r2(m.price*m.buy):0}
+function buildMaterials(e){
+  const need=new Map();
+  e.rooms.forEach(r=>r.items.forEach(li=>{if(!(li.act==='+'||li.act==='&')||!(li.pm>0)||!(+li.qty>0))return;
+    const key=li.code+(li.customDesc?'|'+li.desc:'');const g=need.get(key)||{code:li.code,desc:li.desc,unit:li.unit,qty:0,areas:[]};g.qty+=+li.qty;if(!g.areas.includes(r.name))g.areas.push(r.name);need.set(key,g)}));
+  let added=0,updated=0,removed=0;
+  need.forEach((g,key)=>{const b=BUY[g.code]||{q:g.desc,per:1,unit:g.unit,waste:0};const buy=Math.max(1,Math.ceil(g.qty*(1+(b.waste||0))/b.per-1e-9));
+    const ex=e.materials.find(m=>m.auto&&m.key===key);
+    if(ex){ex.need=r2(g.qty);ex.needUnit=g.unit;ex.areas=g.areas;if(!ex.buyEdited&&ex.buy!==buy){ex.buy=buy;updated++}}
+    else{e.materials.push({id:uid(),auto:true,key,code:g.code,name:BUY[g.code]?b.q:g.desc,search:b.q,need:r2(g.qty),needUnit:g.unit,areas:g.areas,buy,unit:b.unit||g.unit,store:'',price:null,url:'',status:'To buy'});added++}});
+  e.materials=e.materials.filter(m=>{if(!m.auto||need.has(m.key))return true;if(m.price!=null||m.url){m.auto=false;return true}removed++;return false});
+  return{added,updated,removed}}
+function viewMaterials(e){
+  const ms=e.materials,budget=matBudget(e),cost=r2(ms.reduce((s,m)=>s+matCost(m),0)),priced=ms.filter(m=>m.price!=null).length;
+  const stores=suppliers(),byStore={};ms.forEach(m=>{const k=m.store||'';(byStore[k]=byStore[k]||{n:0,t:0}).n++;byStore[k].t+=matCost(m)});
+  const opts=sel=>`<option value="">Choose store</option>${stores.map(s=>`<option value="${esc(s.id)}" ${s.id===sel?'selected':''}>${esc(s.name)}</option>`).join('')}`;
+  const b=(m,k)=>`id="mt-${m.id}-${k}" data-c="mat" data-id="${m.id}" data-k="${k}"`;
+  return`<div class="grid" style="gap:16px">
+  <div class="card"><div class="ch"><h3>Materials</h3><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm pri" data-a="matBuild">${ICON.list}${ms.some(m=>m.auto)?'Update from estimate':'Build list from estimate'}</button><button class="btn sm" data-a="matAdd">${ICON.plus}Add item</button></div></div>
+   <div class="cb grid g4 matsum">
+    <div><div class="k">In your estimate</div><div class="v">${money(budget)}</div><div class="h">what the customer pays for materials</div></div>
+    <div><div class="k">Your cost so far</div><div class="v">${money(cost)}</div><div class="h">${priced} of ${ms.length} item${ms.length===1?'':'s'} priced</div></div>
+    <div><div class="k">Material margin</div><div class="v" style="color:${budget-cost>=0?'var(--ok)':'var(--bad)'}">${money(r2(budget-cost))}</div><div class="h">${priced<ms.length?'until everything is priced':'estimate minus your cost'}</div></div>
+    <div><div class="k">Shopping lists</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${stores.filter(s=>byStore[s.id]).map(s=>`<button class="btn sm" data-a="matList" data-v="${esc(s.id)}">${esc(s.name)} · ${money(byStore[s.id].t)}</button>`).join('')}${ms.length?`<button class="btn sm ghost" data-a="matList" data-v="*">Full list</button>`:'<span class="muted" style="font-size:12.5px">Build the list first</span>'}</div></div>
+   </div>
+   <div class="infobar" style="margin-bottom:14px">Tap a store to search it for each item, then paste the product link and price you choose. Menards and Home Depot don't let other apps read their prices, so prices are entered by you.</div></div>
+  ${ms.length?`<div class="matlist">${ms.map(m=>`<div class="card mat ${m.status==='Picked up'?'done':''}">
+    <div class="mrow1"><input class="in mname" ${b(m,'name')} value="${esc(m.name)}" placeholder="Item">${m.code?`<span class="tag">${esc(m.code)}</span>`:''}<button class="ib del" data-a="matDel" data-id="${m.id}" title="Remove item">${ICON.trash}</button></div>
+    ${m.need?`<div class="muted mneed">Estimate needs ${fq(m.need)} ${esc(m.needUnit||'')}${m.areas&&m.areas.length?' · '+m.areas.map(esc).join(', '):''}</div>`:''}
+    <div class="mgrid">
+     <label class="f">Buy<span class="qtyu"><input class="in num" ${b(m,'buy')} value="${m.buy??''}" inputmode="decimal"><input class="in" ${b(m,'unit')} value="${esc(m.unit||'')}" placeholder="unit"></span></label>
+     <label class="f">Store<select class="in" ${b(m,'store')}>${opts(m.store)}</select></label>
+     <label class="f">Price each<input class="in num" ${b(m,'price')} value="${m.price!=null?fx(m.price):''}" placeholder="0.00" inputmode="decimal"></label>
+     <label class="f">Total<span class="mtot">${m.price!=null?money(matCost(m)):'—'}</span></label>
+     <label class="f mlink">Product link<input class="in" ${b(m,'url')} value="${esc(m.url||'')}" placeholder="Paste the product page link" inputmode="url"></label>
+     <label class="f">Status<select class="in" ${b(m,'status')}>${MSTAT.map(s=>`<option ${s===m.status?'selected':''}>${s}</option>`).join('')}</select></label>
+    </div>
+    <div class="mbtns"><span class="muted" style="font-size:12px">Search:</span>${stores.map(s=>{const u=supSearch(s,m.search||m.name);return u?`<a class="btn sm" href="${esc(u)}" target="_blank" rel="noopener">${esc(s.name)}</a>`:''}).join('')}
+     ${/^https:\/\//.test(m.url||'')?`<a class="btn sm ghost" href="${esc(m.url)}" target="_blank" rel="noopener">Open product</a>`:''}</div>
+   </div>`).join('')}</div>`
+  :`<div class="card"><div class="empty"><div class="ic">${ICON.list}</div><h3>No materials yet</h3><p>Build the list from this estimate's line items. Quantities are converted to what you buy at the store, such as sheets of drywall, gallons of paint or boxes of flooring.</p><button class="btn pri" data-a="matBuild">${ICON.list}Build list from estimate</button></div></div>`}
+  </div>`;
+}
+function matDoc(e,store){
+  const list=e.materials.filter(m=>store==='*'||m.store===store),name=store==='*'?'All stores':supName(store),tot=r2(list.reduce((s,m)=>s+matCost(m),0));
+  const short=u=>{try{const x=new URL(u);return x.hostname.replace(/^www\./,'')+x.pathname.slice(0,40)+(x.pathname.length>40?'…':'')}catch(err){return''}};
+  return`<div class="doc"><div class="dh">${coHeader()}<div><div class="dtitle">MATERIAL LIST</div><table class="dmeta"><tr><td>Store</td><td><b>${esc(name)}</b></td></tr><tr><td>Date</td><td>${fdate(today())}</td></tr><tr><td>Job ref</td><td>EST-${e.num}</td></tr></table></div></div>
+  <div class="dparties"><div><div class="lb">Job site</div><b>${esc(e.customer.name||'')}</b><br>${esc(e.address||'—')}<br>${esc([e.city,[e.st,e.zip].filter(Boolean).join(' ')].filter(Boolean).join(', '))}</div><div><div class="lb">Project</div>${esc(estName(e))}</div><div><div class="lb">Items</div>${list.length}</div></div>
+  <div class="droom"><table class="dt"><thead><tr><th class="c" style="width:34px">Got</th><th>Item</th>${store==='*'?'<th style="width:90px">Store</th>':''}<th class="r" style="width:60px">Qty</th><th style="width:80px">Unit</th><th class="r" style="width:76px">Each</th><th class="r" style="width:84px">Total</th></tr></thead><tbody>
+   ${list.map(m=>`<tr><td class="c"><span class="ck"></span></td><td>${esc(m.name)}${m.url?`<div class="nt">${esc(short(m.url))}</div>`:''}</td>${store==='*'?`<td>${esc(supName(m.store)||'—')}</td>`:''}<td class="r"><b>${fq(m.buy||0)}</b></td><td>${esc(m.unit||'')}</td><td class="r">${m.price!=null?fx(m.price):''}</td><td class="r">${m.price!=null?fx(matCost(m)):''}</td></tr>`).join('')}</tbody></table>
+  <table class="dsum"><tr class="gt"><td>Estimated total</td><td>${money(tot)}</td></tr></table></div>
+  <div class="sigs"><div class="sig">Picked up by</div><div class="sig">Date</div></div></div>`;
+}
+function matText(e,store){const list=e.materials.filter(m=>store==='*'||m.store===store);
+  return`Materials — ${estName(e)}${e.address?' ('+e.address+')':''}${store!=='*'?' — '+supName(store):''}\n`+list.map(m=>`• ${fq(m.buy||0)} ${m.unit||''} — ${m.name}${m.price!=null?' @ '+money(m.price):''}${m.url?'\n  '+m.url:''}`).join('\n')}
 
 /* ============================================================
    SITE PHOTOS (reference only — never printed)
@@ -1638,7 +1792,7 @@ const A={
  delLine:a=>{const{e,r,li}=findLine(a);r.items=r.items.filter(x=>x!==li);touch(e);save();render()},
  resetOv:a=>{const{e,li}=findLine(a);li.ovUnit=null;li.ovTotal=null;touch(e);save();render()},
  updPL:()=>{const e=curEst();e.plMonth=CUR;reprice(e);touch(e);save();render();toast('Estimate repriced to the '+monTag(CUR)+' price list (custom prices kept)')},
- dupEst:()=>{const e=curEst();const c=JSON.parse(JSON.stringify(e));c.id=uid();c.num=S.settings.nextNum++;c.status='Draft';c.created=today();c.date=today();c.sows=[];c.schedule=[];c.photos=[];delete c.project;if(c.name)c.name+=' (copy)';c.plMonth=CUR;reprice(c);touch(c);S.estimates.push(c);save();V.id=c.id;render();toast('Duplicated as EST-'+c.num)},
+ dupEst:()=>{const e=curEst();const c=JSON.parse(JSON.stringify(e));c.id=uid();c.num=S.settings.nextNum++;c.status='Draft';c.created=today();c.date=today();c.sows=[];c.schedule=[];c.photos=[];(c.materials||[]).forEach(m=>{m.status='To buy'});delete c.project;if(c.name)c.name+=' (copy)';c.plMonth=CUR;reprice(c);touch(c);S.estimates.push(c);save();V.id=c.id;render();toast('Duplicated as EST-'+c.num)},
  delEst:async()=>{const e=curEst();if(!await ask({title:`Delete EST-${e.num}?`,msg:`${estName(e)} and its photos will be deleted. This can't be undone.`,ok:'Delete estimate',danger:true}))return;if(PLAT.assets)(e.photos||[]).forEach(p=>PLAT.assets.delete(p.asset).catch(()=>{}));S.estimates=S.estimates.filter(x=>x!==e);save();V={view:'list'};render()},
  printEst:()=>{const e=curEst();preview(`EST-${e.num} ${estName(e)}`,estDoc(e))},
  sowModal:()=>sowModal(),
@@ -1703,6 +1857,16 @@ const A={
  doPrint:()=>window.print(),
  pdf:()=>makePdf(),
  pvZoom:()=>{PVFIT=!PVFIT;fitPreview()},
+ // materials
+ matBuild:()=>{const e=curEst(),r=buildMaterials(e);touch(e);save();render();
+   toast(r.added||r.updated||r.removed?`Materials: ${r.added} added, ${r.updated} quantities updated${r.removed?', '+r.removed+' removed':''}`:'Material list already matches the estimate')},
+ matAdd:()=>{const e=curEst(),m={id:uid(),auto:false,name:'',search:'',buy:1,unit:'each',store:'',price:null,url:'',status:'To buy'};e.materials.push(m);touch(e);save();render();setTimeout(()=>{const el=$('#mt-'+m.id+'-name');el&&el.focus()},20)},
+ matDel:a=>{const e=curEst();e.materials=e.materials.filter(m=>m.id!==a.dataset.id);touch(e);save();render()},
+ matList:a=>{const e=curEst(),st=a.dataset.v;if(!e.materials.some(m=>st==='*'||m.store===st))return;
+   preview(`Materials ${st==='*'?'':supName(st)+' '}· ${estName(e)}`,matDoc(e,st));
+   const bar=document.querySelector('.pvbar .sp');if(bar){const b=document.createElement('button');b.className='btn';b.innerHTML=ICON.copy+'Copy list';b.onclick=()=>copyText(matText(e,st));bar.after(b)}},
+ supAdd:()=>{S.settings.suppliers=suppliers().slice();S.settings.suppliers.push({id:uid(),name:'',search:''});save();render()},
+ supDel:a=>{S.settings.suppliers=suppliers().filter(s=>s.id!==a.dataset.id);save();render()},
  signOut:async()=>{if(!SB)return;if(!await ask({title:'Sign out?',msg:'You\'ll need your email and password to sign back in on this device.',ok:'Sign out'}))return;
    clearTimeout(PLAT.timer);flush();await PLAT.chain;await SB.auth.signOut()},
  changePass:async()=>{if(!SB)return;const p=await ask({title:'Change password',msg:'Enter a new password (at least 8 characters).',input:'',ok:'Save password'});if(!p)return;
@@ -1779,6 +1943,14 @@ const H={
    else if(k==='w'||k==='h'||k==='H'){const L=parseFt(v);if(L)it[k]=L;else toast('Enter a size like 12, 12.5 or 12\'6"','bad')}
    else{const n=num(v);if(n&&n>0)it[k]=n}
    planCommit()},
+ mat:(t,v)=>{const e=curEst(),m=e.materials.find(x=>x.id===t.dataset.id),k=t.dataset.k;if(!m)return;
+   if(k==='buy'){const n=num(v);m.buy=n==null?0:n;m.buyEdited=true}
+   else if(k==='price'){const n=num(v);m.price=n==null?null:r2(n)}
+   else if(k==='url'){m.url=v.trim();if(m.url&&!/^https?:\/\//i.test(m.url))m.url='https://'+m.url;if(m.url&&!m.store)m.store=storeFromUrl(m.url)}
+   else if(k==='name'){m.name=v.trim();if(!m.search||!m.auto)m.search=m.name}
+   else m[k]=v;
+   touch(e);save();render()},
+ sup:(t,v)=>{S.settings.suppliers=suppliers().map(s=>s.id===t.dataset.id?Object.assign({},s,{[t.dataset.k]:v.trim()}):s);save();render()},
  photo:(t,v)=>{const e=curEst(),p=e.photos.find(x=>x.id===t.dataset.id);if(!p)return;p[t.dataset.k]=t.dataset.k==='caption'?v.trim():v;touch(e);save();render()},
  proj:(t,v)=>{const e=curEst();e.project[t.dataset.k]=v;touch(e);save();render()},
  task:async(t,v)=>{const e=curEst(),tk=e.schedule.find(x=>x.id===t.dataset.id),k=t.dataset.k;
