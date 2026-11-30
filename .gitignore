@@ -1,0 +1,7 @@
+# customer data and backups never go to GitHub
+backups/
+*.backup.json
+estimator-backup-*.json
+# local build output and editor settings
+dist/
+.claude/
