@@ -365,6 +365,27 @@ body.authscreen main{padding:0}
 .doc.newpage{break-before:page;page-break-before:always}
 .pdfing .doc{margin:0!important;box-shadow:none;min-height:0;zoom:1!important}
 .pvzoom{display:none}.mobonly{display:none}
+/* calendar */
+.ganttwrap{cursor:pointer;border-radius:0 0 var(--r) var(--r)}.ganttwrap:hover{background:#fafbff}
+.modal.calm{width:min(1180px,100%);height:calc(100vh - 40px);max-height:none}
+.calhd{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 18px;border-bottom:1px solid var(--line2)}
+.calt h3{margin:0;font-size:17px}.calt p{margin:2px 0 0;color:var(--ink2);font-size:12.5px}
+.calnav{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.calnav b{min-width:140px;text-align:center;font-size:15px}
+.calbody{flex:1;overflow:auto;padding:10px 14px 14px;display:flex;flex-direction:column;gap:10px;min-height:0}
+.cdow{display:grid;grid-template-columns:repeat(7,1fr);font-size:11.5px;font-weight:650;color:var(--ink3);text-transform:uppercase;letter-spacing:.04em}.cdow span{padding:0 6px}
+.cgrid{border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.cweek{position:relative;border-top:1px solid var(--line2)}.cweek:first-child{border-top:0}
+.cday{position:absolute;top:0;bottom:0;border-left:1px solid var(--line2);padding:3px 6px;font-size:12px;color:var(--ink2);box-sizing:border-box}
+.cday:first-child{border-left:0}.cday.we{background:#f7f8fa}.cday.om{color:var(--ink3);background:#fbfbfc}
+.cday.td span{background:var(--bad);color:#fff;border-radius:99px;padding:1px 6px;font-weight:700}
+.cday.hl{background:#dbe6ff!important;box-shadow:inset 0 0 0 2px #7fa2f0}
+.cbar{position:absolute;height:18px;border-radius:5px;font-size:11px;font-weight:600;color:#fff;padding:0 8px 0 6px;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:grab;touch-action:none;user-select:none;z-index:2;box-shadow:0 1px 2px rgba(0,0,0,.15)}
+.cbar:not(.cs){border-top-left-radius:0;border-bottom-left-radius:0}.cbar:not(.ce){border-top-right-radius:0;border-bottom-right-radius:0}
+.cbar:active{cursor:grabbing}.cbar .rz{position:absolute;right:0;top:0;bottom:0;width:12px;cursor:ew-resize;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45))}
+.ctray{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:13px}.ctrayl{display:flex;flex-wrap:wrap;gap:6px;width:100%}
+.cchip{border:1.5px dashed #9db0d8;border-radius:8px;padding:5px 10px;font-size:12.5px;font-weight:600;cursor:grab;touch-action:none;user-select:none;background:#fff}.cchip small{color:var(--ink3)}
+.clegend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--ink2)}.clg{display:inline-flex;align-items:center;gap:5px}.clg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+@media (max-width:760px){.modal.calm{height:100%}.calhd{padding:10px 12px}.calnav b{min-width:0;flex:1}.calbody{padding:8px}.cday{padding:2px 3px;font-size:10.5px}.cbar{height:21px;line-height:21px;font-size:10px;padding:0 4px}.cbar .rz{width:16px}}
 /* materials */
 .matsum .k{font-size:12px;color:var(--ink2);font-weight:550}.matsum .v{font-size:21px;font-weight:700;letter-spacing:-.02em;margin-top:2px}.matsum .h{font-size:12px;color:var(--ink3)}
 .matlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px}
@@ -1561,7 +1582,8 @@ function viewSched(e){
       :`<button class="btn sm ghost" data-a="taskPeek" data-id="${t.id}" title="Quick look at this trade's scope — nothing is saved">${ICON.doc}Preview</button>`})()}</td>
     <td class="ra"><button class="ib" data-a="taskMv" data-id="${t.id}" data-v="-1" title="Move up" ${ix?'':'disabled'}>▲</button><button class="ib" data-a="taskMv" data-id="${t.id}" data-v="1" title="Move down">▼</button><button class="ib" data-a="taskSow" data-id="${t.id}" title="Create a scope of work & work order for this trade">${ICON.clip}</button><button class="ib del" data-a="delTask" data-id="${t.id}" title="Remove">${ICON.trash}</button></td></tr>`}).join('')}</tbody></table></div>`
    :`<div class="empty"><p>No tasks yet. Add the trades from the estimate or add your own tasks.</p></div>`}</div>
-  <div class="card"><div class="ch"><h3>Timeline</h3><span class="muted" style="font-size:12.5px">Weekends shaded · red line is today</span></div>${gantt(e.schedule)}</div></div>`;
+  <div class="card"><div class="ch"><h3>Timeline</h3><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="muted" style="font-size:12.5px">Tap to open the calendar and move dates</span><button class="btn sm pri" data-a="openCal" data-v="${e.id}">${ICON.cal}Open calendar</button></div></div>
+   <div class="ganttwrap" data-a="openCal" data-v="${e.id}" title="Open the calendar">${gantt(e.schedule)}</div></div></div>`;
 }
 function gantt(tasks){
   const dated=tasks.filter(t=>t.start&&t.end);
@@ -1588,7 +1610,7 @@ function viewProjects(){
   const up=active.flatMap(e=>e.schedule.filter(t=>t.status!=='Done'&&t.start&&(t.status==='In progress'||(t.start<=t14&&t.end>=t0))).map(t=>({e,t}))).sort((x,y)=>x.t.start.localeCompare(y.t.start));
   const thisWeek=active.reduce((s,e)=>s+e.schedule.filter(t=>t.status!=='Done'&&t.start&&t.start<=we&&t.end>=ws).length,0);
   return`<div class="ph"><div><h1>Projects</h1><p class="sub">Approved estimates become projects. Schedule each trade and track progress here.</p></div>
-   <div class="seg">${['Active','Complete','All'].map(s=>`<button data-a="pflt" data-s="${s}" class="${ui.pf===s?'on':''}">${s}</button>`).join('')}</div></div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn pri" data-a="openCal" data-v="*" ${active.length?'':'disabled'}>${ICON.cal}Calendar</button><div class="seg">${['Active','Complete','All'].map(s=>`<button data-a="pflt" data-s="${s}" class="${ui.pf===s?'on':''}">${s}</button>`).join('')}</div></div></div>
   <div class="stats">
    <div class="card stat"><div class="k">Active projects</div><div class="v">${active.length}</div><div class="h">${active.filter(e=>e.project.status==='In progress').length} in progress</div></div>
    <div class="card stat"><div class="k">Active contract value</div><div class="v">${money0(active.reduce((s,e)=>s+totals(e).total,0))}</div><div class="h">approved work in process</div></div>
@@ -1608,6 +1630,94 @@ const LINE_ORDER=['WTR','CON','DMO','RFG','SDG','GTR','FRM','INS','PLM','ELE','H
 const ACT_ORDER={'-':0,'&':1,'+':2,'R':3};
 function sortLines(r){const pos=new Map(r.items.map((li,i)=>[li.id,i]));const ci=c=>{const i=LINE_ORDER.indexOf(c);return i<0?LINE_ORDER.indexOf('CUS'):i};
   r.items.sort((a,b)=>ci(a.cat)-ci(b.cat)||(ACT_ORDER[a.act]??2)-(ACT_ORDER[b.act]??2)||pos.get(a.id)-pos.get(b.id))}
+/* ---------- Calendar: month view of trade dates; drag to move, drag the right edge to resize, tap to edit ---------- */
+const CAL={scope:null,month:null,push:false,drag:null};
+const CALCOLORS=['#2457d6','#0f766e','#b45309','#7c3aed','#be123c','#0369a1','#4d7c0f','#a21caf'];
+function addDays(s,n){const d=pD(s);d.setDate(d.getDate()+n);return isoD(d)}
+function prevWD(s){const d=pD(s);while(isWE(d))d.setDate(d.getDate()-1);return isoD(d)}
+// move a date by n workdays (n can be negative)
+function shiftWD(s,n){if(!s||!n)return s;const d=pD(s);let k=Math.abs(n),st=n>0?1:-1;while(k>0){d.setDate(d.getDate()+st);if(!isWE(d))k--}return isoD(d)}
+function signedWD(a,b){if(a===b)return 0;return b>a?wdCount(addDays(a,1),b):-wdCount(addDays(b,1),a)}
+function calEsts(){return CAL.scope==='*'?S.estimates.filter(e=>e.status==='Approved'&&e.project&&e.project.status!=='Complete'):[S.estimates.find(e=>e.id===CAL.scope)].filter(Boolean)}
+function calItems(){return calEsts().flatMap((e,pi)=>e.schedule.map(t=>({e,t,pi})))}
+function openCal(scope){CAL.scope=scope;CAL.drag=null;const ds=calItems().filter(x=>x.t.start).map(x=>x.t.start).sort();
+  const t0=todayL();CAL.month=(ds.find(d=>d>=t0.slice(0,7)+'-01')||ds[0]||t0).slice(0,7);renderCal()}
+function renderCal(){
+  const ests=calEsts();if(!ests.length){closeModal();return}
+  const[y,m]=CAL.month.split('-').map(Number),first=new Date(y,m-1,1),gs=new Date(first);gs.setDate(1-first.getDay());
+  const items=calItems(),t0=todayL(),small=innerWidth<=760;
+  const lh=small?24:22,top=small?20:24;
+  let weeks='';
+  for(let w=0;w<6;w++){const ws=new Date(gs);ws.setDate(gs.getDate()+w*7);if(w>=4&&ws.getMonth()!==m-1&&ws>first)break;
+    const wsI=isoD(ws),weI=addDays(wsI,6);
+    const segs=items.filter(x=>x.t.start&&x.t.end&&x.t.start<=weI&&x.t.end>=wsI).map(x=>({x,s:x.t.start<wsI?wsI:x.t.start,en:x.t.end>weI?weI:x.t.end})).sort((a,b)=>a.s.localeCompare(b.s)||b.en.localeCompare(a.en));
+    const lanes=[];segs.forEach(sg=>{let l=0;while(lanes[l]&&lanes[l]>=sg.s)l++;lanes[l]=sg.en;sg.l=l});
+    const h=Math.max(small?62:84,top+lanes.length*lh+6);
+    let cells='';for(let i=0;i<7;i++){const d=new Date(ws);d.setDate(ws.getDate()+i);const di=isoD(d);
+      cells+=`<div class="cday ${isWE(d)?'we':''} ${d.getMonth()!==m-1?'om':''} ${di===t0?'td':''}" data-day="${di}" style="left:${i*100/7}%;width:${100/7}%"><span>${d.getDate()===1?d.toLocaleDateString('en-US',{month:'short'})+' ':''}${d.getDate()}</span></div>`}
+    const bars=segs.map(sg=>{const{e,t,pi}=sg.x,a=Math.round((pD(sg.s)-pD(wsI))/864e5),n=Math.round((pD(sg.en)-pD(sg.s))/864e5)+1,isEnd=sg.en===t.end,isStart=sg.s===t.start;
+      const label=(CAL.scope==='*'?estName(e)+' · ':'')+t.name+(t.subId&&!small?' — '+subLabel(t.subId):'');
+      return`<div class="cbar tb ${cls(t.status)} ${isStart?'cs':''} ${isEnd?'ce':''}" data-cal="${e.id}|${t.id}" style="left:calc(${a*100/7}% + 2px);width:calc(${n*100/7}% - 4px);top:${top+sg.l*lh}px;${CAL.scope==='*'?'background:'+CALCOLORS[pi%CALCOLORS.length]:''}" title="${esc(label)} · ${fshort(t.start)} – ${fshort(t.end)} (${t.days} workday${t.days==1?'':'s'})">${esc(label)}${isEnd?'<i class="rz" data-rz="1"></i>':''}</div>`}).join('');
+    weeks+=`<div class="cweek" style="height:${h}px">${cells}${bars}</div>`}
+  const uns=items.filter(x=>!x.t.start&&x.t.status!=='Done');
+  const title=CAL.scope==='*'?'All active projects':estName(ests[0]);
+  const legend=CAL.scope==='*'?ests.map((e,i)=>`<span class="clg"><i style="background:${CALCOLORS[i%CALCOLORS.length]}"></i>${esc(estName(e))}</span>`).join(''):TSTAT.map(s=>`<span class="clg"><i class="tb ${cls(s)}"></i>${s}</span>`).join('');
+  $('#modal').innerHTML=`<div class="mback" data-a="bg"><div class="modal calm">
+   <div class="calhd"><div class="calt"><h3>${esc(title)}</h3><p>Drag a bar to move it · drag its right edge to change the length · tap to edit</p></div>
+    <div class="calnav"><button class="ib" data-a="calNav" data-v="-1" title="Previous month">${ICON.chevL}</button><b>${first.toLocaleDateString('en-US',{month:'long',year:'numeric'})}</b><button class="ib" data-a="calNav" data-v="1" title="Next month">${ICON.chevR}</button>
+     <button class="btn sm" data-a="calToday">Today</button><label class="ck2"><input type="checkbox" id="calPush" ${CAL.push?'checked':''}> Push later trades</label><button class="ib" data-a="closeModal" title="Close">${ICON.x}</button></div></div>
+   <div class="calbody"><div class="cdow">${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d=>`<span>${small?d[0]:d}</span>`).join('')}</div><div class="cgrid" id="calGrid">${weeks}</div>
+    ${uns.length?`<div class="ctray"><b>Not scheduled</b><span class="muted">drag onto a day, or tap to set dates</span><div class="ctrayl">${uns.map(({e,t,pi})=>`<span class="cchip" data-cal="${e.id}|${t.id}" ${CAL.scope==='*'?`style="border-color:${CALCOLORS[pi%CALCOLORS.length]}"`:''}>${esc((CAL.scope==='*'?estName(e)+' · ':'')+t.name)} <small>${t.days}d</small></span>`).join('')}</div></div>`:''}
+    <div class="clegend">${legend}</div></div></div></div>`;
+  $('#calPush').addEventListener('change',ev=>{CAL.push=ev.target.checked});
+  const grid=$('#calGrid'),body=$('#modal .calbody');
+  body.addEventListener('pointerdown',calDown);body.addEventListener('pointermove',calMove);body.addEventListener('pointerup',calUp);body.addEventListener('pointercancel',()=>{CAL.drag=null;calHL([])});
+}
+function calFind(id){const[eid,tid]=id.split('|');const e=S.estimates.find(x=>x.id===eid);return e?{e,t:e.schedule.find(x=>x.id===tid)}:{}}
+function calDayAt(x,y){const el=document.elementsFromPoint(x,y).find(n=>n.dataset&&n.dataset.day);return el?el.dataset.day:null}
+function calHL(days){document.querySelectorAll('.cday.hl').forEach(c=>c.classList.remove('hl'));days.forEach(d=>{const c=document.querySelector(`.cday[data-day="${d}"]`);if(c)c.classList.add('hl')})}
+function calRange(a,b){const out=[];let d=a;while(d<=b&&out.length<120){out.push(d);d=addDays(d,1)}return out}
+function calPreview(dr,day){const{t}=dr;if(!day)return null;
+  if(dr.mode==='rz'){const end=day<t.start?t.start:day;return{start:t.start,end}}
+  if(dr.mode==='move'){const ns=nextWD(addDays(t.start,Math.round((pD(day)-pD(dr.day0))/864e5)));return{start:ns,end:addWD(ns,Math.max(1,t.days)-1)}}
+  const ns=nextWD(day);return{start:ns,end:addWD(ns,Math.max(1,t.days)-1)}}
+function calDown(ev){const bar=ev.target.closest('[data-cal]');if(!bar||ev.button>0)return;const{e,t}=calFind(bar.dataset.cal);if(!t)return;
+  ev.preventDefault();const mode=bar.classList.contains('cchip')?'place':ev.target.closest('[data-rz]')?'rz':'move';
+  CAL.drag={e,t,mode,x:ev.clientX,y:ev.clientY,day0:calDayAt(ev.clientX,ev.clientY)||t.start,moved:false,id:bar.dataset.cal};
+  try{ev.currentTarget.setPointerCapture(ev.pointerId)}catch(err){}}
+function calMove(ev){const dr=CAL.drag;if(!dr)return;if(!dr.moved&&Math.hypot(ev.clientX-dr.x,ev.clientY-dr.y)<6)return;dr.moved=true;
+  const p=calPreview(dr,calDayAt(ev.clientX,ev.clientY));dr.p=p;calHL(p?calRange(p.start,p.end).filter(d=>!isWE(pD(d))):[])}
+function calUp(ev){const dr=CAL.drag;CAL.drag=null;if(!dr)return;calHL([]);
+  if(!dr.moved){calEdit(dr.id);return}
+  if(dr.p&&(dr.p.start!==dr.t.start||dr.p.end!==dr.t.end))calApply(dr.e,dr.t,dr.p.start,dr.p.end)}
+function calApply(e,t,start,end){
+  const oldEnd=t.end;t.start=start;t.end=end;t.days=start&&end?Math.max(1,wdCount(start,end)):t.days;
+  if(start&&t.status==='Pending')t.status='Scheduled';if(!start&&t.status==='Scheduled')t.status='Pending';
+  let pushed=0;
+  if(CAL.push&&oldEnd&&end&&end!==oldEnd){const n=signedWD(oldEnd,end),i=e.schedule.indexOf(t);
+    e.schedule.slice(i+1).forEach(x=>{if(x.start&&x.status!=='Done'&&x.start>=oldEnd){x.start=nextWD(shiftWD(x.start,n));x.end=addWD(x.start,Math.max(1,x.days)-1);pushed++}})}
+  if(start&&e.project&&(!e.project.start||start<e.project.start))e.project.start=e.schedule.filter(x=>x.start).map(x=>x.start).sort()[0];
+  taskAfter(e);touch(e);save();render();renderCal();
+  toast(start?`${t.name}: ${fshort(start)} – ${fshort(end)}${pushed?` · ${pushed} later trade${pushed>1?'s':''} moved`:''}`:`${t.name} unscheduled`)}
+function calEdit(id){const{e,t}=calFind(id);if(!t)return;
+  const subOpts=`<option value="">— Unassigned —</option>${S.subs.filter(s=>s.company||s.name).map(s=>`<option value="${s.id}" ${s.id===t.subId?'selected':''}>${esc(s.company||s.name)}</option>`).join('')}`;
+  $('#dialog').innerHTML=`<div class="mback" style="z-index:80"><div class="modal" style="width:440px;height:auto"><div class="mh"><div><h3>${esc(t.name)}</h3><p>${esc(estName(e))}</p></div></div>
+   <div class="mbd grid g3"><label class="f">Start<input type="date" class="in" id="ceS" value="${t.start||''}"></label><label class="f">Workdays<input class="in num" id="ceD" value="${t.days||1}" inputmode="numeric"></label><label class="f">End<input type="date" class="in" id="ceE" value="${t.end||''}"></label>
+    <label class="f span3">Subcontractor<select class="in" id="ceSub">${subOpts}</select></label>
+    <label class="f span3">Status<select class="in" id="ceSt">${TSTAT.map(s=>`<option ${s===t.status?'selected':''}>${s}</option>`).join('')}</select></label></div>
+   <div class="mf">${t.start?'<button class="btn danger" id="ceClr" style="margin-right:auto">Clear dates</button>':''}<button class="btn" id="ceNo">Cancel</button><button class="btn pri" id="ceOk">Save</button></div></div></div>`;
+  const S_=$('#ceS'),D_=$('#ceD'),E_=$('#ceE');
+  const fromStart=()=>{if(S_.value){const d=Math.max(1,Math.round(num(D_.value)||1));E_.value=addWD(nextWD(S_.value),d-1)}};
+  S_.addEventListener('change',fromStart);D_.addEventListener('input',fromStart);
+  E_.addEventListener('change',()=>{if(S_.value&&E_.value>=S_.value)D_.value=wdCount(S_.value,E_.value)});
+  const close=()=>{$('#dialog').innerHTML=''};
+  $('#ceNo').onclick=close;
+  if($('#ceClr'))$('#ceClr').onclick=()=>{close();calApply(e,t,'','')};
+  $('#ceOk').onclick=()=>{let s=S_.value,en=E_.value;if(s)s=nextWD(s);if(s&&(!en||en<s))en=addWD(s,Math.max(1,Math.round(num(D_.value)||1))-1);
+    t.subId=$('#ceSub').value;const st=$('#ceSt').value;close();
+    if(s!==t.start||en!==t.end)calApply(e,t,s,en);
+    if(st!==t.status){t.status=st;taskAfter(e);touch(e);save();render();renderCal()}else{touch(e);save();render();renderCal()}};
+  setTimeout(()=>S_.focus(),30)}
 function taskAfter(e){const p=e.project;if(e.schedule.length&&e.schedule.every(t=>t.status==='Done')&&p.status!=='Complete'){p.status='Complete';toast('All trades done — project marked Complete')}
   else if(p.status==='Not started'&&e.schedule.some(t=>t.status==='In progress'||t.status==='Done'))p.status='In progress'}
 
@@ -1857,6 +1967,10 @@ const A={
  doPrint:()=>window.print(),
  pdf:()=>makePdf(),
  pvZoom:()=>{PVFIT=!PVFIT;fitPreview()},
+ // calendar
+ openCal:a=>{if(a.disabled)return;openCal(a.dataset.v)},
+ calNav:a=>{const[y,m]=CAL.month.split('-').map(Number);const d=new Date(y,m-1+(+a.dataset.v),1);CAL.month=isoD(d).slice(0,7);renderCal()},
+ calToday:()=>{CAL.month=todayL().slice(0,7);renderCal()},
  // materials
  matBuild:()=>{const e=curEst(),r=buildMaterials(e);touch(e);save();render();
    toast(r.added||r.updated||r.removed?`Materials: ${r.added} added, ${r.updated} quantities updated${r.removed?', '+r.removed+' removed':''}`:'Material list already matches the estimate')},
