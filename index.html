@@ -537,6 +537,7 @@ a.btn{text-decoration:none;color:var(--ink)}
 .agm{flex:1;min-width:0;padding:10px 12px;cursor:pointer}.agm:hover{background:#f8faff}.agm b{display:block;font-weight:600;font-size:14.5px;margin-top:3px}
 .agjob{font-size:12.5px;font-weight:600;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .agflag{display:flex;align-items:center;gap:5px;color:var(--bad);font-weight:600;font-size:12.5px;margin-top:3px}.agflag svg{width:13px;height:13px;flex:none}
+.agsub{display:block;color:var(--ink2);font-size:12.5px;margin-top:1px}
 .agcal{align-self:center;margin-right:8px;width:38px;height:38px;color:var(--acc)}.agcal svg{width:19px;height:19px}
 @media (max-width:760px){.agtools{flex-direction:column;align-items:stretch}.agtools .btn{justify-content:center;padding:9px}}
 .remt b::after{content:"›";margin-left:6px;color:var(--ink3);font-weight:500}
@@ -2363,6 +2364,23 @@ function agendaH(list){const t0=todayL(),tm=addDays(t0,1);ui.agList=list.map(r=>
       <div class="agm" data-a="remOpen" data-id="${r.e.id}" data-v="${esc(r.key)}"><div class="remtop"><span class="remtag rk-${r.kind}">${REMK[r.kind].tag}</span><span class="agjob">${esc(estName(r.e))}</span></div><b>${esc(remShort(r))}</b>${flag?`<small class="agflag">${ICON.flag}${esc(flag)}</small>`:''}</div>
       <button class="ib agcal" data-a="remIcs" data-id="${r.e.id}" data-v="${esc(r.key)}" title="Add to my calendar (iPhone, Outlook, Google)">${ICON.cal}</button></div>`}).join('')}</div></div>`).join('')
    :`<div class="card"><div class="remnone">${ICON.check}Nothing due in the next 7 days</div></div>`}`}
+// Upcoming in the same agenda style: trades by start day ("Working now" for ones already under way)
+function upAgendaH(up){const t0=todayL(),tm=addDays(t0,1);ui.upList=up.map(({e,t})=>e.id+'|'+t.id);
+  const dayOf=({t})=>t.start<t0?'now':t.start;
+  const strip=Array.from({length:7},(_,i)=>{const d=addDays(t0,i),D=pD(d),n=up.filter(x=>x.t.start<=d&&x.t.end>=d).length;
+    return`<button class="agd ${i===0?'on':''}" data-a="agJump" data-v="${i===0&&up.some(x=>dayOf(x)==='now')?'now':d}"><small>${i===0?'Today':D.toLocaleDateString('en-US',{weekday:'short'})}</small><b>${D.getDate()}</b><i class="${n?'':'z'}">${n||''}</i></button>`}).join('');
+  const keys=[...new Set(up.map(dayOf))].sort((a,b)=>a==='now'?-1:b==='now'?1:a.localeCompare(b));
+  const lab=k=>k==='now'?'Working now':k===t0?'Starting today':k===tm?'Starting tomorrow':'Starting '+fday(k);
+  return`<div class="agstrip">${strip}</div>
+   <div class="agtools"><span class="muted">Numbers show how many trades are on site each day. Tap a trade to open it.</span><button class="btn sm" data-a="tradeIcsAll" ${up.length?'':'disabled'}>${ICON.cal}Add all to my calendar</button></div>
+   ${keys.length?keys.map(k=>{const L=up.filter(x=>dayOf(x)===k);return`<div class="agday" id="ag-${k}"><div class="agh">${lab(k)}<span>${L.length}</span></div><div class="card">${L.map(({e,t})=>`<div class="agr"><i class="agc" style="background:${tradeColor(t.trade)}"></i>
+      <div class="agm" data-a="tkWin" data-id="${e.id}" data-v="${t.id}"><div class="remtop"><span class="pill ts-${cls(t.status)}" style="font-size:10.5px;padding:2px 8px">${t.status}</span><span class="agjob">${esc(estName(e))}</span></div><b>${esc(t.name)} · ${esc(subLabel(t.subId)||'No sub yet')}</b><small class="agsub">${fday(t.start)}${t.end!==t.start?' – '+fday(t.end):''} · ${t.days} workday${t.days==1?'':'s'}</small></div>
+      <button class="ib agcal" data-a="tradeIcs" data-id="${e.id}" data-v="${t.id}" title="Add to my calendar (iPhone, Outlook, Google)">${ICON.cal}</button></div>`).join('')}</div></div>`}).join('')
+   :`<div class="card"><div class="remnone" style="color:var(--ink2)">No trades scheduled in the next 14 days</div></div>`}`}
+function icsTrade(e,t){const addr=[e.address,e.city,[e.st,e.zip].filter(Boolean).join(' ')].filter(Boolean).join(', '),stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,''),who=subLabel(t.subId),sp=(S.subs.find(s=>s.id===t.subId)||{}).phone;
+  const desc=[`${t.name} — ${t.days} workday${t.days==1?'':'s'}`,`Job: ${estName(e)} (EST-${e.num})`,who?`Sub: ${who}${sp?' · '+sp:''}`:'No sub assigned yet',e.project&&e.project.pm?`PM: ${teamName(e.project.pm)}`:'',location.origin+location.pathname].filter(Boolean).join('\n');
+  return['BEGIN:VEVENT',`UID:trade-${t.id}@job-estimator`,`DTSTAMP:${stamp}`,`DTSTART;VALUE=DATE:${t.start.replace(/-/g,'')}`,`DTEND;VALUE=DATE:${addDays(t.end||t.start,1).replace(/-/g,'')}`,`SUMMARY:${icsEsc(t.name+(who?' ('+who+')':'')+' — '+estName(e))}`,`DESCRIPTION:${icsEsc(desc)}`,addr?`LOCATION:${icsEsc(addr)}`:'','END:VEVENT'].filter(Boolean).join('\r\n')}
+const icsWrap=evs=>['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Job Estimator//Schedule//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH',...evs,'END:VCALENDAR'].join('\r\n');
 // calendar file (.ics) — opens in iPhone Calendar, Outlook and Google Calendar; all-day event with an 8 AM alert
 function icsEsc(s){return String(s||'').replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n')}
 function icsEvent(r){const e=r.e,t=r.t,d=(r.date<todayL()?todayL():r.date).replace(/-/g,''),d2=addDays(r.date<todayL()?todayL():r.date,1).replace(/-/g,''),addr=[e.address,e.city,[e.st,e.zip].filter(Boolean).join(' ')].filter(Boolean).join(', ');
@@ -2564,7 +2582,7 @@ function viewProjects(){
     const tabs=`<div class="ptabs"><button data-a="pTab" data-v="list" class="${pt==='list'?'on':''}">Projects <span>${list.length}</span></button><button data-a="pTab" data-v="rem" class="${pt==='rem'?'on':''}">Reminders ${nDue?`<span class="red">${nDue}</span>`:rems.length?`<span>${rems.length}</span>`:''}</button><button data-a="pTab" data-v="up" class="${pt==='up'?'on':''}">Upcoming ${up.length?`<span>${up.length}</span>`:''}</button></div>`;
     const top=`<div class="ph" style="flex-direction:row;align-items:center;justify-content:space-between"><div><h1>Projects</h1></div><button class="btn pri" style="flex:none" data-a="openCal" data-v="*" ${active.length?'':'disabled'}>${ICON.cal}Calendar</button></div>${tabs}`;
     if(pt==='rem')return top+pmBar+agendaH(rems);
-    if(pt==='up')return top+pmBar+(up.length?`<div class="muted ptip">Trades working or starting in the next 14 days, grouped by job</div>`+byJob(up).map(g=>`<div class="card jobcard">${jobHead(g.e)}${g.list.map(({t})=>{const d=pD(t.start);return`<div class="uprow" data-a="open" data-id="${g.e.id}" data-tab="sched"><span class="tkdate"><small>${d.toLocaleDateString('en-US',{month:'short'})}</small><b>${d.getDate()}</b></span><i class="updot" style="background:${tradeColor(t.trade)}"></i><span class="upm"><b>${esc(t.name)}</b><small>${esc(subLabel(t.subId)||'No sub yet')} · ${fshort(t.start)}${t.end!==t.start?' – '+fshort(t.end):''}</small></span><span class="pill ts-${cls(t.status)}">${t.status}</span></div>`}).join('')}</div>`).join(''):`<div class="card"><div class="remnone" style="color:var(--ink2)">No trades scheduled in the next 14 days</div></div>`);
+    if(pt==='up')return top+pmBar+upAgendaH(up);
     const flt=`<div class="ptools"><div class="seg pseg">${['Active','Complete','All'].map(s=>`<button data-a="pflt" data-s="${s}" class="${ui.pf===s?'on':''}">${s}</button>`).join('')}</div>${pmBar}</div>`;
     return top+flt+listH+(PHONE()?'':`<div style="margin-top:16px">${statsH}</div>`)}
 }
@@ -3276,6 +3294,9 @@ const A={
  agJump:a=>{const el=document.getElementById('ag-'+a.dataset.v);document.querySelectorAll('.agd').forEach(b=>b.classList.toggle('on',b===a));if(el)el.scrollIntoView({behavior:'smooth',block:'start'});else toast('Nothing that day')},
  remIcs:a=>{const r=findRem(a.dataset.id,a.dataset.v);if(!r)return;download(`${REMK[r.kind].tag.replace(/\s/g,'-')}-${estName(r.e).replace(/[^\w]+/g,'-')}-${r.date}.ics`,icsFile([r]),'text/calendar')},
  remIcsAll:()=>{const keys=new Set(ui.agList||[]),rs=S.estimates.flatMap(e=>e.status==='Approved'&&e.project?remindersFor(e):[]).filter(r=>keys.has(r.key));if(!rs.length)return;download(`reminders-${todayL()}.ics`,icsFile(rs),'text/calendar');toast(`${rs.length} reminder${rs.length>1?'s':''} — open the file to add them to your calendar`)},
+ tkWin:a=>{closeSheet();calEdit(a.dataset.id+'|'+a.dataset.v)},
+ tradeIcs:a=>{const{e,t}=calFind(a.dataset.id+'|'+a.dataset.v);if(!t||!t.start)return;download(`${t.name.replace(/[^\w]+/g,'-')}-${estName(e).replace(/[^\w]+/g,'-')}.ics`,icsWrap([icsTrade(e,t)]),'text/calendar')},
+ tradeIcsAll:()=>{const evs=(ui.upList||[]).map(id=>calFind(id)).filter(x=>x.t&&x.t.start).map(x=>icsTrade(x.e,x.t));if(!evs.length)return;download(`schedule-${todayL()}.ics`,icsWrap(evs),'text/calendar');toast(`${evs.length} trade${evs.length>1?'s':''} — open the file to add them to your calendar`)},
  remOpen:a=>{const e=S.estimates.find(x=>x.id===a.dataset.id);if(!e)return;const key=a.dataset.v,[id,kind]=key.split(':');
    if(kind==='pay'){if(!can('billing')){denied();return}const s=e.sows.find(x=>x.id===id);if(s&&s.wo)subPayDialog(e,s);return}
    closeSheet();calEdit(e.id+'|'+id,key)},
