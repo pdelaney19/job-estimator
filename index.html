@@ -523,6 +523,12 @@ a.btn{text-decoration:none;color:var(--ink)}
 .updot{width:10px;height:10px;border-radius:3px;flex:none}.upm{flex:1;min-width:0}.upm b{display:block;font-weight:600}.upm small{color:var(--ink2);font-size:12.5px}
 @media (min-width:761px){.ptabs{max-width:520px}}
 @media (max-width:760px){.ptools{gap:10px}.ptools .pseg,.ptools .pmbar{width:100%}.jobh,.uprow{padding-left:14px;padding-right:14px}}
+/* estimate insights */
+.insrow{display:grid;grid-template-columns:64px 1fr 150px;gap:12px;align-items:center;padding:6px 0;font-size:13px}
+.insbars{display:flex;flex-direction:column;gap:3px}.insbars i{display:block;height:8px;border-radius:99px;min-width:2px}
+.ink-v{background:#93b4f5}.ink-w{background:var(--ok)}.insk{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 4px 0 10px;vertical-align:-1px}
+.insrow em{font-style:normal;text-align:right;font-weight:650;font-variant-numeric:tabular-nums}.insrow em small{display:block;font-weight:500;color:var(--ink3);font-size:11.5px}
+@media (max-width:760px){.insrow{grid-template-columns:48px 1fr 110px;gap:8px}}
 /* estimate: customer vs. line items */
 .custcard{background:#f7f9fc}.custcard .ch h3{display:flex;align-items:center;gap:8px}.custcard .ch h3 svg{width:16px;height:16px;color:var(--ink3)}
 .secthead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:26px 2px 12px;padding-top:18px;border-top:2px solid var(--line)}
@@ -1479,14 +1485,26 @@ function viewList(){
   const open=T.filter(([e])=>e.status==='Draft'||e.status==='Sent'),appr=T.filter(([e])=>e.status==='Approved');
   const decided=T.filter(([e])=>e.status==='Approved'||e.status==='Declined').length;
   const sum=a=>a.reduce((s,[,t])=>s+t,0);
-  return`<div class="ph"><div><h1>Estimates</h1><p class="sub">Build, price and send estimates. Approved jobs can generate a subcontractor scope of work.</p></div>
-  <button class="btn pri" data-a="newEst">${ICON.plus}New estimate</button></div>
-  <div class="stats">
-   <div class="card stat"><div class="k">Total estimates</div><div class="v">${es.length}</div><div class="h">${es.filter(e=>e.status==='Draft').length} in draft</div></div>
-   <div class="card stat"><div class="k">Open pipeline</div><div class="v">${money0(sum(open))}</div><div class="h">${open.length} draft or sent</div></div>
-   <div class="card stat"><div class="k">Approved</div><div class="v">${money0(sum(appr))}</div><div class="h">${appr.length} job${appr.length===1?'':'s'}</div></div>
-   <div class="card stat"><div class="k">Close rate</div><div class="v">${decided?Math.round(appr.length/decided*100)+'%':'—'}</div><div class="h">of decided estimates</div></div>
-  </div>
+  const lt=ui.lTab||'list';
+  const head=`<div class="ph" style="flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px"><div><h1>Estimates</h1>${PHONE()?'':'<p class="sub">Build, price and send estimates. Approved jobs can generate a subcontractor scope of work.</p>'}</div>
+  <button class="btn pri" style="flex:none" data-a="newEst">${ICON.plus}New estimate</button></div>
+  <div class="ptabs"><button data-a="lTab" data-v="list" class="${lt==='list'?'on':''}">Estimates <span>${es.length}</span></button><button data-a="lTab" data-v="ins" class="${lt==='ins'?'on':''}">Insights</button></div>`;
+  if(lt==='ins'){const t0=todayL(),mon=Array.from({length:6},(_,i)=>{const d=new Date(+t0.slice(0,4),+t0.slice(5,7)-1-(5-i),1);return isoD(d).slice(0,7)});
+    const byMon=mon.map(m=>{const made=T.filter(([e])=>(e.created||'').slice(0,7)===m),won=T.filter(([e])=>e.status==='Approved'&&((e.project&&e.project.approved)||e.created||'').slice(0,7)===m);return{m,n:made.length,v:sum(made),w:sum(won),wn:won.length}});
+    const mx=Math.max(1,...byMon.map(x=>Math.max(x.v,x.w))),avg=es.length?sum(T)/es.length:0,avgW=appr.length?sum(appr)/appr.length:0,decl=T.filter(([e])=>e.status==='Declined');
+    return head+`<div class="stats">
+     <div class="card stat"><div class="k">Total estimates</div><div class="v">${es.length}</div><div class="h">${es.filter(e=>e.status==='Draft').length} in draft</div></div>
+     <div class="card stat"><div class="k">Open pipeline</div><div class="v">${money0(sum(open))}</div><div class="h">${open.length} draft or sent</div></div>
+     <div class="card stat"><div class="k">Approved</div><div class="v">${money0(sum(appr))}</div><div class="h">${appr.length} job${appr.length===1?'':'s'}</div></div>
+     <div class="card stat"><div class="k">Close rate</div><div class="v">${decided?Math.round(appr.length/decided*100)+'%':'—'}</div><div class="h">of decided estimates</div></div></div>
+    <div class="stats" style="margin-top:12px">
+     <div class="card stat"><div class="k">Average estimate</div><div class="v">${money0(avg)}</div><div class="h">all estimates</div></div>
+     <div class="card stat"><div class="k">Average approved job</div><div class="v">${money0(avgW)}</div><div class="h">${appr.length} approved</div></div>
+     <div class="card stat"><div class="k">Declined</div><div class="v">${money0(sum(decl))}</div><div class="h">${decl.length} estimate${decl.length===1?'':'s'}</div></div>
+     <div class="card stat"><div class="k">Waiting on customer</div><div class="v">${money0(sum(T.filter(([e])=>e.status==='Sent')))}</div><div class="h">${T.filter(([e])=>e.status==='Sent').length} sent, not decided</div></div></div>
+    <div class="card" style="margin-top:16px"><div class="ch"><h3>Last 6 months</h3><span class="muted" style="font-size:12.5px"><i class="insk ink-v"></i>Estimated <i class="insk ink-w"></i>Approved</span></div><div class="cb">
+     ${byMon.map(x=>`<div class="insrow"><span>${pD(x.m+'-01').toLocaleDateString('en-US',{month:'short',year:'2-digit'})}</span><div class="insbars"><i class="ink-v" style="width:${x.v/mx*100}%"></i><i class="ink-w" style="width:${x.w/mx*100}%"></i></div><em>${money0(x.v)}<small>${x.n} est · ${x.wn} won ${money0(x.w)}</small></em></div>`).join('')}</div></div>`}
+  return head+`
   <div class="card"><div class="toolbar"><div class="search">${ICON.search}<input class="in" id="q" placeholder="Search customer, address, estimate #" value="${esc(ui.q)}"></div>
   <div class="seg">${['All','Draft','Sent','Approved','Declined'].map(s=>`<button data-a="flt" data-s="${s}" class="${ui.status===s?'on':''}">${s}</button>`).join('')}</div></div>
   <div id="estRows">${listRows()}</div></div>`;
@@ -3243,7 +3261,7 @@ const A={
  mCust:()=>{ui.mCust=!ui.mCust;render()},
  mArea:a=>{const id=a.dataset.room;ui.mOpen[id]=ui.mOpen[id]===false;render()},
  mStatus:a=>H.est({dataset:{k:'status'}},a.dataset.v),
- nav:a=>{if(a.dataset.v==='projects')ui.pTab='list';V={view:a.dataset.v,id:null,tab:'items',from:a.dataset.v};closeModal();closeSheet();window.scrollTo(0,0);render()},
+ nav:a=>{if(a.dataset.v==='projects')ui.pTab='list';if(a.dataset.v==='list')ui.lTab='list';V={view:a.dataset.v,id:null,tab:'items',from:a.dataset.v};closeModal();closeSheet();window.scrollTo(0,0);render()},
  newEst,
  open:a=>{TABSCROLL=null;closeSheet();ui.mCust=false;V={view:'est',id:a.dataset.id,tab:a.dataset.tab||'items',from:V.view==='projects'?'projects':'list'};window.scrollTo(0,0);render()},
  flt:a=>{ui.status=a.dataset.s;render()},
@@ -3304,6 +3322,7 @@ const A={
  subPay:a=>{const e=S.estimates.find(x=>x.id===a.dataset.id)||curEst(),s=e&&e.sows.find(x=>x.id===a.dataset.sow);if(s&&s.wo)subPayDialog(e,s)},
  subPayDel:async a=>{const e=curEst(),s=e.sows.find(x=>x.id===a.dataset.sow);if(!s||!s.wo)return;if(!await ask({title:'Remove this payment?',ok:'Remove',danger:true}))return;s.wo.payments=(s.wo.payments||[]).filter(p=>p.id!==a.dataset.id);touch(e);save();render()},
  tkOpen:a=>{ui.tkOpen=ui.tkOpen===a.dataset.id?null:a.dataset.id;render()},
+ lTab:a=>{ui.lTab=a.dataset.v;render()},
  agDay:a=>{const k=a.dataset.k,v=a.dataset.v;ui[k]=ui[k]===v?'':v;render()},
  agJump:a=>{const el=document.getElementById('ag-'+a.dataset.v);document.querySelectorAll('.agd').forEach(b=>b.classList.toggle('on',b===a));if(el)el.scrollIntoView({behavior:'smooth',block:'start'});else toast('Nothing that day')},
  remIcs:a=>{const r=findRem(a.dataset.id,a.dataset.v);if(!r)return;download(`${REMK[r.kind].tag.replace(/\s/g,'-')}-${estName(r.e).replace(/[^\w]+/g,'-')}-${r.date}.ics`,icsFile([r]),'text/calendar')},
