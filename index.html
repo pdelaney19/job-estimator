@@ -506,6 +506,7 @@ html:has(#modal .mback) body,html:has(#dialog .mback) body,html:has(#msheet .msc
 .dcsec{font-size:12px;font-weight:700;color:var(--ink2);text-transform:uppercase;letter-spacing:.04em;margin-top:4px}.dcpts{display:flex;flex-direction:column;gap:6px}
 .dcpt{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line2);border-radius:10px}.dcpt>span{flex:1;min-width:0}.dcpt b{display:block;font-size:14px}.dcpt small{display:block;color:var(--ink2);font-size:12px}.dcpt input{width:90px;flex:none}
 .eqwhere{display:flex;flex-direction:column;align-items:flex-end;gap:2px}.eqwhere small{font-size:12px;color:var(--ink2)}
+.techhd{display:flex;align-items:center;gap:10px;margin:0 0 8px}.techhd .mt{min-width:0}.techhd .mt b{display:block;font-size:20px;line-height:1.2}.techhd .mt span{display:block;color:var(--ink2);font-size:13px;margin-top:2px}
 .techct{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px}.techct span{font-weight:600;margin-right:auto}.techct a.btn{text-decoration:none}
 @media (max-width:760px){.grid.dcg4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* leads */
@@ -1755,7 +1756,7 @@ function render(){
   pendingRender=false;
   const ae=document.activeElement,fid=ae&&ae.id&&ae.closest('#view,#msheet')?ae.id:null,sel=fid&&ae.selectionStart!=null?[ae.selectionStart,ae.selectionEnd]:null;
   if(PLAT.state==='ready'||PLAT.state==='local'){
-    const okView=vw=>vw==='est'?(can('estimates')||can('projects')||(can('mitigation')&&!!curEst()&&!!curEst().mitJob)):vw==='settings'||!VPERM[vw]||can(VPERM[vw]);
+    const okView=vw=>vw==='est'?(can('estimates')||can('projects')||(can('mitigation')&&isMit(curEst()))):vw==='settings'||!VPERM[vw]||can(VPERM[vw]);
     if(!okView(V.view)){const to=['list','projects','mitigation','settings'].find(okView);V={view:to,id:null,tab:'items',from:to}}
     if(V.view==='est'&&((V.tab==='bill'&&!can('billing'))||((V.tab==='sched'||V.tab==='rem'||V.tab==='punch'||V.tab==='wo')&&!can('projects'))))V.tab='items'}
   renderNav();
@@ -1845,7 +1846,7 @@ const RUNTABS=['sched','rem','wo','punch','bill'];
 function tabSumH(e,approved){const t=V.tab,pl=(n,w)=>`${n} ${w}${n===1?'':'s'}`;let name='',sum='';
   if(t==='items'){name='Estimate';const n=e.rooms.reduce((s,r)=>s+r.items.length,0);sum=n?`${pl(n,'item')} · ${money(totals(e).total)}`:'No line items yet'}
   else if(t==='claim'){name='Insurance claim'}
-  else if(t==='mit'&&e.mitJob){name='Drying';const d=dryStat(e);sum=d.active?`Day ${d.day} · ${d.on} on site${d.pts?` · ${d.dry}/${d.pts} points dry`:''}`:d.start?'Equipment pulled':'Not started'}
+  else if(t==='mit'&&isMit(e)){name='Drying';const d=dryStat(e);sum=d.active?`Day ${d.day} · ${d.on} on site${d.pts?` · ${d.dry}/${d.pts} points dry`:''}`:d.start?'Equipment pulled':'Not started'}
   else if(t==='plan'){name='Floor plan';const n=e.plan.items.filter(i=>i.type==='room').length;sum=n?pl(n,'room'):''}
   else if(t==='photos'){name='Photos';sum=e.photos.length?pl(e.photos.length,'photo'):''}
   else if(t==='mat'){name='Materials';sum=e.materials.length?`${e.materials.filter(m=>m.status==='Picked up').length} of ${e.materials.length} picked up`:''}
@@ -1877,7 +1878,7 @@ function viewEst(){
    <button data-a="tab" data-v="plan" class="${V.tab==='plan'?'on':''}">${ICON.plan}Floor plan${nPlan?`<span class="cnt">${e.plan.items.filter(i=>i.type==='room').length} rooms</span>`:''}</button>
    <button data-a="tab" data-v="photos" class="${V.tab==='photos'?'on':''}">${ICON.camera}Photos${e.photos.length?`<span class="cnt">${e.photos.length}</span>`:''}</button>
    <button data-a="tab" data-v="mat" class="${V.tab==='mat'?'on':''}">${ICON.tag}Materials${e.materials.length?`<span class="cnt">${e.materials.filter(m=>m.status==='Picked up').length}/${e.materials.length}</span>`:''}</button>
-   ${e.mitJob&&can('mitigation')?`<button data-a="tab" data-v="mit" class="${V.tab==='mit'?'on':''}">${ICON.drop}Drying${dryStat(e).due?'<span class="cnt cntred">!</span>':''}</button>`:''}
+   ${isMit(e)&&can('mitigation')?`<button data-a="tab" data-v="mit" class="${V.tab==='mit'?'on':''}">${ICON.drop}Drying${dryStat(e).due?'<span class="cnt cntred">!</span>':''}</button>`:''}
    <button data-a="tab" data-v="sched" style="${can('projects')?'':'display:none'}" class="${V.tab==='sched'?'on':''}" ${approved?'':'disabled title="Available once the estimate is approved"'}>${ICON.cal}Schedule${approved&&e.schedule.length?`<span class="cnt">${e.schedule.filter(x=>x.status==='Done').length}/${e.schedule.length}</span>`:''}</button>
    ${approved&&can('projects')?(()=>{const rs=remindersFor(e),due=rs.filter(r=>r.over||r.today).length,fl=Object.keys(e.project&&e.project.remFlag||{}).length;
      return`<button data-a="tab" data-v="rem" class="${V.tab==='rem'?'on':''}">${ICON.bell}Reminders${due||fl?`<span class="cnt cntred">${due+fl}</span>`:rs.length?`<span class="cnt">${rs.length}</span>`:''}</button>`})():''}
@@ -1894,13 +1895,14 @@ function viewEst(){
   if(V.tab==='punch'&&approved)return head+viewPunch(e);
   if(V.tab==='wo'&&approved)return head+viewWOs(e);
   if(V.tab==='claim'&&isIns(e))return head+viewClaim(e);
-  if(V.tab==='mit'&&e.mitJob&&can('mitigation'))return head+viewDry(e);
+  if(V.tab==='mit'&&isMit(e)&&can('mitigation'))return head+viewDry(e);
   const custH=`<div class="card custcard"><div class="ch"><h3>${ICON.users}Customer &amp; property</h3><span class="muted" style="font-size:12.5px">Created ${fdate(e.created)}</span></div><div class="cb grid g4">
     ${f('customer.name','Customer name','span2')}${f('customer.phone','Phone')}${f('customer.email','Email')}
     ${f('address','Property address','span2')}${f('city','City')}
     <div class="grid g2">${f('st','State','','TX')}${f('zip','Zip code','','Prices by zip')}</div>
     ${f('claim','Claim / reference #','','Optional')}${f('carrier','Insurance carrier','','Optional')}${f('date','Estimate date')}${f('title','Job description','','e.g. Kitchen water loss')}
-    ${can('mitigation')?`<label class="ck2 span4"><input type="checkbox" id="e-mitJob" data-c="est" data-k="mitJob" ${e.mitJob?'checked':''}> Water mitigation / drying job${e.mitJob?' — equipment, moisture readings and dry checks are on the <b>Drying</b> tab; technicians can see this job':' — adds a Drying tab for equipment, moisture readings and dry checks, and shows the job to technicians'}</label>`:''}
+    ${can('mitigation')?(()=>{const on=e.mitJob===true||(e.mitJob!==false&&hasMitItems(e)),auto=on&&e.mitJob!==true,ap=e.status==='Approved';
+      return`<label class="ck2 span4"><input type="checkbox" id="e-mitJob" data-c="est" data-k="mitJob" ${on?'checked':''}> Water mitigation / drying job${auto?' <span class="muted">(on automatically — this estimate has Water Mitigation line items)</span>':''}${on?(ap?' — it’s in <b>Mitigation</b>: techs can see the scope and log equipment and dry checks on the <b>Drying</b> tab':' — goes to <b>Mitigation</b> for the techs once the estimate is approved'):' — once approved, it goes to Mitigation for equipment, moisture readings and dry checks'}</label>`})():''}
     <label class="ck2 span4"><input type="checkbox" id="e-insJob" data-c="est" data-k="insJob" ${isIns(e)?'checked':''} ${e.carrier||e.claim?'disabled':''}> Insurance job${isIns(e)?' — claim details and money are on the <b>Claim</b> tab':' — adds a Claim tab for the adjuster, RCV/ACV, depreciation and supplements'}</label>
    </div></div>`;
   const addH=`<div class="addarea"><button class="btn" data-a="addRoom" data-t="int">${ICON.plus}Interior room</button><button class="btn" data-a="addRoom" data-t="roof">${ICON.plus}Roof / exterior</button><button class="btn" data-a="addRoom" data-t="gen">${ICON.plus}General / other area</button>${e.rooms.some(r=>r.items.length>1)?`<span style="flex:1"></span><button class="btn ghost" style="border-style:solid;border-color:transparent" data-a="sortAll">${ICON.sort}Organize all areas</button>`:''}</div>`;
@@ -3177,7 +3179,10 @@ function cdDialog(d,cat){const isNew=!d;d=d||{id:uid(),cat:cat||'lic',name:'',nu
 const EQTYPES=['Dehumidifier (LGR)','Dehumidifier (desiccant)','Air mover','Air scrubber / HEPA','Heat drying system','Wall cavity dryer','Moisture meter / thermal camera','Other'];
 const MATS=['Drywall','Baseboard / trim','Wood subfloor','Hardwood floor','Framing / studs','Carpet pad','Carpet','Concrete','Cabinet','Plaster','Insulation','Other'];
 const mitOf=e=>e.mit||(e.mit={equip:[],points:[],checks:[]});
-const mitJobs=()=>S.estimates.filter(e=>e.mitJob&&e.status!=='Declined');
+// a mitigation job: approved, and it has Water Mitigation line items (automatic) or was ticked by hand; unticking keeps it off
+const hasMitItems=e=>(e.rooms||[]).some(r=>r.items.some(li=>li.cat==='WTR'));
+const isMit=e=>!!e&&e.status==='Approved'&&(e.mitJob===true||(e.mitJob!==false&&hasMitItems(e)));
+const mitJobs=()=>S.estimates.filter(isMit);
 function eqWhere(id){for(const e of S.estimates){const p=((e.mit&&e.mit.equip)||[]).find(x=>x.eqId===id&&!x.removed);if(p)return{e,p}}return null}
 const eqDays=p=>Math.max(1,Math.round((pD(p.removed||todayL())-pD(p.placed))/864e5)+1);
 const eqName=id=>{const q=(S.equipment||[]).find(x=>x.id===id);return q?`${q.name||q.type}${q.num?' #'+q.num:''}`:'Removed from inventory'};
@@ -3290,11 +3295,14 @@ function eqDialog(q){const isNew=!q;q=q||{id:uid(),type:EQTYPES[0],name:'',num:'
   if($('#eqDel'))$('#eqDel').onclick=async()=>{$('#dialog').innerHTML='';if(!await ask({title:'Delete this piece of equipment?',msg:'Past jobs keep their equipment days.',ok:'Delete',danger:true}))return;S.equipment=S.equipment.filter(x=>x!==q);save();render()}}
 // what a technician sees on a job: the work (no prices), drying, photos
 function viewTechJob(e){const tab=['scope','mit','photos'].includes(V.tab)?V.tab:'mit',ph=(e.customer.phone||'').replace(/[^\d+]/g,''),addr=[e.address,e.city,[e.st,e.zip].filter(Boolean).join(' ')].filter(Boolean).join(', ');
-  const head=`<div class="mhd"><button class="ib mbk" data-a="nav" data-v="mitigation" aria-label="Back">${ICON.back}</button><div class="mt"><b>${esc(estName(e))}</b><span>${esc(addr||'No address')}</span></div></div>
+  const head=`<div class="mhd techhd"><button class="ib mbk" data-a="nav" data-v="mitigation" aria-label="Back">${ICON.back}</button><div class="mt"><b>${esc(estName(e))}</b><span>${esc(addr||'No address')}</span></div></div>
    <div class="techct">${e.customer.name?`<span>${esc(e.customer.name)}</span>`:''}${ph?`<a class="btn sm" href="tel:${esc(ph)}">Call</a>`:''}${addr?`<a class="btn sm" href="https://maps.google.com/?q=${encodeURIComponent(addr)}" target="_blank" rel="noopener">Directions</a>`:''}</div>
    <div class="tabs ibar">${[['scope',ICON.list,'Scope'],['mit',ICON.drop,'Drying'],['photos',ICON.camera,'Photos']].map(([k,i,l])=>`<button data-a="tab" data-v="${k}" class="${tab===k?'on':''}">${i}${l}</button>`).join('')}</div>`;
   if(tab==='photos')return head+`<div style="height:10px"></div>`+viewPhotos(e);
-  if(tab==='scope')return head+`<div class="mtabh"><b>Scope of work</b><span>${e.rooms.reduce((s,r)=>s+r.items.length,0)} items</span></div>${e.rooms.filter(r=>r.items.length).map(r=>`<div class="card" style="margin-bottom:10px"><div class="ch"><h3>${esc(r.name)}</h3></div>${r.items.map(li=>`<div class="dryrow"><div class="drym"><b>${esc(descFor(li))}</b>${li.note?`<small>${esc(li.note)}</small>`:''}</div><span class="mono">${fq(li.qty)} ${esc(li.unit)}</span></div>`).join('')}</div>`).join('')||'<div class="card"><div class="remnone" style="color:var(--ink2)">No scope written yet.</div></div>'}`;
+  if(tab==='scope'){const rowsH=(r,pick)=>{const L=r.items.filter(pick);return L.length?`<div class="card" style="margin-bottom:10px"><div class="ch"><h3>${esc(r.name)}</h3></div>${L.map(li=>`<div class="dryrow"><div class="drym"><b>${esc(descFor(li))}</b>${li.note?`<small>${esc(li.note)}</small>`:''}</div><span class="mono">${fq(li.qty)} ${esc(li.unit)}</span></div>`).join('')}</div>`:''};
+    const mit=li=>li.cat==='WTR',nM=e.rooms.reduce((s,r)=>s+r.items.filter(mit).length,0),nO=e.rooms.reduce((s,r)=>s+r.items.filter(li=>!mit(li)).length,0);
+    return head+`<div class="mtabh"><b>Mitigation scope</b><span>${nM} item${nM===1?'':'s'}</span></div>${nM?e.rooms.map(r=>rowsH(r,mit)).join(''):'<div class="card"><div class="remnone" style="color:var(--ink2)">No water mitigation line items on this job.</div></div>'}
+     ${nO?`<button class="schdone" data-a="techAll" style="margin:6px 0 10px">${ui.techAll?'Hide':'Show'} the rest of the job (${nO} item${nO===1?'':'s'}) ${ui.techAll?ICON.chev:ICON.chevR}</button>${ui.techAll?e.rooms.map(r=>rowsH(r,li=>!mit(li))).join(''):''}`:''}`}
   return head+`<div style="height:10px"></div>`+viewDry(e)}
 /* ============================================================
    LEADS — prospects before there's an estimate: who called, where, what they need, and the next step
@@ -4990,6 +4998,7 @@ const A={
    if(kind==='pay'){if(!can('billing')){denied();return}const s=e.sows.find(x=>x.id===id);if(s&&s.wo)subPayDialog(e,s);return}
    closeSheet();calEdit(e.id+'|'+id,key)},
  finGo:a=>{ui.billSeg=a.dataset.v||'cust';V={view:'est',id:a.dataset.id,tab:'bill',from:V.view==='est'?'list':V.view};ui.lastRun='bill';window.scrollTo(0,0);render()},
+ techAll:()=>{ui.techAll=!ui.techAll;render()},
  psAdd:()=>{const e=curEst();if(!e)return;const rows=paySchedOf(e),bi=rows.findIndex(r=>r.type==='bal'),n=rows.filter(r=>/draw/i.test(r.label||'')).length;const row={id:uid(),label:`Progress draw${n?' #'+(n+1):''}`,type:'pct',val:'',when:''};
    if(bi>=0)rows.splice(bi,0,row);else rows.push(row);touch(e);save();render();setTimeout(()=>{const el=document.getElementById('ps-'+row.id+'-val');el&&el.focus()},40)},
  psDel:a=>{const e=curEst();if(!e)return;e.paySched=paySchedOf(e).filter(r=>r.id!==a.dataset.id);touch(e);save();render()},
