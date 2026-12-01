@@ -535,6 +535,11 @@ a.btn{text-decoration:none;color:var(--ink)}
 }
 .cbar.cdrag,.cchip.cdrag{z-index:30;opacity:.93;box-shadow:0 10px 24px rgba(15,23,42,.3);cursor:grabbing;transition:none;pointer-events:none}
 #calTip{position:fixed;z-index:200;background:var(--ink);color:#fff;font-size:12.5px;font-weight:650;padding:5px 9px;border-radius:8px;pointer-events:none;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+/* Job / Run groups on approved projects */
+.jrtabs{max-width:360px;margin-bottom:6px}.jrtabs button svg{width:15px;height:15px}
+.tabs.grp-job button[data-v="sched"],.tabs.grp-job button[data-v="rem"],.tabs.grp-job button[data-v="bill"]{display:none!important}
+.tabs.grp-run button[data-v="items"],.tabs.grp-run button[data-v="plan"],.tabs.grp-run button[data-v="photos"],.tabs.grp-run button[data-v="mat"]{display:none!important}
+@media (max-width:760px){.jrtabs{max-width:none}}
 /* Today */
 .tdstats{margin-bottom:6px}.tdt{all:unset;box-sizing:border-box;cursor:pointer;display:block;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}.tdt:hover{border-color:#c9d3e3}
 .sec2{display:flex;align-items:center;gap:8px;font-weight:700;font-size:13px;color:var(--ink2);text-transform:uppercase;letter-spacing:.04em;margin:18px 2px 8px}.sec2 span{font-size:11px;background:#e4e8ee;border-radius:99px;padding:1px 7px}
@@ -1611,7 +1616,11 @@ function viewEst(){
    <span class="hdrtot">Total<b>${money(t.total)}</b></span>
    <button class="btn ghost" data-a="dupEst" title="Duplicate">${ICON.copy}Duplicate</button>
    <button class="btn ghost danger" data-a="delEst">${ICON.trash}Delete</button></div>`;
-  const tabsH=`<div class="tabs"><button data-a="tab" data-v="items" class="${V.tab==='items'?'on':''}">${ICON.list}Estimate<span class="cnt">${nItems}</span></button>
+  // approved jobs: two groups — Job (the work itself) and Run (running the project) — so fewer tabs show at once
+  const RUN=['sched','rem','bill'],grp=approved&&(can('projects')||can('billing'))?(RUN.includes(V.tab)?'run':'job'):'';
+  const rDue=approved&&can('projects')?remindersFor(e).filter(r=>r.over||r.today).length+Object.keys(e.project&&e.project.remFlag||{}).length:0;
+  const grpH=grp?`<div class="ptabs jrtabs"><button data-a="jrGrp" data-v="job" class="${grp==='job'?'on':''}">${ICON.list}Job</button><button data-a="jrGrp" data-v="run" class="${grp==='run'?'on':''}">${ICON.cal}Run${rDue?` <span class="red">${rDue}</span>`:''}</button></div>`:'';
+  const tabsH=grpH+`<div class="tabs ${grp?'grp-'+grp:''}"><button data-a="tab" data-v="items" class="${V.tab==='items'?'on':''}">${ICON.list}Estimate<span class="cnt">${nItems}</span></button>
    <button data-a="tab" data-v="plan" class="${V.tab==='plan'?'on':''}">${ICON.plan}Floor plan${nPlan?`<span class="cnt">${e.plan.items.filter(i=>i.type==='room').length} rooms</span>`:''}</button>
    <button data-a="tab" data-v="photos" class="${V.tab==='photos'?'on':''}">${ICON.camera}Photos${e.photos.length?`<span class="cnt">${e.photos.length}</span>`:''}</button>
    <button data-a="tab" data-v="mat" class="${V.tab==='mat'?'on':''}">${ICON.tag}Materials${e.materials.length?`<span class="cnt">${e.materials.filter(m=>m.status==='Picked up').length}/${e.materials.length}</span>`:''}</button>
@@ -3555,7 +3564,7 @@ const A={
  phReport:()=>{const e=curEst(),f=ui.photoRoom||'',list=f?photoList(e).filter(p=>p.inReport!==false):reportPhotos(e);if(!list.length){toast('No photos are checked for reports','bad');return}const rn=f&&f!=='general'?(e.rooms.find(r=>r.id===f)||{}).name:f==='general'?'General':'';preview(`Photo report ${estName(e)}${rn?' '+rn:''}`,photoDoc(e,list,rn?rn+' photos':''))},
  logoDel:async()=>{if(!await ask({title:'Remove your logo?',ok:'Remove',danger:true}))return;S.settings.logo='';save();render()},
  sowModal:()=>sowModal(),
- tab:a=>{if(a.disabled)return;V.tab=a.dataset.v;PL.sel=null;render()},
+ tab:a=>{if(a.disabled)return;V.tab=a.dataset.v;if(['sched','rem','bill'].includes(V.tab))ui.lastRun=V.tab;else ui.lastJob=V.tab;PL.sel=null;render()},
  // floor plan
  ptool:a=>{PL.tool=a.dataset.v;PL.temp=null;PL.scaleA=null;PL.cursor=null;if(PL.tool!=='select')PL.sel=null;if(PL.tool==='scale'&&!curEst().plan.bg)toast('Tip: Set scale is for an imported plan — use Import plan first');render()},
  pbgdel:async()=>{const e=curEst();if(!await ask({title:'Remove the plan image?',msg:'Your traced rooms stay. Only the background picture is removed.',ok:'Remove image',danger:true}))return;const bg=e.plan.bg;delete e.plan.bg;if(bg&&bg.asset&&PLAT.assets)PLAT.assets.delete(bg.asset).catch(()=>{});PL.tool='select';planCommit()},
@@ -3610,6 +3619,7 @@ const A={
  lpDel:async a=>{const e=S.estimates.find(x=>x.id===a.dataset.id);if(!e)return;
    if(!await ask({title:`Delete EST-${e.num}?`,msg:`${estName(e)} and its photos will be deleted for good. This can't be undone.`,ok:'Delete',danger:true}))return;
    if(PLAT.assets)(e.photos||[]).forEach(p=>PLAT.assets.delete(p.asset).catch(()=>{}));S.estimates=S.estimates.filter(x=>x!==e);if(V.id===e.id)V={view:V.view==='est'?'list':V.view,id:null,tab:'items',from:'list'};save();render();toast('Deleted '+estName(e))},
+ jrGrp:a=>{const g=a.dataset.v;if(g==='run')V.tab=ui.lastRun&&(ui.lastRun!=='bill'||can('billing'))&&(ui.lastRun==='bill'||can('projects'))?ui.lastRun:(can('projects')?'sched':'bill');else V.tab=ui.lastJob||'items';PL.sel=null;window.scrollTo(0,0);render()},
  tdGo:a=>{ui.pTab=a.dataset.v;ui.agDay='';ui.upDay='';V={view:'projects',id:null,tab:'items',from:'projects'};window.scrollTo(0,0);render()},
  lTab:a=>{ui.lTab=a.dataset.v;render()},
  agDay:a=>{const k=a.dataset.k,v=a.dataset.v;ui[k]=ui[k]===v?'':v;render()},
