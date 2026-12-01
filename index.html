@@ -535,6 +535,9 @@ a.btn{text-decoration:none;color:var(--ink)}
 }
 .cbar.cdrag,.cchip.cdrag{z-index:30;opacity:.93;box-shadow:0 10px 24px rgba(15,23,42,.3);cursor:grabbing;transition:none;pointer-events:none}
 #calTip{position:fixed;z-index:200;background:var(--ink);color:#fff;font-size:12.5px;font-weight:650;padding:5px 9px;border-radius:8px;pointer-events:none;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+/* Today */
+.tdstats{margin-bottom:6px}.tdt{all:unset;box-sizing:border-box;cursor:pointer;display:block;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}.tdt:hover{border-color:#c9d3e3}
+.sec2{display:flex;align-items:center;gap:8px;font-weight:700;font-size:13px;color:var(--ink2);text-transform:uppercase;letter-spacing:.04em;margin:18px 2px 8px}.sec2 span{font-size:11px;background:#e4e8ee;border-radius:99px;padding:1px 7px}
 /* change orders */
 .cocard .ch h3{display:flex;align-items:center;gap:8px}.cocard .ch h3 svg{width:16px;height:16px;color:var(--ink3)}
 .cosum{display:flex;flex-wrap:wrap;gap:6px 22px;padding:10px 18px;border-bottom:1px solid var(--line2);font-size:13px;color:var(--ink2)}.cosum b{color:var(--ink)}
@@ -1149,6 +1152,7 @@ const ACTL={'+':'Replace / install','-':'Remove only','&':'Remove & replace','R'
 const actsFor=it=>['+',...(it.r>0?['-','&']:[]),...(it.dr>0?['R']:[])];
 const defAct=it=>it.r>0?'&':'+';
 const ICON={
+ sun:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
  money:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 10v4M18 10v4"/></svg>',
  link:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a5 5 0 007 0l3-3a5 5 0 00-7-7l-1 1"/><path d="M14 10a5 5 0 00-7 0l-3 3a5 5 0 007 7l1-1"/></svg>',
  bell:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0112 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 003.4 0"/></svg>',
@@ -1353,7 +1357,7 @@ function save(){
   if(PLAT.state==='ready'){clearTimeout(PLAT.timer);PLAT.timer=setTimeout(flush,350);setSync('saving')}}
 window.addEventListener('pagehide',()=>{if(PLAT.state==='ready'){clearTimeout(PLAT.timer);flush()}});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&PLAT.state==='ready'){clearTimeout(PLAT.timer);flush()}});
-let V={view:'list',id:null,tab:'items',from:'list'};
+let V={view:'today',id:null,tab:'items',from:'today'};
 // reopen where you left off after a refresh (this device only)
 const VKEY='estimator-place-v1';
 try{const p=JSON.parse(localStorage.getItem(VKEY)||'null');if(p&&p.V&&typeof p.V.view==='string')V=Object.assign(V,p.V)}catch(e){}
@@ -1522,7 +1526,7 @@ function render(){
   renderNav();
   const v=$('#view');
   const auth=PLAT.state==='login'||PLAT.state==='newpass'||PLAT.state==='pending';document.body.classList.toggle('authscreen',auth);
-  v.innerHTML=auth?viewLogin():PLAT.state==='loading'||PLAT.state==='error'?viewLoading():V.view==='est'&&curEst()?viewEst():V.view==='projects'?viewProjects():V.view==='finance'?viewFinance():V.view==='prices'?viewPrices():V.view==='settings'?viewSettings():V.view==='subs'?viewSubs():viewList();
+  v.innerHTML=auth?viewLogin():PLAT.state==='loading'||PLAT.state==='error'?viewLoading():V.view==='est'&&curEst()?viewEst():V.view==='today'?viewToday():V.view==='projects'?viewProjects():V.view==='finance'?viewFinance():V.view==='prices'?viewPrices():V.view==='settings'?viewSettings():V.view==='subs'?viewSubs():viewList();
   const ready=PLAT.state==='ready'||PLAT.state==='local';
   if(ready&&V.view==='est'&&V.tab==='plan'&&curEst())initPlan();
   if(ui.sheet)renderSheet();
@@ -1536,7 +1540,7 @@ function render(){
   if(fid){const el=document.getElementById(fid);if(el){el.focus();try{if(sel&&el.type==='text')el.setSelectionRange(el.value.length,el.value.length)}catch(e){}}}
 }
 function renderNav(){
-  const it=[['list','Estimates',ICON.list],['projects','Projects',ICON.folder],['finance','Finances',ICON.money],['prices','Price list',ICON.tag],['subs','Subcontractors',ICON.users],['settings','Settings',ICON.gear]];
+  const it=[['today','Today',ICON.sun],['list','Estimates',ICON.list],['projects','Projects',ICON.folder],['finance','Finances',ICON.money],['prices','Price list',ICON.tag],['subs','Subcontractors',ICON.users],['settings','Settings',ICON.gear]];
   const cv=V.view==='est'?(V.from||'list'):V.view;
   let due=0;try{due=can('projects')?dueCount():0}catch(err){}const badge=due?`<em class="nbadge" title="${due} reminder${due>1?'s':''} due">${due}</em>`:'';
   const np=canTeam()&&PLAT.members?PLAT.members.filter(m=>m.role==='pending').length:0,sbadge=np?`<em class="nbadge" title="${np} waiting for approval">${np}</em>`:'';
@@ -1544,7 +1548,7 @@ function renderNav(){
   $('#brandName').innerHTML=`${esc(S.settings.company||'Estimator')}<small>Estimates &amp; scopes</small>`;
   $('#sideFoot').innerHTML=`${PLAT.me?`<button class="acct" data-a="nav" data-v="settings" title="Account & settings"><img src="${esc(PLAT.me.avatarUrl)}" alt=""><span><b>${esc(PLAT.me.name||'Signed in')}</b><small>Claude account</small></span></button>`:''}<div class="syncState" id="syncState" style="margin-bottom:10px">${syncLabel()}</div>Price list active<b>${monTag(CUR)} · ${monLong(CUR)}</b>Next update ${new Date(new Date().getFullYear(),new Date().getMonth()+1,1).toLocaleDateString('en-US',{month:'short',day:'numeric'})}`;
   const more=['prices','subs','settings'].includes(cv),ready=PLAT.state==='ready'||PLAT.state==='local';
-  $('#mnav').innerHTML=`${can('estimates')?`<button data-a="nav" data-v="list" class="${cv==='list'?'on':''}">${ICON.list}<span>Estimates</span></button>`:''}${can('projects')?`<button data-a="nav" data-v="projects" class="${cv==='projects'?'on':''}" style="position:relative">${ICON.folder}<span>Projects</span>${badge}</button>`:''}
+  $('#mnav').innerHTML=`<button data-a="nav" data-v="today" class="${cv==='today'?'on':''}">${ICON.sun}<span>Today</span></button>${can('estimates')?`<button data-a="nav" data-v="list" class="${cv==='list'?'on':''}">${ICON.list}<span>Estimates</span></button>`:''}${can('projects')?`<button data-a="nav" data-v="projects" class="${cv==='projects'?'on':''}" style="position:relative">${ICON.folder}<span>Projects</span>${badge}</button>`:''}
    ${can('estimates')?`<button class="mnew" data-a="newEst" ${ready?'':'disabled'}><i>${ICON.plus}</i><span>New</span></button>`:''}<button data-a="mSheet" data-v="more" class="${more?'on':''}" style="position:relative">${ICON.grid}<span>More</span>${sbadge}</button>`;
 }
 function viewLoading(){
@@ -1598,7 +1602,7 @@ function listRows(){
 function viewEst(){
   const e=curEst(),t=totals(e);const approved=e.status==='Approved';
   const f=(k,l,cls='',ph='')=>`<label class="f ${cls}">${l}<input class="in" id="e-${k.replace('.','-')}" data-c="est" data-k="${k}" value="${esc(getPath(e,k))}" placeholder="${ph}"></label>`;
-  const back=V.from==='projects'?'Projects':'Estimates';
+  const back=V.from==='projects'?'Projects':V.from==='today'?'Today':'Estimates';
   const nItems=e.rooms.reduce((s,r)=>s+r.items.length,0),nPlan=e.plan.items.length;
   const headTop=`<div class="eb"><button class="btn ghost" data-a="nav" data-v="${V.from||'list'}">${ICON.back}${back}</button>
    <div><input class="ename" id="e-name" data-c="est" data-k="name" value="${esc(e.name)}" placeholder="${esc(e.customer.name||'Name this estimate')}" title="Click to rename"><div class="enum">EST-${e.num}</div></div>
@@ -2735,6 +2739,36 @@ function viewProjects(){
     const flt=`<div class="ptools"><div class="seg pseg">${['Active','Complete','All'].map(s=>`<button data-a="pflt" data-s="${s}" class="${ui.pf===s?'on':''}">${s}</button>`).join('')}</div>${pmBar}</div>`;
     return top+flt+listH+(PHONE()?'':`<div style="margin-top:16px">${statsH}</div>`)}
 }
+/* ---------- Today: what needs attention across every job ---------- */
+function viewToday(){const t0=todayL(),me=meTeam(),hr=new Date().getHours(),allP=can('all_projects');
+  const mine=e=>allP||!!(me&&e.project.pm===me.id);
+  const act=S.estimates.filter(e=>e.status==='Approved'&&e.project&&e.project.status!=='Complete'&&mine(e));
+  const rems=can('projects')?act.flatMap(remindersFor).filter(r=>r.date<=t0||Object.keys(r.e.project.remFlag||{}).includes(r.key)):[];
+  const over=rems.filter(r=>r.date<t0).length;
+  const onsite=can('projects')?act.flatMap(e=>e.schedule.filter(t=>t.status!=='Done'&&t.start&&t.start<=t0&&((t.end||t.start)>=t0||t.status==='In progress')).map(t=>({e,t}))):[];
+  const bill=can('billing');let owedIn=0,late=0,owedSub=0,ready=0;
+  if(bill)S.estimates.filter(e=>e.status==='Approved').forEach(e=>{(e.invoices||[]).forEach(i=>{const d=r2(i.amount-invPaid(i));if(d>0.005){owedIn+=d;if(invStatus(i)==='Overdue')late++}});const sb=subBill(e);owedSub+=Math.max(0,sb.owed);ready+=sb.ready.length});
+  const follow=can('estimates')?S.estimates.filter(e=>e.status==='Sent'&&(e.updated||e.created||'').slice(0,10)<=addDays(t0,-7)).slice(0,5):[];
+  const coWait=can('estimates')?S.estimates.flatMap(e=>(e.changeOrders||[]).filter(c=>c.status==='Sent').map(c=>({e,c}))):[];
+  const name=(me&&me.name||PLAT.me&&PLAT.me.name||'').split(/[ @]/)[0];
+  const tile=(k,v,h,go,cls)=>`<button class="card stat tdt ${cls||''}" ${go}><div class="k">${k}</div><div class="v">${v}</div><div class="h">${h}</div></button>`;
+  return`<div class="ph" style="flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px"><div><h1>${hr<12?'Good morning':hr<17?'Good afternoon':'Good evening'}${name?', '+esc(name):''}</h1><p class="sub">${new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}${PLAT.role&&PLAT.role!=='owner'?' · '+roleLabel(PLAT.role):''}</p></div>
+   ${can('estimates')?`<button class="btn pri" style="flex:none" data-a="newEst">${ICON.plus}New estimate</button>`:''}</div>
+  <div class="stats tdstats">
+   ${can('projects')?tile('Due today',`<span style="color:${rems.length?'var(--bad)':'var(--ok)'}">${rems.length}</span>`,over?`${over} overdue`:rems.length?'reminders to handle':'all caught up','data-a="tdGo" data-v="rem"'):''}
+   ${can('projects')?tile('On site today',`${onsite.length} trade${onsite.length===1?'':'s'}`,`${new Set(onsite.map(x=>x.e.id)).size} job${new Set(onsite.map(x=>x.e.id)).size===1?'':'s'}`,'data-a="tdGo" data-v="up"'):''}
+   ${bill?tile('Owed to you',money0(owedIn),late?`${late} invoice${late>1?'s':''} overdue`:'open invoices','data-a="nav" data-v="finance"'):''}
+   ${bill?tile('Owed to subs',money0(owedSub),ready?`${ready} ready to pay`:'on work orders','data-a="nav" data-v="finance"'):''}</div>
+  ${can('projects')?`<div class="sec2">Needs attention <span>${rems.length}</span></div>
+   ${rems.length?`<div class="card">${rems.sort((a,b)=>a.date.localeCompare(b.date)).map(r=>{const fl=(r.e.project.remFlag||{})[r.key];return`<div class="agr ${fl?'flagged':''}"><i class="agc" style="background:${r.kind==='pay'?'#d97706':r.over?'var(--bad)':tradeColor(r.t.trade)}"></i><div class="agm" data-a="remOpen" data-id="${r.e.id}" data-v="${esc(r.key)}"><div class="remtop"><span class="remtag rk-${r.kind}">${REMK[r.kind].tag}</span>${r.over&&r.kind!=='late'?'<em class="remdue over">Overdue</em>':''}<span class="agjob">${esc(estName(r.e))}</span></div><b>${esc(remShort(r))}</b>${fl?`<small class="agflag">${ICON.flag}${esc(fl)}</small>`:''}</div><span class="agchev">${ICON.chevR}</span></div>`}).join('')}</div>`
+    :`<div class="card"><div class="remnone">${ICON.check}Nothing due today</div></div>`}
+   <div class="sec2">On site today <span>${onsite.length}</span></div>
+   ${onsite.length?`<div class="card">${onsite.map(({e,t})=>`<div class="agr"><i class="agc" style="background:${tradeColor(t.trade)}"></i><div class="agm" data-a="tkWin" data-id="${e.id}" data-v="${t.id}"><div class="remtop"><span class="pill ts-${cls(t.status)}" style="font-size:10.5px;padding:2px 8px">${t.status}</span><span class="agjob">${esc(estName(e))}</span></div><b>${esc(t.name)} · ${esc(subLabel(t.subId)||'No sub yet')}</b><small class="agsub">${fday(t.start)}${t.end&&t.end!==t.start?' – '+fday(t.end):''}${e.address?' · '+esc(e.address):''}</small></div><span class="agchev">${ICON.chevR}</span></div>`).join('')}</div>`
+    :`<div class="card"><div class="remnone" style="color:var(--ink2)">No trades on site today</div></div>`}`:''}
+  ${follow.length||coWait.length?`<div class="sec2">Waiting on customers <span>${follow.length+coWait.length}</span></div><div class="card">
+   ${follow.map(e=>`<div class="agr"><i class="agc" style="background:var(--acc)"></i><div class="agm" data-a="open" data-id="${e.id}"><div class="remtop"><span class="remtag rk-pre">Follow up</span><span class="agjob">EST-${e.num}</span></div><b>${esc(estName(e))} — sent ${Math.round((pD(t0)-pD((e.updated||e.created).slice(0,10)))/864e5)} days ago</b><small class="agsub">${money(totals(e).total)}${e.customer.phone?' · '+esc(e.customer.phone):''}</small></div><span class="agchev">${ICON.chevR}</span></div>`).join('')}
+   ${coWait.map(({e,c})=>`<div class="agr"><i class="agc" style="background:#7c3aed"></i><div class="agm" data-a="open" data-id="${e.id}"><div class="remtop"><span class="remtag rk-end">Change order</span><span class="agjob">${esc(estName(e))}</span></div><b>${esc(c.num)} · ${esc(c.title||'Change order')} — waiting for approval</b><small class="agsub">${(t=>(t>=0?'+':'')+money(t))(coTotals(e,c).total)}</small></div><span class="agchev">${ICON.chevR}</span></div>`).join('')}</div>`:''}
+  <div style="height:24px"></div>`}
 function byJob(items){const m=new Map();items.forEach(x=>{if(!m.has(x.e.id))m.set(x.e.id,{e:x.e,list:[]});m.get(x.e.id).list.push(x)});return[...m.values()]}
 function jobHead(e){return`<div class="jobh" data-a="open" data-id="${e.id}" data-tab="sched" title="Open this project"><span class="jobn"><b>${esc(estName(e))}</b><small>${esc([e.address,e.city].filter(Boolean).join(', ')||'No address')}${e.project&&e.project.pm?' · PM '+esc(teamName(e.project.pm)):''}</small></span><em>EST-${e.num}</em>${ICON.chevR}</div>`}
 // Logical order for estimate lines: tear-out & mitigation → structure → rough-ins → walls → cabinets → openings → trim → paint → floors → clean-up
@@ -3495,7 +3529,7 @@ const A={
  mStatus:a=>H.est({dataset:{k:'status'}},a.dataset.v),
  nav:a=>{if(a.dataset.v==='projects')ui.pTab='list';if(a.dataset.v==='list')ui.lTab='list';V={view:a.dataset.v,id:null,tab:'items',from:a.dataset.v};closeModal();closeSheet();window.scrollTo(0,0);render()},
  newEst,
- open:a=>{TABSCROLL=null;closeSheet();ui.mCust=false;V={view:'est',id:a.dataset.id,tab:a.dataset.tab||'items',from:V.view==='projects'?'projects':'list'};window.scrollTo(0,0);render()},
+ open:a=>{TABSCROLL=null;closeSheet();ui.mCust=false;V={view:'est',id:a.dataset.id,tab:a.dataset.tab||'items',from:V.view==='projects'?'projects':V.view==='today'?'today':'list'};window.scrollTo(0,0);render()},
  flt:a=>{ui.status=a.dataset.s;render()},
  addRoom:a=>{const e=curEst();const t=a.dataset.t;const n=e.rooms.filter(r=>r.type===t).length+1;e.rooms.push(newRoom(t,t==='int'?'Room '+n:t==='roof'?(n>1?'Roof '+n:'Roof'):(n>1?'General '+n:'General'))) ;touch(e);save();render();const last=e.rooms[e.rooms.length-1];if(PHONE()){ui.sheet={kind:'area',room:last.id,fresh:true};renderSheet()}setTimeout(()=>{const el=$('#r-'+last.id+'-name');if(el){el.focus();el.select()}},20)},
  delRoom:async a=>{const e=curEst();const r=e.rooms.find(x=>x.id===a.dataset.room);if(r.items.length&&!await ask({title:`Delete ${r.name}?`,msg:`Its ${r.items.length} line item${r.items.length>1?'s':''} will be removed too.`,ok:'Delete area',danger:true}))return;e.rooms=e.rooms.filter(x=>x!==r);e.plan.items.forEach(p=>{if(p.areaId===r.id)delete p.areaId});touch(e);save();render()},
@@ -3576,6 +3610,7 @@ const A={
  lpDel:async a=>{const e=S.estimates.find(x=>x.id===a.dataset.id);if(!e)return;
    if(!await ask({title:`Delete EST-${e.num}?`,msg:`${estName(e)} and its photos will be deleted for good. This can't be undone.`,ok:'Delete',danger:true}))return;
    if(PLAT.assets)(e.photos||[]).forEach(p=>PLAT.assets.delete(p.asset).catch(()=>{}));S.estimates=S.estimates.filter(x=>x!==e);if(V.id===e.id)V={view:V.view==='est'?'list':V.view,id:null,tab:'items',from:'list'};save();render();toast('Deleted '+estName(e))},
+ tdGo:a=>{ui.pTab=a.dataset.v;ui.agDay='';ui.upDay='';V={view:'projects',id:null,tab:'items',from:'projects'};window.scrollTo(0,0);render()},
  lTab:a=>{ui.lTab=a.dataset.v;render()},
  agDay:a=>{const k=a.dataset.k,v=a.dataset.v;ui[k]=ui[k]===v?'':v;render()},
  agJump:a=>{const el=document.getElementById('ag-'+a.dataset.v);document.querySelectorAll('.agd').forEach(b=>b.classList.toggle('on',b===a));if(el)el.scrollIntoView({behavior:'smooth',block:'start'});else toast('Nothing that day')},
