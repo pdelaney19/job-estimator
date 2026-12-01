@@ -471,6 +471,22 @@ html:has(#modal .mback) body,html:has(#dialog .mback) body,html:has(#msheet .msc
 .wochk{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0 2px;font-size:12.5px;color:var(--ink2)}.wochk span{display:inline-flex;align-items:center;gap:5px}.wochk svg{width:14px;height:14px}.wochk .ok{color:var(--ok)}.wochk .bad{color:var(--bad)}
 .watext{max-height:34vh;overflow:auto;background:var(--line2);border-radius:10px;padding:4px 14px;font-size:13.5px;line-height:1.5}.watext p{margin:10px 0}
 .acsep{border-top:1px solid var(--line2);padding-top:12px;margin-top:2px;font-size:13.5px}
+/* subcontractors */
+.subtools{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}.subtools .search{max-width:520px}
+.subchips{display:flex;gap:6px;flex-wrap:wrap}.subchips .chip{font-size:13px;padding:6px 12px;border-radius:99px;background:var(--panel);color:var(--ink2);border:1px solid var(--line);font-weight:600}.subchips .chip.on{background:var(--acc);color:#fff;border-color:var(--acc)}.subchips .chip span{opacity:.7;margin-left:3px}
+.subgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.subcard{padding:14px 16px;display:flex;flex-direction:column;gap:10px}.subtop{display:flex;align-items:center;gap:12px;cursor:pointer}
+.subav{width:42px;height:42px;border-radius:12px;color:#fff;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;flex:none}
+.subnm{min-width:0}.subnm b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.subnm small{display:flex;align-items:center;gap:8px;color:var(--ink2);font-size:13px;margin-top:2px}
+.subtr{background:var(--accbg);color:var(--acc);font-size:11.5px;font-weight:650;padding:2px 8px;border-radius:99px}
+.subct{display:flex;flex-direction:column;gap:4px}.subln{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--acc);text-decoration:none;padding:3px 0;min-width:0}.subln span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.subln svg{width:15px;height:15px;flex:none}a.subln:hover span{text-decoration:underline}
+.submeta{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;font-size:12.5px;color:var(--ink2)}.subcard .mbtns{margin:0}.subcard .mbtns a.btn{text-decoration:none}
+@media (max-width:760px){.subgrid{grid-template-columns:1fr}}
+.addon{display:flex;align-items:center;gap:12px;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer}.addon.on{border-color:var(--acc);background:var(--accbg)}.addon input{width:18px;height:18px;flex:none}.addon span{flex:1}.addon b{display:block}.addon small{display:block;color:var(--ink2);font-size:12.5px;margin-top:2px}.addon em{font-style:normal;font-weight:700;font-size:12.5px;color:var(--ink2)}.addon.on em{color:var(--acc)}
+.eqseg{margin-bottom:12px;flex-wrap:wrap}
+/* color schemes */
+.thgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}.thopt{all:unset;cursor:pointer;border:1.5px solid var(--line);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:7px;background:#fff}.thopt:hover{border-color:#c9d3e3}.thopt.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--accbg)}
+.thprev{height:46px;border-radius:8px;display:flex;align-items:flex-end;gap:6px;padding:8px}.thprev i{width:34px;height:14px;border-radius:5px;display:block}.thopt b{font-size:13px;font-weight:600;padding:0 2px}
 /* drying */
 .drybtns{display:flex;gap:8px;flex-wrap:wrap;padding:0 16px 14px}
 .dryrow{display:flex;align-items:center;gap:12px;padding:11px 16px;border-top:1px solid var(--line2)}.dryrow.click{cursor:pointer}.dryrow.click:hover{background:#f8faff}.drym{flex:1;min-width:0}.drym b{display:block;font-size:14.5px}.drym small{display:block;color:var(--ink2);font-size:12.5px;margin-top:1px}.dryoff{opacity:.7}
@@ -1711,19 +1727,30 @@ document.addEventListener('mouseup',()=>{mouseIsDown=false;if(pendingRender)setT
 // change order editor: same idea — don't redraw under a click that's in progress
 let coPending=false;function coRender(){if(mouseIsDown){coPending=true;return}renderCO()}
 document.addEventListener('touchend',()=>{if(coPending)setTimeout(()=>{if(coPending&&!mouseIsDown){coPending=false;renderCO()}},350)},{capture:true,passive:true});
+// company color schemes (Settings → Colors)
+const THEMES={blue:{name:'Classic blue',acc:'#2457d6',acc2:'#1b45b0',accbg:'#eef3ff',side:'#0e1525'},
+  charcoal:{name:'Charcoal',acc:'#334155',acc2:'#1e293b',accbg:'#eef2f6',side:'#0b0f14'},
+  forest:{name:'Forest green',acc:'#15803d',acc2:'#166534',accbg:'#ebf8ef',side:'#0d1d14'},
+  brick:{name:'Brick red',acc:'#b42318',acc2:'#912018',accbg:'#fdf0ef',side:'#1d1111'},
+  orange:{name:'Safety orange',acc:'#c2410c',acc2:'#9a3412',accbg:'#fff2ea',side:'#1b130e'},
+  teal:{name:'Teal',acc:'#0f766e',acc2:'#115e59',accbg:'#e8f7f5',side:'#0a1a19'},
+  purple:{name:'Royal purple',acc:'#6d28d9',acc2:'#5b21b6',accbg:'#f3eeff',side:'#140e22'}};
+function applyTheme(){const t=THEMES[(S.settings&&S.settings.theme)||'blue']||THEMES.blue,r=document.documentElement.style;if(r.getPropertyValue('--acc')===t.acc)return;
+  r.setProperty('--acc',t.acc);r.setProperty('--acc2',t.acc2);r.setProperty('--accbg',t.accbg);r.setProperty('--side',t.side);const m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',t.side)}
 function render(){
   if(PLAT.state==='sign')return;
+  applyTheme();
   if(mouseIsDown){pendingRender=true;return}
   pendingRender=false;
   const ae=document.activeElement,fid=ae&&ae.id&&ae.closest('#view,#msheet')?ae.id:null,sel=fid&&ae.selectionStart!=null?[ae.selectionStart,ae.selectionEnd]:null;
   if(PLAT.state==='ready'||PLAT.state==='local'){
     const okView=vw=>vw==='est'?(can('estimates')||can('projects')||(can('mitigation')&&!!curEst()&&!!curEst().mitJob)):vw==='settings'||!VPERM[vw]||can(VPERM[vw]);
-    if(!okView(V.view)){const to=['list','projects','drying','settings'].find(okView);V={view:to,id:null,tab:'items',from:to}}
+    if(!okView(V.view)){const to=['list','projects','mitigation','settings'].find(okView);V={view:to,id:null,tab:'items',from:to}}
     if(V.view==='est'&&((V.tab==='bill'&&!can('billing'))||((V.tab==='sched'||V.tab==='rem'||V.tab==='punch'||V.tab==='wo')&&!can('projects'))))V.tab='items'}
   renderNav();
   const v=$('#view');
   const auth=PLAT.state==='login'||PLAT.state==='newpass'||PLAT.state==='pending';document.body.classList.toggle('authscreen',auth);
-  v.innerHTML=auth?viewLogin():PLAT.state==='loading'||PLAT.state==='error'?viewLoading():V.view==='est'&&curEst()?viewEst():V.view==='today'?viewToday():V.view==='projects'?viewProjects():V.view==='finance'?viewFinance():V.view==='leads'?viewLeads():V.view==='drying'?viewDryJobs():V.view==='equipment'?viewEquipment():V.view==='prices'?viewPrices():V.view==='settings'?viewSettings():V.view==='subs'?viewSubs():viewList();
+  v.innerHTML=auth?viewLogin():PLAT.state==='loading'||PLAT.state==='error'?viewLoading():V.view==='est'&&curEst()?viewEst():V.view==='today'?viewToday():V.view==='projects'?viewProjects():V.view==='finance'?viewFinance():V.view==='leads'?viewLeads():V.view==='mitigation'||V.view==='drying'||V.view==='equipment'?viewMitigation():V.view==='prices'?viewPrices():V.view==='settings'?viewSettings():V.view==='subs'?viewSubs():viewList();
   const ready=PLAT.state==='ready'||PLAT.state==='local';
   if(ready&&V.view==='est'&&V.tab==='plan'&&curEst())initPlan();
   if(ui.sheet)renderSheet();
@@ -1737,10 +1764,12 @@ function render(){
   if(fid){const el=document.getElementById(fid);if(el){el.focus();try{if(sel&&el.type==='text')el.setSelectionRange(el.value.length,el.value.length)}catch(e){}}}
 }
 ICON.drop='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.7C12 2.7 5 10 5 14.5a7 7 0 0 0 14 0C19 10 12 2.7 12 2.7z"/></svg>';
+ICON.phone='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8.1 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>';
+ICON.mail='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 6l-10 7L2 6"/></svg>';
 ICON.box='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>';
 function renderNav(){
-  const it=[['today','Today',ICON.sun],['leads','Leads',ICON.users],['list','Estimates',ICON.list],['projects','Projects',ICON.folder],['drying','Drying',ICON.drop],['equipment','Equipment',ICON.box],['finance','Finances',ICON.money],['prices','Price list',ICON.tag],['subs','Subcontractors',ICON.users],['settings','Settings',ICON.gear]];
-  const cv=V.view==='est'?(V.from||'list'):V.view;
+  const it=[['today','Today',ICON.sun],['leads','Leads',ICON.users],['list','Estimates',ICON.list],['projects','Projects',ICON.folder],['mitigation','Mitigation',ICON.drop],['finance','Finances',ICON.money],['prices','Price list',ICON.tag],['subs','Subcontractors',ICON.users],['settings','Settings',ICON.gear]];
+  let cv=V.view==='est'?(V.from||'list'):V.view;if(cv==='drying'||cv==='equipment')cv='mitigation';
   let due=0;try{due=can('projects')?dueCount():0}catch(err){}const badge=due?`<em class="nbadge" title="${due} reminder${due>1?'s':''} due">${due}</em>`:'';
   const np=canTeam()&&PLAT.members?PLAT.members.filter(m=>m.role==='pending').length:0,sbadge=np?`<em class="nbadge" title="${np} waiting for approval">${np}</em>`:'';
   $('#nav').innerHTML=it.filter(([k])=>!VPERM[k]||can(VPERM[k])).map(([k,l,i])=>`<button data-a="nav" data-v="${k}" class="${cv===k?'on':''}">${i}${l}${k==='projects'?badge:k==='settings'?sbadge:''}</button>`).join('');
@@ -1748,7 +1777,7 @@ function renderNav(){
   $('#sideFoot').innerHTML=`${PLAT.me?`<button class="acct" data-a="nav" data-v="settings" title="Account & settings"><img src="${esc(PLAT.me.avatarUrl)}" alt=""><span><b>${esc(PLAT.me.name||'Signed in')}</b><small>Claude account</small></span></button>`:''}<div class="syncState" id="syncState" style="margin-bottom:10px">${syncLabel()}</div>Price list active<b>${monTag(CUR)} · ${monLong(CUR)}</b>Next update ${new Date(new Date().getFullYear(),new Date().getMonth()+1,1).toLocaleDateString('en-US',{month:'short',day:'numeric'})}`;
   const more=['prices','subs','settings'].includes(cv),ready=PLAT.state==='ready'||PLAT.state==='local';
   $('#mnav').innerHTML=`<button data-a="nav" data-v="today" class="${cv==='today'?'on':''}">${ICON.sun}<span>Today</span></button>${can('estimates')?`<button data-a="nav" data-v="list" class="${cv==='list'?'on':''}">${ICON.list}<span>Estimates</span></button>`:''}${can('projects')?`<button data-a="nav" data-v="projects" class="${cv==='projects'?'on':''}" style="position:relative">${ICON.folder}<span>Projects</span>${badge}</button>`:''}
-   ${techMode()?`<button data-a="nav" data-v="drying" class="${cv==='drying'?'on':''}">${ICON.drop}<span>Drying</span></button><button data-a="nav" data-v="equipment" class="${cv==='equipment'?'on':''}">${ICON.box}<span>Equipment</span></button>`:''}
+   ${techMode()?`<button data-a="nav" data-v="mitigation" class="${cv==='mitigation'?'on':''}">${ICON.drop}<span>Mitigation</span></button>`:''}
    ${can('estimates')?`<button class="mnew" data-a="newEst" ${ready?'':'disabled'}><i>${ICON.plus}</i><span>New</span></button>`:''}<button data-a="mSheet" data-v="more" class="${more?'on':''}" style="position:relative">${ICON.grid}<span>More</span>${sbadge}</button>`;
 }
 function viewLoading(){
@@ -1860,7 +1889,7 @@ function viewEst(){
     ${f('address','Property address','span2')}${f('city','City')}
     <div class="grid g2">${f('st','State','','TX')}${f('zip','Zip code','','Prices by zip')}</div>
     ${f('claim','Claim / reference #','','Optional')}${f('carrier','Insurance carrier','','Optional')}${f('date','Estimate date')}${f('title','Job description','','e.g. Kitchen water loss')}
-    <label class="ck2 span4"><input type="checkbox" id="e-mitJob" data-c="est" data-k="mitJob" ${e.mitJob?'checked':''}> Water mitigation / drying job${e.mitJob?' — equipment, moisture readings and dry checks are on the <b>Drying</b> tab; technicians can see this job':' — adds a Drying tab for equipment, moisture readings and dry checks, and shows the job to technicians'}</label>
+    ${can('mitigation')?`<label class="ck2 span4"><input type="checkbox" id="e-mitJob" data-c="est" data-k="mitJob" ${e.mitJob?'checked':''}> Water mitigation / drying job${e.mitJob?' — equipment, moisture readings and dry checks are on the <b>Drying</b> tab; technicians can see this job':' — adds a Drying tab for equipment, moisture readings and dry checks, and shows the job to technicians'}</label>`:''}
     <label class="ck2 span4"><input type="checkbox" id="e-insJob" data-c="est" data-k="insJob" ${isIns(e)?'checked':''} ${e.carrier||e.claim?'disabled':''}> Insurance job${isIns(e)?' — claim details and money are on the <b>Claim</b> tab':' — adds a Claim tab for the adjuster, RCV/ACV, depreciation and supplements'}</label>
    </div></div>`;
   const addH=`<div class="addarea"><button class="btn" data-a="addRoom" data-t="int">${ICON.plus}Interior room</button><button class="btn" data-a="addRoom" data-t="roof">${ICON.plus}Roof / exterior</button><button class="btn" data-a="addRoom" data-t="gen">${ICON.plus}General / other area</button>${e.rooms.some(r=>r.items.length>1)?`<span style="flex:1"></span><button class="btn ghost" style="border-style:solid;border-color:transparent" data-a="sortAll">${ICON.sort}Organize all areas</button>`:''}</div>`;
@@ -1994,7 +2023,7 @@ function renderSheet(){
       ${mAct('delTask','trash','Remove task','',`data-id="${tk.id}" data-mc="1"`,'bad')}</div>`}
   else if(s.kind==='more'){title='More';
     const np=canTeam()&&PLAT.members?PLAT.members.filter(m=>m.role==='pending').length:0;
-    body=`<div class="macts">${can('mitigation')&&!techMode()?mAct('nav','drop','Drying',(n=>n?n+' active':'Mitigation jobs')(mitJobs().filter(e=>dryStat(e).active).length),'data-v="drying" data-mc="1"')+mAct('nav','box','Equipment','Inventory and where it is','data-v="equipment" data-mc="1"'):''}${can('estimates')?mAct('nav','users','Leads',(n=>n?n+' open':'Callers before there’s an estimate')((S.leads||[]).filter(L=>['New','Contacted','Appointment set'].includes(leadStat(L))).length),'data-v="leads" data-mc="1"'):''}${can('finance')?mAct('nav','money','Finances','Profit, expenses, receipts','data-v="finance" data-mc="1"'):''}${can('prices')?mAct('nav','tag','Price list',`${monTag(CUR)} · zip pricing`,'data-v="prices" data-mc="1"'):''}${can('subs')?mAct('nav','users','Subcontractors','','data-v="subs" data-mc="1"'):''}${mAct('nav','gear','Settings',np?`${np} waiting for approval`:can('settings')?'Company, team, permissions':'Your account','data-v="settings" data-mc="1"')}</div>
+    body=`<div class="macts">${can('mitigation')&&!techMode()?mAct('nav','drop','Mitigation',(n=>n?n+' drying now · equipment':'Drying jobs and equipment')(mitJobs().filter(e=>dryStat(e).active).length),'data-v="mitigation" data-mc="1"'):''}${can('estimates')?mAct('nav','users','Leads',(n=>n?n+' open':'Callers before there’s an estimate')((S.leads||[]).filter(L=>['New','Contacted','Appointment set'].includes(leadStat(L))).length),'data-v="leads" data-mc="1"'):''}${can('finance')?mAct('nav','money','Finances','Profit, expenses, receipts','data-v="finance" data-mc="1"'):''}${can('prices')?mAct('nav','tag','Price list',`${monTag(CUR)} · zip pricing`,'data-v="prices" data-mc="1"'):''}${can('subs')?mAct('nav','users','Subcontractors','','data-v="subs" data-mc="1"'):''}${mAct('nav','gear','Settings',np?`${np} waiting for approval`:can('settings')?'Company, team, permissions':'Your account','data-v="settings" data-mc="1"')}</div>
      <div class="muted" style="font-size:12.5px;padding:4px 4px 0">${syncLabel()}</div>`}
   const sc=el.querySelector('.msb'),top=sc?sc.scrollTop:0;
   el.innerHTML=`<div class="mscrim" data-a="mClose"></div><div class="msh ${s.fresh?'in':''}" role="dialog" aria-label="${title}"><div class="mgrab"></div><div class="mshd"><h3>${title}</h3><button class="ib" data-a="mClose" aria-label="Close">${ICON.x}</button></div><div class="msb">${body}</div></div>`;
@@ -2375,14 +2404,37 @@ function subDocsDialog(s){const D=subDocs(s),i=subIns(s);
   $('#dialog').querySelectorAll('[data-sov]').forEach(el=>el.onclick=()=>{const o=s.docsOther.find(x=>x.id===el.dataset.sov);if(o)openReceipt(o.asset)});
   $('#dialog').querySelectorAll('[data-sod]').forEach(el=>el.onclick=()=>{s.docsOther=s.docsOther.filter(x=>x.id!==el.dataset.sod);re()});
   $('#sdOther').onclick=()=>pickDoc(f=>{(s.docsOther=s.docsOther||[]).push(Object.assign({id:uid(),label:f.name.replace(/\.[^.]+$/,''),uploaded:today()},f));re()})}
-function viewSubs(){
-  return`<div class="ph"><div><h1>Subcontractors</h1><p class="sub">Saved subs can be picked when you generate a scope of work. Keep their insurance and W-9 on file under Compliance.</p></div><button class="btn pri" data-a="addSub">${ICON.plus}Add subcontractor</button></div>
-  ${tip('subs','Your subcontractors','Save each sub once, then open <b>Compliance</b> to keep their insurance and W-9 on file. You’ll get a heads-up before assigning someone whose insurance has lapsed.')}
-  <div class="card subs-wrap">${S.subs.length?`<table class="tbl mcards"><thead><tr><th>Company</th><th>Contact</th><th>Trade</th><th>Phone</th><th>Email</th><th>Pay terms</th><th>Compliance</th><th></th></tr></thead><tbody>
-  ${S.subs.map(s=>{const b=(k,l)=>`<td data-label="${l}"><input class="in" id="sb-${s.id}-${k}" data-c="sub" data-id="${s.id}" data-k="${k}" value="${esc(s[k]||'')}"></td>`,i=subIns(s),w9=s.docs&&s.docs.w9&&s.docs.w9.asset;
-   return`<tr>${b('company','Company')}${b('name','Contact')}${b('trade','Trade')}${b('phone','Phone')}${b('email','Email')}<td data-label="Pay terms"><select class="in" id="sb-${s.id}-terms" data-c="sub" data-id="${s.id}" data-k="terms" title="When this sub gets paid after their work is done">${PAYTERMS.map(p=>`<option value="${p[0]}" ${(s.terms||'completion')===p[0]?'selected':''}>${p[1]}</option>`).join('')}</select></td><td class="full" data-label="Compliance"><button class="sdbtn" data-a="subDocs" data-id="${s.id}"><span class="pill ${INSCLS[i.st]}">${esc(i.label)}</span>${w9?'':'<span class="pill s-Draft">No W-9</span>'}<span class="muted" style="font-size:12px">Open ›</span></button></td><td class="ra"><button class="ib del" data-a="delSub" data-id="${s.id}">${ICON.trash}</button></td></tr>`}).join('')}</tbody></table>`
-  :`<div class="empty"><div class="ic">${ICON.users}</div><h3>No subcontractors saved</h3><p>Add your regular subs to pick them quickly on a scope of work.</p></div>`}</div>`;
-}
+// Subcontractors: searchable contact cards — tap a number to call, an email to write
+const SUBCOLS=['#2457d6','#0f766e','#b45309','#7c3aed','#be123c','#0369a1','#4d7c0f','#a21caf'];
+const subCol=s=>SUBCOLS[[...(s.id||'x')].reduce((a,c)=>a+c.charCodeAt(0),0)%SUBCOLS.length];
+const subInit=s=>((s.company||s.name||'?').trim().split(/\s+/).map(w=>w[0]).join('').slice(0,2)||'?').toUpperCase();
+function subJobs(s){return S.estimates.filter(e=>e.status==='Approved'&&e.project&&e.project.status!=='Complete'&&e.schedule.some(t=>t.subId===s.id&&t.status!=='Done'))}
+function subMatch(s,q){if(!q)return true;const h=[s.company,s.name,s.trade,s.phone,s.email,s.notes].join(' ').toLowerCase();return q.toLowerCase().split(/\s+/).every(w=>h.includes(w)||(w.replace(/\D/g,'')&&(s.phone||'').replace(/\D/g,'').includes(w.replace(/\D/g,''))))}
+function subCards(){const q=ui.subQ||'',tf=ui.subTr||'',L=S.subs.filter(s=>subMatch(s,q)&&(!tf||(s.trade||'').toLowerCase()===tf.toLowerCase())).sort((a,b)=>(a.company||a.name||'').localeCompare(b.company||b.name||''));
+  if(!L.length)return`<div class="card"><div class="empty"><p>${S.subs.length?'No one matches that search.':'No subcontractors yet.'}</p>${S.subs.length?'':`<button class="btn pri" data-a="addSub">${ICON.plus}Add subcontractor</button>`}</div></div>`;
+  return L.map(s=>{const i=subIns(s),w9=s.docs&&s.docs.w9&&s.docs.w9.asset,ph=(s.phone||'').replace(/[^\d+]/g,''),jobs=subJobs(s).length,tm=(PAYTERMS.find(p=>p[0]===(s.terms||'completion'))||PAYTERMS[0])[1];
+    return`<div class="card subcard"><div class="subtop" data-a="subEdit" data-id="${s.id}"><span class="subav" style="background:${subCol(s)}">${esc(subInit(s))}</span><div class="subnm"><b>${esc(s.company||s.name||'New subcontractor')}</b><small>${esc(s.company&&s.name?s.name:'')}${s.trade?`<span class="subtr">${esc(s.trade)}</span>`:''}</small></div></div>
+     <div class="subct">${ph?`<a href="tel:${esc(ph)}" class="subln">${ICON.phone}<span>${esc(s.phone)}</span></a>`:'<span class="subln muted">No phone</span>'}${s.email?`<a href="mailto:${esc(s.email)}" class="subln">${ICON.mail}<span>${esc(s.email)}</span></a>`:'<span class="subln muted">No email</span>'}</div>
+     <div class="submeta"><button class="sdbtn" data-a="subDocs" data-id="${s.id}" title="Compliance"><span class="pill ${INSCLS[i.st]}">${esc(i.label)}</span>${w9?'':'<span class="pill s-Draft">No W-9</span>'}</button><span>${esc(tm)}</span>${jobs?`<span>${jobs} active job${jobs>1?'s':''}</span>`:''}</div>
+     <div class="mbtns">${ph?`<a class="btn sm" href="tel:${esc(ph)}">Call</a><a class="btn sm" href="sms:${esc(ph)}">Text</a>`:''}${s.email?`<a class="btn sm" href="mailto:${esc(s.email)}">Email</a>`:''}<button class="btn sm ghost" data-a="subEdit" data-id="${s.id}">Edit</button><button class="btn sm ghost" data-a="subDocs" data-id="${s.id}">${ICON.shield}Compliance</button></div></div>`}).join('')}
+function viewSubs(){const trades=[...new Set(S.subs.map(s=>(s.trade||'').trim()).filter(Boolean))].sort();
+  return`<div class="ph" style="flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px"><div><h1>Subcontractors</h1>${PHONE()?'':'<p class="sub">Your subs and their contacts. Tap a number to call or an email to write.</p>'}</div><button class="btn pri" style="flex:none" data-a="addSub">${ICON.plus}Add subcontractor</button></div>
+  ${tip('subs','Your subcontractors','Search by name, trade, phone or email. Tap a phone number to call, or an email to write. Open <b>Compliance</b> to keep their insurance and W-9 on file — you’ll get a heads-up before assigning someone whose insurance has lapsed.')}
+  ${S.subs.length?`<div class="subtools"><div class="search">${ICON.search}<input class="in" id="subQ" placeholder="Search name, trade, phone or email" value="${esc(ui.subQ||'')}" autocomplete="off"></div>
+   ${trades.length>1?`<div class="subchips"><button class="chip ${!ui.subTr?'on':''}" data-a="subTr" data-v="">All <span>${S.subs.length}</span></button>${trades.map(t=>`<button class="chip ${ui.subTr===t?'on':''}" data-a="subTr" data-v="${esc(t)}">${esc(t)}</button>`).join('')}</div>`:''}</div>`:''}
+  <div class="subgrid" id="subList">${subCards()}</div>`}
+function subDialog(s){const isNew=!S.subs.includes(s),f=(k,l,cls,type,ph)=>`<label class="f ${cls||''}">${l}<input class="in" id="sd-${k}" type="${type||'text'}" value="${esc(s[k]||'')}" ${ph?`placeholder="${ph}"`:''}></label>`;
+  const trades=[...new Set([...S.subs.map(x=>x.trade).filter(Boolean),...Object.values(CATS)])].sort();
+  $('#dialog').innerHTML=`<div class="mback" style="z-index:80"><div class="modal" style="width:500px;height:auto"><div class="mh"><div><h3>${isNew?'New subcontractor':esc(s.company||s.name||'Subcontractor')}</h3><p>${isNew?'Who they are and how to reach them':subJobs(s).length+' active job'+(subJobs(s).length===1?'':'s')}</p></div><button class="ib" data-dc title="Close">${ICON.x}</button></div>
+   <div class="mbd grid g2">${f('company','Company','span2','text','e.g. Reyes Plumbing LLC')}${f('name','Contact person')}<label class="f">Trade<input class="in" id="sd-trade" list="sdTrades" value="${esc(s.trade||'')}" placeholder="e.g. Plumbing"><datalist id="sdTrades">${trades.map(t=>`<option value="${esc(t)}">`).join('')}</datalist></label>
+    ${f('phone','Phone','','tel')}${f('email','Email','','email')}
+    <label class="f">Pay terms<select class="in" id="sd-terms">${PAYTERMS.map(p=>`<option value="${p[0]}" ${(s.terms||'completion')===p[0]?'selected':''}>${p[1]}</option>`).join('')}</select></label>${f('license','License #')}
+    <label class="f span2">Notes<textarea class="in" id="sd-notes" style="min-height:60px" placeholder="Rates, availability, crew size, anything worth remembering">${esc(s.notes||'')}</textarea></label></div>
+   <div class="mf">${isNew?'':`<button class="btn ghost danger" id="sdDel" style="margin-right:auto">${ICON.trash}Delete</button>`}<button class="btn" data-dc>Cancel</button><button class="btn pri" id="sdOk">Save</button></div></div></div>`;
+  $('#sdOk').onclick=()=>{['company','name','trade','phone','email','license','notes'].forEach(k=>s[k]=$('#sd-'+k).value.trim());s.terms=$('#sd-terms').value;if(!s.company&&!s.name){toast('Add a company or contact name','bad');return}
+    if(isNew)S.subs.push(s);$('#dialog').innerHTML='';save();render();toast(isNew?'Subcontractor added':'Saved')};
+  if($('#sdDel'))$('#sdDel').onclick=async()=>{$('#dialog').innerHTML='';const n=subJobs(s).length;if(!await ask({title:`Delete ${s.company||s.name||'this sub'}?`,msg:n?`They're on ${n} active job${n>1?'s':''}. Scopes already sent keep their name.`:'Scopes already sent keep their name.',ok:'Delete',danger:true}))return;S.subs=S.subs.filter(x=>x!==s);save();render()};
+  setTimeout(()=>{const el=$(isNew?'#sd-company':'#sd-phone');el&&el.focus()},40)}
 
 /* ---------- Settings ---------- */
 function viewSettings(){
@@ -2425,6 +2477,10 @@ function viewSettingsCo(s,f,k){return`
    ${f('subMargin','Your profit margin %','','30')}
    <div class="span3 muted" style="font-size:12.5px;align-self:end;padding-bottom:8px">When you create a work order, the sub's pay is the customer price for their work (including its share of overhead &amp; profit) minus this margin. For labor-only jobs the material cost comes out first. You can change the margin or the final amount on each work order.</div>
    <label class="f span4">Work order — payment terms<textarea class="in" id="st-woTerms" data-c="set" data-k="woTerms">${esc(s.woTerms)}</textarea></label></div></div>
+  ${can0('settings')&&(PLAT.role==='owner'||!SUPA||PLAT.legacy||PLAT.role==='admin')?`<div class="card"><div class="ch"><h3>Plan &amp; add-ons</h3><span class="muted" style="font-size:12.5px">Base license: estimates, projects, billing, subs and finances</span></div><div class="cb stackf">
+   ${ADDONS.map(([k,l,d])=>`<label class="addon ${addonOn(k)?'on':''}"><input type="checkbox" data-a="addonT" data-v="${k}" ${addonOn(k)?'checked':''}><span><b>${l} add-on</b><small>${d}</small></span><em>${addonOn(k)?'On':'Off'}</em></label>`).join('')}
+   <p class="muted" style="margin:0;font-size:12.5px">Turning an add-on off hides it for everyone; nothing is deleted, and turning it back on brings everything back.</p></div></div>`:''}
+  ${can('settings')?`<div class="card"><div class="ch"><h3>Colors</h3><span class="muted" style="font-size:12.5px">Buttons, highlights and the side menu — for everyone in the company</span></div><div class="cb"><div class="thgrid">${Object.entries(THEMES).map(([k,t])=>`<button class="thopt ${(s.theme||'blue')===k?'on':''}" data-a="themeSet" data-v="${k}" aria-label="${t.name} color scheme"><span class="thprev" style="background:${t.side}"><i style="background:${t.acc}"></i><i style="background:${t.accbg}"></i></span><b>${t.name}</b></button>`).join('')}</div></div></div>`:''}
   <div class="card"><div class="ch"><h3>Billing &amp; invoices</h3></div><div class="cb grid g4">${f('depositPct','Default deposit %','','50')}${f('dueDays','Invoices due in (days)','','7')}
    <label class="f span4">How to pay (prints on every invoice)<textarea class="in" id="st-payInstr" data-c="set" data-k="payInstr">${esc(s.payInstr||'')}</textarea></label>
    ${f('invoiceNote','Thank-you note on invoices','span4')}</div></div>
@@ -2685,7 +2741,8 @@ const TSTAT=['Pending','Scheduled','In progress','Done'],PSTAT=['Not started','I
 /* ---------- team, project managers & reminders ---------- */
 const ROLES=['Project manager','Admin','Accounting','Other'];
 /* ---------- logins, roles & permissions ---------- */
-const PROLES=[['admin','Admin'],['accounting','Accounting'],['pm','Project manager'],['tech','Technician']];
+const PROLES0=[['admin','Admin'],['accounting','Accounting'],['pm','Project manager'],['tech','Technician']];
+const PROLES=new Proxy(PROLES0,{get:(o,k)=>{const L=addonOn('mitigation')?o:o.filter(r=>r[0]!=='tech');const v=L[k];return typeof v==='function'?v.bind(L):v}});
 const PERMS=[['estimates','Estimates','Create and edit estimates'],['delete','Delete estimates',''],['projects','Projects & schedule','Schedule, reminders, progress notes'],['all_projects','See every project','Off: only projects where they\'re the project manager'],
  ['mitigation','Drying & equipment','Mitigation jobs: equipment, moisture readings, dry checks, equipment inventory'],
  ['workorders','Scopes & work orders','Create scopes and work orders, see what subs are paid'],['billing','Billing','Invoices and payments'],['finance','Finances','Company profit, expenses and receipts'],['prices','Price list','Change prices and items'],['subs','Subcontractors','Add and edit subs'],['settings','Company settings','Company info, defaults, suppliers, team list']];
@@ -2696,16 +2753,20 @@ const PDEF={admin:Object.fromEntries(PERMS.map(p=>[p[0],true])),
 const roleLabel=r=>({owner:'Owner',admin:'Admin',accounting:'Accounting',pm:'Project manager',tech:'Technician',pending:'Waiting for approval',declined:'No access'})[r]||r;
 // technicians: mitigation jobs only — scope without prices, drying, photos
 const techMode=()=>!can('estimates')&&!can('projects')&&can('mitigation');
-function can(p){const r=PLAT.testRole||PLAT.role;if(!PLAT.testRole&&(!SUPA||PLAT.legacy||!r||r==='owner'))return true;if(r==='owner')return true;
+// add-ons on top of the base license: a feature that's off is hidden for everyone, owner included
+const ADDONS=[['mitigation','Mitigation','Water mitigation jobs: drying tab, moisture readings, dry checks, equipment inventory, drying logs, and technician logins']];
+const addonOn=k=>{const a=S.settings&&S.settings.addons;return!a||a[k]!==false};
+function can(p){if(p==='mitigation'&&!addonOn('mitigation'))return false;return can0(p)}
+function can0(p){const r=PLAT.testRole||PLAT.role;if(!PLAT.testRole&&(!SUPA||PLAT.legacy||!r||r==='owner'))return true;if(r==='owner')return true;
   const o=(S.settings.perms||{})[r]||{};return p in o?!!o[p]:!!(PDEF[r]||{})[p]}
 const canTeam=()=>{const r=PLAT.testRole||PLAT.role;return PLAT.testRole?['owner','admin'].includes(r):(!SUPA||PLAT.legacy||['owner','admin'].includes(r))};
 // actions and fields that need a permission
-const APERM={dryCheck:'mitigation',dryCheckEdit:'mitigation',dryEqAdd:'mitigation',dryEqOff:'mitigation',dryEqDel:'mitigation',dryPt:'mitigation',dryPtEdit:'mitigation',dryLog:'mitigation',eqNew:'mitigation',eqEdit:'mitigation',newEst:'estimates',ldNew:'estimates',ldEdit:'estimates',ldEst:'estimates',dupEst:'estimates',updPL:'estimates',delEst:'delete',sowModal:'workorders',genSow:'workorders',subSow:'workorders',taskSow:'workorders',
+const APERM={addonT:'settings',themeSet:'settings',subEdit:'subs',dryCheck:'mitigation',dryCheckEdit:'mitigation',dryEqAdd:'mitigation',dryEqOff:'mitigation',dryEqDel:'mitigation',dryPt:'mitigation',dryPtEdit:'mitigation',dryLog:'mitigation',eqNew:'mitigation',eqEdit:'mitigation',newEst:'estimates',ldNew:'estimates',ldEdit:'estimates',ldEst:'estimates',dupEst:'estimates',updPL:'estimates',delEst:'delete',sowModal:'workorders',genSow:'workorders',subSow:'workorders',taskSow:'workorders',
  tsAssign:'projects',autoSched:'projects',syncTrades:'projects',addTask:'projects',delTask:'projects',invNew:'billing',invEdit:'billing',invDel:'billing',invSent:'billing',payNew:'billing',payEdit:'billing',payDel:'billing',subPay:'billing',subPayDel:'billing',
  insPay:'estimates',insPayDel:'estimates',insSup:'estimates',woDoc:'billing',woDocDel:'billing',subDocs:'subs',puAdd:'projects',warrDocV:'projects',warrAttach:'projects',warrReset:'settings',lwGen:'projects',puNew:'projects',puGo:'projects',puTog:'projects',puEdit:'projects',cloSign:'projects',cloComplete:'projects',cloUnsign:'projects',cloClr:'projects',cloEditSign:'projects',cloReopen:'projects',tplSave:'estimates',tplDel:'estimates',tplUse:'estimates',coNew:'estimates',coAdd:'estimates',coCustom:'estimates',coDelLine:'estimates',coApprove:'estimates',coDecline:'estimates',coUndo:'estimates',coDelete:'estimates',lpDup:'estimates',lpUnapprove:'estimates',lpDel:'delete',expAdd:'finance',expEdit:'finance',expCsv:'finance',payLink:'billing',pvPay:'billing',payCancel:'billing',payOnT:'settings',payPing:'settings',qboGoSet:'finance',qboRefresh:'finance',qboSync:'finance',qboConnect:'settings',qboOff:'settings',pvSign:'estimates',waReset:'settings',waView:'estimates',waSend:'estimates',waInPerson:'estimates',waUnsign:'estimates',signSend:'estimates',coSign:'estimates',signCancel:'estimates',qbOpen:'finance',finCalGo:'finance',finGo:'billing',qbDl:'finance',matCycle:'estimates',matAdd:'estimates',matDel:'estimates',matBuild:'estimates',importCSV:'prices',newItem:'prices',saveItem:'prices',resetItem:'prices',delItem:'prices',addZip:'prices',delZip:'prices',addSub:'subs',delSub:'subs',
  supAdd:'settings',supDel:'settings',logoDel:'settings',teamAdd:'settings',teamDel:'settings',restore:'settings'};
 const HPERM={ins:'estimates',clo:'projects',co:'estimates',coln:'estimates',est:'estimates',room:'estimates',item:'estimates',set:'settings',sup:'settings',team:'settings',pl:'prices',zip:'prices',sub:'subs',pm:'projects',proj:'projects',task:'projects',mat:'estimates',photo:'estimates'};
-const VPERM={drying:'mitigation',equipment:'mitigation',leads:'estimates',list:'estimates',projects:'projects',finance:'finance',prices:'prices',subs:'subs'};
+const VPERM={mitigation:'mitigation',drying:'mitigation',equipment:'mitigation',leads:'estimates',list:'estimates',projects:'projects',finance:'finance',prices:'prices',subs:'subs'};
 function denied(){toast("Your role doesn't allow that — ask the owner or an admin",'bad')}
 async function loadMembers(){if(!SB||PLAT.legacy||!canTeam())return;const r=await SB.from('members').select('user_id,email,name,role,created_at').order('created_at');
   if(!r.error){PLAT.members=r.data||[];PLAT.membersAt=Date.now();renderNav();if(V.view==='settings')render()}}
@@ -3126,22 +3187,28 @@ function dryDoc(e){const m=mitOf(e),d=dryStat(e),checks=m.checks.slice().sort((a
    ${m.points.map(p=>`<tr><td><b>${esc(p.area)}</b> · ${esc(p.mat||'')}${p.loc?`<div class="nt">${esc(p.loc)}</div>`:''}</td><td class="r">${p.goal!==''&&p.goal!=null?esc(String(p.goal)):'—'}</td>${checks.map(c=>{const v=c.reads&&c.reads[p.id];return`<td class="r">${v!=null&&v!==''?esc(String(v)):'—'}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>`:''}
   ${checks.length?`<div class="droom"><h4>Dry checks<span>${checks.length}</span></h4><table class="dt"><thead><tr><th>Date</th><th>Technician</th><th class="r">Inside</th><th class="r">Outside</th><th>Notes</th></tr></thead><tbody>
    ${checks.map(c=>`<tr><td>${fdate(c.date)}</td><td>${esc(c.by||'')}</td><td class="r">${c.tin!==''&&c.tin!=null?c.tin+'°F':''}${c.rhin!==''&&c.rhin!=null?' / '+c.rhin+'%':''}</td><td class="r">${c.tout!==''&&c.tout!=null?c.tout+'°F':''}${c.rhout!==''&&c.rhout!=null?' / '+c.rhout+'%':''}</td><td>${esc(c.notes||'')}</td></tr>`).join('')}</tbody></table></div>`:''}</div>`}
+// Mitigation (add-on): one menu button, two tabs — drying jobs and the equipment inventory
+function viewMitigation(){const t=V.view==='equipment'?'eq':V.view==='drying'?'dry':(ui.mitT||'dry');ui.mitT=t;V.view='mitigation';
+  const js=mitJobs(),act=js.filter(e=>dryStat(e).active).length,due=js.filter(e=>dryStat(e).due).length;
+  return`<div class="ph" style="flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px"><div><h1>Mitigation</h1>${PHONE()?'':'<p class="sub">Drying jobs, equipment on site, moisture readings and your equipment inventory.</p>'}</div>${t==='eq'?`<button class="btn pri" style="flex:none" data-a="eqNew">${ICON.plus}Add equipment</button>`:''}</div>
+   <div class="ptabs">${[['dry','Drying jobs',due?`<span class="red">${due}</span>`:act?`<span>${act}</span>`:''],['eq','Equipment',(S.equipment||[]).length?`<span>${(S.equipment||[]).length}</span>`:'']].map(([k,l,n])=>`<button data-a="mitT" data-v="${k}" class="${t===k?'on':''}">${l} ${n}</button>`).join('')}</div>
+   ${t==='eq'?viewEquipment(true):viewDryJobs(true)}`}
 // Drying page: every mitigation job and where it stands
-function viewDryJobs(){const js=mitJobs(),act=js.filter(e=>dryStat(e).active||!dryStat(e).start),t0=todayL(),done=js.filter(e=>!act.includes(e));
+function viewDryJobs(bare){const js=mitJobs(),act=js.filter(e=>dryStat(e).active||!dryStat(e).start),t0=todayL(),done=js.filter(e=>!act.includes(e));
   const card=e=>{const d=dryStat(e);return`<div class="card proj" data-a="open" data-id="${e.id}" data-tab="mit"><div class="row">${d.active?`<span class="pill s-Sent">Day ${d.day}</span>`:d.start?'<span class="pill s-Approved">Dried</span>':'<span class="pill s-Draft">Not started</span>'}${d.due?`<span class="pill s-Declined">Dry check due</span>`:''}</div>
     <h3>${esc(estName(e))}</h3><div class="addr">${esc([e.address,e.city].filter(Boolean).join(', ')||'No address')}</div>
     <div class="row"><span>${d.on} piece${d.on===1?'':'s'} on site</span><span>${d.pts?`${d.dry}/${d.pts} points dry`:'no points yet'}</span></div>
     <div class="row"><span>${d.last?'Last check '+fshort(d.last.date)+(d.last.by?' · '+esc(d.last.by):''):'No dry checks yet'}</span></div></div>`};
-  return`<div class="ph" style="flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px"><div><h1>Drying</h1>${PHONE()?'':'<p class="sub">Mitigation jobs — equipment on site, moisture readings and daily dry checks.</p>'}</div>${can('mitigation')?`<button class="btn" style="flex:none" data-a="nav" data-v="equipment">${ICON.box}Equipment</button>`:''}</div>
+  return`${bare?'':`<div class="ph"><div><h1>Drying</h1></div></div>`}
    ${tip('dry','Drying jobs','Any job marked <b>Water mitigation</b> shows here. Open it to place equipment, add moisture points and log a dry check at every visit. The drying log prints everything for the adjuster.')}
    ${act.length?`<div class="pgrid">${act.map(card).join('')}</div>`:`<div class="card"><div class="empty"><div class="ic">${ICON.drop}</div><h3>No active drying jobs</h3><p>${techMode()?'When the office marks a job as water mitigation, it shows up here.':'Tick <b>Water mitigation / drying job</b> on an estimate to track equipment and moisture readings here.'}</p></div></div>`}
    ${done.length?`<div class="sec2">Equipment pulled <span>${done.length}</span></div><div class="pgrid">${done.slice(0,12).map(card).join('')}</div>`:''}`}
 // Equipment page: the inventory and where each piece is
-function viewEquipment(){const L=S.equipment||[],f=ui.eqF||'all',t0=todayL();
+function viewEquipment(bare){const L=S.equipment||[],f=ui.eqF||'all',t0=todayL();
   const rows=L.map(q=>({q,w:eqWhere(q.id)})).filter(({q,w})=>f==='all'||(f==='out'?!!w:f==='in'?!w&&q.status!=='In repair'&&q.status!=='Retired':q.status==='In repair'||q.status==='Retired')).sort((a,b)=>(a.q.type||'').localeCompare(b.q.type||'')||(a.q.num||'').localeCompare(b.q.num||'',undefined,{numeric:true}));
   const out=L.filter(q=>eqWhere(q.id)).length;
-  return`<div class="ph" style="flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px"><div><h1>Equipment</h1>${PHONE()?'':'<p class="sub">Your drying equipment by name and number, and which job each piece is on.</p>'}</div><button class="btn pri" style="flex:none" data-a="eqNew">${ICON.plus}Add equipment</button></div>
-   <div class="ptabs">${[['all','All',L.length],['out','On jobs',out],['in','Available',L.length-out-L.filter(q=>!eqWhere(q.id)&&(q.status==='In repair'||q.status==='Retired')).length],['rep','Repair / retired',L.filter(q=>q.status==='In repair'||q.status==='Retired').length]].map(([k,l,n])=>`<button data-a="eqF" data-v="${k}" class="${f===k?'on':''}">${l}${n?` <span>${n}</span>`:''}</button>`).join('')}</div>
+  return`${bare?'':`<div class="ph"><div><h1>Equipment</h1></div><button class="btn pri" data-a="eqNew">${ICON.plus}Add equipment</button></div>`}
+   <div class="seg eqseg">${[['all','All',L.length],['out','On jobs',out],['in','Available',L.length-out-L.filter(q=>!eqWhere(q.id)&&(q.status==='In repair'||q.status==='Retired')).length],['rep','Repair / retired',L.filter(q=>q.status==='In repair'||q.status==='Retired').length]].map(([k,l,n])=>`<button data-a="eqF" data-v="${k}" class="${f===k?'on':''}">${l}${n?` <span>${n}</span>`:''}</button>`).join('')}</div>
    ${rows.length?`<div class="card">${rows.map(({q,w})=>`<div class="dryrow click" data-a="eqEdit" data-id="${q.id}"><div class="drym"><b>${esc(q.name||q.type)}${q.num?' <span class="mono">#'+esc(q.num)+'</span>':''}</b><small>${esc(q.type||'')}${q.serial?' · S/N '+esc(q.serial):''}</small></div>
      ${w?`<span class="eqwhere"><span class="pill s-Sent">On job</span><small>${esc(estName(w.e))} · day ${eqDays(w.p)}</small></span>`:q.status==='In repair'?'<span class="pill s-Declined">In repair</span>':q.status==='Retired'?'<span class="pill s-Draft">Retired</span>':'<span class="pill s-Approved">Available</span>'}</div>`).join('')}</div>`
    :`<div class="card"><div class="empty"><div class="ic">${ICON.box}</div><h3>${L.length?'Nothing here':'No equipment yet'}</h3><p>Add each dehumidifier, air mover and scrubber with its number so you always know where it is.</p>${L.length?'':`<button class="btn pri" data-a="eqNew">${ICON.plus}Add equipment</button>`}</div></div>`}`}
@@ -3157,7 +3224,7 @@ function eqDialog(q){const isNew=!q;q=q||{id:uid(),type:EQTYPES[0],name:'',num:'
   if($('#eqDel'))$('#eqDel').onclick=async()=>{$('#dialog').innerHTML='';if(!await ask({title:'Delete this piece of equipment?',msg:'Past jobs keep their equipment days.',ok:'Delete',danger:true}))return;S.equipment=S.equipment.filter(x=>x!==q);save();render()}}
 // what a technician sees on a job: the work (no prices), drying, photos
 function viewTechJob(e){const tab=['scope','mit','photos'].includes(V.tab)?V.tab:'mit',ph=(e.customer.phone||'').replace(/[^\d+]/g,''),addr=[e.address,e.city,[e.st,e.zip].filter(Boolean).join(' ')].filter(Boolean).join(', ');
-  const head=`<div class="mhd"><button class="ib mbk" data-a="nav" data-v="drying" aria-label="Back">${ICON.back}</button><div class="mt"><b>${esc(estName(e))}</b><span>${esc(addr||'No address')}</span></div></div>
+  const head=`<div class="mhd"><button class="ib mbk" data-a="nav" data-v="mitigation" aria-label="Back">${ICON.back}</button><div class="mt"><b>${esc(estName(e))}</b><span>${esc(addr||'No address')}</span></div></div>
    <div class="techct">${e.customer.name?`<span>${esc(e.customer.name)}</span>`:''}${ph?`<a class="btn sm" href="tel:${esc(ph)}">Call</a>`:''}${addr?`<a class="btn sm" href="https://maps.google.com/?q=${encodeURIComponent(addr)}" target="_blank" rel="noopener">Directions</a>`:''}</div>
    <div class="tabs ibar">${[['scope',ICON.list,'Scope'],['mit',ICON.drop,'Drying'],['photos',ICON.camera,'Photos']].map(([k,i,l])=>`<button data-a="tab" data-v="${k}" class="${tab===k?'on':''}">${i}${l}</button>`).join('')}</div>`;
   if(tab==='photos')return head+`<div style="height:10px"></div>`+viewPhotos(e);
@@ -3254,7 +3321,7 @@ function viewToday(){const t0=todayL(),me=meTeam(),hr=new Date().getHours(),allP
    ${onsite.length?`<div class="card">${onsite.map(({e,t})=>`<div class="agr"><i class="agc" style="background:${tradeColor(t.trade)}"></i><div class="agm" data-a="tkWin" data-id="${e.id}" data-v="${t.id}"><div class="remtop"><span class="pill ts-${cls(t.status)}" style="font-size:10.5px;padding:2px 8px">${t.status}</span><span class="agjob">${esc(estName(e))}</span></div><b>${esc(t.name)} · ${esc(subLabel(t.subId)||'No sub yet')}</b><small class="agsub">${fday(t.start)}${t.end&&t.end!==t.start?' – '+fday(t.end):''}${e.address?' · '+esc(e.address):''}</small></div><span class="agchev">${ICON.chevR}</span></div>`).join('')}</div>`
     :`<div class="card"><div class="remnone" style="color:var(--ink2)">No trades on site today</div></div>`}`:''}
   ${(()=>{if(!can('mitigation'))return'';const js=mitJobs().map(e=>({e,d:dryStat(e)})).filter(x=>x.d.active||(techMode()&&!x.d.start));if(!js.length)return techMode()?`<div class="sec2">Drying jobs <span>0</span></div><div class="card"><div class="remnone" style="color:var(--ink2)">No active drying jobs right now</div></div>`:'';js.sort((a,b)=>(b.d.due-a.d.due));
-    return`<div class="sec2">Drying jobs <span>${js.length}</span><button class="linkbtn" data-a="nav" data-v="drying" style="margin-left:auto">All drying ›</button></div><div class="card">${js.map(({e,d})=>`<div class="agr"><i class="agc" style="background:${d.due?'var(--bad)':'#0284c7'}"></i><div class="agm" data-a="open" data-id="${e.id}" data-tab="mit"><div class="remtop"><span class="remtag ${d.due?'rk-late':'rk-pre'}">${d.due?'Dry check due':d.active?'Day '+d.day:'Not started'}</span><span class="agjob">${esc(e.address||'')}</span></div><b>${esc(estName(e))}</b><small class="agsub">${d.on} piece${d.on===1?'':'s'} on site${d.pts?` · ${d.dry}/${d.pts} points dry`:''}${d.last?' · last check '+fshort(d.last.date):''}</small></div><span class="agchev">${ICON.chevR}</span></div>`).join('')}</div>`})()}
+    return`<div class="sec2">Drying jobs <span>${js.length}</span><button class="linkbtn" data-a="nav" data-v="mitigation" style="margin-left:auto">All drying ›</button></div><div class="card">${js.map(({e,d})=>`<div class="agr"><i class="agc" style="background:${d.due?'var(--bad)':'#0284c7'}"></i><div class="agm" data-a="open" data-id="${e.id}" data-tab="mit"><div class="remtop"><span class="remtag ${d.due?'rk-late':'rk-pre'}">${d.due?'Dry check due':d.active?'Day '+d.day:'Not started'}</span><span class="agjob">${esc(e.address||'')}</span></div><b>${esc(estName(e))}</b><small class="agsub">${d.on} piece${d.on===1?'':'s'} on site${d.pts?` · ${d.dry}/${d.pts} points dry`:''}${d.last?' · last check '+fshort(d.last.date):''}</small></div><span class="agchev">${ICON.chevR}</span></div>`).join('')}</div>`})()}
   ${(()=>{if(!can('estimates'))return'';const ls=(S.leads||[]).map(L=>({L,n:leadNext(L)})).filter(x=>x.n&&x.n.due).sort((a,b)=>a.n.date.localeCompare(b.n.date));if(!ls.length)return'';
     return`<div class="sec2">Leads to follow up <span>${ls.length}</span><button class="linkbtn" data-a="nav" data-v="leads" style="margin-left:auto">All leads ›</button></div><div class="card">${ls.slice(0,6).map(({L,n})=>`<div class="agr"><i class="agc" style="background:#7c3aed"></i><div class="agm" data-a="ldEdit" data-id="${L.id}"><div class="remtop"><span class="remtag rk-pre">${esc(leadStat(L))}</span>${n.date<t0?'<em class="remdue over">Overdue</em>':''}<span class="agjob">${esc(L.source||'Lead')}</span></div><b>${esc(n.text)} — ${esc(L.name||L.phone||'Lead')}</b><small class="agsub">${esc([L.need,L.phone].filter(Boolean).join(' · '))}</small></div><span class="agchev">${ICON.chevR}</span></div>`).join('')}</div>`})()}
   ${insIssues.length?`<div class="sec2">Sub compliance <span>${insIssues.length}</span></div><div class="card">${insIssues.map(({s,i,jobs})=>`<div class="agr"><i class="agc" style="background:${i.st==='expired'?'var(--bad)':'#d97706'}"></i><div class="agm" data-a="subDocs" data-id="${s.id}"><div class="remtop"><span class="remtag ${i.st==='expired'?'rk-late':'rk-pay'}">Insurance</span><span class="agjob">${jobs} active job${jobs>1?'s':''}</span></div><b>${esc(s.company||s.name)} — ${esc(i.label.toLowerCase())}</b><small class="agsub">Ask for a new certificate, then upload it here</small></div><span class="agchev">${ICON.chevR}</span></div>`).join('')}</div>`:''}
@@ -4812,6 +4879,11 @@ const A={
    if(kind==='pay'){if(!can('billing')){denied();return}const s=e.sows.find(x=>x.id===id);if(s&&s.wo)subPayDialog(e,s);return}
    closeSheet();calEdit(e.id+'|'+id,key)},
  finGo:a=>{ui.billSeg=a.dataset.v||'cust';V={view:'est',id:a.dataset.id,tab:'bill',from:V.view==='est'?'list':V.view};ui.lastRun='bill';window.scrollTo(0,0);render()},
+ addonT:async a=>{const k=a.dataset.v,on=addonOn(k),l=(ADDONS.find(x=>x[0]===k)||[])[1];
+   if(on&&!await ask({title:`Turn off the ${l} add-on?`,msg:'It disappears from the menu and jobs for everyone, and technicians lose access. Nothing is deleted.',ok:'Turn off',danger:true})){render();return}
+   S.settings.addons=Object.assign({},S.settings.addons||{},{[k]:!on});save();render();toast(`${l} add-on ${on?'off':'on'}`)},
+ mitT:a=>{ui.mitT=a.dataset.v;V={view:'mitigation',id:null,tab:'items',from:'mitigation'};render()},
+ themeSet:a=>{S.settings.theme=a.dataset.v;save();render();toast(`${THEMES[a.dataset.v].name} colors on — everyone in the company sees them`)},
  dryCheck:()=>{const e=curEst();if(e)dryCheckDialog(e)},
  dryCheckEdit:a=>{const e=curEst(),c=e&&mitOf(e).checks.find(x=>x.id===a.dataset.id);if(c)dryCheckDialog(e,c)},
  dryEqAdd:()=>{const e=curEst();if(e)dryEqDialog(e)},
@@ -5010,7 +5082,9 @@ const A={
  saveItem:()=>{const cat=$('#ni-c').value,sel=$('#ni-s').value.trim().toUpperCase().replace(/\s+/g,''),d=$('#ni-d').value.trim();if(!sel||!d){toast('Selector code and description are required','bad');return}
    const code=cat+' '+sel;if(itemMap()[code]){toast(code+' already exists','bad');return}
    const k=escIdx(CUR);S.custom.push({cat,sel,code,d,u:$('#ni-u').value,m:(num($('#ni-m').value)||0)/k,l:(num($('#ni-l').value)||0)/k,r:(num($('#ni-r').value)||0)/k,dr:(num($('#ni-dr').value)||0)/k});invalidate();save();closeModal();render();toast('Added '+code)},
- addSub:()=>{S.subs.push({id:uid(),name:'',company:'',trade:'',phone:'',email:''});save();render();setTimeout(()=>{const s=S.subs[S.subs.length-1];$('#sb-'+s.id+'-company').focus()},20)},
+ addSub:()=>subDialog({id:uid(),name:'',company:'',trade:'',phone:'',email:'',terms:'completion'}),
+ subEdit:a=>{const s=S.subs.find(x=>x.id===a.dataset.id);if(s)subDialog(s)},
+ subTr:a=>{ui.subTr=a.dataset.v;render()},
  delSub:a=>{S.subs=S.subs.filter(s=>s.id!==a.dataset.id);save();render()},
  addZip:async()=>{const p=((await ask({title:'Add a zip code area',msg:'Enter the first 3 digits of the zip code (for example 432 for Columbus).',input:'',ok:'Add'}))||'').trim();if(!/^\d{3}$/.test(p)){if(p)toast('Enter exactly 3 digits','bad');return}
    const b=lookupZip(p+'00');S.customZips[p]={label:b.src==='national'?'':b.label.replace(' (statewide)',''),l:b.l,m:b.m};save();render()},
@@ -5158,6 +5232,7 @@ document.addEventListener('focusout',ev=>{if(ev.target.id==='e-address'||ev.targ
 window.addEventListener('scroll',()=>{if(document.getElementById('addrSug'))addrDraw()},true);
 document.addEventListener('input',ev=>{const t=ev.target;if(t.id==='tsMg')tsRefresh(t.closest('#modal,#msheet'));
   if(t.id==='q'){ui.q=t.value;$('#estRows').innerHTML=listRows()}
+  if(t.id==='subQ'){ui.subQ=t.value;$('#subList').innerHTML=subCards()}
   if(t.id==='pickQ'){ui.pickQ=t.value;$('#pickList').innerHTML=pickList()}
   if(t.id==='coQ'){ui.coQ=t.value;clearTimeout(ui.coT);ui.coT=setTimeout(renderCO,120)}
   if(t.id==='plQ'){ui.plQ=t.value;$('#plBody').innerHTML=plRows()}
