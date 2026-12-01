@@ -541,6 +541,10 @@ a.btn{text-decoration:none;color:var(--ink)}
 .clrow2{display:flex;justify-content:space-between;gap:10px;padding:4px 0;font-size:13.5px;color:var(--ink2)}.clrow2 b{color:var(--ink)}
 .clgap{margin-top:8px;padding:9px 11px;border-radius:10px;font-size:13px}.clgap.up{background:var(--warnbg);color:var(--warn)}.clgap.down{background:var(--accbg);color:#1e3a8a}.clgap.ok{background:var(--okbg);color:var(--ok)}
 @media (max-width:760px){.clmath{grid-template-columns:1fr}}
+/* first-time tips */
+.tip{display:flex;gap:12px;align-items:flex-start;background:var(--accbg);color:#1e3a8a;border:1px solid #d6e2ff;border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:13.5px}
+.tip>svg{width:20px;height:20px;flex:none;color:var(--acc);margin-top:1px}.tipm{flex:1;min-width:0}.tipm b{display:block;color:var(--ink);font-size:14px;margin-bottom:2px}
+.tipb{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
 /* sub paperwork */
 .sdbtn{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
 .sdlist{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;overflow:hidden}
@@ -1624,7 +1628,7 @@ function viewList(){
      <div class="card stat"><div class="k">Waiting on customer</div><div class="v">${money0(sum(T.filter(([e])=>e.status==='Sent')))}</div><div class="h">${T.filter(([e])=>e.status==='Sent').length} sent, not decided</div></div></div>
     <div class="card" style="margin-top:16px"><div class="ch"><h3>Last 6 months</h3><span class="muted" style="font-size:12.5px"><i class="insk ink-v"></i>Estimated <i class="insk ink-w"></i>Approved</span></div><div class="cb">
      ${byMon.map(x=>`<div class="insrow"><span>${pD(x.m+'-01').toLocaleDateString('en-US',{month:'short',year:'2-digit'})}</span><div class="insbars"><i class="ink-v" style="width:${x.v/mx*100}%"></i><i class="ink-w" style="width:${x.w/mx*100}%"></i></div><em>${money0(x.v)}<small>${x.n} est · ${x.wn} won ${money0(x.w)}</small></em></div>`).join('')}</div></div>`}
-  return head+`
+  return head+tip('est-list','Your estimates','Tap one to open it. Press and hold (or right-click) an estimate for Duplicate, Save as template or Delete. When the customer says yes, set its status to <b>Approved</b> and it becomes a project.')+`
   <div class="card"><div class="toolbar"><div class="search">${ICON.search}<input class="in" id="q" placeholder="Search customer, address, estimate #" value="${esc(ui.q)}"></div>
   <div class="seg">${['All','Draft','Sent','Approved','Declined'].map(s=>`<button data-a="flt" data-s="${s}" class="${ui.status===s?'on':''}">${s}</button>`).join('')}</div></div>
   <div id="estRows">${listRows()}</div></div>`;
@@ -1718,9 +1722,10 @@ function viewEst(){
     <button class="btn ghost" data-a="tplSave" ${nItems?'':'disabled'}>${ICON.copy}Save as template</button>
     <button class="btn" data-a="sowModal" ${approved?'':'disabled'}>${ICON.clip}Create scope of work</button>
     ${approved?'':`<div class="lock">Mark the estimate <b>Approved</b> to create a subcontractor scope of work.</div>`}</div>`;
-  if(PHONE()){MSUM=sumH;return head+mItems(e,t,custH,addH,notesH,sowsH)}
+  if(PHONE()){MSUM=sumH;return head+mItems(e,t,custH,addH,notesH,sowsH,nItems?'':tip('est-empty','Build the estimate','Give each area its size, then tap <b>Add line items</b> — quantities fill in from the measurements. Tap a line to edit it; tap the total at the bottom to print or send.'))}
   const secH=`<div class="secthead"><div><h2>${ICON.list}Areas &amp; line items</h2><p>${e.rooms.length} area${e.rooms.length===1?'':'s'} · ${nItems} line item${nItems===1?'':'s'}</p></div><span class="secmeta">${money(t.sub)}<small>line items before O&amp;P</small></span></div>`;
-  return head+`<div class="egrid"><div class="emain">${custH}${secH}${e.rooms.map(r=>roomCard(e,r,t)).join('')}${addH}${coCard(e)}${notesH}${sowsH}</div>
+  const emptyTip=nItems?'':tip('est-empty','Build the estimate','Give each area its size, then <b>Add line items</b> — quantities fill in from the measurements and follow the size if you change it. The yellow <b>related items</b> button suggests things that usually go with what you added.');
+  return head+`<div class="egrid"><div class="emain">${custH}${emptyTip}${secH}${e.rooms.map(r=>roomCard(e,r,t)).join('')}${addH}${coCard(e)}${notesH}${sowsH}</div>
   <aside class="esum"><div class="card">${sumH}</div></aside></div>`;
 }
 /* ---------- phone layout: compact estimate + slide-up panels ---------- */
@@ -1728,12 +1733,12 @@ function mHead(e){return`<div class="mhd"><button class="ib mbk" data-a="nav" da
   <div class="mt"><b>${esc(estName(e))}</b><span>EST-${e.num}</span></div>
   <button class="pill s-${e.status} mst" data-a="mSheet" data-v="status">${e.status}</button>
   <button class="ib mdots" data-a="mSheet" data-v="menu" aria-label="More actions">${ICON.dots}</button></div>`}
-function mItems(e,t,custH,addH,notesH,sowsH){
+function mItems(e,t,custH,addH,notesH,sowsH,tipH){
   const addr=[e.address,e.city].filter(Boolean).join(', ');
   return`<button class="mcust ${ui.mCust?'open':''}" data-a="mCust"><span><b>${esc(e.customer.name||'Add customer')}</b><small>${esc(addr||'Tap to add customer, address and zip')}</small></span>${ICON.chev}</button>
   ${ui.mCust?`<div class="mcustx"><label class="f">Estimate name<input class="in" id="e-name" data-c="est" data-k="name" value="${esc(e.name)}" placeholder="${esc(e.customer.name||'Name this estimate')}"></label>${custH}</div>`:''}
   ${e.plMonth!==CUR?`<div class="mupd"><span>${monTag(CUR)} pricing is available</span><button class="btn sm" data-a="updPL">Update</button></div>`:''}
-  <div class="msect"><span>${ICON.list}Areas &amp; line items</span><b>${money0(t.sub)}</b></div>
+  ${tipH||''}<div class="msect"><span>${ICON.list}Areas &amp; line items</span><b>${money0(t.sub)}</b></div>
   ${e.rooms.map(r=>mRoom(e,r,t)).join('')}
   ${e.rooms.length?'':`<div class="card"><div class="empty" style="padding:30px 16px"><p>No areas yet. Add a room, roof or general area below.</p></div></div>`}
   ${addH}${coCard(e)}${notesH}${sowsH}
@@ -2193,6 +2198,7 @@ function subDocsDialog(s){const D=subDocs(s),i=subIns(s);
   $('#sdOther').onclick=()=>pickDoc(f=>{(s.docsOther=s.docsOther||[]).push(Object.assign({id:uid(),label:f.name.replace(/\.[^.]+$/,''),uploaded:today()},f));re()})}
 function viewSubs(){
   return`<div class="ph"><div><h1>Subcontractors</h1><p class="sub">Saved subs can be picked when you generate a scope of work. Keep their insurance and W-9 on file under Paperwork.</p></div><button class="btn pri" data-a="addSub">${ICON.plus}Add subcontractor</button></div>
+  ${tip('subs','Your subcontractors','Save each sub once, then open <b>Paperwork</b> to keep their insurance and W-9 on file. You’ll get a heads-up before assigning someone whose insurance has lapsed.')}
   <div class="card subs-wrap">${S.subs.length?`<table class="tbl mcards"><thead><tr><th>Company</th><th>Contact</th><th>Trade</th><th>Phone</th><th>Email</th><th>Paperwork</th><th></th></tr></thead><tbody>
   ${S.subs.map(s=>{const b=(k,l)=>`<td data-label="${l}"><input class="in" id="sb-${s.id}-${k}" data-c="sub" data-id="${s.id}" data-k="${k}" value="${esc(s[k]||'')}"></td>`,i=subIns(s),w9=s.docs&&s.docs.w9&&s.docs.w9.asset;
    return`<tr>${b('company','Company')}${b('name','Contact')}${b('trade','Trade')}${b('phone','Phone')}${b('email','Email')}<td class="full" data-label="Paperwork"><button class="sdbtn" data-a="subDocs" data-id="${s.id}"><span class="pill ${INSCLS[i.st]}">${esc(i.label)}</span>${w9?'':'<span class="pill s-Draft">No W-9</span>'}<span class="muted" style="font-size:12px">Open ›</span></button></td><td class="ra"><button class="ib del" data-a="delSub" data-id="${s.id}">${ICON.trash}</button></td></tr>`}).join('')}</tbody></table>`
@@ -2215,6 +2221,8 @@ function viewSettings(){
    :`<div class="acctrow"><div class="acctph">${ICON.users}</div><div><div style="font-weight:650;font-size:15px">Not signed in — this copy saves on this device only</div>
      <div class="muted" style="font-size:13px">Open your Job Estimator link and sign in to claude.ai to save to your account and use it on your phone.</div></div></div>`}
   </div></div>
+  <div class="card"><div class="ch"><h3>${ICON.bulb}Tips</h3></div><div class="cb" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+   <label class="ck2" style="margin:0"><input type="checkbox" id="tipsOn" data-a="tipsOn" ${tipState().off?'':'checked'}> Show tips for new users on this device</label><span style="flex:1"></span><button class="btn sm" data-a="tipsReset">Show all tips again</button></div></div>
   ${membersCard()}${permsCard()}
   ${can('settings')?viewSettingsCo(s,f,k):''}</div>`}
 function viewSettingsCo(s,f,k){return`
@@ -2755,7 +2763,7 @@ function schedV2(e){const p=e.project,end=projEnd(e),pct=projPct(e),t0=todayL(),
      <div class="muted" style="font-size:12.5px">${subGroupLine(e,x)}${x.sow&&x.sow.wo?` · work order <b style="color:var(--ink)">${money(x.sow.wo.pay)}</b>`:''}</div></div>
      <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">${subGroupActs(e,x,false)}</div></div>`).join('')}</div>`
     :`<div class="card"><div class="remnone" style="color:var(--ink2)">No subs picked yet. Open a trade and choose its sub, or use View scope by trade to assign several at once.</div></div>`}`;
-  else body=`<div class="schbar"><button class="btn sm pri" data-a="addTask">${ICON.plus}Add trade</button><span style="flex:1"></span><button class="btn sm" data-a="autoSched" title="Line up trades back-to-back from the start date"><span class="dskonly">Auto-schedule</span><span class="phonly">Auto</span></button><button class="btn sm" data-a="openCal" data-v="${e.id}">${ICON.cal}Calendar</button></div>
+  else body=tip('sched','Run the job from here','Tap a trade to pick the sub, set dates, add notes and photos or mark it done. Use <b>Timeline</b> to drag trades around, and <b>Subs &amp; scopes</b> to send each sub their scope and work order.')+`<div class="schbar"><button class="btn sm pri" data-a="addTask">${ICON.plus}Add trade</button><span style="flex:1"></span><button class="btn sm" data-a="autoSched" title="Line up trades back-to-back from the start date"><span class="dskonly">Auto-schedule</span><span class="phonly">Auto</span></button><button class="btn sm" data-a="openCal" data-v="${e.id}">${ICON.cal}Calendar</button></div>
     ${L.length?weekMini(e)+sec('In progress',prog)+sec('Up next',next)+sec('Not scheduled',uns,'agwarn')
       +(done.length?`<button class="schdone" data-a="showDone">${ui.showDone?'Hide':'Show'} ${done.length} done trade${done.length>1?'s':''} ${ui.showDone?ICON.chev:ICON.chevR}</button>${ui.showDone?sec('Done',done,'agok'):''}`:'')
       +(tradesIn(e).some(c=>!L.some(t=>t.trade===c))?`<button class="schdone" data-a="syncTrades">${ICON.plus}Add trades from the estimate that aren't scheduled</button>`:'')
@@ -2833,8 +2841,14 @@ function viewProjects(){
     if(pt==='rem')return top+pmBar+agendaH(rems);
     if(pt==='up')return top+pmBar+upAgendaH(up);
     const flt=`<div class="ptools"><div class="seg pseg">${['Active','Complete','All'].map(s=>`<button data-a="pflt" data-s="${s}" class="${ui.pf===s?'on':''}">${s}</button>`).join('')}</div>${pmBar}</div>`;
-    return top+flt+listH+(PHONE()?'':`<div style="margin-top:16px">${statsH}</div>`)}
+    return top+tip('proj','Projects','Approved estimates land here. <b>Reminders</b> shows what to check today and <b>Upcoming</b> shows who’s on site this week, across every job.')+flt+listH+(PHONE()?'':`<div style="margin-top:16px">${statsH}</div>`)}
 }
+/* ---------- first-time tips (remembered on this device) ---------- */
+const TIPKEY='estimator-tips-v1';
+function tipState(){try{return JSON.parse(localStorage.getItem(TIPKEY)||'{}')}catch(e){return{}}}
+function tipSave(s){try{localStorage.setItem(TIPKEY,JSON.stringify(s))}catch(e){}}
+function tip(id,title,text,btn){const s=tipState();if(s.off||(s.seen||{})[id])return'';
+  return`<div class="tip">${ICON.bulb}<div class="tipm"><b>${title}</b><div>${text}</div><div class="tipb">${btn||''}<button class="btn sm ghost" data-a="tipX" data-v="${id}">Got it</button></div></div></div>`}
 /* ---------- Today: what needs attention across every job ---------- */
 function viewToday(){const t0=todayL(),me=meTeam(),hr=new Date().getHours(),allP=can('all_projects');
   const mine=e=>allP||!!(me&&e.project.pm===me.id);
@@ -2853,6 +2867,7 @@ function viewToday(){const t0=todayL(),me=meTeam(),hr=new Date().getHours(),allP
   const tile=(k,v,h,go,cls)=>`<button class="card stat tdt ${cls||''}" ${go}><div class="k">${k}</div><div class="v">${v}</div><div class="h">${h}</div></button>`;
   return`<div class="ph" style="flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px"><div><h1>${hr<12?'Good morning':hr<17?'Good afternoon':'Good evening'}${name?', '+esc(name):''}</h1><p class="sub">${new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}${PLAT.role&&PLAT.role!=='owner'?' · '+roleLabel(PLAT.role):''}</p></div>
    ${can('estimates')?`<button class="btn pri" style="flex:none" data-a="newEst">${ICON.plus}New estimate</button>`:''}</div>
+  ${S.estimates.length?tip('today','Your day at a glance','Reminders due, trades on site, money owed and anything waiting on customers or insurance — across every job. Tap anything to jump to it.'):tip('today-start','Start with your first estimate','Tap <b>New estimate</b> and pick a job template or start blank. Pricing comes from the job’s zip code and updates every month.',can('estimates')?`<button class="btn sm pri" data-a="newEst">${ICON.plus}New estimate</button>`:'')}
   <div class="stats tdstats">
    ${can('projects')?tile('Due today',`<span style="color:${rems.length?'var(--bad)':'var(--ok)'}">${rems.length}</span>`,over?`${over} overdue`:rems.length?'reminders to handle':'all caught up','data-a="tdGo" data-v="rem"'):''}
    ${can('projects')?tile('On site today',`${onsite.length} trade${onsite.length===1?'':'s'}`,`${new Set(onsite.map(x=>x.e.id)).size} job${new Set(onsite.map(x=>x.e.id)).size===1?'':'s'}`,'data-a="tdGo" data-v="up"'):''}
@@ -3261,7 +3276,7 @@ function viewFinance(){const ft=ui.finT||'overview',r=finRange(),d=finData(r);
   const cats={};if(d.ts)cats['Subcontractor payments']=d.ts;d.exps.forEach(x=>{cats[x.category||'Other']=r2((cats[x.category||'Other']||0)+(+x.amount||0))});
   const cl=Object.entries(cats).sort((a,b)=>b[1]-a[1]),mx=cl.length?cl[0][1]:1;
   const recent=[...d.inc.map(x=>({...x,dir:'in'})),...d.subs.map(x=>({...x,dir:'sub'})),...d.exps.map(x=>({date:x.date,amount:+x.amount||0,e:S.estimates.find(e=>e.id===x.job),what:(x.vendor||x.category||'Expense'),dir:'exp',x}))].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,12);
-  return top+`<div class="stats finstats">
+  return top+tip('fin','Track money in and out','Customer payments and sub payments show up here on their own. Use <b>+ Expense</b> for everything else — fuel, rentals, dump fees — and snap the receipt.')+`<div class="stats finstats">
    <div class="card stat"><div class="k">Money in</div><div class="v" style="color:var(--ok)">${money(d.ti)}</div><div class="h">${d.inc.length} customer payment${d.inc.length===1?'':'s'} · ${esc(r.label)}</div></div>
    <div class="card stat"><div class="k">Paid to subs</div><div class="v">${money(d.ts)}</div><div class="h">${d.subs.length} payment${d.subs.length===1?'':'s'}</div></div>
    <div class="card stat"><div class="k">Other expenses</div><div class="v">${money(d.te)}</div><div class="h">${d.exps.length} expense${d.exps.length===1?'':'s'} · ${d.exps.filter(x=>x.receipt).length} with receipts</div></div>
@@ -3892,6 +3907,9 @@ const A={
  coUndo:async()=>{const s=ui.co,e=S.estimates.find(x=>x.id===s.eid),co=e.changeOrders.find(x=>x.id===s.id);if(!await ask({title:`Undo approval of ${co.num}?`,msg:'Its lines come back out of the estimate and the contract total goes back down. You can approve it again later.',ok:'Undo approval'}))return;
    coUnapply(e,co);co.status='Sent';touch(e);save();renderCO();render()},
  coDelete:async()=>{const s=ui.co,e=S.estimates.find(x=>x.id===s.eid),co=e.changeOrders.find(x=>x.id===s.id);if(!await ask({title:`Delete ${co.num}?`,ok:'Delete',danger:true}))return;e.changeOrders=e.changeOrders.filter(x=>x!==co);touch(e);save();ui.co=null;closeModal();render()},
+ tipX:a=>{const s=tipState();s.seen=Object.assign(s.seen||{},{[a.dataset.v]:1});tipSave(s);render()},
+ tipsOn:()=>{const s=tipState();s.off=!s.off;tipSave(s);render();toast(s.off?'Tips turned off':'Tips turned on')},
+ tipsReset:()=>{tipSave({});render();toast('All tips will show again')},
  lpClose:()=>{$('#dialog').innerHTML=''},
  lpDup:a=>{V.id=a.dataset.id;const keepView=V.view;A.dupEst();V.view=keepView;render()},
  lpUnapprove:async a=>{const e=S.estimates.find(x=>x.id===a.dataset.id);if(!e)return;if(!await ask({title:`Move ${estName(e)} back to estimates?`,msg:'It comes off the Projects page and goes back to "Sent". Its schedule, notes, photos and billing stay with it — mark it Approved again to bring it back.',ok:'Move back'}))return;e.status='Sent';touch(e);save();render();toast(`${estName(e)} moved back to Estimates`)},
