@@ -447,6 +447,9 @@ a.btn{text-decoration:none;color:var(--ink)}
 .finper{width:auto}
 .finstats{margin-bottom:16px}
 .fingrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.qbl{display:flex;flex-direction:column;gap:2px}.qbrow{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line2)}.qbrow:first-child{border-top:0}
+.qbrow span{flex:1;min-width:0}.qbrow b{display:block;font-size:14px}.qbrow em{font-style:normal;font-weight:500;color:var(--ink3);font-size:12px;margin-left:4px}.qbrow small{display:block;color:var(--ink2);font-size:12.5px;margin-top:2px;line-height:1.35}.qbrow .btn{flex:none}
+.qbnote{font-size:12.5px;margin:10px 0 0;line-height:1.4}
 .finbar{display:grid;grid-template-columns:170px 1fr 100px;gap:10px;align-items:center;padding:5px 0;font-size:13.5px}
 .finbar i{height:10px;background:#eef0f4;border-radius:99px;overflow:hidden}.finbar i b{display:block;height:100%;background:var(--acc);border-radius:99px}.finbar em{font-style:normal;text-align:right;font-weight:650;font-variant-numeric:tabular-nums}
 .finrow{display:flex;align-items:center;gap:12px;padding:9px 18px;border-top:1px solid var(--line2)}.card .ch+.finrow{border-top:0}
@@ -2511,7 +2514,7 @@ const canTeam=()=>{const r=PLAT.testRole||PLAT.role;return PLAT.testRole?['owner
 // actions and fields that need a permission
 const APERM={newEst:'estimates',dupEst:'estimates',updPL:'estimates',delEst:'delete',sowModal:'workorders',genSow:'workorders',subSow:'workorders',taskSow:'workorders',
  tsAssign:'projects',autoSched:'projects',syncTrades:'projects',addTask:'projects',delTask:'projects',invNew:'billing',invEdit:'billing',invDel:'billing',invSent:'billing',payNew:'billing',payDel:'billing',subPay:'billing',subPayDel:'billing',
- insPay:'estimates',insPayDel:'estimates',insSup:'estimates',woDoc:'billing',woDocDel:'billing',subDocs:'subs',puAdd:'projects',puTog:'projects',puEdit:'projects',cloSign:'projects',cloComplete:'projects',cloUnsign:'projects',tplSave:'estimates',tplDel:'estimates',tplUse:'estimates',coNew:'estimates',coAdd:'estimates',coCustom:'estimates',coDelLine:'estimates',coApprove:'estimates',coDecline:'estimates',coUndo:'estimates',coDelete:'estimates',lpDup:'estimates',lpUnapprove:'estimates',lpDel:'delete',expAdd:'finance',expEdit:'finance',expCsv:'finance',matCycle:'estimates',matAdd:'estimates',matDel:'estimates',matBuild:'estimates',importCSV:'prices',newItem:'prices',saveItem:'prices',resetItem:'prices',delItem:'prices',addZip:'prices',delZip:'prices',addSub:'subs',delSub:'subs',
+ insPay:'estimates',insPayDel:'estimates',insSup:'estimates',woDoc:'billing',woDocDel:'billing',subDocs:'subs',puAdd:'projects',puTog:'projects',puEdit:'projects',cloSign:'projects',cloComplete:'projects',cloUnsign:'projects',tplSave:'estimates',tplDel:'estimates',tplUse:'estimates',coNew:'estimates',coAdd:'estimates',coCustom:'estimates',coDelLine:'estimates',coApprove:'estimates',coDecline:'estimates',coUndo:'estimates',coDelete:'estimates',lpDup:'estimates',lpUnapprove:'estimates',lpDel:'delete',expAdd:'finance',expEdit:'finance',expCsv:'finance',qbOpen:'finance',qbDl:'finance',matCycle:'estimates',matAdd:'estimates',matDel:'estimates',matBuild:'estimates',importCSV:'prices',newItem:'prices',saveItem:'prices',resetItem:'prices',delItem:'prices',addZip:'prices',delZip:'prices',addSub:'subs',delSub:'subs',
  supAdd:'settings',supDel:'settings',logoDel:'settings',teamAdd:'settings',teamDel:'settings',restore:'settings'};
 const HPERM={ins:'estimates',clo:'projects',co:'estimates',coln:'estimates',est:'estimates',room:'estimates',item:'estimates',set:'settings',sup:'settings',team:'settings',pl:'prices',zip:'prices',sub:'subs',pm:'projects',proj:'projects',task:'projects',mat:'estimates',photo:'estimates'};
 const VPERM={list:'estimates',projects:'projects',finance:'finance',prices:'prices',subs:'subs'};
@@ -3260,8 +3263,8 @@ function finRange(){const p=ui.finP||'month',t=todayL(),y=+t.slice(0,4),m=+t.sli
   return{from:`${t.slice(0,7)}-01`,to:isoD(new Date(y,m,0)),label:new Date(y,m-1,1).toLocaleDateString('en-US',{month:'long',year:'numeric'})}}
 const inR=(d,r)=>!!d&&d>=r.from&&d<=r.to;
 function finData(r){const inc=[],subs=[],exps=[];
-  S.estimates.forEach(e=>{(e.invoices||[]).forEach(i=>(i.payments||[]).forEach(p=>{if(inR(p.date,r))inc.push({date:p.date,amount:+p.amount||0,e,what:i.num+' · '+i.type})}));
-    activeWOs(e).forEach(s=>(s.wo.payments||[]).forEach(p=>{if(inR(p.date,r))subs.push({date:p.date,amount:+p.amount||0,e,what:(s.subCompany||s.subName||'Sub')+' · '+s.num})}))});
+  S.estimates.forEach(e=>{(e.invoices||[]).forEach(i=>(i.payments||[]).forEach(p=>{if(inR(p.date,r))inc.push({date:p.date,amount:+p.amount||0,e,p,what:i.num+' · '+i.type})}));
+    activeWOs(e).forEach(s=>(s.wo.payments||[]).forEach(p=>{if(inR(p.date,r))subs.push({date:p.date,amount:+p.amount||0,e,p,sub:s.subCompany||s.subName||'Sub',what:(s.subCompany||s.subName||'Sub')+' · '+s.num})}))});
   (S.expenses||[]).forEach(x=>{if(inR(x.date,r))exps.push(x)});
   const ti=r2(inc.reduce((a,x)=>a+x.amount,0)),ts=r2(subs.reduce((a,x)=>a+x.amount,0)),te=r2(exps.reduce((a,x)=>a+(+x.amount||0),0)),out=r2(ts+te);
   return{inc,subs,exps,ti,ts,te,out,net:r2(ti-out)}}
@@ -3269,7 +3272,7 @@ const jobExp=e=>r2((S.expenses||[]).filter(x=>x.job===e.id).reduce((a,x)=>a+(+x.
 function viewFinance(){const ft=ui.finT||'overview',r=finRange(),d=finData(r);
   const per=`<select class="in finper" id="finPer">${[['month','This month'],['last','Last month'],['quarter','This quarter'],['year','This year'],['all','All time']].map(([v,l])=>`<option value="${v}" ${(ui.finP||'month')===v?'selected':''}>${l}</option>`).join('')}</select>`;
   const top=`<div class="ph" style="flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px"><div><h1>Finances</h1>${PHONE()?'':'<p class="sub">Money in from customers, money out to subs and expenses, and what\'s left.</p>'}</div>
-   <div style="display:flex;gap:8px;align-items:center">${per}<button class="btn pri" data-a="expAdd" style="flex:none">${ICON.plus}Expense</button></div></div>
+   <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${per}<button class="btn" data-a="qbOpen" style="flex:none" title="Export for QuickBooks or your bookkeeper">${ICON.doc}${PHONE()?'Export':'QuickBooks export'}</button><button class="btn pri" data-a="expAdd" style="flex:none">${ICON.plus}Expense</button></div></div>
    <div class="ptabs">${[['overview','Overview'],['exp','Expenses',d.exps.length],['jobs','By job']].map(([k,l,n])=>`<button data-a="finT" data-v="${k}" class="${ft===k?'on':''}">${l}${n?` <span>${n}</span>`:''}</button>`).join('')}</div>`;
   if(ft==='exp')return top+finExpenses(d,r);
   if(ft==='jobs')return top+finJobs();
@@ -3307,6 +3310,36 @@ function finJobs(){const js=S.estimates.filter(e=>e.status==='Approved');if(!js.
    <div class="fjtbl"><div class="fjh"><span>Job</span><span class="r">Contract</span><span class="r">Collected</span><span class="r">Paid to subs</span><span class="r">Job expenses</span><span class="r">Profit so far</span><span class="r">Projected</span></div>
    ${rows.map(x=>`<div class="fjr" data-a="open" data-id="${x.e.id}" data-tab="bill"><span><b>${esc(estName(x.e))}</b><small>EST-${x.e.num}${x.done?' · complete':''}</small></span><span class="r" data-l="Contract">${money0(x.c)}</span><span class="r" data-l="Collected">${money0(x.col)}</span><span class="r" data-l="Paid to subs">${money0(x.sp)}</span><span class="r" data-l="Job expenses">${money0(x.ex)}</span><b class="r" data-l="Profit so far" style="color:${x.act>=0?'var(--ok)':'var(--bad)'}">${money0(x.act)}</b><b class="r" data-l="Projected">${money0(x.proj)} <small>${x.pct}%</small></b></div>`).join('')}
    <div class="fjr fjt"><span><b>All jobs</b></span><span class="r" data-l="Contract">${money0(T('c'))}</span><span class="r" data-l="Collected">${money0(T('col'))}</span><span class="r" data-l="Paid to subs">${money0(T('sp'))}</span><span class="r" data-l="Job expenses">${money0(T('ex'))}</span><b class="r" data-l="Profit so far">${money0(T('act'))}</b><b class="r" data-l="Projected">${money0(T('proj'))}</b></div></div></div>`}
+/* Bookkeeper / QuickBooks export — CSV files for the chosen period, in formats QuickBooks Online imports */
+const csvStr=rows=>rows.map(rw=>rw.map(v=>{v=v==null?'':String(v);return/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\r\n');
+const qbD=d=>d?`${d.slice(5,7)}/${d.slice(8,10)}/${d.slice(0,4)}`:'';
+const qbCust=e=>e?(e.customer.name||estName(e)).trim():'';
+const qbJob=e=>e?`EST-${e.num} ${estName(e)}`.trim():'';
+function qbRows(kind,r){const d=finData(r);
+  if(kind==='trans'){const t=[...d.inc.map(x=>{const p=x.p;return[x.date,'Customer payment',qbCust(x.e),qbJob(x.e),'Income',x.what,p.method||'',p.ref||'',x.amount,'']}),
+      ...d.subs.map(x=>{const p=x.p;return[x.date,'Subcontractor payment',x.sub,qbJob(x.e),'Subcontractors',x.what,p.method||'',p.ref||'','',x.amount]}),
+      ...d.exps.map(x=>{const e=S.estimates.find(y=>y.id===x.job);return[x.date,'Expense',x.vendor||'',e?qbJob(e):'Overhead',x.category||'Other',x.note||'',x.method||'',x.receipt?'Receipt in app':'','',+x.amount||0]})].sort((a,b)=>a[0].localeCompare(b[0]));
+    return[['Date','Type','Name','Job','Category','Memo','Payment method','Reference','Money in','Money out']].concat(t.map(x=>[qbD(x[0]),...x.slice(1)]))}
+  if(kind==='bank'){const t=[...d.inc.map(x=>[x.date,`${qbCust(x.e)} — ${x.what}`,x.amount]),...d.subs.map(x=>[x.date,`${x.what} — ${qbJob(x.e)}`,-x.amount]),
+      ...d.exps.map(x=>[x.date,[x.vendor,x.category,x.note].filter(Boolean).join(' — ')||'Expense',-(+x.amount||0)])].sort((a,b)=>a[0].localeCompare(b[0]));
+    return[['Date','Description','Amount']].concat(t.map(x=>[qbD(x[0]),x[1],r2(x[2])]))}
+  if(kind==='inv'){const t=[];S.estimates.forEach(e=>(e.invoices||[]).forEach(i=>{if(inR(i.issued,r))t.push([i.num,qbCust(e),qbD(i.issued),qbD(i.due||i.issued),qbJob(e),i.type==='Deposit'?'Deposit':i.type==='Final'?'Final payment':'Progress draw',i.desc||i.type,1,r2(+i.amount||0),r2(+i.amount||0)])}));
+    t.sort((a,b)=>a[2].slice(6).localeCompare(b[2].slice(6))||a[2].localeCompare(b[2]));
+    return[['InvoiceNo','Customer','InvoiceDate','DueDate','Memo','Item(Product/Service)','ItemDescription','ItemQuantity','ItemRate','ItemAmount']].concat(t)}
+  if(kind==='cust'){const seen=new Set(),t=[];S.estimates.filter(e=>e.status==='Approved'||(e.invoices||[]).length).forEach(e=>{const n=qbCust(e);if(!n||seen.has(n.toLowerCase()))return;seen.add(n.toLowerCase());
+      t.push([n,e.customer.email||'',e.customer.phone||'',e.address||'',e.city||'',e.st||'',e.zip||''])});
+    return[['Name','Email','Phone','Street','City','State','ZIP']].concat(t.sort((a,b)=>a[0].localeCompare(b[0])))}
+  return[]}
+const QBFILES=[['trans','All money in and out','Every customer payment, sub payment and expense, with job, category and method. Best for a bookkeeper.'],
+  ['bank','QuickBooks bank upload','Date, Description, Amount — the 3-column file QuickBooks Online takes under Banking → Upload transactions.'],
+  ['inv','Invoices','Invoices dated in this period, in QuickBooks Online’s invoice import layout (Sales → Import invoices).'],
+  ['cust','Customers','Customers with approved jobs or invoices, for QuickBooks’ customer import. Import these first so names match.']];
+function qbDialog(){const r=finRange();
+  const n=k=>qbRows(k,r).length-1;
+  $('#dialog').innerHTML=`<div class="mback" style="z-index:80"><div class="modal" style="width:520px;height:auto"><div class="mh"><div><h3>Export for QuickBooks</h3><p>${esc(r.label)} · change the period on the Finances page</p></div><button class="ib" data-dc title="Close">${ICON.x}</button></div>
+   <div class="mbd qbl">${QBFILES.map(([k,t,h])=>{const c=n(k);return`<div class="qbrow"><span><b>${t} <em>${c} row${c===1?'':'s'}</em></b><small>${h}</small></span><button class="btn sm ${k==='trans'?'pri':''}" data-a="qbDl" data-v="${k}" ${c?'':'disabled'}>${ICON.doc}Download</button></div>`}).join('')}
+    <p class="muted qbnote">Customers and jobs are matched by name: the customer is the name on the estimate, and the job is “EST-number name”. Receipt photos stay in the app.</p></div>
+   <div class="mf"><button class="btn" data-dc>Done</button></div></div></div>`}
 function expDialog(x){const ed=!!x;x=x||{date:today(),amount:'',vendor:'',category:'Materials',job:V.view==='est'&&curEst()?curEst().id:'',method:'Card',note:'',receipt:''};
   const ests=S.estimates.filter(e=>e.status==='Approved'||e.id===x.job);let rc=x.receipt||'',rcName='';
   $('#dialog').innerHTML=`<div class="mback" style="z-index:80"><div class="modal" style="width:480px;height:auto"><div class="mh"><div><h3>${ed?'Edit expense':'Add expense'}</h3><p>Tie it to a job to track that job's profit, or leave it as overhead.</p></div></div>
@@ -4041,6 +4074,10 @@ const A={
  matF:a=>{ui.matF=a.dataset.v;render()},
  finT:a=>{ui.finT=a.dataset.v;render()},
  expAdd:()=>expDialog(),
+ qbOpen:()=>qbDialog(),
+ qbDl:a=>{const k=a.dataset.v,r=finRange(),rows=qbRows(k,r);if(rows.length<2){toast('Nothing to export in this period','bad');return}
+   const nm={trans:'money-in-out',bank:'quickbooks-bank',inv:'quickbooks-invoices',cust:'quickbooks-customers'}[k];
+   download(`${nm}-${r.label.replace(/\s+/g,'-')}.csv`,'﻿'+csvStr(rows),'text/csv').then(ok=>{if(ok)toast(`Saved ${rows.length-1} row${rows.length===2?'':'s'}`)})},
  expEdit:(a,ev)=>{if(ev.target.closest('[data-a=expRcpt]'))return;const x=(S.expenses||[]).find(y=>y.id===a.dataset.id);if(x)expDialog(x)},
  expRcpt:(a,ev)=>{ev.stopPropagation();const x=(S.expenses||[]).find(y=>y.id===a.dataset.id);if(x&&x.receipt)openReceipt(x.receipt)},
  expCsv:()=>{const r=finRange(),rows=[['date','amount','vendor','category','job','payment','note','receipt']].concat((S.expenses||[]).filter(x=>inR(x.date,r)).sort((a,b)=>a.date.localeCompare(b.date)).map(x=>{const e=S.estimates.find(y=>y.id===x.job);return[x.date,x.amount,x.vendor||'',x.category||'',e?estName(e)+' EST-'+e.num:'Overhead',x.method||'',x.note||'',x.receipt?'yes':'']}));
