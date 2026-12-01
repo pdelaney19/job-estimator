@@ -471,6 +471,10 @@ html:has(#modal .mback) body,html:has(#dialog .mback) body,html:has(#msheet .msc
 .wochk{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0 2px;font-size:12.5px;color:var(--ink2)}.wochk span{display:inline-flex;align-items:center;gap:5px}.wochk svg{width:14px;height:14px}.wochk .ok{color:var(--ok)}.wochk .bad{color:var(--bad)}
 .watext{max-height:34vh;overflow:auto;background:var(--line2);border-radius:10px;padding:4px 14px;font-size:13.5px;line-height:1.5}.watext p{margin:10px 0}
 .acsep{border-top:1px solid var(--line2);padding-top:12px;margin-top:2px;font-size:13.5px}
+.ppbar{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;padding:14px 16px;margin-bottom:14px}.ppbar .f{flex:1 1 220px;margin:0}.ppbtns{display:flex;gap:8px}
+.ppgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;padding:10px}.ppth{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:4px}.ppth img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;background:var(--line2);display:block}.ppth small{font-size:11.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ppdot{width:10px;height:10px;border-radius:3px;display:inline-block;margin-right:6px}
+@media (max-width:760px){.ppgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.ppbtns{flex:1 1 100%}.ppbtns .btn{flex:1;justify-content:center}.schtabs{flex-wrap:wrap}}
 .clwarr{padding:0 16px 14px 56px;font-size:13px;color:var(--ink2)}.clbtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.clrx{width:28px;height:28px;margin-left:2px;vertical-align:middle}.clrx svg{width:14px;height:14px}
 .invtop[data-a],.invpay[data-a]{cursor:pointer}.invpay:hover{background:rgba(0,0,0,.03)}
 .qbl{display:flex;flex-direction:column;gap:2px}.qbrow{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line2)}.qbrow:first-child{border-top:0}
@@ -2905,10 +2909,11 @@ function schedV2(e){const p=e.project,end=projEnd(e),pct=projPct(e),t0=todayL(),
    ${ui.projEdit?`<div class="schedit grid g3"><label class="f">Project status<select class="in" id="pj-status" data-c="proj" data-k="status">${PSTAT.map(s=>`<option ${s===p.status?'selected':''}>${s}</option>`).join('')}</select></label>
     <label class="f">Start date<input type="date" class="in" id="pj-start" data-c="proj" data-k="start" value="${p.start||''}"></label>
     <label class="f">Project manager<select class="in" id="pj-pm" data-c="pm">${pmOpts(p.pm)}</select></label></div>`:''}</div>`;
-  const tabs=`<div class="ptabs schtabs"><button data-a="schedV" data-v="trades" class="${sv==='trades'?'on':''}">Trades <span>${L.length}</span></button><button data-a="schedV" data-v="time" class="${sv==='time'?'on':''}">Timeline</button><button data-a="schedV" data-v="subs" class="${sv==='subs'?'on':''}">Subs &amp; scopes${gs.length?` <span>${gs.length}</span>`:''}</button></div>`;
+  const tabs=`<div class="ptabs schtabs"><button data-a="schedV" data-v="trades" class="${sv==='trades'?'on':''}">Trades <span>${L.length}</span></button><button data-a="schedV" data-v="time" class="${sv==='time'?'on':''}">Timeline</button><button data-a="schedV" data-v="subs" class="${sv==='subs'?'on':''}">Subs &amp; scopes${gs.length?` <span>${gs.length}</span>`:''}</button><button data-a="schedV" data-v="photos" class="${sv==='photos'?'on':''}">Progress photos${(()=>{const n=(e.photos||[]).filter(p=>p.task).length;return n?` <span>${n}</span>`:''})()}</button></div>`;
   const sec=(lab,list,cls_)=>list.length?`<div class="agday ${cls_||''}"><div class="agh">${lab}<span>${list.length}</span></div><div class="card">${list.map(t=>schedRow(e,t)).join('')}</div></div>`:'';
   let body='';
-  if(sv==='time')body=`<div class="card calcard"><div id="calInline"></div></div><div class="schbar" style="margin-top:10px"><span style="flex:1"></span><button class="btn sm" data-a="openCal" data-v="${e.id}">${ICON.cal}Full screen</button></div>`;
+  if(sv==='photos')body=progPhotosH(e);
+  else if(sv==='time')body=`<div class="card calcard"><div id="calInline"></div></div><div class="schbar" style="margin-top:10px"><span style="flex:1"></span><button class="btn sm" data-a="openCal" data-v="${e.id}">${ICON.cal}Full screen</button></div>`;
   else if(sv==='subs')body=`<div class="schbar"><span class="muted">Every trade a sub is picked for, in one scope &amp; work order.</span><button class="btn sm" data-a="tradeList">${ICON.doc}View scope by trade</button></div>
     ${gs.length?`<div class="card">${gs.map(x=>`<div class="sowl"><div><b>${esc(subLabel(x.subId))}</b> ${x.sow?`<span class="pill ${x.sow.sentAt?'s-Approved':'s-Sent'}">${x.sow.sentAt?'Sent '+fshort(x.sow.sentAt):'Ready · not sent'}</span>`:x.old?'<span class="pill s-Draft">Trades changed</span>':'<span class="pill s-Draft">No scope yet</span>'}
      <div class="muted" style="font-size:12.5px">${subGroupLine(e,x)}${x.sow&&x.sow.wo?` · work order <b style="color:var(--ink)">${money(x.sow.wo.pay)}</b>`:''}</div></div>
@@ -2920,6 +2925,15 @@ function schedV2(e){const p=e.project,end=projEnd(e),pct=projPct(e),t0=todayL(),
       +(tradesIn(e).some(c=>!L.some(t=>t.trade===c))?`<button class="schdone" data-a="syncTrades">${ICON.plus}Add trades from the estimate that aren't scheduled</button>`:'')
     :`<div class="card"><div class="empty"><p>No trades yet.</p><button class="btn pri" data-a="syncTrades">${ICON.plus}Add the trades from the estimate</button></div></div>`}`;
   return`<div class="schwrap">${sum}${tabs}${body}</div>`}
+// Schedule → Progress photos: every trade's photos in one place; new ones are filed under the trade you pick
+function progPhotosH(e){const L=e.schedule,ph=(e.photos||[]).filter(p=>p.task),def=ui.ppTask&&L.some(t=>t.id===ui.ppTask)?ui.ppTask:((L.find(t=>t.status==='In progress')||L.find(t=>t.status!=='Done')||L[0]||{}).id||'');
+  if(!L.length)return`<div class="card"><div class="remnone" style="color:var(--ink2)">Add trades to the schedule first — progress photos are filed by trade.</div></div>`;
+  const groups=L.map(t=>({t,list:ph.filter(p=>p.task===t.id).sort((a,b)=>(b.at||'').localeCompare(a.at||''))})).filter(g=>g.list.length);
+  return`<div class="card ppbar"><label class="f">Add photos to<select class="in" id="ppTask">${L.map(t=>`<option value="${t.id}" ${t.id===def?'selected':''}>${esc(t.name)}${t.status==='In progress'?' — in progress':t.status==='Done'?' — done':''}</option>`).join('')}</select></label>
+    ${PLAT.assets||!REMOTE?`<div class="ppbtns"><label class="btn pri" for="ppCam">${ICON.camera}Take photo</label><label class="btn" for="ppUp">Upload</label><input type="file" id="ppCam" accept="image/*" capture="environment" hidden><input type="file" id="ppUp" accept="image/*" multiple hidden></div>`:'<span class="muted" style="font-size:12.5px">Photos need your online account</span>'}</div>
+   ${groups.length?groups.map(({t,list})=>`<div class="agday"><div class="agh"><span class="ppdot" style="background:${tradeColor(t.trade)}"></span>${esc(t.name)}<span>${list.length}</span><button class="linkbtn" data-a="taskLog" data-id="${t.id}" style="margin-left:auto">Notes &amp; details ›</button></div>
+     <div class="card ppgrid">${list.map(p=>`<button class="ppth" data-a="ppView" data-id="${p.id}" title="${esc(p.caption||'')}"><img src="${photoSrc(p)}" data-asset="${esc(p.asset)}" alt="${esc(p.caption||t.name)}" loading="lazy"><small>${p.at?fshort(locD(p.at)):''}${p.by?' · '+esc(p.by):''}</small></button>`).join('')}</div></div>`).join('')
+    :`<div class="card"><div class="remnone" style="color:var(--ink2)">No progress photos yet. Pick the trade above and take a photo — it's filed under that trade, and also shows on the trade's own page and the Photos tab.</div></div>`}`}
 function viewSched(e){
   return schedV2(e);
   const p=e.project,end=projEnd(e),pct=projPct(e);
@@ -4550,6 +4564,7 @@ const A={
    if(kind==='warr'){closeSheet();V={view:'est',id:e.id,tab:'punch',from:V.view};render();return}
    if(kind==='pay'){if(!can('billing')){denied();return}const s=e.sows.find(x=>x.id===id);if(s&&s.wo)subPayDialog(e,s);return}
    closeSheet();calEdit(e.id+'|'+id,key)},
+ ppView:a=>{ui.photoRoom='*';openLightbox(a.dataset.id)},
  taskLog:a=>{const e=curEst();if(!e)return;closeSheet();calEdit(e.id+'|'+a.dataset.id)},
  teamAdd:()=>{team().push({id:uid(),name:'',role:'Project manager',phone:'',email:''});save();render();setTimeout(()=>{const m=team()[team().length-1],el=$('#tm-'+m.id+'-name');el&&el.focus()},20)},
  teamDel:async a=>{const m=team().find(x=>x.id===a.dataset.id);if(!m)return;const n=S.estimates.filter(e=>e.project&&e.project.pm===m.id).length;
@@ -4841,6 +4856,8 @@ document.addEventListener('change',ev=>{const t=ev.target;const c=t.dataset&&t.d
   if(t.id==='expJob'){ui.expJob=t.value;render()}
   if(t.id==='planFile'&&t.files&&t.files[0]){const fl=t.files[0];t.value='';importPlanFile(fl)}
   if(t.id==='pp-bgop'){const e=curEst();if(e&&e.plan.bg){e.plan.bg.op=+t.value;touch(e);save();drawPlan()}}
+  if(t.id==='ppTask')ui.ppTask=t.value;
+  if((t.id==='ppCam'||t.id==='ppUp')&&t.files&&t.files.length){const fs=[...t.files],e=curEst(),tid=($('#ppTask')||{}).value;t.value='';if(e&&tid){ui.ppTask=tid;uploadPhotos(fs,{est:e,task:tid}).then(()=>render())}}
   if((t.id==='phCam'||t.id==='phUp')&&t.files&&t.files.length){const fs=[...t.files];t.value='';if(t.closest('#msheet')){closeSheet();if(V.tab==='items')ui.photoRoom=''}uploadPhotos(fs)}});
 document.addEventListener('change',ev=>{const t=ev.target;if(t.matches&&t.matches('.sg,#tsPt,#tsMg'))tsRefresh(t.closest('#modal,#msheet'))});
 /* ---------- address suggestions while typing (OpenStreetMap data via the free Photon service) ---------- */
