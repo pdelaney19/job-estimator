@@ -572,7 +572,7 @@ html:has(#modal .mback) body,html:has(#dialog .mback) body,html:has(#msheet .msc
 @media (max-width:760px){.clmath{grid-template-columns:1fr}}
 /* first-time tips */
 .tip{display:flex;gap:12px;align-items:flex-start;background:var(--accbg);color:#1e3a8a;border:1px solid #d6e2ff;border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:13.5px}
-.tip>svg{width:20px;height:20px;flex:none;color:var(--acc);margin-top:1px}.tipm{flex:1;min-width:0}.tipm b{display:block;color:var(--ink);font-size:14px;margin-bottom:2px}
+.tip>svg{width:20px;height:20px;flex:none;color:var(--acc);margin-top:1px}.tipm{flex:1;min-width:0}.tipm>b{display:block;color:var(--ink);font-size:14px;margin-bottom:2px}.tipm>div b{color:var(--ink);font-weight:650}
 .tipb{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
 /* sub paperwork */
 .sdbtn{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
@@ -607,8 +607,8 @@ html:has(#modal .mback) body,html:has(#dialog .mback) body,html:has(#msheet .msc
 .tabs.grp-job button[data-v="sched"],.tabs.grp-job button[data-v="rem"],.tabs.grp-job button[data-v="punch"],.tabs.grp-job button[data-v="bill"],.tabs.grp-job button[data-v="wo"]{display:none!important}
 .tabs.grp-run button[data-v="claim"],.tabs.grp-run button[data-v="items"],.tabs.grp-run button[data-v="plan"],.tabs.grp-run button[data-v="photos"],.tabs.grp-run button[data-v="mat"]{display:none!important}
 /* job sections as one row of icon buttons — same on phone and desktop; everything visible, nothing slides */
-.jrtabs{max-width:640px;margin:0 0 8px}.jrtabs button{padding:7px 0!important;font-size:13.5px!important}
-.tabs.ibar{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;max-width:640px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:6px;margin:0 0 4px;box-shadow:0 1px 2px rgba(15,23,42,.06);overflow:visible;scroll-snap-type:none}
+.jrtabs{max-width:none!important;margin:0 0 8px}.jrtabs button{padding:7px 0!important;font-size:13.5px!important}
+.tabs.ibar{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;max-width:none;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:6px;margin:0 0 4px;box-shadow:0 1px 2px rgba(15,23,42,.06);overflow:visible;scroll-snap-type:none}
 .tabs.ibar button{flex-direction:column;justify-content:flex-start;gap:4px;padding:9px 2px 8px;border:0;border-radius:12px;margin:0;font-size:12px;font-weight:550;line-height:1.15;color:var(--ink2);text-align:center;white-space:normal!important;position:relative;min-height:58px;box-sizing:border-box}
 .tabs.ibar button:hover{background:var(--line2);color:var(--ink)}
 .tabs.ibar button svg{width:22px;height:22px;flex:none}
@@ -618,6 +618,15 @@ html:has(#modal .mback) body,html:has(#dialog .mback) body,html:has(#msheet .msc
 .tabs.ibar .cnt.cntred{display:block;position:absolute;top:3px;left:calc(50% + 6px);background:#e11d48;color:#fff;font-size:10.5px;font-weight:700;min-width:17px;height:17px;line-height:17px;border-radius:99px;padding:0 4px;box-sizing:border-box}
 .mtabh{display:flex;align-items:baseline;gap:8px;padding:10px 4px 12px}.mtabh b{font-size:18px}.mtabh span{font-size:13px;color:var(--ink2)}
 @media (max-width:760px){.jrtabs,.tabs.ibar{max-width:none}.tabs.ibar{border:0}.tabs.ibar button{font-size:11.5px;min-height:56px}.mtabh b{font-size:17px}.mtabh span{font-size:12.5px}}
+/* desktop: the Job details / Workflow switch and the section buttons share one full-width row; icons sit beside their labels */
+@media (min-width:1180px){
+  .jnav{display:flex;gap:12px;align-items:stretch;margin:0 0 4px}
+  .jnav .jrtabs{flex:0 0 300px;max-width:none;margin:0}.jnav .jrtabs button{padding:0 6px!important}
+  .jnav .tabs.ibar{flex:1;max-width:none;margin:0;padding:5px}
+  .tabs.ibar button{flex-direction:row;justify-content:center;gap:8px;min-height:44px;padding:6px 8px;font-size:13.5px}
+  .tabs.ibar button svg{width:19px;height:19px}
+  .tabs.ibar .cnt.cntred{position:static;margin-left:-2px}
+  .mtabh{padding:12px 2px 12px}}
 /* Today */
 .tdstats{margin-bottom:6px}.tdt{all:unset;box-sizing:border-box;cursor:pointer;display:block;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}.tdt:hover{border-color:#c9d3e3}
 .sec2{display:flex;align-items:center;gap:8px;font-weight:700;font-size:13px;color:var(--ink2);text-transform:uppercase;letter-spacing:.04em;margin:18px 2px 8px}.sec2 span{font-size:11px;background:#e4e8ee;border-radius:99px;padding:1px 7px}
@@ -1788,7 +1797,7 @@ function viewEst(){
   const RUN=RUNTABS,grp=approved&&(can('projects')||can('billing'))?(RUN.includes(V.tab)?'run':'job'):'';
   const rDue=approved&&can('projects')?remindersFor(e).filter(r=>r.over||r.today).length+Object.keys(e.project&&e.project.remFlag||{}).length:0;
   const grpH=grp?`<div class="ptabs jrtabs"><button data-a="jrGrp" data-v="job" class="${grp==='job'?'on':''}">${ICON.list}Job details</button><button data-a="jrGrp" data-v="run" class="${grp==='run'?'on':''}">${ICON.cal}Workflow${rDue?` <span class="red">${rDue}</span>`:''}</button></div>`:'';
-  const tabsH=grpH+`<div class="tabs ibar ${grp?'grp-'+grp:''}"><button data-a="tab" data-v="items" class="${V.tab==='items'?'on':''}">${ICON.list}Estimate<span class="cnt">${nItems}</span></button>
+  const tabsH=`<div class="jnav ${grp?'hasgrp':''}">`+grpH+`<div class="tabs ibar ${grp?'grp-'+grp:''}"><button data-a="tab" data-v="items" class="${V.tab==='items'?'on':''}">${ICON.list}Estimate<span class="cnt">${nItems}</span></button>
    ${isIns(e)?`<button data-a="tab" data-v="claim" class="${V.tab==='claim'?'on':''}">${ICON.shield}Claim${(e.ins&&e.ins.sups||[]).some(x=>x.status==='Submitted')?'<span class="cnt">Supplement</span>':''}</button>`:''}
    <button data-a="tab" data-v="plan" class="${V.tab==='plan'?'on':''}">${ICON.plan}Floor plan${nPlan?`<span class="cnt">${e.plan.items.filter(i=>i.type==='room').length} rooms</span>`:''}</button>
    <button data-a="tab" data-v="photos" class="${V.tab==='photos'?'on':''}">${ICON.camera}Photos${e.photos.length?`<span class="cnt">${e.photos.length}</span>`:''}</button>
@@ -1798,7 +1807,7 @@ function viewEst(){
      return`<button data-a="tab" data-v="rem" class="${V.tab==='rem'?'on':''}">${ICON.bell}Reminders${due||fl?`<span class="cnt cntred">${due+fl}</span>`:rs.length?`<span class="cnt">${rs.length}</span>`:''}</button>`})():''}
    ${approved&&can('projects')?(()=>{const w=activeWOs(e),need=w.filter(s=>woPaid(s)>0&&r2((+s.wo.pay||0)-woPaid(s))>0.005&&!hasFinalWaiver(s)).length;return`<button data-a="tab" data-v="wo" class="${V.tab==='wo'?'on':''}">${ICON.clip}Work orders${w.length?`<span class="cnt">${w.length}</span>`:''}</button>`})():''}
    ${approved&&can('projects')?(()=>{const P=e.punch||[],open=P.filter(x=>!x.done).length,signed=e.closeout&&e.closeout.signedAt;return`<button data-a="tab" data-v="punch" class="${V.tab==='punch'?'on':''}">${ICON.check}Closeout${signed?'<span class="cnt" style="background:var(--okbg);color:var(--ok)">Signed</span>':P.length?`<span class="cnt">${P.length-open}/${P.length}</span>`:''}</button>`})():''}
-   <button data-a="tab" data-v="bill" style="${can('billing')?'':'display:none'}" class="${V.tab==='bill'?'on':''}" ${approved?'':'disabled title="Available once the estimate is approved"'}>${ICON.doc}Billing${approved&&e.invoices.length?`<span class="cnt">${money0(billSum(e).paid)} paid</span>`:''}</button></div>`;
+   <button data-a="tab" data-v="bill" style="${can('billing')?'':'display:none'}" class="${V.tab==='bill'?'on':''}" ${approved?'':'disabled title="Available once the estimate is approved"'}>${ICON.doc}Billing${approved&&e.invoices.length?`<span class="cnt">${money0(billSum(e).paid)} paid</span>`:''}</button></div></div>`;
   const head=(PHONE()?mHead(e):headTop)+(can('estimates')?signBar(e)+(V.tab==='items'||V.tab==='claim'?waBar(e):''):'')+tabsH+tabSumH(e,approved);
   if(V.tab==='plan')return head+viewPlan(e);
   if(V.tab==='photos')return head+viewPhotos(e);
