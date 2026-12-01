@@ -471,6 +471,14 @@ html:has(#modal .mback) body,html:has(#dialog .mback) body,html:has(#msheet .msc
 .wochk{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0 2px;font-size:12.5px;color:var(--ink2)}.wochk span{display:inline-flex;align-items:center;gap:5px}.wochk svg{width:14px;height:14px}.wochk .ok{color:var(--ok)}.wochk .bad{color:var(--bad)}
 .watext{max-height:34vh;overflow:auto;background:var(--line2);border-radius:10px;padding:4px 14px;font-size:13.5px;line-height:1.5}.watext p{margin:10px 0}
 .acsep{border-top:1px solid var(--line2);padding-top:12px;margin-top:2px;font-size:13.5px}
+/* money calendar */
+.fccard{margin-bottom:14px}.fcsum{display:flex;gap:16px;font-size:13px;color:var(--ink2);flex-wrap:wrap}.fcsum b{color:var(--ink);margin-left:4px}.fcdot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px}
+.fcgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;padding:6px 12px 12px}.fch{font-size:11.5px;font-weight:700;color:var(--ink3);text-align:center;padding:4px 0;text-transform:uppercase}
+.fcd{all:unset;box-sizing:border-box;cursor:pointer;min-height:76px;border:1px solid var(--line2);border-radius:10px;padding:5px 6px;display:flex;flex-direction:column;gap:3px;background:#fff;min-width:0}.fcd:hover{border-color:#c9d3e3}
+.fcx{opacity:.45}.fct{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}.fcs{background:var(--accbg)}.fcn{font-size:12.5px;font-weight:650;color:var(--ink2)}
+.fcc{font-size:11.5px;font-weight:650;border-radius:5px;padding:1px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fcin{background:var(--okbg);color:var(--ok)}.fcout{background:#fff4e5;color:#b45309}.fcov{font-size:10.5px;color:var(--bad);font-weight:650}
+.agamt{margin-left:auto;font-style:normal;font-size:12.5px;display:flex;gap:8px}.agamt b{font-weight:650}
+@media (max-width:760px){.fcgrid{gap:2px;padding:4px 6px 8px}.fcd{min-height:54px;padding:3px;border-radius:7px}.fcc{font-size:9.5px;padding:0 3px}.fcov{display:none}.fch{font-size:10px}}
 .ppbar{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;padding:14px 16px;margin-bottom:14px}.ppbar .f{flex:1 1 220px;margin:0}.ppbtns{display:flex;gap:8px}
 .ppgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;padding:10px}.ppth{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:4px}.ppth img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;background:var(--line2);display:block}.ppth small{font-size:11.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ppdot{width:10px;height:10px;border-radius:3px;display:inline-block;margin-right:6px}
@@ -2666,7 +2674,7 @@ const canTeam=()=>{const r=PLAT.testRole||PLAT.role;return PLAT.testRole?['owner
 // actions and fields that need a permission
 const APERM={newEst:'estimates',dupEst:'estimates',updPL:'estimates',delEst:'delete',sowModal:'workorders',genSow:'workorders',subSow:'workorders',taskSow:'workorders',
  tsAssign:'projects',autoSched:'projects',syncTrades:'projects',addTask:'projects',delTask:'projects',invNew:'billing',invEdit:'billing',invDel:'billing',invSent:'billing',payNew:'billing',payEdit:'billing',payDel:'billing',subPay:'billing',subPayDel:'billing',
- insPay:'estimates',insPayDel:'estimates',insSup:'estimates',woDoc:'billing',woDocDel:'billing',subDocs:'subs',puAdd:'projects',warrDocV:'projects',warrAttach:'projects',warrReset:'settings',lwGen:'projects',puNew:'projects',puGo:'projects',puTog:'projects',puEdit:'projects',cloSign:'projects',cloComplete:'projects',cloUnsign:'projects',cloClr:'projects',cloEditSign:'projects',cloReopen:'projects',tplSave:'estimates',tplDel:'estimates',tplUse:'estimates',coNew:'estimates',coAdd:'estimates',coCustom:'estimates',coDelLine:'estimates',coApprove:'estimates',coDecline:'estimates',coUndo:'estimates',coDelete:'estimates',lpDup:'estimates',lpUnapprove:'estimates',lpDel:'delete',expAdd:'finance',expEdit:'finance',expCsv:'finance',payLink:'billing',pvPay:'billing',payCancel:'billing',payOnT:'settings',payPing:'settings',qboGoSet:'finance',qboRefresh:'finance',qboSync:'finance',qboConnect:'settings',qboOff:'settings',pvSign:'estimates',waReset:'settings',waView:'estimates',waSend:'estimates',waInPerson:'estimates',waUnsign:'estimates',signSend:'estimates',coSign:'estimates',signCancel:'estimates',qbOpen:'finance',qbDl:'finance',matCycle:'estimates',matAdd:'estimates',matDel:'estimates',matBuild:'estimates',importCSV:'prices',newItem:'prices',saveItem:'prices',resetItem:'prices',delItem:'prices',addZip:'prices',delZip:'prices',addSub:'subs',delSub:'subs',
+ insPay:'estimates',insPayDel:'estimates',insSup:'estimates',woDoc:'billing',woDocDel:'billing',subDocs:'subs',puAdd:'projects',warrDocV:'projects',warrAttach:'projects',warrReset:'settings',lwGen:'projects',puNew:'projects',puGo:'projects',puTog:'projects',puEdit:'projects',cloSign:'projects',cloComplete:'projects',cloUnsign:'projects',cloClr:'projects',cloEditSign:'projects',cloReopen:'projects',tplSave:'estimates',tplDel:'estimates',tplUse:'estimates',coNew:'estimates',coAdd:'estimates',coCustom:'estimates',coDelLine:'estimates',coApprove:'estimates',coDecline:'estimates',coUndo:'estimates',coDelete:'estimates',lpDup:'estimates',lpUnapprove:'estimates',lpDel:'delete',expAdd:'finance',expEdit:'finance',expCsv:'finance',payLink:'billing',pvPay:'billing',payCancel:'billing',payOnT:'settings',payPing:'settings',qboGoSet:'finance',qboRefresh:'finance',qboSync:'finance',qboConnect:'settings',qboOff:'settings',pvSign:'estimates',waReset:'settings',waView:'estimates',waSend:'estimates',waInPerson:'estimates',waUnsign:'estimates',signSend:'estimates',coSign:'estimates',signCancel:'estimates',qbOpen:'finance',finCalGo:'finance',finGo:'billing',qbDl:'finance',matCycle:'estimates',matAdd:'estimates',matDel:'estimates',matBuild:'estimates',importCSV:'prices',newItem:'prices',saveItem:'prices',resetItem:'prices',delItem:'prices',addZip:'prices',delZip:'prices',addSub:'subs',delSub:'subs',
  supAdd:'settings',supDel:'settings',logoDel:'settings',teamAdd:'settings',teamDel:'settings',restore:'settings'};
 const HPERM={ins:'estimates',clo:'projects',co:'estimates',coln:'estimates',est:'estimates',room:'estimates',item:'estimates',set:'settings',sup:'settings',team:'settings',pl:'prices',zip:'prices',sub:'subs',pm:'projects',proj:'projects',task:'projects',mat:'estimates',photo:'estimates'};
 const VPERM={list:'estimates',projects:'projects',finance:'finance',prices:'prices',subs:'subs'};
@@ -2709,7 +2717,7 @@ function remindersFor(e){if(!e.project||!e.schedule)return[];const rl=S.settings
   return out.filter(r=>!done.has(r.key)).map(r=>Object.assign(r,{e,over:r.date<t0||r.kind==='late',today:r.date===t0})).sort((a,b)=>a.date.localeCompare(b.date))}
 function allReminders(days){const t0=todayL(),lim=addDays(t0,days==null?7:days);
   return S.estimates.filter(e=>e.status==='Approved'&&e.project).flatMap(e=>e.project.status==='Complete'?remindersFor(e).filter(r=>r.kind==='warr'):remindersFor(e)).filter(r=>r.date<=lim)}
-function dueCount(){const t0=todayL(),me=meTeam(),all=can('all_projects');
+function dueCount(){const t0=todayL(),me=meTeam(),all=can('all_projects');if(finFocus())return finItems().filter(r=>!r.soft&&(r.over||r.today)).length;
   return allReminders(0).filter(r=>r.date<=t0&&(all?(!me||!r.e.project.pm||r.e.project.pm===me.id):(me&&r.e.project.pm===me.id))).length}
 // what each reminder asks the PM to do, and what "done" means for it
 const REMK={pre:{tag:'Check in',done:'Checked in'},end:{tag:'Site visit',done:'Visited'},late:{tag:'Overdue',done:'Trade is done'},pay:{tag:'Pay sub',done:'Record payment'},warr:{tag:'Warranty',done:'Noted'}};
@@ -3000,10 +3008,10 @@ function viewProjects(){
      <div class="row"><span>${p.start?fshort(p.start):'Start TBD'} → ${end?fshort(end):'TBD'}</span><span class="enum">EST-${e.num}</span></div>
      <div class="row"><span>${p.pm?'PM <b style="color:var(--ink)">'+esc(teamName(p.pm))+'</b>':'<span class="muted">No project manager</span>'}</span>${(n=>n?`<span class="pill s-Sent">${n} reminder${n>1?'s':''}</span>`:'')(remindersFor(e).filter(r=>r.over||r.today).length)}</div></div>`}).join('')}</div>`
   :`<div class="card"><div class="empty"><div class="ic">${ICON.folder}</div><h3>${all.length?'Nothing here':'No projects yet'}</h3><p>When you mark an estimate <b>Approved</b>, it shows up here as a project.</p></div></div>`;
-  {const pt=ui.pTab||'list',nDue=rems.filter(r=>r.over||r.today).length;
-    const tabs=`<div class="ptabs"><button data-a="pTab" data-v="list" class="${pt==='list'?'on':''}">Projects <span>${list.length}</span></button><button data-a="pTab" data-v="rem" class="${pt==='rem'?'on':''}">Reminders ${nDue?`<span class="red">${nDue}</span>`:rems.length?`<span>${rems.length}</span>`:''}</button><button data-a="pTab" data-v="up" class="${pt==='up'?'on':''}">Upcoming ${up.length?`<span>${up.length}</span>`:''}</button></div>`;
+  {const pt=ui.pTab||'list',ff=finFocus(),fins=ff?finItems().filter(r=>r.kind!=='subexp'&&(r.over||r.date<=addDays(t0,14))):[],nDue=ff?fins.filter(r=>r.over||r.today).length:rems.filter(r=>r.over||r.today).length;
+    const tabs=`<div class="ptabs"><button data-a="pTab" data-v="list" class="${pt==='list'?'on':''}">Projects <span>${list.length}</span></button><button data-a="pTab" data-v="rem" class="${pt==='rem'?'on':''}">${ff?'Money':'Reminders'} ${nDue?`<span class="red">${nDue}</span>`:(ff?fins:rems).length?`<span>${(ff?fins:rems).length}</span>`:''}</button><button data-a="pTab" data-v="up" class="${pt==='up'?'on':''}">Upcoming ${up.length?`<span>${up.length}</span>`:''}</button></div>`;
     const top=`<div class="ph" style="flex-direction:row;align-items:center;justify-content:space-between"><div><h1>Projects</h1></div><button class="btn pri" style="flex:none" data-a="openCal" data-v="*" ${active.length?'':'disabled'}>${ICON.cal}Calendar</button></div>${tabs}`;
-    if(pt==='rem')return top+pmBar+agendaH(rems);
+    if(pt==='rem')return ff?top+`<p class="sub" style="margin:-4px 0 12px">Invoices to send and collect, subs to pay, and receipts to add — next 14 days. Items clear themselves once they're done.</p>`+finAgendaH(fins):top+pmBar+agendaH(rems);
     if(pt==='up')return top+pmBar+upAgendaH(up);
     const flt=`<div class="ptools"><div class="seg pseg">${['Active','Complete','All'].map(s=>`<button data-a="pflt" data-s="${s}" class="${ui.pf===s?'on':''}">${s}</button>`).join('')}</div>${pmBar}</div>`;
     return top+tip('proj','Projects','Approved estimates land here. <b>Reminders</b> shows what to check today and <b>Upcoming</b> shows who’s on site this week, across every job.')+flt+listH+(PHONE()?'':`<div style="margin-top:16px">${statsH}</div>`)}
@@ -3019,7 +3027,7 @@ function viewToday(){const t0=todayL(),me=meTeam(),hr=new Date().getHours(),allP
   const mine=e=>allP||!!(me&&e.project.pm===me.id);
   const act=S.estimates.filter(e=>e.status==='Approved'&&e.project&&e.project.status!=='Complete'&&mine(e));
   const rems=can('projects')?act.flatMap(remindersFor).filter(r=>r.date<=t0||Object.keys(r.e.project.remFlag||{}).includes(r.key)):[];
-  const over=rems.filter(r=>r.date<t0).length;
+  const over=rems.filter(r=>r.date<t0).length,ff=finFocus(),fins=ff?finItems().filter(r=>!r.soft&&(r.over||r.date<=addDays(t0,3))):[];
   const onsite=can('projects')?act.flatMap(e=>e.schedule.filter(t=>t.status!=='Done'&&t.start&&t.start<=t0&&((t.end||t.start)>=t0||t.status==='In progress')).map(t=>({e,t}))):[];
   const bill=can('billing');let owedIn=0,late=0,owedSub=0,ready=0;
   if(bill)S.estimates.filter(e=>e.status==='Approved').forEach(e=>{(e.invoices||[]).forEach(i=>{const d=r2(i.amount-invPaid(i));if(d>0.005){owedIn+=d;if(invStatus(i)==='Overdue')late++}});const sb=subBill(e);owedSub+=Math.max(0,sb.owed);ready+=sb.ready.length});
@@ -3034,11 +3042,13 @@ function viewToday(){const t0=todayL(),me=meTeam(),hr=new Date().getHours(),allP
    ${can('estimates')?`<button class="btn pri" style="flex:none" data-a="newEst">${ICON.plus}New estimate</button>`:''}</div>
   ${S.estimates.length?tip('today','Your day at a glance','Reminders due, trades on site, money owed and anything waiting on customers or insurance — across every job. Tap anything to jump to it.'):tip('today-start','Start with your first estimate','Tap <b>New estimate</b> and pick a job template or start blank. Pricing comes from the job’s zip code and updates every month.',can('estimates')?`<button class="btn sm pri" data-a="newEst">${ICON.plus}New estimate</button>`:'')}
   <div class="stats tdstats">
-   ${can('projects')?tile('Due today',`<span style="color:${rems.length?'var(--bad)':'var(--ok)'}">${rems.length}</span>`,over?`${over} overdue`:rems.length?'reminders to handle':'all caught up','data-a="tdGo" data-v="rem"'):''}
+   ${ff?tile('Money to-dos',`<span style="color:${fins.length?'var(--bad)':'var(--ok)'}">${fins.length}</span>`,fins.some(r=>r.over)?`${fins.filter(r=>r.over).length} overdue`:fins.length?'due in the next 3 days':'all caught up','data-a="tdGo" data-v="rem"')
+     :can('projects')?tile('Due today',`<span style="color:${rems.length?'var(--bad)':'var(--ok)'}">${rems.length}</span>`,over?`${over} overdue`:rems.length?'reminders to handle':'all caught up','data-a="tdGo" data-v="rem"'):''}
    ${can('projects')?tile('On site today',`${onsite.length} trade${onsite.length===1?'':'s'}`,`${new Set(onsite.map(x=>x.e.id)).size} job${new Set(onsite.map(x=>x.e.id)).size===1?'':'s'}`,'data-a="tdGo" data-v="up"'):''}
    ${bill?tile('Owed to you',money0(owedIn),late?`${late} invoice${late>1?'s':''} overdue`:'open invoices','data-a="nav" data-v="finance"'):''}
    ${bill?tile('Owed to subs',money0(owedSub),ready?`${ready} ready to pay`:'on work orders','data-a="nav" data-v="finance"'):''}</div>
-  ${can('projects')?`<div class="sec2">Needs attention <span>${rems.length}</span></div>
+  ${ff?`<div class="sec2">Money to-dos <span>${fins.length}</span><button class="linkbtn" data-a="finCalGo" style="margin-left:auto">Money calendar ›</button></div>${finAgendaH(fins)}`:''}
+  ${can('projects')&&!ff?`<div class="sec2">Needs attention <span>${rems.length}</span></div>
    ${rems.length?`<div class="card">${rems.sort((a,b)=>a.date.localeCompare(b.date)).map(r=>{const fl=(r.e.project.remFlag||{})[r.key];return`<div class="agr ${fl?'flagged':''}"><i class="agc" style="background:${r.kind==='pay'?'#d97706':r.over?'var(--bad)':tradeColor(r.t.trade)}"></i><div class="agm" data-a="remOpen" data-id="${r.e.id}" data-v="${esc(r.key)}"><div class="remtop"><span class="remtag rk-${r.kind}">${REMK[r.kind].tag}</span>${r.over&&r.kind!=='late'?'<em class="remdue over">Overdue</em>':''}<span class="agjob">${esc(estName(r.e))}</span></div><b>${esc(remShort(r))}</b>${fl?`<small class="agflag">${ICON.flag}${esc(fl)}</small>`:''}</div><span class="agchev">${ICON.chevR}</span></div>`}).join('')}</div>`
     :`<div class="card"><div class="remnone">${ICON.check}Nothing due today</div></div>`}
    <div class="sec2">On site today <span>${onsite.length}</span></div>
@@ -3500,9 +3510,10 @@ function viewFinance(){const ft=ui.finT||'overview',r=finRange(),d=finData(r);
   const per=`<select class="in finper" id="finPer">${[['month','This month'],['last','Last month'],['quarter','This quarter'],['year','This year'],['all','All time']].map(([v,l])=>`<option value="${v}" ${(ui.finP||'month')===v?'selected':''}>${l}</option>`).join('')}</select>`;
   const top=`<div class="ph" style="flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px"><div><h1>Finances</h1>${PHONE()?'':'<p class="sub">Money in from customers, money out to subs and expenses, and what\'s left.</p>'}</div>
    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${per}<button class="btn" data-a="qbOpen" style="flex:none" title="Export for QuickBooks or your bookkeeper">${ICON.doc}${PHONE()?'Export':'QuickBooks export'}</button><button class="btn pri" data-a="expAdd" style="flex:none">${ICON.plus}Expense</button></div></div>
-   <div class="ptabs">${[['overview','Overview'],['exp','Expenses',d.exps.length],['jobs','By job']].map(([k,l,n])=>`<button data-a="finT" data-v="${k}" class="${ft===k?'on':''}">${l}${n?` <span>${n}</span>`:''}</button>`).join('')}</div>`;
+   <div class="ptabs">${[['overview','Overview'],['cal','Calendar'],['exp','Expenses',d.exps.length],['jobs','By job']].map(([k,l,n])=>`<button data-a="finT" data-v="${k}" class="${ft===k?'on':''}">${l}${n?` <span>${n}</span>`:''}</button>`).join('')}</div>`;
   if(ft==='exp')return top+finExpenses(d,r);
   if(ft==='jobs')return top+finJobs();
+  if(ft==='cal')return top+finCalH();
   const cats={};if(d.ts)cats['Subcontractor payments']=d.ts;d.exps.forEach(x=>{cats[x.category||'Other']=r2((cats[x.category||'Other']||0)+(+x.amount||0))});
   const cl=Object.entries(cats).sort((a,b)=>b[1]-a[1]),mx=cl.length?cl[0][1]:1;
   const recent=[...d.inc.map(x=>({...x,dir:'in'})),...d.subs.map(x=>({...x,dir:'sub'})),...d.exps.map(x=>({date:x.date,amount:+x.amount||0,e:S.estimates.find(e=>e.id===x.job),what:(x.vendor||x.category||'Expense'),dir:'exp',x}))].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,12);
@@ -3527,6 +3538,38 @@ function finExpenses(d,r){const fc=ui.expCat||'',fj=ui.expJob||'',ests=S.estimat
      ${x.receipt?`<button class="btn sm ghost" data-a="expRcpt" data-id="${x.id}" title="View receipt">${ICON.doc}Receipt</button>`:'<span class="muted noreceipt">No receipt</span>'}
      <b class="expamt">${money(+x.amount||0)}</b></div>`}).join('')}</div>`
    :`<div class="empty" style="padding:28px 16px"><p>No expenses${fc||fj?' match these filters':' in this period'}.</p><button class="btn pri" data-a="expAdd">${ICON.plus}Add an expense</button></div>`}</div>`}
+/* ---------- money to-dos and dates: customer invoices, sub payments, receipts ---------- */
+const finFocus=()=>(PLAT.testRole||PLAT.role)==='accounting';
+function finItems(){const t0=todayL(),out=[];
+  S.estimates.forEach(e=>{const cust=e.customer.name||estName(e);
+    (e.invoices||[]).forEach(i=>{const due=r2(i.amount-invPaid(i));if(due<=0.005)return;
+      if(!i.sentAt)out.push({key:'send:'+i.id,date:i.issued||t0,kind:'send',dir:'in',amt:due,e,text:`Send ${i.num} to ${cust}`,sub:`${i.desc||i.type} · ${money(due)}`,go:`data-a="finGo" data-id="${e.id}" data-v="cust"`});
+      else out.push({key:'col:'+i.id,date:i.due||i.issued||t0,kind:'collect',dir:'in',amt:due,e,text:`${i.num} — ${money(due)} due from ${cust}`,sub:`${i.desc||i.type}${(e.payLinks||[]).some(L=>L.inv===i.id&&!L.revoked&&L.status==='open')?' · pay link sent':''}`,go:`data-a="finGo" data-id="${e.id}" data-v="cust"`})});
+    activeWOs(e).forEach(s=>{const bal=r2((+s.wo.pay||0)-woPaid(s));if(bal<=0.005)return;const who=s.subCompany||s.subName||'Sub',tm=subTerms(s),trades=s.trades.map(c=>CATS[c]||c).join(', ');
+      if(tradesDone(e,s))out.push({key:'sub:'+s.id,date:woDue(e,s)||t0,kind:'paysub',dir:'out',amt:bal,e,text:`Pay ${who} — ${money(bal)}`,sub:`${s.num} · ${trades} done · ${tm[1]}${(s.wo.subInv||[]).length?'':' · no invoice from them yet'}`,go:`data-a="finGo" data-id="${e.id}" data-v="subs"`});
+      else{const end=woEnd(e,s),xd=end&&addDays(end,tm[2]);if(end)out.push({key:'subx:'+s.id,date:xd<t0?t0:xd,kind:'subexp',dir:'out',amt:bal,e,soft:true,text:`Expected: pay ${who} — ${money(bal)}`,sub:`${s.num} · when ${trades} finishes (${fshort(end)}) · ${tm[1]}`,go:`data-a="finGo" data-id="${e.id}" data-v="subs"`})}})});
+  (S.expenses||[]).forEach(x=>{if(!x.receipt&&x.date&&x.date>=addDays(t0,-45))out.push({key:'rc:'+x.id,date:x.date,kind:'receipt',dir:'',amt:+x.amount||0,e:S.estimates.find(y=>y.id===x.job),text:`Add the receipt — ${x.vendor||x.category||'expense'} ${money(+x.amount||0)}`,sub:x.category||'',go:`data-a="expEdit" data-id="${x.id}"`})});
+  return out.map(r=>Object.assign(r,{over:r.date<t0&&!r.soft,today:r.date===t0})).sort((a,b)=>a.date.localeCompare(b.date))}
+const FINK={send:['Send invoice','rk-pre'],collect:['Collect','rk-end'],paysub:['Pay sub','rk-pay'],subexp:['Coming up','rk-warr'],receipt:['Receipt','rk-late']};
+function finRowH(r){return`<div class="agr"><i class="agc" style="background:${r.dir==='in'?'var(--ok)':r.dir==='out'?'#d97706':'#94a3b8'}"></i><div class="agm" ${r.go}><div class="remtop"><span class="remtag ${FINK[r.kind][1]}">${FINK[r.kind][0]}</span>${r.over?'<em class="remdue over">Overdue</em>':''}${r.e?`<span class="agjob">${esc(estName(r.e))}</span>`:''}</div><b>${esc(r.text)}</b>${r.sub?`<small class="agsub">${esc(r.sub)}</small>`:''}</div><span class="agchev">${ICON.chevR}</span></div>`}
+// grouped list: overdue, today, then by day
+function finAgendaH(list){if(!list.length)return`<div class="card"><div class="remnone">${ICON.check}Nothing waiting — invoices, sub payments and receipts are all caught up</div></div>`;
+  const t0=todayL(),g={};list.forEach(r=>{const k=r.over?'over':r.date;(g[k]=g[k]||[]).push(r)});
+  const lab=k=>k==='over'?'Overdue':k===t0?'Today':k===addDays(t0,1)?'Tomorrow':fday(k);
+  return Object.keys(g).sort((a,b)=>a==='over'?-1:b==='over'?1:a.localeCompare(b)).map(k=>`<div class="agday ${k==='over'?'agwarn':''}"><div class="agh">${lab(k)}<span>${g[k].length}</span>${(()=>{const i=r2(g[k].filter(r=>r.dir==='in').reduce((s,r)=>s+r.amt,0)),o=r2(g[k].filter(r=>r.dir==='out').reduce((s,r)=>s+r.amt,0));return`<em class="agamt">${i?`<b class="finin">+${money0(i)}</b>`:''}${o?` <b>−${money0(o)}</b>`:''}</em>`})()}</div><div class="card">${g[k].map(finRowH).join('')}</div></div>`).join('')}
+// Finances → Calendar: when money is due in and out
+function finCalH(){const t0=todayL(),m=ui.fcM||t0.slice(0,7),[y,mo]=m.split('-').map(Number),first=new Date(y,mo-1,1),gs=new Date(first);gs.setDate(1-first.getDay());
+  const items=finItems().filter(r=>r.kind!=='receipt'),by={};items.forEach(r=>{const k=r.over?t0:r.date;(by[k]=by[k]||[]).push(r)});
+  const inM=items.filter(r=>(r.over?t0:r.date).slice(0,7)===m),tin=r2(inM.filter(r=>r.dir==='in').reduce((s,r)=>s+r.amt,0)),tout=r2(inM.filter(r=>r.dir==='out').reduce((s,r)=>s+r.amt,0));
+  const cells=[];for(let i=0;i<42;i++){const d=new Date(gs);d.setDate(gs.getDate()+i);const k=isoD(d),L=by[k]||[],cin=r2(L.filter(r=>r.dir==='in').reduce((s,r)=>s+r.amt,0)),cout=r2(L.filter(r=>r.dir==='out').reduce((s,r)=>s+r.amt,0));
+    cells.push(`<button class="fcd ${k.slice(0,7)!==m?'fcx':''} ${k===t0?'fct':''} ${k===ui.fcD?'fcs':''}" data-a="fcDay" data-v="${k}"><span class="fcn">${d.getDate()}</span>${cin?`<span class="fcc fcin">+${money0(cin)}</span>`:''}${cout?`<span class="fcc fcout">−${money0(cout)}</span>`:''}${L.some(r=>r.over)?'<span class="fcov">overdue</span>':''}</button>`)}
+  const sel=ui.fcD,selL=sel?(by[sel]||[]):items.filter(r=>r.over||(r.date>=t0&&r.date<=addDays(t0,30)));
+  return`<div class="card fccard"><div class="ch" style="flex-wrap:wrap;gap:10px"><div style="display:flex;align-items:center;gap:6px"><button class="ib" data-a="fcNav" data-v="-1" aria-label="Previous month">${ICON.chevL}</button><h3 style="min-width:150px;text-align:center">${first.toLocaleDateString('en-US',{month:'long',year:'numeric'})}</h3><button class="ib" data-a="fcNav" data-v="1" aria-label="Next month">${ICON.chevR}</button>${m!==t0.slice(0,7)?'<button class="btn sm ghost" data-a="fcNav" data-v="0">Today</button>':''}</div>
+    <div class="fcsum"><span><i class="fcdot" style="background:var(--ok)"></i>Coming in <b class="finin">${money0(tin)}</b></span><span><i class="fcdot" style="background:#d97706"></i>Going out <b>${money0(tout)}</b></span></div></div>
+   <div class="fcgrid">${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d=>`<div class="fch">${d}</div>`).join('')}${cells.join('')}</div>
+   <div class="muted" style="font-size:12px;padding:0 16px 12px">Customer invoices on their due date · sub payments on their pay-terms date (or when they're expected, if the work isn't finished yet) · overdue items show on today</div></div>
+  <div class="sec2">${sel?fday(sel):'Overdue and next 30 days'} <span>${selL.length}</span>${sel?'<button class="linkbtn" data-a="fcDay" data-v="" style="margin-left:auto">Show next 30 days</button>':''}</div>
+  ${finAgendaH(selL)}`}
 function finJobs(){const js=S.estimates.filter(e=>e.status==='Approved');if(!js.length)return`<div class="card"><div class="empty"><p>No approved jobs yet.</p></div></div>`;
   const rows=js.map(e=>{const b=billSum(e),sb=subBill(e),ex=jobExp(e),j=jobBudget(e),xs=(S.expenses||[]).filter(x=>x.job===e.id),mx=r2(xs.filter(x=>x.category==='Materials').reduce((a,x)=>a+(+x.amount||0),0));
     // materials: the larger of the planned materials cost and what's been spent on materials, so nothing is counted twice
@@ -4564,6 +4607,10 @@ const A={
    if(kind==='warr'){closeSheet();V={view:'est',id:e.id,tab:'punch',from:V.view};render();return}
    if(kind==='pay'){if(!can('billing')){denied();return}const s=e.sows.find(x=>x.id===id);if(s&&s.wo)subPayDialog(e,s);return}
    closeSheet();calEdit(e.id+'|'+id,key)},
+ finGo:a=>{ui.billSeg=a.dataset.v||'cust';V={view:'est',id:a.dataset.id,tab:'bill',from:V.view==='est'?'list':V.view};ui.lastRun='bill';window.scrollTo(0,0);render()},
+ finCalGo:()=>{ui.finT='cal';ui.fcD='';V={view:'finance',id:null,tab:'items',from:'finance'};window.scrollTo(0,0);render()},
+ fcDay:a=>{ui.fcD=a.dataset.v===ui.fcD?'':a.dataset.v;render()},
+ fcNav:a=>{const v=+a.dataset.v,t0=todayL();if(!v){ui.fcM=t0.slice(0,7);ui.fcD='';render();return}const[y,m]=(ui.fcM||t0.slice(0,7)).split('-').map(Number),d=new Date(y,m-1+v,1);ui.fcM=isoD(d).slice(0,7);ui.fcD='';render()},
  ppView:a=>{ui.photoRoom='*';openLightbox(a.dataset.id)},
  taskLog:a=>{const e=curEst();if(!e)return;closeSheet();calEdit(e.id+'|'+a.dataset.id)},
  teamAdd:()=>{team().push({id:uid(),name:'',role:'Project manager',phone:'',email:''});save();render();setTimeout(()=>{const m=team()[team().length-1],el=$('#tm-'+m.id+'-name');el&&el.focus()},20)},
