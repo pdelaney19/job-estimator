@@ -87,8 +87,16 @@ begin
     on conflict (user_id) do nothing;
   return 'pending';
 end $$;
-revoke all on function public.my_company(), public.my_role(), public.my_access(), public.request_access(text) from public, anon;
-grant execute on function public.my_company(), public.my_role(), public.my_access(), public.request_access(text) to authenticated;
+-- After someone changes their name or email in the app: keep the team list up to date
+create or replace function public.sync_my_profile(p_name text) returns void
+language sql security definer set search_path = public as $$
+  update public.members set
+    name  = coalesce(nullif(left(trim(p_name), 80), ''), name),
+    email = (select email from auth.users where id = auth.uid())
+  where user_id = auth.uid()
+$$;
+revoke all on function public.my_company(), public.my_role(), public.my_access(), public.request_access(text), public.sync_my_profile(text) from public, anon;
+grant execute on function public.my_company(), public.my_role(), public.my_access(), public.request_access(text), public.sync_my_profile(text) to authenticated;
 
 -- Access rules: only the owner and approved members see or change the company's data
 alter table public.app_state enable row level security;
@@ -136,7 +144,7 @@ create table if not exists public.sign_links (
   token       text primary key check (length(token) >= 32),
   owner_id    uuid not null references public.company(owner_id) on delete cascade,
   est_id      text not null,
-  kind        text not null default 'estimate' check (kind in ('estimate','co')),
+  kind        text not null default 'estimate',
   ref_id      text,
   doc         jsonb not null,
   created_by  uuid default auth.uid(),
@@ -150,6 +158,9 @@ create table if not exists public.sign_links (
   declined_at timestamptz,
   decline_note text
 );
+-- kinds: estimate · co (change order) · wa (work authorization)
+alter table public.sign_links drop constraint if exists sign_links_kind_check;
+alter table public.sign_links add constraint sign_links_kind_check check (kind in ('estimate','co','wa'));
 alter table public.sign_links enable row level security;
 drop policy if exists "company sign links" on public.sign_links;
 create policy "company sign links" on public.sign_links
