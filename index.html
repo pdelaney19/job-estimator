@@ -507,6 +507,8 @@ html:has(#modal .mback) body,html:has(#dialog .mback) body,html:has(#msheet .msc
 .dcpt{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line2);border-radius:10px}.dcpt>span{flex:1;min-width:0}.dcpt b{display:block;font-size:14px}.dcpt small{display:block;color:var(--ink2);font-size:12px}.dcpt input{width:90px;flex:none}
 .eqwhere{display:flex;flex-direction:column;align-items:flex-end;gap:2px}.eqwhere small{font-size:12px;color:var(--ink2)}
 .techhd{display:flex;align-items:center;gap:10px;margin:0 0 8px}.techhd .mt{min-width:0}.techhd .mt b{display:block;font-size:20px;line-height:1.2}.techhd .mt span{display:block;color:var(--ink2);font-size:13px;margin-top:2px}
+.techwa{margin:0 0 10px}
+.ppimg{all:unset;cursor:pointer;display:block}.ppimg img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;background:var(--line2);display:block}
 .techct{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px}.techct span{font-weight:600;margin-right:auto}.techct a.btn{text-decoration:none}
 @media (max-width:760px){.grid.dcg4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* leads */
@@ -2799,7 +2801,7 @@ function can0(p){const r=PLAT.testRole||PLAT.role;if(!PLAT.testRole&&(!SUPA||PLA
   const o=(S.settings.perms||{})[r]||{};return p in o?!!o[p]:!!(PDEF[r]||{})[p]}
 const canTeam=()=>{const r=PLAT.testRole||PLAT.role;return PLAT.testRole?['owner','admin'].includes(r):(!SUPA||PLAT.legacy||['owner','admin'].includes(r))};
 // actions and fields that need a permission
-const APERM={psAdd:'estimates',psDel:'estimates',psSaveDef:'estimates',cdNew:'settings',cdEdit:'settings',cdTpl:'settings',addonT:'settings',warrAct:'projects',warrCall:'projects',warrCallEdit:'projects',themeSet:'settings',subEdit:'subs',dryCheck:'mitigation',dryCheckEdit:'mitigation',dryEqAdd:'mitigation',dryEqOff:'mitigation',dryEqDel:'mitigation',dryPt:'mitigation',dryPtEdit:'mitigation',dryLog:'mitigation',eqNew:'mitigation',eqEdit:'mitigation',newEst:'estimates',ldNew:'estimates',ldEdit:'estimates',ldEst:'estimates',dupEst:'estimates',updPL:'estimates',delEst:'delete',sowModal:'workorders',genSow:'workorders',subSow:'workorders',taskSow:'workorders',
+const APERM={techWa:'mitigation',psAdd:'estimates',psDel:'estimates',psSaveDef:'estimates',cdNew:'settings',cdEdit:'settings',cdTpl:'settings',addonT:'settings',warrAct:'projects',warrCall:'projects',warrCallEdit:'projects',themeSet:'settings',subEdit:'subs',dryCheck:'mitigation',dryCheckEdit:'mitigation',dryEqAdd:'mitigation',dryEqOff:'mitigation',dryEqDel:'mitigation',dryPt:'mitigation',dryPtEdit:'mitigation',dryLog:'mitigation',eqNew:'mitigation',eqEdit:'mitigation',newEst:'estimates',ldNew:'estimates',ldEdit:'estimates',ldEst:'estimates',dupEst:'estimates',updPL:'estimates',delEst:'delete',sowModal:'workorders',genSow:'workorders',subSow:'workorders',taskSow:'workorders',
  tsAssign:'projects',autoSched:'projects',syncTrades:'projects',addTask:'projects',delTask:'projects',invNew:'billing',invEdit:'billing',invDel:'billing',invSent:'billing',payNew:'billing',payEdit:'billing',payDel:'billing',subPay:'billing',subPayDel:'billing',
  insPay:'estimates',insPayDel:'estimates',insSup:'estimates',woDoc:'billing',woDocDel:'billing',subDocs:'subs',puAdd:'projects',warrDocV:'projects',warrAttach:'projects',warrReset:'settings',lwGen:'projects',puNew:'projects',puGo:'projects',puTog:'projects',puEdit:'projects',cloSign:'projects',cloComplete:'projects',cloUnsign:'projects',cloClr:'projects',cloEditSign:'projects',cloReopen:'projects',tplSave:'estimates',tplDel:'estimates',tplUse:'estimates',coNew:'estimates',coAdd:'estimates',coCustom:'estimates',coDelLine:'estimates',coApprove:'estimates',coDecline:'estimates',coUndo:'estimates',coDelete:'estimates',lpDup:'estimates',lpUnapprove:'estimates',lpDel:'delete',expAdd:'finance',expEdit:'finance',expCsv:'finance',payLink:'billing',pvPay:'billing',payCancel:'billing',payOnT:'settings',payPing:'settings',qboGoSet:'finance',qboRefresh:'finance',qboSync:'finance',qboConnect:'settings',qboOff:'settings',pvSign:'estimates',waReset:'settings',waView:'estimates',waSend:'estimates',waInPerson:'estimates',waUnsign:'estimates',signSend:'estimates',coSign:'estimates',signCancel:'estimates',qbOpen:'finance',finCalGo:'finance',finGo:'billing',qbDl:'finance',matCycle:'estimates',matAdd:'estimates',matDel:'estimates',matBuild:'estimates',importCSV:'prices',newItem:'prices',saveItem:'prices',resetItem:'prices',delItem:'prices',addZip:'prices',delZip:'prices',addSub:'subs',delSub:'subs',
  supAdd:'settings',supDel:'settings',logoDel:'settings',teamAdd:'settings',teamDel:'settings',restore:'settings'};
@@ -3293,12 +3295,23 @@ function eqDialog(q){const isNew=!q;q=q||{id:uid(),type:EQTYPES[0],name:'',num:'
   $('#eqOk').onclick=()=>{q.type=$('#eqT').value;q.name=$('#eqN').value.trim();q.num=$('#eqU').value.trim();q.serial=$('#eqS').value.trim();q.status=$('#eqSt').value;q.notes=$('#eqNo').value.trim();
     S.equipment=S.equipment||[];if(!S.equipment.includes(q))S.equipment.push(q);$('#dialog').innerHTML='';save();render();toast(isNew?'Equipment added':'Saved')};
   if($('#eqDel'))$('#eqDel').onclick=async()=>{$('#dialog').innerHTML='';if(!await ask({title:'Delete this piece of equipment?',msg:'Past jobs keep their equipment days.',ok:'Delete',danger:true}))return;S.equipment=S.equipment.filter(x=>x!==q);save();render()}}
+// proof on site: the signed work authorization, always at the top of a tech's job
+function techWaBar(e){const s=e.wa&&e.wa.signed;
+  return s?`<div class="signbar sok techwa">${ICON.check}<span><b>Work authorization signed</b> · ${esc(s.name)} · ${fdate(locD(s.at))}${s.via==='e-signature'?' · e-signed':''}</span><button class="btn sm" data-a="techWa">${ICON.doc}Show it</button></div>`
+   :`<div class="signbar sbad techwa">${ICON.flag}<span><b>No signed work authorization on file</b> · call the office before starting work</span></div>`}
+// a tech's photos: take or upload, view, and remove only their own
+function techPhotosH(e){const me=meLabel(),L=(e.photos||[]).slice().sort((a,b)=>(b.at||'').localeCompare(a.at||''));
+  return`<div class="card ppbar"><div class="muted" style="flex:1 1 200px;font-size:13px">Photos you take here are saved to this job for the office and the adjuster.</div>
+    ${PLAT.assets||!REMOTE?`<div class="ppbtns"><label class="btn pri" for="techCam">${ICON.camera}Take photo</label><label class="btn" for="techUp">Upload</label><input type="file" id="techCam" accept="image/*" capture="environment" hidden><input type="file" id="techUp" accept="image/*" multiple hidden></div>`:'<span class="muted" style="font-size:12.5px">Photos need your online account</span>'}</div>
+   ${L.length?`<div class="card ppgrid">${L.map(p=>`<div class="ppth"><button class="ppimg" data-a="ppView" data-id="${p.id}"><img src="${photoSrc(p)}" data-asset="${esc(p.asset)}" alt="${esc(p.caption||'Job photo')}" loading="lazy"></button><small>${p.at?fshort(locD(p.at)):''}${p.by?' · '+esc(p.by):''}${p.by===me?` · <button class="linkbtn" data-a="phDel" data-id="${p.id}">Delete</button>`:''}</small></div>`).join('')}</div>`
+   :`<div class="card"><div class="remnone" style="color:var(--ink2)">No photos yet.</div></div>`}`}
 // what a technician sees on a job: the work (no prices), drying, photos
 function viewTechJob(e){const tab=['scope','mit','photos'].includes(V.tab)?V.tab:'mit',ph=(e.customer.phone||'').replace(/[^\d+]/g,''),addr=[e.address,e.city,[e.st,e.zip].filter(Boolean).join(' ')].filter(Boolean).join(', ');
   const head=`<div class="mhd techhd"><button class="ib mbk" data-a="nav" data-v="mitigation" aria-label="Back">${ICON.back}</button><div class="mt"><b>${esc(estName(e))}</b><span>${esc(addr||'No address')}</span></div></div>
    <div class="techct">${e.customer.name?`<span>${esc(e.customer.name)}</span>`:''}${ph?`<a class="btn sm" href="tel:${esc(ph)}">Call</a>`:''}${addr?`<a class="btn sm" href="https://maps.google.com/?q=${encodeURIComponent(addr)}" target="_blank" rel="noopener">Directions</a>`:''}</div>
+   ${techWaBar(e)}
    <div class="tabs ibar">${[['scope',ICON.list,'Scope'],['mit',ICON.drop,'Drying'],['photos',ICON.camera,'Photos']].map(([k,i,l])=>`<button data-a="tab" data-v="${k}" class="${tab===k?'on':''}">${i}${l}</button>`).join('')}</div>`;
-  if(tab==='photos')return head+`<div style="height:10px"></div>`+viewPhotos(e);
+  if(tab==='photos')return head+techPhotosH(e);
   if(tab==='scope'){const rowsH=(r,pick)=>{const L=r.items.filter(pick);return L.length?`<div class="card" style="margin-bottom:10px"><div class="ch"><h3>${esc(r.name)}</h3></div>${L.map(li=>`<div class="dryrow"><div class="drym"><b>${esc(descFor(li))}</b>${li.note?`<small>${esc(li.note)}</small>`:''}</div><span class="mono">${fq(li.qty)} ${esc(li.unit)}</span></div>`).join('')}</div>`:''};
     const mit=li=>li.cat==='WTR',nM=e.rooms.reduce((s,r)=>s+r.items.filter(mit).length,0),nO=e.rooms.reduce((s,r)=>s+r.items.filter(li=>!mit(li)).length,0);
     return head+`<div class="mtabh"><b>Mitigation scope</b><span>${nM} item${nM===1?'':'s'}</span></div>${nM?e.rooms.map(r=>rowsH(r,mit)).join(''):'<div class="card"><div class="remnone" style="color:var(--ink2)">No water mitigation line items on this job.</div></div>'}
@@ -4360,7 +4373,7 @@ const WA_DEFAULT='I am the owner of the property above, or am authorized by the 
 const WA_INS='This is an insurance claim (claim # {claim}{carrier}). I authorize {company} to discuss the scope and cost of repairs with my insurance company and adjuster, and I direct that payment for this work be made to {company} (or include {company} as a payee). I remain responsible for my deductible, for any depreciation not recovered, and for any work I request that insurance does not cover.\n\n';
 function waText(e){const st=S.settings,co=st.company||'the contractor';
   return(st.waTerms||WA_DEFAULT).replace(/\{insurance\}/g,isIns(e)?WA_INS:'').replace(/\{company\}/g,co).replace(/\{estimate\}/g,`EST-${e.num}`).replace(/\{claim\}/g,e.claim||'pending').replace(/\{carrier\}/g,e.carrier?' with '+e.carrier:'')}
-function waDoc(e){const t=totals(e),has=e.rooms.some(r=>r.items.length),wa=e.wa||{};
+function waDoc(e,noPrice){const t=totals(e),has=!noPrice&&e.rooms.some(r=>r.items.length),wa=e.wa||{};
   return`<div class="doc"><div class="dh">${coHeader()}<div><div class="dtitle">WORK AUTHORIZATION</div><table class="dmeta">
    <tr><td>Estimate #</td><td><b>EST-${e.num}</b></td></tr><tr><td>Date</td><td>${fdate(wa.signed?locD(wa.signed.at):today())}</td></tr>${e.claim?`<tr><td>Claim #</td><td>${esc(e.claim)}</td></tr>`:''}</table></div></div>
   <div class="dparties"><div><div class="lb">Property owner</div><b>${esc(e.customer.name||'—')}</b><br>${[e.customer.phone,e.customer.email].filter(Boolean).map(esc).join('<br>')}</div>
@@ -4783,7 +4796,7 @@ async function uploadPhotos(files,o={}){
   for(const file of files){
     try{const blob=await shrinkPhoto(file);const type=['image/jpeg','image/png','image/webp','image/gif'].includes(blob.type)?blob.type:'image/jpeg';
       const r=await PLAT.assets.upload(blob,{type});const e=S.estimates.find(x=>x.id===id);
-      if(e){const p={id:uid(),asset:r.id,caption:o.caption||'',room:o.room!=null?o.room:room,at:new Date().toISOString()};if(o.punch){p.punch=o.punch;p.by=meLabel()}if(o.task){p.task=o.task;const tk=e.schedule.find(x=>x.id===o.task);if(tk)p.trade=tk.trade;p.by=meLabel()}
+      if(e){const p={id:uid(),asset:r.id,caption:o.caption||'',room:o.room!=null?o.room:room,at:new Date().toISOString(),by:meLabel()};if(o.punch){p.punch=o.punch;p.by=meLabel()}if(o.task){p.task=o.task;const tk=e.schedule.find(x=>x.id===o.task);if(tk)p.trade=tk.trade;p.by=meLabel()}
         e.photos.push(p);touch(e);save();if(o.after)o.after()}}
     catch(err){const c=err&&err.code;toast(c==='unsupported_type'?"That photo format isn't supported — on iPhone set Camera → Formats → Most Compatible":c==='too_large'?'That photo is too large to upload':c==='quota_or_state'?'Photo storage is full — delete some photos first':"A photo didn't upload — check your connection and try again",'bad')}
     PH.uploading--;render()}
@@ -4998,6 +5011,7 @@ const A={
    if(kind==='pay'){if(!can('billing')){denied();return}const s=e.sows.find(x=>x.id===id);if(s&&s.wo)subPayDialog(e,s);return}
    closeSheet();calEdit(e.id+'|'+id,key)},
  finGo:a=>{ui.billSeg=a.dataset.v||'cust';V={view:'est',id:a.dataset.id,tab:'bill',from:V.view==='est'?'list':V.view};ui.lastRun='bill';window.scrollTo(0,0);render()},
+ techWa:()=>{const e=curEst();if(e&&e.wa&&e.wa.signed)preview(`Work authorization ${e.customer.name||estName(e)}`,waDoc(e,true))},
  techAll:()=>{ui.techAll=!ui.techAll;render()},
  psAdd:()=>{const e=curEst();if(!e)return;const rows=paySchedOf(e),bi=rows.findIndex(r=>r.type==='bal'),n=rows.filter(r=>/draw/i.test(r.label||'')).length;const row={id:uid(),label:`Progress draw${n?' #'+(n+1):''}`,type:'pct',val:'',when:''};
    if(bi>=0)rows.splice(bi,0,row);else rows.push(row);touch(e);save();render();setTimeout(()=>{const el=document.getElementById('ps-'+row.id+'-val');el&&el.focus()},40)},
@@ -5193,7 +5207,7 @@ const A={
  phFilter:a=>{ui.photoRoom=a.dataset.v;render()},
  phView:a=>openLightbox(a.dataset.id),
  lbGo:a=>{const list=photoList(curEst());const i=list.findIndex(p=>p.id===PH.lb)+(+a.dataset.v);if(list[i])openLightbox(list[i].id)},
- phDel:async a=>{const e=curEst(),p=e.photos.find(x=>x.id===a.dataset.id);if(!p)return;
+ phDel:async a=>{const e=curEst(),p=e.photos.find(x=>x.id===a.dataset.id);if(!p)return;if(techMode()&&p.by!==meLabel()){denied();return}
    if(!await ask({title:'Delete this photo?',msg:"It will be removed for good from this estimate.",ok:'Delete photo',danger:true}))return;
    try{if(PLAT.assets)await PLAT.assets.delete(p.asset)}catch(err){if(!err||err.code!=='invalid_request'){toast("Couldn't delete the photo — try again",'bad');return}}
    const e2=S.estimates.find(x=>x.id===e.id);e2.photos=e2.photos.filter(x=>x.id!==p.id);touch(e2);save();render()},
@@ -5335,6 +5349,7 @@ document.addEventListener('change',ev=>{const t=ev.target;const c=t.dataset&&t.d
   if(t.id==='planFile'&&t.files&&t.files[0]){const fl=t.files[0];t.value='';importPlanFile(fl)}
   if(t.id==='pp-bgop'){const e=curEst();if(e&&e.plan.bg){e.plan.bg.op=+t.value;touch(e);save();drawPlan()}}
   if(t.id==='ppTask')ui.ppTask=t.value;
+  if((t.id==='techCam'||t.id==='techUp')&&t.files&&t.files.length){const fs=[...t.files],e=curEst();t.value='';if(e)uploadPhotos(fs,{est:e,room:''}).then(()=>render())}
   if((t.id==='ppCam'||t.id==='ppUp')&&t.files&&t.files.length){const fs=[...t.files],e=curEst(),tid=($('#ppTask')||{}).value;t.value='';if(e&&tid){ui.ppTask=tid;uploadPhotos(fs,{est:e,task:tid}).then(()=>render())}}
   if((t.id==='phCam'||t.id==='phUp')&&t.files&&t.files.length){const fs=[...t.files];t.value='';if(t.closest('#msheet')){closeSheet();if(V.tab==='items')ui.photoRoom=''}uploadPhotos(fs)}});
 document.addEventListener('change',ev=>{const t=ev.target;if(t.matches&&t.matches('.sg,#tsPt,#tsMg'))tsRefresh(t.closest('#modal,#msheet'))});
