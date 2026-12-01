@@ -1746,6 +1746,8 @@ function listRows(){
 }
 
 /* ---------- Estimate editor ---------- */
+// tabs under Workflow (everything else on an approved job is under Job details) — one list, used everywhere
+const RUNTABS=['sched','rem','wo','punch','bill'];
 function viewEst(){
   const e=curEst(),t=totals(e);const approved=e.status==='Approved';
   const f=(k,l,cls='',ph='')=>`<label class="f ${cls}">${l}<input class="in" id="e-${k.replace('.','-')}" data-c="est" data-k="${k}" value="${esc(getPath(e,k))}" placeholder="${ph}"></label>`;
@@ -1759,7 +1761,7 @@ function viewEst(){
    <button class="btn ghost" data-a="dupEst" title="Duplicate">${ICON.copy}Duplicate</button>
    <button class="btn ghost danger" data-a="delEst">${ICON.trash}Delete</button></div>`;
   // approved jobs: two groups — Job (the work itself) and Run (running the project) — so fewer tabs show at once
-  const RUN=['sched','rem','wo','punch','bill'],grp=approved&&(can('projects')||can('billing'))?(RUN.includes(V.tab)?'run':'job'):'';
+  const RUN=RUNTABS,grp=approved&&(can('projects')||can('billing'))?(RUN.includes(V.tab)?'run':'job'):'';
   const rDue=approved&&can('projects')?remindersFor(e).filter(r=>r.over||r.today).length+Object.keys(e.project&&e.project.remFlag||{}).length:0;
   const grpH=grp?`<div class="ptabs jrtabs"><button data-a="jrGrp" data-v="job" class="${grp==='job'?'on':''}">${ICON.list}Job details</button><button data-a="jrGrp" data-v="run" class="${grp==='run'?'on':''}">${ICON.cal}Workflow${rDue?` <span class="red">${rDue}</span>`:''}</button></div>`:'';
   const tabsH=grpH+`<div class="tabs ${grp?'grp-'+grp:''}"><button data-a="tab" data-v="items" class="${V.tab==='items'?'on':''}">${ICON.list}Estimate<span class="cnt">${nItems}</span></button>
@@ -4366,7 +4368,7 @@ const A={
  phReport:()=>{const e=curEst(),f=ui.photoRoom||'',list=f?photoList(e).filter(p=>p.inReport!==false):reportPhotos(e);if(!list.length){toast('No photos are checked for reports','bad');return}const rn=f&&f!=='general'?(e.rooms.find(r=>r.id===f)||{}).name:f==='general'?'General':'';preview(`Photo report ${estName(e)}${rn?' '+rn:''}`,photoDoc(e,list,rn?rn+' photos':''))},
  logoDel:async()=>{if(!await ask({title:'Remove your logo?',ok:'Remove',danger:true}))return;S.settings.logo='';save();render()},
  sowModal:()=>sowModal(),
- tab:a=>{if(a.disabled)return;V.tab=a.dataset.v;if(['sched','rem','punch','bill'].includes(V.tab))ui.lastRun=V.tab;else ui.lastJob=V.tab;PL.sel=null;render()},
+ tab:a=>{if(a.disabled)return;V.tab=a.dataset.v;if(RUNTABS.includes(V.tab))ui.lastRun=V.tab;else ui.lastJob=V.tab;PL.sel=null;render()},
  // floor plan
  ptool:a=>{PL.tool=a.dataset.v;PL.temp=null;PL.scaleA=null;PL.cursor=null;if(PL.tool!=='select')PL.sel=null;if(PL.tool==='scale'&&!curEst().plan.bg)toast('Tip: Set scale is for an imported plan — use Import plan first');render()},
  pbgdel:async()=>{const e=curEst();if(!await ask({title:'Remove the plan image?',msg:'Your traced rooms stay. Only the background picture is removed.',ok:'Remove image',danger:true}))return;const bg=e.plan.bg;delete e.plan.bg;if(bg&&bg.asset&&PLAT.assets)PLAT.assets.delete(bg.asset).catch(()=>{});PL.tool='select';planCommit()},
@@ -4435,7 +4437,7 @@ const A={
  lpDel:async a=>{const e=S.estimates.find(x=>x.id===a.dataset.id);if(!e)return;
    if(!await ask({title:`Delete EST-${e.num}?`,msg:`${estName(e)} and its photos will be deleted for good. This can't be undone.`,ok:'Delete',danger:true}))return;
    if(PLAT.assets)(e.photos||[]).forEach(p=>PLAT.assets.delete(p.asset).catch(()=>{}));S.estimates=S.estimates.filter(x=>x!==e);if(V.id===e.id)V={view:V.view==='est'?'list':V.view,id:null,tab:'items',from:'list'};save();render();toast('Deleted '+estName(e))},
- jrGrp:a=>{const g=a.dataset.v;if(g==='run')V.tab=ui.lastRun&&(ui.lastRun!=='bill'||can('billing'))&&(ui.lastRun==='bill'||can('projects'))?ui.lastRun:(can('projects')?'sched':'bill');else V.tab=ui.lastJob||'items';PL.sel=null;window.scrollTo(0,0);render()},
+ jrGrp:a=>{const g=a.dataset.v;if(g==='run')V.tab=ui.lastRun&&RUNTABS.includes(ui.lastRun)&&(ui.lastRun!=='bill'||can('billing'))&&(ui.lastRun==='bill'||can('projects'))?ui.lastRun:(can('projects')?'sched':'bill');else V.tab=ui.lastJob&&!RUNTABS.includes(ui.lastJob)?ui.lastJob:'items';PL.sel=null;window.scrollTo(0,0);render()},
  tdGo:a=>{ui.pTab=a.dataset.v;ui.agDay='';ui.upDay='';V={view:'projects',id:null,tab:'items',from:'projects'};window.scrollTo(0,0);render()},
  lTab:a=>{ui.lTab=a.dataset.v;render()},
  agDay:a=>{const k=a.dataset.k,v=a.dataset.v;ui[k]=ui[k]===v?'':v;render()},
