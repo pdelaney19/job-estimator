@@ -535,6 +535,20 @@ a.btn{text-decoration:none;color:var(--ink)}
 }
 .cbar.cdrag,.cchip.cdrag{z-index:30;opacity:.93;box-shadow:0 10px 24px rgba(15,23,42,.3);cursor:grabbing;transition:none;pointer-events:none}
 #calTip{position:fixed;z-index:200;background:var(--ink);color:#fff;font-size:12.5px;font-weight:650;padding:5px 9px;border-radius:8px;pointer-events:none;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+/* punch list & closeout */
+.puadd{display:flex;gap:8px;margin-bottom:12px}.puadd #puQ{flex:1;min-width:0}.puadd select{width:auto;max-width:160px}
+.pur{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line2);padding-left:12px}.pur:first-child{border-top:0}
+.puck{all:unset;cursor:pointer;width:26px;height:26px;border-radius:8px;border:2px solid #c3cad6;display:grid;place-items:center;flex:none;box-sizing:border-box;color:#fff}
+.puck:hover{border-color:var(--ok)}.puck svg{width:15px;height:15px}.pudone .puck{background:var(--ok);border-color:var(--ok)}
+.pum{flex:1;min-width:0;padding:11px 4px;cursor:pointer}.pum b{display:block;font-weight:600}.pum small{color:var(--ink2);font-size:12.5px;display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap}.pum small svg{width:13px;height:13px}
+.pudone .pum b{color:var(--ink3);text-decoration:line-through}
+.pudate{display:inline-block;width:auto;padding:3px 8px;font-size:13px;margin-left:4px}
+.clrow{display:flex;align-items:center;gap:12px;padding:11px 14px;border-top:1px solid var(--line2)}.clrow:first-child{border-top:0}
+.clst{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;flex:none;background:#eef0f4;color:var(--ink2);font-weight:700;font-size:12.5px}.clst.ok{background:var(--ok);color:#fff}.clst svg{width:14px;height:14px}
+.clm{flex:1;min-width:0}.clm b{display:block;font-weight:600}.clm small{color:var(--ink2);font-size:12.5px}
+.sgpad{width:100%;height:140px;border:1.5px dashed #c7d0e0;border-radius:12px;background:#fbfcfe;touch-action:none;display:block}
+.stackf{display:flex;flex-direction:column;gap:12px}
+@media (max-width:760px){.puadd{flex-wrap:wrap}.puadd #puQ{flex:1 1 100%}.puadd select{flex:1;max-width:none}.clrow{padding:11px 12px}}
 /* job templates */
 .tpllist{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:6px}
 .tplrow{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;padding:11px 12px;border-top:1px solid var(--line2);width:100%}.tplrow:first-child{border-top:0}.tplrow:hover{background:#f8faff}
@@ -543,7 +557,7 @@ a.btn{text-decoration:none;color:var(--ink)}
 .tplm{flex:1;min-width:0}.tplm b{display:block;font-weight:650}.tplm small{color:var(--ink2);font-size:12.5px}
 /* Job / Run groups on approved projects */
 .jrtabs{max-width:360px;margin-bottom:6px}.jrtabs button svg{width:15px;height:15px}
-.tabs.grp-job button[data-v="sched"],.tabs.grp-job button[data-v="rem"],.tabs.grp-job button[data-v="bill"]{display:none!important}
+.tabs.grp-job button[data-v="sched"],.tabs.grp-job button[data-v="rem"],.tabs.grp-job button[data-v="punch"],.tabs.grp-job button[data-v="bill"]{display:none!important}
 .tabs.grp-run button[data-v="items"],.tabs.grp-run button[data-v="plan"],.tabs.grp-run button[data-v="photos"],.tabs.grp-run button[data-v="mat"]{display:none!important}
 @media (max-width:760px){.jrtabs{max-width:none}}
 /* Today */
@@ -1268,7 +1282,7 @@ async function bootCloud(){
     if(changed&&PLAT.state==='ready'){if(V.view==='est'&&!curEst())V={view:'list',tab:'items',from:'list'};render()}},fail);
 }
 if(!S.settings.homeZip&&!S.estimates.length)S.settings.homeZip='43215';
-function normEst(e){if(e.name==null)e.name='';if(!e.printMode)e.printMode='full';if(e.printPlan==null)e.printPlan=false;if(!e.plan)e.plan={items:[]};if(!e.schedule)e.schedule=[];if(!e.photos)e.photos=[];if(!e.materials)e.materials=[];if(!e.invoices)e.invoices=[];if(!e.changeOrders)e.changeOrders=[];if(e.status==='Approved'&&!e.project)initProject(e);return e}
+function normEst(e){if(e.name==null)e.name='';if(!e.printMode)e.printMode='full';if(e.printPlan==null)e.printPlan=false;if(!e.plan)e.plan={items:[]};if(!e.schedule)e.schedule=[];if(!e.photos)e.photos=[];if(!e.materials)e.materials=[];if(!e.invoices)e.invoices=[];if(!e.changeOrders)e.changeOrders=[];if(!e.punch)e.punch=[];if(!e.closeout)e.closeout={wy:1};if(e.status==='Approved'&&!e.project)initProject(e);return e}
 const estName=e=>e.name||e.customer.name||'Untitled estimate';
 /* ---------- Supabase: your own login, database and photo storage ---------- */
 let SB=null;
@@ -1533,7 +1547,7 @@ function render(){
   if(PLAT.state==='ready'||PLAT.state==='local'){
     const okView=vw=>vw==='est'?(can('estimates')||can('projects')):vw==='settings'||!VPERM[vw]||can(VPERM[vw]);
     if(!okView(V.view)){const to=['list','projects','settings'].find(okView);V={view:to,id:null,tab:'items',from:to}}
-    if(V.view==='est'&&((V.tab==='bill'&&!can('billing'))||((V.tab==='sched'||V.tab==='rem')&&!can('projects'))))V.tab='items'}
+    if(V.view==='est'&&((V.tab==='bill'&&!can('billing'))||((V.tab==='sched'||V.tab==='rem'||V.tab==='punch')&&!can('projects'))))V.tab='items'}
   renderNav();
   const v=$('#view');
   const auth=PLAT.state==='login'||PLAT.state==='newpass'||PLAT.state==='pending';document.body.classList.toggle('authscreen',auth);
@@ -1623,7 +1637,7 @@ function viewEst(){
    <button class="btn ghost" data-a="dupEst" title="Duplicate">${ICON.copy}Duplicate</button>
    <button class="btn ghost danger" data-a="delEst">${ICON.trash}Delete</button></div>`;
   // approved jobs: two groups — Job (the work itself) and Run (running the project) — so fewer tabs show at once
-  const RUN=['sched','rem','bill'],grp=approved&&(can('projects')||can('billing'))?(RUN.includes(V.tab)?'run':'job'):'';
+  const RUN=['sched','rem','punch','bill'],grp=approved&&(can('projects')||can('billing'))?(RUN.includes(V.tab)?'run':'job'):'';
   const rDue=approved&&can('projects')?remindersFor(e).filter(r=>r.over||r.today).length+Object.keys(e.project&&e.project.remFlag||{}).length:0;
   const grpH=grp?`<div class="ptabs jrtabs"><button data-a="jrGrp" data-v="job" class="${grp==='job'?'on':''}">${ICON.list}Job</button><button data-a="jrGrp" data-v="run" class="${grp==='run'?'on':''}">${ICON.cal}Run${rDue?` <span class="red">${rDue}</span>`:''}</button></div>`:'';
   const tabsH=grpH+`<div class="tabs ${grp?'grp-'+grp:''}"><button data-a="tab" data-v="items" class="${V.tab==='items'?'on':''}">${ICON.list}Estimate<span class="cnt">${nItems}</span></button>
@@ -1633,6 +1647,7 @@ function viewEst(){
    <button data-a="tab" data-v="sched" style="${can('projects')?'':'display:none'}" class="${V.tab==='sched'?'on':''}" ${approved?'':'disabled title="Available once the estimate is approved"'}>${ICON.cal}Schedule${approved&&e.schedule.length?`<span class="cnt">${e.schedule.filter(x=>x.status==='Done').length}/${e.schedule.length}</span>`:''}</button>
    ${approved&&can('projects')?(()=>{const rs=remindersFor(e),due=rs.filter(r=>r.over||r.today).length,fl=Object.keys(e.project&&e.project.remFlag||{}).length;
      return`<button data-a="tab" data-v="rem" class="${V.tab==='rem'?'on':''}">${ICON.bell}Reminders${due||fl?`<span class="cnt cntred">${due+fl}</span>`:rs.length?`<span class="cnt">${rs.length}</span>`:''}</button>`})():''}
+   ${approved&&can('projects')?(()=>{const P=e.punch||[],open=P.filter(x=>!x.done).length,signed=e.closeout&&e.closeout.signedAt;return`<button data-a="tab" data-v="punch" class="${V.tab==='punch'?'on':''}">${ICON.check}Closeout${signed?'<span class="cnt" style="background:var(--okbg);color:var(--ok)">Signed</span>':P.length?`<span class="cnt">${P.length-open}/${P.length}</span>`:''}</button>`})():''}
    <button data-a="tab" data-v="bill" style="${can('billing')?'':'display:none'}" class="${V.tab==='bill'?'on':''}" ${approved?'':'disabled title="Available once the estimate is approved"'}>${ICON.doc}Billing${approved&&e.invoices.length?`<span class="cnt">${money0(billSum(e).paid)} paid</span>`:''}</button></div>`;
   const head=PHONE()?mHead(e)+tabsH:headTop+tabsH;
   if(V.tab==='plan')return head+viewPlan(e);
@@ -1641,6 +1656,7 @@ function viewEst(){
   if(V.tab==='sched'&&approved)return head+viewSched(e);
   if(V.tab==='bill'&&approved)return head+viewBilling(e);
   if(V.tab==='rem'&&approved)return head+viewRem(e);
+  if(V.tab==='punch'&&approved)return head+viewPunch(e);
   const custH=`<div class="card custcard"><div class="ch"><h3>${ICON.users}Customer &amp; property</h3><span class="muted" style="font-size:12.5px">Created ${fdate(e.created)}</span></div><div class="cb grid g4">
     ${f('customer.name','Customer name','span2')}${f('customer.phone','Phone')}${f('customer.email','Email')}
     ${f('address','Property address','span2')}${f('city','City')}
@@ -2433,9 +2449,9 @@ const canTeam=()=>{const r=PLAT.testRole||PLAT.role;return PLAT.testRole?['owner
 // actions and fields that need a permission
 const APERM={newEst:'estimates',dupEst:'estimates',updPL:'estimates',delEst:'delete',sowModal:'workorders',genSow:'workorders',subSow:'workorders',taskSow:'workorders',
  tsAssign:'projects',autoSched:'projects',syncTrades:'projects',addTask:'projects',delTask:'projects',invNew:'billing',invEdit:'billing',invDel:'billing',invSent:'billing',payNew:'billing',payDel:'billing',subPay:'billing',subPayDel:'billing',
- tplSave:'estimates',tplDel:'estimates',tplUse:'estimates',coNew:'estimates',coAdd:'estimates',coCustom:'estimates',coDelLine:'estimates',coApprove:'estimates',coDecline:'estimates',coUndo:'estimates',coDelete:'estimates',lpDup:'estimates',lpUnapprove:'estimates',lpDel:'delete',expAdd:'finance',expEdit:'finance',expCsv:'finance',matCycle:'estimates',matAdd:'estimates',matDel:'estimates',matBuild:'estimates',importCSV:'prices',newItem:'prices',saveItem:'prices',resetItem:'prices',delItem:'prices',addZip:'prices',delZip:'prices',addSub:'subs',delSub:'subs',
+ puAdd:'projects',puTog:'projects',puEdit:'projects',cloSign:'projects',cloComplete:'projects',cloUnsign:'projects',tplSave:'estimates',tplDel:'estimates',tplUse:'estimates',coNew:'estimates',coAdd:'estimates',coCustom:'estimates',coDelLine:'estimates',coApprove:'estimates',coDecline:'estimates',coUndo:'estimates',coDelete:'estimates',lpDup:'estimates',lpUnapprove:'estimates',lpDel:'delete',expAdd:'finance',expEdit:'finance',expCsv:'finance',matCycle:'estimates',matAdd:'estimates',matDel:'estimates',matBuild:'estimates',importCSV:'prices',newItem:'prices',saveItem:'prices',resetItem:'prices',delItem:'prices',addZip:'prices',delZip:'prices',addSub:'subs',delSub:'subs',
  supAdd:'settings',supDel:'settings',logoDel:'settings',teamAdd:'settings',teamDel:'settings',restore:'settings'};
-const HPERM={co:'estimates',coln:'estimates',est:'estimates',room:'estimates',item:'estimates',set:'settings',sup:'settings',team:'settings',pl:'prices',zip:'prices',sub:'subs',pm:'projects',proj:'projects',task:'projects',mat:'estimates',photo:'estimates'};
+const HPERM={clo:'projects',co:'estimates',coln:'estimates',est:'estimates',room:'estimates',item:'estimates',set:'settings',sup:'settings',team:'settings',pl:'prices',zip:'prices',sub:'subs',pm:'projects',proj:'projects',task:'projects',mat:'estimates',photo:'estimates'};
 const VPERM={list:'estimates',projects:'projects',finance:'finance',prices:'prices',subs:'subs'};
 function denied(){toast("Your role doesn't allow that — ask the owner or an admin",'bad')}
 async function loadMembers(){if(!SB||PLAT.legacy||!canTeam())return;const r=await SB.from('members').select('user_id,email,name,role,created_at').order('created_at');
@@ -2469,19 +2485,21 @@ function remindersFor(e){if(!e.project||!e.schedule)return[];const rl=S.settings
     if(t.end&&t.end>=t0)out.push({key:`${t.id}:end:${t.end}`,date:t.end,kind:'end',t,text:`Stop by — ${t.name}${who?' ('+who+')':''} should be finished ${fshort(t.end)}`});
     if(t.end&&t.end<t0)out.push({key:`${t.id}:late:${t.end}`,date:addDays(t.end,1),kind:'late',t,text:`Confirm ${t.name} is complete — was due ${fshort(t.end)}`})});
   // work finished but the sub isn't paid in full yet
+  // warranty: remind 30 days before it ends
+  if(e.closeout&&e.closeout.signedAt){const we=warrEnd(e.closeout);if(we&&we>=t0)out.push({key:`warr:warr:${we}`,date:addDays(we,-30),kind:'warr',t:{id:'warr',name:'Warranty',trade:'CUS'},text:`Warranty ends ${fshort(we)}`})}
   if(can('billing'))activeWOs(e).forEach(s=>{if(woStatus(e,s)!=='Ready to pay')return;const end=woEnd(e,s)||t0,paid=woPaid(s);
     out.push({key:`${s.id}:pay:${paid}`,date:end>t0?t0:end,kind:'pay',sow:s,bal:r2((+s.wo.pay||0)-paid),t:{id:s.id,name:s.trades.map(c=>CATS[c]||c).join(', '),subId:s.subId,end},text:`Pay ${s.subCompany||s.subName||'the sub'}`})});
   return out.filter(r=>!done.has(r.key)).map(r=>Object.assign(r,{e,over:r.date<t0||r.kind==='late',today:r.date===t0})).sort((a,b)=>a.date.localeCompare(b.date))}
 function allReminders(days){const t0=todayL(),lim=addDays(t0,days==null?7:days);
-  return S.estimates.filter(e=>e.status==='Approved'&&e.project&&e.project.status!=='Complete').flatMap(remindersFor).filter(r=>r.date<=lim)}
+  return S.estimates.filter(e=>e.status==='Approved'&&e.project).flatMap(e=>e.project.status==='Complete'?remindersFor(e).filter(r=>r.kind==='warr'):remindersFor(e)).filter(r=>r.date<=lim)}
 function dueCount(){const t0=todayL(),me=meTeam(),all=can('all_projects');
   return allReminders(0).filter(r=>r.date<=t0&&(all?(!me||!r.e.project.pm||r.e.project.pm===me.id):(me&&r.e.project.pm===me.id))).length}
 // what each reminder asks the PM to do, and what "done" means for it
-const REMK={pre:{tag:'Check in',done:'Checked in'},end:{tag:'Site visit',done:'Visited'},late:{tag:'Overdue',done:'Trade is done'},pay:{tag:'Pay sub',done:'Record payment'}};
+const REMK={pre:{tag:'Check in',done:'Checked in'},end:{tag:'Site visit',done:'Visited'},late:{tag:'Overdue',done:'Trade is done'},pay:{tag:'Pay sub',done:'Record payment'},warr:{tag:'Warranty',done:'Noted'}};
 const fday=s=>pD(s).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
 // agenda: next 7 days strip, then reminders by day (Overdue · Today · Tomorrow · date), one tappable line each
 function remShort(r){const t=r.t,who=subLabel(t.subId);
-  return r.kind==='pay'?`Pay ${who||r.sow.subCompany||r.sow.subName||'the sub'} ${money0(r.bal)}`:r.kind==='pre'?(who?`Call ${who} — ${t.name} starts ${fday(t.start)}`:`Assign a sub — ${t.name} starts ${fday(t.start)}`)
+  return r.kind==='warr'?`Warranty ends ${fday(warrEnd(r.e.closeout))} — check in with the customer`:r.kind==='pay'?`Pay ${who||r.sow.subCompany||r.sow.subName||'the sub'} ${money0(r.bal)}`:r.kind==='pre'?(who?`Call ${who} — ${t.name} starts ${fday(t.start)}`:`Assign a sub — ${t.name} starts ${fday(t.start)}`)
     :r.kind==='end'?`Site visit — ${t.name} should be finished`:`${t.name} was due ${fday(t.end)} — confirm it's done`}
 function agendaH(all){const t0=todayL(),tm=addDays(t0,1),sel=ui.agDay&&ui.agDay>=t0?ui.agDay:'';
   const dayOf=r=>r.date<t0?'over':r.date,inDay=(r,d)=>d===t0?r.date<=d:r.date===d;
@@ -2525,9 +2543,9 @@ function icsEvent(r){const e=r.e,t=r.t,d=(r.date<todayL()?todayL():r.date).repla
 function icsFile(rs){return['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Job Estimator//Reminders//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH',...rs.map(icsEvent),'END:VCALENDAR'].join('\r\n')}
 function findRem(eid,key){const e=S.estimates.find(x=>x.id===eid);return e?remindersFor(e).find(r=>r.key===key):null}
 function remRow(r,showProj){const pm=teamName(r.e.project.pm),t=r.t,who=subLabel(t.subId),k=REMK[r.kind],flag=(r.e.project.remFlag||{})[r.key];
-  const what=r.kind==='pay'?`Pay ${who||r.sow.subCompany||r.sow.subName||'the sub'} — ${money(r.bal)} left on ${r.sow.num}`:r.kind==='pre'?(who?`Call ${who} to confirm they're starting ${t.name}`:`Assign a sub for ${t.name} — it starts soon`)
+  const what=r.kind==='warr'?remShort(r):r.kind==='pay'?`Pay ${who||r.sow.subCompany||r.sow.subName||'the sub'} — ${money(r.bal)} left on ${r.sow.num}`:r.kind==='pre'?(who?`Call ${who} to confirm they're starting ${t.name}`:`Assign a sub for ${t.name} — it starts soon`)
     :r.kind==='end'?`Visit the site — ${t.name} should be finished`:`${t.name} is past due — confirm it's finished`;
-  const when=r.kind==='pay'?`${t.name} marked done${t.end?' · finished '+fday(t.end):''}`:r.kind==='pre'?`${t.name} starts ${fday(t.start)}`:r.kind==='end'?`Due ${fday(t.end)}`:`Was due ${fday(t.end)}`;
+  const when=r.kind==='warr'?`${r.e.closeout.wy||1}-year warranty from ${fday(r.e.closeout.signedAt.slice(0,10))}`:r.kind==='pay'?`${t.name} marked done${t.end?' · finished '+fday(t.end):''}`:r.kind==='pre'?`${t.name} starts ${fday(t.start)}`:r.kind==='end'?`Due ${fday(t.end)}`:`Was due ${fday(t.end)}`;
   const due=r.kind==='late'||r.kind==='pay'?'':r.over?'<em class="remdue over">Overdue</em>':r.today?'<em class="remdue tdy">Today</em>':`<em class="remdue">${fday(r.date)}</em>`;
   return`<div class="remrow ${r.over?'over':r.today?'tdy':''} ${flag?'flagged':''}">
    <div class="remt" data-a="remOpen" data-id="${r.e.id}" data-v="${esc(r.key)}" title="${r.kind==='pay'?'Record a payment':'Open this trade — notes, photos, mark done'}">
@@ -3216,6 +3234,71 @@ function expDialog(x){const ed=!!x;x=x||{date:today(),amount:'',vendor:'',catego
   setTimeout(()=>$('#exA')&&$('#exA').focus(),30)}
 async function openReceipt(id){try{let url;if(SB){const r=await SB.storage.from('photos').createSignedUrl(id,600);if(r.error)throw r.error;url=r.data.signedUrl}else url='/_blob/'+encodeURIComponent(id);window.open(url,'_blank','noopener')}catch(e){toast("Couldn't open the receipt",'bad')}}
 /* ============================================================
+   PUNCH LIST & CLOSEOUT — walkthrough items, customer sign-off, completion & warranty certificate
+   ============================================================ */
+const warrEnd=co=>{if(!co||!co.signedAt)return'';const d=pD(co.signedAt.slice(0,10));d.setFullYear(d.getFullYear()+(+co.wy||1));return isoD(d)};
+function punchRow(e,x){const r=e.rooms.find(y=>y.id===x.room),n=(e.photos||[]).filter(p=>p.punch===x.id).length;
+  return`<div class="pur ${x.done?'pudone':''}"><button class="puck" data-a="puTog" data-id="${x.id}" aria-label="${x.done?'Mark not done':'Mark done'}">${x.done?ICON.check:''}</button>
+   <div class="pum" data-a="puEdit" data-id="${x.id}"><b>${esc(x.text||'Untitled item')}</b><small>${[r?esc(r.name):'',x.subId?esc(subLabel(x.subId)):'',n?`${ICON.camera}${n}`:'',x.done&&x.doneAt?'done '+fshort(x.doneAt):''].filter(Boolean).join(' · ')||'Tap to add area, sub, notes or photos'}</small></div><span class="agchev">${ICON.chevR}</span></div>`}
+function viewPunch(e){const P=e.punch,co=e.closeout,open=P.filter(x=>!x.done),done=P.filter(x=>x.done),signed=!!co.signedAt,fin=(e.invoices||[]).find(i=>i.type==='Final');
+  const pct=P.length?Math.round(done.length/P.length*100):0;
+  return`<div class="schwrap">
+   <div class="card schsum"><div class="schtop"><div class="schring" style="--p:${signed?100:pct}"><b>${signed?ICON.check:pct+'%'}</b></div>
+    <div class="schinfo"><div class="schl1">${signed?'<span class="pill s-Approved">Signed off</span>':`<span class="pill ${open.length?'s-Sent':'s-Approved'}">${P.length?open.length?open.length+' open':'All done':'No items yet'}</span>`}<b>Punch list ${done.length} of ${P.length}</b></div>
+     <div class="schl2">${signed?`Signed by <b>${esc(co.signedBy||'customer')}</b> on ${fday(co.signedAt.slice(0,10))}`:'Walk the job with the customer, list anything left, then get their sign-off.'}</div>
+     <div class="schl3">${signed?`Warranty ${co.wy||1} year${(+co.wy||1)>1?'s':''} · ends ${fday(warrEnd(co))}`:`Walkthrough <input type="date" class="in pudate" id="pu-walk" data-c="clo" data-k="walk" value="${co.walk||''}">`}</div></div></div></div>
+   ${signed?'':`<div class="puadd"><input class="in" id="puQ" placeholder="Add a punch item — e.g. touch up paint by back door"><select class="in" id="puRoom"><option value="">Any area</option>${e.rooms.map(r=>`<option value="${r.id}" ${ui.puRoom===r.id?'selected':''}>${esc(r.name)}</option>`).join('')}</select><button class="btn pri" data-a="puAdd">${ICON.plus}Add</button></div>`}
+   ${open.length?`<div class="agday"><div class="agh">To do<span>${open.length}</span></div><div class="card">${open.map(x=>punchRow(e,x)).join('')}</div></div>`:''}
+   ${done.length?`<button class="schdone" data-a="puShowDone">${ui.puDone?'Hide':'Show'} ${done.length} done item${done.length>1?'s':''} ${ui.puDone?ICON.chev:ICON.chevR}</button>${ui.puDone?`<div class="agday agok"><div class="agh">Done<span>${done.length}</span></div><div class="card">${done.map(x=>punchRow(e,x)).join('')}</div></div>`:''}`:''}
+   ${!P.length&&!signed?`<div class="card"><div class="remnone" style="color:var(--ink2)">No punch items yet. Add anything that needs fixing before the job is finished.</div></div>`:''}
+   <div class="agday"><div class="agh">Closeout</div><div class="card">
+    <div class="clrow"><span class="clst ${P.length&&!open.length?'ok':''}">${P.length&&!open.length?ICON.check:'1'}</span><div class="clm"><b>Finish the punch list</b><small>${P.length?open.length?open.length+' item'+(open.length>1?'s':'')+' still open':'Everything is done':'Add items from the walkthrough above'}</small></div></div>
+    <div class="clrow"><span class="clst ${signed?'ok':''}">${signed?ICON.check:'2'}</span><div class="clm"><b>Customer sign-off</b><small>${signed?`${esc(co.signedBy)} · ${fdate(co.signedAt.slice(0,10))}${co.openAtSign?` · ${co.openAtSign} item${co.openAtSign>1?'s':''} open at signing`:''}`:'The customer signs on this phone or tablet'}</small></div>
+     ${signed?`<button class="btn sm" data-a="cloDoc">${ICON.doc}Certificate</button>`:`<button class="btn sm pri" data-a="cloSign">${ICON.note}Sign off</button>`}</div>
+    ${can('billing')?`<div class="clrow"><span class="clst ${fin&&invStatus(fin)==='Paid'?'ok':''}">${fin&&invStatus(fin)==='Paid'?ICON.check:'3'}</span><div class="clm"><b>Final invoice</b><small>${fin?`${esc(fin.num)} · ${money(fin.amount)} · ${invStatus(fin)}`:`Balance left to bill ${money(billSum(e).toInv)}`}</small></div>
+     ${fin?`<button class="btn sm" data-a="invOpen" data-id="${fin.id}">${ICON.doc}Open</button>`:`<button class="btn sm ${signed?'pri':''}" data-a="invNew" data-v="Final" ${billSum(e).toInv>0?'':'disabled'}>${ICON.plus}Create</button>`}</div>`:''}
+    <div class="clrow"><span class="clst ${signed?'ok':''}">${signed?ICON.check:'4'}</span><div class="clm"><b>Warranty</b><small>${signed?`Ends ${fdate(warrEnd(co))} — a reminder shows 30 days before`:'Starts on the sign-off date'}</small></div>
+     <select class="in" style="width:auto" id="pu-wy" data-c="clo" data-k="wy">${[1,2,3,5,10].map(y=>`<option value="${y}" ${(+co.wy||1)===y?'selected':''}>${y} year${y>1?'s':''}</option>`).join('')}</select></div>
+    <div class="clrow"><span class="clst ${e.project.status==='Complete'?'ok':''}">${e.project.status==='Complete'?ICON.check:'5'}</span><div class="clm"><b>Mark the project complete</b><small>${e.project.status==='Complete'?'Done — it shows under Complete on Projects':'Moves it off the active list'}</small></div>
+     ${e.project.status==='Complete'?'':`<button class="btn sm" data-a="cloComplete">Complete</button>`}</div>
+   </div></div>${signed?`<button class="schdone" data-a="cloUnsign" style="color:var(--ink3)">Undo sign-off</button>`:''}</div>`}
+function puDialog(e,x){const close=()=>{$('#dialog').innerHTML='';render()};
+  const draw=()=>{const ph=(e.photos||[]).filter(p=>p.punch===x.id);$('#puPh').innerHTML=ph.map(p=>`<span class="ceth"><img src="${photoSrc(p)}" data-asset="${esc(p.asset)}" alt=""></span>`).join('')+(PH.uploading?'<span class="muted" style="font-size:12px;align-self:center">Uploading…</span>':'');hydratePhotos()};
+  $('#dialog').innerHTML=`<div class="mback" style="z-index:80"><div class="modal" style="width:460px;height:auto"><div class="mh"><div><h3>Punch item</h3><p>${esc(estName(e))}</p></div><button class="ib" id="puX">${ICON.x}</button></div>
+   <div class="mbd grid g2"><label class="f span2">What needs doing<input class="in" id="puT" value="${esc(x.text)}"></label>
+    <label class="f">Area<select class="in" id="puA"><option value="">Any area</option>${e.rooms.map(r=>`<option value="${r.id}" ${r.id===x.room?'selected':''}>${esc(r.name)}</option>`).join('')}</select></label>
+    <label class="f">Who fixes it<select class="in" id="puS">${subOptsH(x.subId).replace('<option value="__new">+ New subcontractor…</option>','').replace('— Unassigned —','Us / not assigned')}</select></label>
+    <label class="f span2">Note<input class="in" id="puN" value="${esc(x.note||'')}" placeholder="Optional"></label>
+    <div class="span2 celog" style="border-top:0;padding-top:0"><div class="celh"><b>Photos</b>${PLAT.assets?`<span><label class="btn sm" for="puCam">${ICON.camera}Photo</label><label class="btn sm ghost" for="puUp">Upload</label></span><input type="file" id="puCam" accept="image/*" capture="environment" hidden><input type="file" id="puUp" accept="image/*" multiple hidden>`:'<span class="muted" style="font-size:12px">Photos need your online account</span>'}</div><div class="cephotos" id="puPh"></div></div>
+    <label class="ck2 span2"><input type="checkbox" id="puD" ${x.done?'checked':''}> Done</label></div>
+   <div class="mf"><button class="btn ghost danger" id="puDel" style="margin-right:auto">${ICON.trash}Delete</button><button class="btn pri" id="puOk">Save</button></div></div></div>`;
+  draw();const up=ev=>{const fs=[...ev.target.files];ev.target.value='';if(fs.length)uploadPhotos(fs,{est:e,punch:x.id,room:$('#puA').value||'',after:()=>{if($('#puPh'))draw()}}).then(()=>{if($('#puPh'))draw()})};
+  if($('#puCam')){$('#puCam').addEventListener('change',up);$('#puUp').addEventListener('change',up)}
+  $('#puX').onclick=close;
+  $('#puDel').onclick=async()=>{$('#dialog').innerHTML='';if(!await ask({title:'Delete this punch item?',ok:'Delete',danger:true}))return;e.punch=e.punch.filter(y=>y!==x);touch(e);save();render()};
+  $('#puOk').onclick=()=>{x.text=$('#puT').value.trim()||x.text;x.room=$('#puA').value;x.subId=$('#puS').value;x.note=$('#puN').value.trim();const d=$('#puD').checked;if(d&&!x.done){x.doneAt=today();x.doneBy=meLabel()}if(!d)delete x.doneAt;x.done=d;touch(e);save();close()}}
+function signDialog(e){const co=e.closeout,open=e.punch.filter(x=>!x.done).length;
+  $('#dialog').innerHTML=`<div class="mback" style="z-index:80"><div class="modal" style="width:480px;height:auto"><div class="mh"><div><h3>Customer sign-off</h3><p>${esc(estName(e))} · hand the phone to the customer</p></div></div>
+   <div class="mbd stackf">${open?`<div class="remflag" style="margin:0">${ICON.flag}${open} punch item${open>1?'s are':' is'} still open — they'll be listed on the certificate as still to do</div>`:''}
+    <p style="margin:0;font-size:14px">I confirm the work at <b>${esc(e.address||'this property')}</b> is complete as described in the estimate${(e.changeOrders||[]).some(c=>c.status==='Approved')?' and approved change orders':''}${open?', except the open items listed':''}. The ${co.wy||1}-year workmanship warranty starts today.</p>
+    <label class="f">Customer name<input class="in" id="sgN" value="${esc(e.customer.name||'')}"></label>
+    <div><div class="f" style="margin-bottom:5px">Signature</div><canvas id="sgC" class="sgpad"></canvas><button class="btn sm ghost" id="sgClr" type="button" style="margin-top:4px">Clear</button></div></div>
+   <div class="mf"><button class="btn" id="sgNo">Cancel</button><button class="btn pri" id="sgOk">${ICON.check}Sign off</button></div></div></div>`;
+  const c=$('#sgC'),dp=window.devicePixelRatio||1,b=c.getBoundingClientRect();c.width=b.width*dp;c.height=b.height*dp;const g=c.getContext('2d');g.scale(dp,dp);g.lineWidth=2.4;g.lineCap='round';g.lineJoin='round';g.strokeStyle='#0f172a';
+  let d=false,ink=false;const pt=ev=>{const r=c.getBoundingClientRect();return[ev.clientX-r.left,ev.clientY-r.top]};
+  c.onpointerdown=ev=>{d=true;ink=true;try{c.setPointerCapture(ev.pointerId)}catch(err){}const[x,y]=pt(ev);g.beginPath();g.moveTo(x,y)};c.onpointermove=ev=>{if(!d)return;const[x,y]=pt(ev);g.lineTo(x,y);g.stroke()};c.onpointerup=()=>{d=false};
+  $('#sgClr').onclick=()=>{g.clearRect(0,0,c.width,c.height);ink=false};$('#sgNo').onclick=()=>{$('#dialog').innerHTML=''};
+  $('#sgOk').onclick=()=>{const n=$('#sgN').value.trim();if(!n){toast('Enter the customer\'s name','bad');return}if(!ink){toast('Have the customer sign in the box','bad');return}
+   co.signedBy=n;co.signedAt=todayL()+'T'+new Date().toTimeString().slice(0,8);co.sig=c.toDataURL('image/png');co.openAtSign=open;co.signedVia='in person';(e.punch.filter(x=>!x.done)).forEach(x=>x.atSign=true);
+   $('#dialog').innerHTML='';touch(e);save();render();toast('Signed off — warranty starts today')}}
+function closeDoc(e){const co=e.closeout,P=e.punch,open=P.filter(x=>!x.done),rn=id=>(e.rooms.find(r=>r.id===id)||{}).name||'';
+  return`<div class="doc"><div class="dh">${coHeader()}<div><div class="dtitle">COMPLETION &amp; WARRANTY</div><table class="dmeta"><tr><td>Job</td><td><b>EST-${e.num}</b></td></tr><tr><td>Completed</td><td>${fdate(co.signedAt.slice(0,10))}</td></tr><tr><td>Warranty ends</td><td><b>${fdate(warrEnd(co))}</b></td></tr></table></div></div>
+  <div class="dparties"><div><div class="lb">Customer</div><b>${esc(e.customer.name||co.signedBy||'')}</b><br>${[e.customer.phone,e.customer.email].filter(Boolean).map(esc).join('<br>')}</div>
+   <div><div class="lb">Property</div>${esc(e.address||'—')}<br>${esc([e.city,[e.st,e.zip].filter(Boolean).join(' ')].filter(Boolean).join(', '))}</div><div><div class="lb">Project</div><b>${esc(estName(e))}</b></div></div>
+  <div class="dnotes box"><div class="lb">Statement of completion</div><p>The work described in estimate EST-${e.num}${(e.changeOrders||[]).some(c=>c.status==='Approved')?' and its approved change orders':''} has been completed${open.length?', except the open items listed below':''}. ${esc(S.settings.company||'The contractor')} warrants its workmanship for ${co.wy||1} year${(+co.wy||1)>1?'s':''}, from ${fdate(co.signedAt.slice(0,10))} through ${fdate(warrEnd(co))}. Manufacturer warranties on materials and fixtures apply separately.</p></div>
+  ${P.length?`<div class="droom"><h4>Punch list<span>${P.length-open.length} of ${P.length} complete</span></h4><table class="dt"><thead><tr><th style="width:28px">#</th><th>Item</th><th style="width:130px">Area</th><th style="width:110px">Status</th></tr></thead><tbody>${P.map((x,i)=>`<tr><td class="muted">${i+1}</td><td>${esc(x.text)}${x.note?`<div class="nt">${esc(x.note)}</div>`:''}</td><td>${esc(rn(x.room))}</td><td>${x.done?'Complete'+(x.doneAt?' '+fshort(x.doneAt):''):'<b>Open</b>'}</td></tr>`).join('')}</tbody></table></div>`:''}
+  <div class="sigs"><div class="sig">${co.sig?`<img src="${co.sig}" alt="Customer signature" style="height:56px;display:block;margin-bottom:-6px">`:''}Customer — ${esc(co.signedBy||'')} · ${fdate(co.signedAt.slice(0,10))}</div><div class="sig">Contractor — ${esc(S.settings.company||'')} &nbsp; / &nbsp; Date</div></div></div>`}
+/* ============================================================
    CHANGE ORDERS — add or credit work after the estimate; approved ones go into the estimate (tagged) so billing, budget and scopes follow
    ============================================================ */
 const COSTAT={Draft:'s-Draft',Sent:'s-Sent',Approved:'s-Approved',Declined:'s-Declined'};
@@ -3523,7 +3606,7 @@ async function uploadPhotos(files,o={}){
   for(const file of files){
     try{const blob=await shrinkPhoto(file);const type=['image/jpeg','image/png','image/webp','image/gif'].includes(blob.type)?blob.type:'image/jpeg';
       const r=await PLAT.assets.upload(blob,{type});const e=S.estimates.find(x=>x.id===id);
-      if(e){const p={id:uid(),asset:r.id,caption:o.caption||'',room,at:new Date().toISOString()};if(o.task){p.task=o.task;const tk=e.schedule.find(x=>x.id===o.task);if(tk)p.trade=tk.trade;p.by=meLabel()}
+      if(e){const p={id:uid(),asset:r.id,caption:o.caption||'',room:o.room!=null?o.room:room,at:new Date().toISOString()};if(o.punch){p.punch=o.punch;p.by=meLabel()}if(o.task){p.task=o.task;const tk=e.schedule.find(x=>x.id===o.task);if(tk)p.trade=tk.trade;p.by=meLabel()}
         e.photos.push(p);touch(e);save();if(o.after)o.after()}}
     catch(err){const c=err&&err.code;toast(c==='unsupported_type'?"That photo format isn't supported — on iPhone set Camera → Formats → Most Compatible":c==='too_large'?'That photo is too large to upload':c==='quota_or_state'?'Photo storage is full — delete some photos first':"A photo didn't upload — check your connection and try again",'bad')}
     PH.uploading--;render()}
@@ -3613,7 +3696,7 @@ const A={
  phReport:()=>{const e=curEst(),f=ui.photoRoom||'',list=f?photoList(e).filter(p=>p.inReport!==false):reportPhotos(e);if(!list.length){toast('No photos are checked for reports','bad');return}const rn=f&&f!=='general'?(e.rooms.find(r=>r.id===f)||{}).name:f==='general'?'General':'';preview(`Photo report ${estName(e)}${rn?' '+rn:''}`,photoDoc(e,list,rn?rn+' photos':''))},
  logoDel:async()=>{if(!await ask({title:'Remove your logo?',ok:'Remove',danger:true}))return;S.settings.logo='';save();render()},
  sowModal:()=>sowModal(),
- tab:a=>{if(a.disabled)return;V.tab=a.dataset.v;if(['sched','rem','bill'].includes(V.tab))ui.lastRun=V.tab;else ui.lastJob=V.tab;PL.sel=null;render()},
+ tab:a=>{if(a.disabled)return;V.tab=a.dataset.v;if(['sched','rem','punch','bill'].includes(V.tab))ui.lastRun=V.tab;else ui.lastJob=V.tab;PL.sel=null;render()},
  // floor plan
  ptool:a=>{PL.tool=a.dataset.v;PL.temp=null;PL.scaleA=null;PL.cursor=null;if(PL.tool!=='select')PL.sel=null;if(PL.tool==='scale'&&!curEst().plan.bg)toast('Tip: Set scale is for an imported plan — use Import plan first');render()},
  pbgdel:async()=>{const e=curEst();if(!await ask({title:'Remove the plan image?',msg:'Your traced rooms stay. Only the background picture is removed.',ok:'Remove image',danger:true}))return;const bg=e.plan.bg;delete e.plan.bg;if(bg&&bg.asset&&PLAT.assets)PLAT.assets.delete(bg.asset).catch(()=>{});PL.tool='select';planCommit()},
@@ -3646,6 +3729,14 @@ const A={
  subPay:a=>{const e=S.estimates.find(x=>x.id===a.dataset.id)||curEst(),s=e&&e.sows.find(x=>x.id===a.dataset.sow);if(s&&s.wo)subPayDialog(e,s)},
  subPayDel:async a=>{const e=curEst(),s=e.sows.find(x=>x.id===a.dataset.sow);if(!s||!s.wo)return;if(!await ask({title:'Remove this payment?',ok:'Remove',danger:true}))return;s.wo.payments=(s.wo.payments||[]).filter(p=>p.id!==a.dataset.id);touch(e);save();render()},
  tkOpen:a=>{ui.tkOpen=ui.tkOpen===a.dataset.id?null:a.dataset.id;render()},
+ puAdd:()=>{const e=curEst(),q=$('#puQ');if(!e||!q)return;const t=q.value.trim();if(!t){q.focus();return}e.punch.push({id:uid(),text:t,room:$('#puRoom').value||'',subId:'',note:'',done:false,added:today(),by:meLabel()});ui.puRoom=$('#puRoom').value;touch(e);save();render();setTimeout(()=>{const el=$('#puQ');el&&el.focus()},20)},
+ puTog:a=>{const e=curEst(),x=e.punch.find(y=>y.id===a.dataset.id);if(!x)return;x.done=!x.done;if(x.done){x.doneAt=today();x.doneBy=meLabel()}else delete x.doneAt;touch(e);save();render();const left=e.punch.filter(y=>!y.done).length;if(x.done&&!left)toast('Punch list complete — ready for customer sign-off')},
+ puEdit:a=>{const e=curEst(),x=e.punch.find(y=>y.id===a.dataset.id);if(x)puDialog(e,x)},
+ puShowDone:()=>{ui.puDone=!ui.puDone;render()},
+ cloSign:()=>{const e=curEst();if(e)signDialog(e)},
+ cloDoc:()=>{const e=curEst();if(e&&e.closeout.signedAt)preview(`Completion ${estName(e)}`,closeDoc(e))},
+ cloComplete:async()=>{const e=curEst();if(!e)return;const open=e.punch.filter(x=>!x.done).length;if(open&&!await ask({title:'Complete the project with open punch items?',msg:`${open} item${open>1?'s are':' is'} still open.`,ok:'Complete anyway'}))return;e.project.status='Complete';touch(e);save();render();toast(`${estName(e)} marked complete`)},
+ cloUnsign:async()=>{const e=curEst();if(!e||!await ask({title:'Undo the customer sign-off?',msg:'The signature is removed and the warranty dates clear. You can sign again later.',ok:'Undo sign-off',danger:true}))return;['signedBy','signedAt','sig','openAtSign','signedVia'].forEach(k=>delete e.closeout[k]);e.punch.forEach(x=>delete x.atSign);touch(e);save();render()},
  coNew:()=>{const e=curEst();if(!e)return;const co=coNewObj(e);e.changeOrders.push(co);touch(e);save();ui.co={eid:e.id,id:co.id};ui.coQ='';closeSheet();renderCO();setTimeout(()=>{const el=$('#co-title');el&&el.focus()},40)},
  coOpen:a=>{const e=curEst();if(!e)return;ui.co={eid:e.id,id:a.dataset.id};ui.coQ='';closeSheet();renderCO()},
  coClose:()=>{const s=ui.co,e=s&&S.estimates.find(x=>x.id===s.eid),co=e&&e.changeOrders.find(x=>x.id===s.id);if(co&&!co.lines.length&&!co.title&&!co.reason&&co.status==='Draft'){e.changeOrders=e.changeOrders.filter(x=>x!==co);save()}closeModal();render()},
@@ -3682,6 +3773,7 @@ const A={
  tradeIcs:a=>{const{e,t}=calFind(a.dataset.id+'|'+a.dataset.v);if(!t||!t.start)return;download(`${t.name.replace(/[^\w]+/g,'-')}-${estName(e).replace(/[^\w]+/g,'-')}.ics`,icsWrap([icsTrade(e,t)]),'text/calendar')},
  tradeIcsAll:()=>{const evs=(ui.upList||[]).map(id=>calFind(id)).filter(x=>x.t&&x.t.start).map(x=>icsTrade(x.e,x.t));if(!evs.length)return;download(`schedule-${todayL()}.ics`,icsWrap(evs),'text/calendar');toast(`${evs.length} trade${evs.length>1?'s':''} — open the file to add them to your calendar`)},
  remOpen:a=>{const e=S.estimates.find(x=>x.id===a.dataset.id);if(!e)return;const key=a.dataset.v,[id,kind]=key.split(':');
+   if(kind==='warr'){closeSheet();V={view:'est',id:e.id,tab:'punch',from:V.view};render();return}
    if(kind==='pay'){if(!can('billing')){denied();return}const s=e.sows.find(x=>x.id===id);if(s&&s.wo)subPayDialog(e,s);return}
    closeSheet();calEdit(e.id+'|'+id,key)},
  taskLog:a=>{const e=curEst();if(!e)return;closeSheet();calEdit(e.id+'|'+a.dataset.id)},
@@ -3874,6 +3966,7 @@ const H={
    else if(k==='unit'){const n=num(v);li.ovTotal=null;li.ovUnit=(n==null||Math.abs(n-li.pu)<0.005)?null:n}
    else if(k==='total'){const n=num(v);li.ovUnit=null;li.ovTotal=(n==null||Math.abs(n-r2(li.pu*li.qty))<0.005)?null:n}
    touch(e);save();render()},
+ clo:(t,v)=>{const e=curEst();if(!e)return;const k=t.dataset.k;e.closeout[k]=k==='wy'?(+v||1):v;touch(e);save();render()},
  co:(t,v)=>{const s=ui.co,e=s&&S.estimates.find(x=>x.id===s.eid),co=e&&e.changeOrders.find(x=>x.id===s.id);if(!co)return;co[t.dataset.k]=typeof v==='boolean'?v:String(v).trim();touch(e);save();coRender()},
  coln:(t,v)=>{const s=ui.co,e=s&&S.estimates.find(x=>x.id===s.eid),co=e&&e.changeOrders.find(x=>x.id===s.id),l=co&&co.lines.find(x=>x.id===t.dataset.id),k=t.dataset.k;if(!l)return;
    if(k==='qty')l.qty=Math.abs(num(v)??0);else if(k==='price'){const n=num(v);if(l.code.startsWith('CUS ')){l.pu=n||0;l.ovUnit=null}else l.ovUnit=(n==null||Math.abs(n-l.pu)<0.005)?null:n}
@@ -3970,6 +4063,7 @@ document.addEventListener('keydown',ev=>{const t=ev.target;if($('#dialog').inner
     if(ev.key==='Enter'){ev.preventDefault();finishShape(curEst());return}
     if(ev.key==='Backspace'){ev.preventDefault();PL.temp.pts.pop();if(!PL.temp.pts.length)PL.temp=null;drawPlan();return}}
   if(ev.key==='Escape'){if($('#modal').innerHTML)closeModal();else if($('#preview').innerHTML)A.closePv()}
+  if(ev.key==='Enter'&&t.id==='puQ'){ev.preventDefault();A.puAdd();return}
   if(ev.key==='Enter'&&t.id==='coQ'){const b=$('#modal .cori');if(b){ev.preventDefault();b.click()}return}
   if(ev.key==='Enter'&&t.id==='pickQ'){const f=pickFiltered()[0];if(f){addItem(f.code,$('#pickList .pk-row:not(.pk-head)'));t.select()}}
   else if(ev.key==='Enter'&&t.tagName==='INPUT'&&t.dataset.c){t.dispatchEvent(new Event('change',{bubbles:true}));const el=document.getElementById(t.id);el&&el.select&&el.select();ev.preventDefault()}});
