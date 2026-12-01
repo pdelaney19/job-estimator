@@ -502,7 +502,20 @@ html:has(#modal .mback) body,html:has(#dialog .mback) body,html:has(#msheet .msc
 .drybtns{display:flex;gap:8px;flex-wrap:wrap;padding:0 16px 14px}
 .dryrow{display:flex;align-items:center;gap:12px;padding:11px 16px;border-top:1px solid var(--line2)}.dryrow.click{cursor:pointer}.dryrow.click:hover{background:#f8faff}.drym{flex:1;min-width:0}.drym b{display:block;font-size:14.5px}.drym small{display:block;color:var(--ink2);font-size:12.5px;margin-top:1px}.dryoff{opacity:.7}
 .drytbl{overflow-x:auto}.drytbl table{min-width:420px}.drytbl tr.click{cursor:pointer}.dryok{color:var(--ok);font-weight:650}.drywet{color:#b45309;font-weight:650}
-.eqpick{display:flex;flex-direction:column;gap:6px;max-height:34vh;overflow:auto;border:1px solid var(--line2);border-radius:10px;padding:8px 10px}
+.eqpick{display:flex;flex-direction:column;gap:6px;max-height:38vh;overflow:auto;border:1px solid var(--line2);border-radius:10px;padding:8px 10px}
+.eqchips{display:flex;gap:6px;flex-wrap:wrap;min-width:0}.eqg{display:flex;flex-direction:column;gap:6px}
+.eqchips button{flex:none;border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;font:inherit;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer;white-space:nowrap}.eqchips button span{color:var(--ink2);font-weight:500;margin-left:3px}
+.eqchips button.on{background:var(--acc);border-color:var(--acc);color:#fff}.eqchips button.on span{color:#fff;opacity:.85}
+.eqgh{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:700;color:var(--ink2);text-transform:uppercase;letter-spacing:.04em;padding:6px 0 0}.eqgh:first-child{padding-top:0}.eqgh .linkbtn{text-transform:none;letter-spacing:0;font-size:12.5px}
+.eqsec{font-size:12px;font-weight:700;color:var(--ink2);text-transform:uppercase;letter-spacing:.04em;padding:12px 16px 4px;border-top:1px solid var(--line2)}.eqsec:first-child{border-top:0}
+.drydue{display:inline-flex;align-self:flex-start;width:max-content;align-items:center;gap:5px;margin-top:6px;font-size:12.5px;font-weight:650;color:var(--bad);background:#fff3f2;border:1px solid #f6d0cc;border-radius:99px;padding:3px 10px}.drydue svg{width:13px;height:13px;flex:none}
+.wetplan{padding:4px 16px 14px}.wetplan svg{width:100%;height:auto;max-height:340px;display:block;background:#fafbfc;border:1px solid var(--line2);border-radius:10px}.wetplan [data-a]{cursor:pointer}
+.wetkey{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--ink2);padding:0 16px 8px}.wetkey i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.wetchips{display:flex;gap:8px;flex-wrap:wrap;padding:4px 16px 14px}.wetchips button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 12px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px}
+.wetchips button.wet{background:#e0f2fe;border-color:#7dd3fc;color:#075985}.wetchips button.dry{background:var(--okbg);border-color:#bfe3cc;color:var(--ok)}.wetchips svg{width:15px;height:15px}
+.techplan .wetplan svg{max-height:62vh}
+.signbar .wabtns{display:flex;gap:6px;flex:none;flex-wrap:wrap}
+@media(max-width:760px){.signbar.techwa{flex-wrap:wrap}.signbar.techwa span{flex-basis:calc(100% - 30px)}.signbar.techwa .wabtns{margin-left:27px}}
 .dcsec{font-size:12px;font-weight:700;color:var(--ink2);text-transform:uppercase;letter-spacing:.04em;margin-top:4px}.dcpts{display:flex;flex-direction:column;gap:6px}
 .dcpt{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line2);border-radius:10px}.dcpt>span{flex:1;min-width:0}.dcpt b{display:block;font-size:14px}.dcpt small{display:block;color:var(--ink2);font-size:12px}.dcpt input{width:90px;flex:none}
 .eqwhere{display:flex;flex-direction:column;align-items:flex-end;gap:2px}.eqwhere small{font-size:12px;color:var(--ink2)}
@@ -2801,7 +2814,7 @@ function can0(p){const r=PLAT.testRole||PLAT.role;if(!PLAT.testRole&&(!SUPA||PLA
   const o=(S.settings.perms||{})[r]||{};return p in o?!!o[p]:!!(PDEF[r]||{})[p]}
 const canTeam=()=>{const r=PLAT.testRole||PLAT.role;return PLAT.testRole?['owner','admin'].includes(r):(!SUPA||PLAT.legacy||['owner','admin'].includes(r))};
 // actions and fields that need a permission
-const APERM={techWa:'mitigation',techWaSign:'mitigation',psAdd:'estimates',psDel:'estimates',psSaveDef:'estimates',cdNew:'settings',cdEdit:'settings',cdTpl:'settings',addonT:'settings',warrAct:'projects',warrCall:'projects',warrCallEdit:'projects',themeSet:'settings',subEdit:'subs',dryCheck:'mitigation',dryCheckEdit:'mitigation',dryEqAdd:'mitigation',dryEqOff:'mitigation',dryEqDel:'mitigation',dryPt:'mitigation',dryPtEdit:'mitigation',dryLog:'mitigation',eqNew:'mitigation',eqEdit:'mitigation',newEst:'estimates',ldNew:'estimates',ldEdit:'estimates',ldEst:'estimates',dupEst:'estimates',updPL:'estimates',delEst:'delete',sowModal:'workorders',genSow:'workorders',subSow:'workorders',taskSow:'workorders',
+const APERM={techWa:'mitigation',techWaSign:'mitigation',techWaSend:'mitigation',wetArea:'mitigation',psAdd:'estimates',psDel:'estimates',psSaveDef:'estimates',cdNew:'settings',cdEdit:'settings',cdTpl:'settings',addonT:'settings',warrAct:'projects',warrCall:'projects',warrCallEdit:'projects',themeSet:'settings',subEdit:'subs',dryCheck:'mitigation',dryCheckEdit:'mitigation',dryEqAdd:'mitigation',dryEqOff:'mitigation',dryEqDel:'mitigation',dryPt:'mitigation',dryPtEdit:'mitigation',dryLog:'mitigation',eqNew:'mitigation',eqEdit:'mitigation',newEst:'estimates',ldNew:'estimates',ldEdit:'estimates',ldEst:'estimates',dupEst:'estimates',updPL:'estimates',delEst:'delete',sowModal:'workorders',genSow:'workorders',subSow:'workorders',taskSow:'workorders',
  tsAssign:'projects',autoSched:'projects',syncTrades:'projects',addTask:'projects',delTask:'projects',invNew:'billing',invEdit:'billing',invDel:'billing',invSent:'billing',payNew:'billing',payEdit:'billing',payDel:'billing',subPay:'billing',subPayDel:'billing',
  insPay:'estimates',insPayDel:'estimates',insSup:'estimates',woDoc:'billing',woDocDel:'billing',subDocs:'subs',puAdd:'projects',warrDocV:'projects',warrAttach:'projects',warrReset:'settings',lwGen:'projects',puNew:'projects',puGo:'projects',puTog:'projects',puEdit:'projects',cloSign:'projects',cloComplete:'projects',cloUnsign:'projects',cloClr:'projects',cloEditSign:'projects',cloReopen:'projects',tplSave:'estimates',tplDel:'estimates',tplUse:'estimates',coNew:'estimates',coAdd:'estimates',coCustom:'estimates',coDelLine:'estimates',coApprove:'estimates',coDecline:'estimates',coUndo:'estimates',coDelete:'estimates',lpDup:'estimates',lpUnapprove:'estimates',lpDel:'delete',expAdd:'finance',expEdit:'finance',expCsv:'finance',payLink:'billing',pvPay:'billing',payCancel:'billing',payOnT:'settings',payPing:'settings',qboGoSet:'finance',qboRefresh:'finance',qboSync:'finance',qboConnect:'settings',qboOff:'settings',pvSign:'estimates',waReset:'settings',waView:'estimates',waSend:'estimates',waInPerson:'estimates',waUnsign:'estimates',signSend:'estimates',coSign:'estimates',signCancel:'estimates',qbOpen:'finance',finCalGo:'finance',finGo:'billing',qbDl:'finance',matCycle:'estimates',matAdd:'estimates',matDel:'estimates',matBuild:'estimates',importCSV:'prices',newItem:'prices',saveItem:'prices',resetItem:'prices',delItem:'prices',addZip:'prices',delZip:'prices',addSub:'subs',delSub:'subs',
  supAdd:'settings',supDel:'settings',logoDel:'settings',teamAdd:'settings',teamDel:'settings',restore:'settings'};
@@ -3179,6 +3192,11 @@ function cdDialog(d,cat){const isNew=!d;d=d||{id:uid(),cat:cat||'lic',name:'',nu
    MITIGATION / DRYING — equipment inventory, equipment on each job, moisture points, daily dry checks
    ============================================================ */
 const EQTYPES=['Dehumidifier (LGR)','Dehumidifier (desiccant)','Air mover','Air scrubber / HEPA','Heat drying system','Wall cavity dryer','Moisture meter / thermal camera','Other'];
+// equipment categories, so placing gear is "pick Air movers, tick 6" instead of scrolling one long list
+const EQCATS=[['dehu','Dehumidifiers'],['air','Air movers'],['scrub','Air scrubbers'],['heat','Heat drying'],['cav','Wall cavity dryers'],['meter','Meters & cameras'],['other','Other']];
+const eqCat=t=>/^Dehumidifier/i.test(t||'')?'dehu':/^Air mover/i.test(t||'')?'air':/scrubber|HEPA/i.test(t||'')?'scrub':/^Heat/i.test(t||'')?'heat':/cavity/i.test(t||'')?'cav':/meter|camera/i.test(t||'')?'meter':'other';
+const CATI=q=>EQCATS.findIndex(c=>c[0]===eqCat(q.type));
+const eqTypeOpts=sel=>EQCATS.map(([k,l])=>{const ts=EQTYPES.filter(t=>eqCat(t)===k);return ts.length?`<optgroup label="${l}">${ts.map(t=>`<option ${t===sel?'selected':''}>${t}</option>`).join('')}</optgroup>`:''}).join('');
 const MATS=['Drywall','Baseboard / trim','Wood subfloor','Hardwood floor','Framing / studs','Carpet pad','Carpet','Concrete','Cabinet','Plaster','Insulation','Other'];
 const mitOf=e=>e.mit||(e.mit={equip:[],points:[],checks:[]});
 // a mitigation job: approved, and it has Water Mitigation line items (automatic) or was ticked by hand; unticking keeps it off
@@ -3196,11 +3214,12 @@ function dryStat(e){const m=e.mit||{},eq=m.equip||[],on=eq.filter(x=>!x.removed)
 // Job → Drying tab
 function viewDry(e){const m=mitOf(e),d=dryStat(e),t0=todayL(),on=m.equip.filter(x=>!x.removed),off=m.equip.filter(x=>x.removed);
   const checks=m.checks.slice().sort((a,b)=>b.date.localeCompare(a.date)),cols=checks.slice(0,6).reverse();
-  return`<div class="card schsum"><div class="schtop"><div class="schring" style="--p:${d.pts?Math.round(d.dry/d.pts*100):0}"><b>${d.pts?d.dry+'/'+d.pts:'—'}</b></div>
+  return`${techMode()?'':techWaBar(e)}<div class="card schsum"><div class="schtop"><div class="schring" style="--p:${d.pts?Math.round(d.dry/d.pts*100):0}"><b>${d.pts?d.dry+'/'+d.pts:'—'}</b></div>
     <div class="schinfo"><div class="schl1">${d.active?`<span class="pill s-Sent">Drying · day ${d.day}</span>`:d.start?'<span class="pill s-Approved">Equipment pulled</span>':'<span class="pill s-Draft">Not started</span>'}<b>${d.pts?`${d.dry} of ${d.pts} points at dry goal`:'No moisture points yet'}</b></div>
      <div class="schl2">${d.on} piece${d.on===1?'':'s'} of equipment on site${d.last?` · last dry check ${fday(d.last.date)}${d.last.by?' by '+esc(d.last.by):''}`:''}</div>
-     ${d.due?`<div class="schl3" style="color:var(--bad);font-weight:600">${ICON.flag} Dry check due today</div>`:''}</div></div>
+     ${d.due?`<span class="drydue">${ICON.flag}Dry check due today</span>`:''}</div></div>
    <div class="drybtns"><button class="btn pri" data-a="dryCheck">${ICON.plus}Dry check</button><button class="btn" data-a="dryEqAdd">${ICON.plus}Equipment</button><button class="btn" data-a="dryPt">${ICON.plus}Moisture point</button><button class="btn ghost" data-a="dryLog">${ICON.doc}Drying log</button></div></div>
+  ${wetAreasH(e)}
   <div class="card"><div class="ch"><h3>Equipment on site <span class="muted" style="font-weight:500">· ${on.length}</span></h3></div>
    ${on.length?on.map(p=>`<div class="dryrow"><div class="drym"><b>${esc(eqName(p.eqId))}</b><small>${esc([((S.equipment||[]).find(q=>q.id===p.eqId)||{}).type,p.area].filter(Boolean).join(' · '))} · placed ${fshort(p.placed)} · day ${eqDays(p)}</small></div><button class="btn sm" data-a="dryEqOff" data-id="${p.id}">Pull</button></div>`).join('')
    :'<div class="remnone" style="color:var(--ink2)">Nothing on site. Tap <b>+ Equipment</b> to place dehus, air movers and scrubbers from your inventory.</div>'}
@@ -3213,18 +3232,50 @@ function viewDry(e){const m=mitOf(e),d=dryStat(e),t0=todayL(),on=m.equip.filter(
    ${checks.length?checks.map(c=>{const nr=Object.values(c.reads||{}).filter(v=>v!==''&&v!=null).length;return`<div class="dryrow click" data-a="dryCheckEdit" data-id="${c.id}"><div class="drym"><b>${fday(c.date)}${c.by?' · '+esc(c.by):''}</b><small>${[c.tin||c.rhin?`Inside ${c.tin?c.tin+'°F':''}${c.rhin?' '+c.rhin+'% RH':''}`:'',c.tout||c.rhout?`Outside ${c.tout?c.tout+'°F':''}${c.rhout?' '+c.rhout+'% RH':''}`:'',nr?nr+' reading'+(nr>1?'s':''):''].filter(Boolean).join(' · ')}${c.notes?' — '+esc(c.notes):''}</small></div><span class="agchev">${ICON.chevR}</span></div>`}).join('')
    :'<div class="remnone" style="color:var(--ink2)">No dry checks yet. Do one at every visit: temperature, humidity and a reading at each point.</div>'}</div>`}
 // place equipment from inventory on this job (or add new pieces on the spot)
-function dryEqDialog(e){const free=(S.equipment||[]).filter(q=>!eqWhere(q.id)&&q.status!=='Retired'&&q.status!=='In repair'),areas=[...new Set([...e.rooms.map(r=>r.name),...(mitOf(e).points.map(p=>p.area))].filter(Boolean))];
+function dryEqDialog(e,area){const free=(S.equipment||[]).filter(q=>!eqWhere(q.id)&&q.status!=='Retired'&&q.status!=='In repair').sort((a,b)=>(a.num||'').localeCompare(b.num||'',undefined,{numeric:true})),areas=[...new Set([...e.rooms.map(r=>r.name),...(mitOf(e).points.map(p=>p.area))].filter(Boolean))];
+  const cats=EQCATS.map(([k,l])=>({k,l,L:free.filter(q=>eqCat(q.type)===k)})).filter(c=>c.L.length);
   $('#dialog').innerHTML=`<div class="mback" style="z-index:80"><div class="modal" style="width:500px;height:auto"><div class="mh"><div><h3>Place equipment</h3><p>${esc(estName(e))}</p></div><button class="ib" data-dc title="Close">${ICON.x}</button></div>
-   <div class="mbd stackf">${free.length?`<div class="eqpick">${free.map(q=>`<label class="ck2"><input type="checkbox" value="${q.id}"> <b>${esc(q.name||q.type)}${q.num?' #'+esc(q.num):''}</b> <span class="muted">${esc(q.type||'')}</span></label>`).join('')}</div>`:`<div class="remflag" style="margin:0">${ICON.flag}No available equipment in your inventory — add pieces below or on the Equipment page.</div>`}
-    <details${free.length?'':' open'}><summary style="cursor:pointer;font-weight:600;font-size:13.5px">Add a new piece to the inventory</summary><div class="grid g3" style="margin-top:8px"><label class="f">Type<select class="in" id="eqNT">${EQTYPES.map(t=>`<option>${t}</option>`).join('')}</select></label><label class="f">Name / model<input class="in" id="eqNN" placeholder="e.g. Phoenix 200"></label><label class="f">Number / tag<input class="in" id="eqNU" placeholder="e.g. D-07"></label></div></details>
-    <div class="grid g2"><label class="f">Area<input class="in" id="eqA" list="eqAreas" placeholder="e.g. Basement family room"><datalist id="eqAreas">${areas.map(a=>`<option value="${esc(a)}">`).join('')}</datalist></label><label class="f">Placed on<input type="date" class="in" id="eqD" value="${todayL()}"></label></div></div>
+   <div class="mbd stackf">${free.length?`${cats.length>1?`<div class="eqchips" id="eqChips"><button class="on" data-k="">All <span>${free.length}</span></button>${cats.map(c=>`<button data-k="${c.k}">${c.l} <span>${c.L.length}</span></button>`).join('')}</div>`:''}
+     <div class="eqpick">${cats.map(c=>`<div class="eqg" data-k="${c.k}"><div class="eqgh">${c.l} · ${c.L.length} available${c.L.length>1?`<button type="button" class="linkbtn" data-all="${c.k}">Select all</button>`:''}</div>${c.L.map(q=>`<label class="ck2"><input type="checkbox" value="${q.id}"> <b>${esc(q.name||q.type)}${q.num?' #'+esc(q.num):''}</b> <span class="muted">${esc(q.type||'')}</span></label>`).join('')}</div>`).join('')}</div>
+     <div class="muted" id="eqCnt" style="font-size:12.5px">Tick each piece going on this job</div>`:`<div class="remflag" style="margin:0">${ICON.flag}No available equipment in your inventory — add pieces below or on the Equipment page.</div>`}
+    <details${free.length?'':' open'}><summary style="cursor:pointer;font-weight:600;font-size:13.5px">Add a new piece to the inventory</summary><div class="grid g3" style="margin-top:8px"><label class="f">Type<select class="in" id="eqNT">${eqTypeOpts()}</select></label><label class="f">Name / model<input class="in" id="eqNN" placeholder="e.g. Phoenix 200"></label><label class="f">Number / tag<input class="in" id="eqNU" placeholder="e.g. D-07"></label></div></details>
+    <div class="grid g2"><label class="f">Area<input class="in" id="eqA" list="eqAreas" value="${esc(area||'')}" placeholder="e.g. Basement family room"><datalist id="eqAreas">${areas.map(a=>`<option value="${esc(a)}">`).join('')}</datalist></label><label class="f">Placed on<input type="date" class="in" id="eqD" value="${todayL()}"></label></div></div>
    <div class="mf"><button class="btn" data-dc>Cancel</button><button class="btn pri" id="eqOk">Place on job</button></div></div></div>`;
+  const cnt=()=>{const el=$('#eqCnt');if(!el)return;const n=document.querySelectorAll('.eqpick input:checked').length;el.textContent=n?`${n} piece${n>1?'s':''} picked`:'Tick each piece going on this job'};
+  document.querySelectorAll('#eqChips button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#eqChips button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.eqg').forEach(g=>g.style.display=!b.dataset.k||g.dataset.k===b.dataset.k?'':'none')});
+  document.querySelectorAll('.eqpick [data-all]').forEach(b=>b.onclick=ev=>{ev.preventDefault();const ins=[...document.querySelectorAll(`.eqg[data-k="${b.dataset.all}"] input`)],on=!ins.every(i=>i.checked);ins.forEach(i=>i.checked=on);b.textContent=on?'Clear':'Select all';cnt()});
+  document.querySelectorAll('.eqpick input').forEach(i=>i.onchange=cnt);
   $('#eqOk').onclick=()=>{const ids=[...document.querySelectorAll('.eqpick input:checked')].map(i=>i.value),nn=$('#eqNN').value.trim(),nu=$('#eqNU').value.trim();
     if(nn||nu){const q={id:uid(),type:$('#eqNT').value,name:nn,num:nu,status:'Active',added:todayL()};(S.equipment=S.equipment||[]).push(q);ids.push(q.id)}
     if(!ids.length){toast('Pick equipment to place','bad');return}const m=mitOf(e),area=$('#eqA').value.trim(),dt=$('#eqD').value||todayL();
     ids.forEach(id=>m.equip.push({id:uid(),eqId:id,area,placed:dt,removed:'',by:meLabel()}));if(!e.mitJob)e.mitJob=true;
     $('#dialog').innerHTML='';touch(e);save();render();toast(`${ids.length} piece${ids.length>1?'s':''} placed`)}}
-function dryPtDialog(e,p){const isNew=!p;p=p||{id:uid(),area:'',mat:'Drywall',loc:'',goal:''};const areas=[...new Set(e.rooms.map(r=>r.name).filter(Boolean))];
+// affected areas: the floor plan (or the job's rooms) shaded wet / at dry goal — tap an area to mark it, add a point or place equipment there
+const wetSt=(e,n)=>{const m=mitOf(e),pts=m.points.filter(p=>p.area===n);if(!(m.wet||[]).includes(n)&&!pts.length)return'';return pts.length&&pts.every(p=>pointDry(e,p))?'dry':'wet'};
+function wetAreasH(e){const m=mitOf(e),rooms=((e.plan&&e.plan.items)||[]).filter(i=>isRoom(i)&&i.name);
+  const names=[...new Set([...(rooms.length?rooms.map(r=>r.name):e.rooms.filter(r=>r.type==='int'&&!r.coArea).map(r=>r.name)),...(m.wet||[]),...m.points.map(p=>p.area)].filter(Boolean))];
+  if(!names.length)return'';
+  const nW=names.filter(n=>wetSt(e,n)==='wet').length,nD=names.filter(n=>wetSt(e,n)==='dry').length;
+  const top=`<div class="card"><div class="ch"><h3>Affected areas <span class="muted" style="font-weight:500">· ${nW?nW+' wet':'none marked'}${nD?' · '+nD+' dry':''}</span></h3></div>
+   <div class="wetkey"><span><i style="background:#7dd3fc"></i>Wet</span><span><i style="background:#86efac"></i>At dry goal</span><span>Tap an area to mark it wet, add a moisture point or place equipment there</span></div>`;
+  if(!rooms.length)return top+`<div class="wetchips">${names.map(n=>{const s=wetSt(e,n);return`<button class="${s}" data-a="wetArea" data-v="${esc(n)}">${s?ICON.drop:''}${esc(n)}</button>`}).join('')}</div></div>`;
+  const bb=planBBox(e.plan.items),pd=2,fill=s=>s==='wet'?'rgba(14,165,233,.4)':s==='dry'?'rgba(34,197,94,.34)':'rgba(255,255,255,0)';
+  const ov=rooms.map(r=>{const s=wetSt(e,r.name),n=m.points.filter(p=>p.area===r.name).length,b=planBBox([r]),fs=Math.max(.4,Math.min(.9,b.w/8,b.h/3));
+    let cx=b.x+b.w/2,cy=b.y+b.h/2;if(r.type==='poly'){cx=r.pts.reduce((a,p)=>a+p[0],0)/r.pts.length;cy=r.pts.reduce((a,p)=>a+p[1],0)/r.pts.length}
+    const geo=r.type==='poly'?`<polygon points="${r.pts.map(p=>p.join(',')).join(' ')}"`:`<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}"`;
+    return`<g data-a="wetArea" data-v="${esc(r.name)}">${geo} fill="${fill(s)}" stroke="${s==='wet'?'#0284c7':s==='dry'?'#16a34a':'none'}" stroke-width=".22"/>${n?`<text x="${cx}" y="${cy+fs*2.3}" font-size="${fs*.7}" text-anchor="middle" font-weight="700" fill="${s==='dry'?'#166534':'#075985'}" paint-order="stroke" stroke="#fff" stroke-width=".12">${n} point${n>1?'s':''}</text>`:''}</g>`}).join('');
+  return top+`<div class="wetplan"><svg xmlns="http://www.w3.org/2000/svg" viewBox="${bb.x-pd} ${bb.y-pd} ${bb.w+2*pd} ${bb.h+2*pd}" preserveAspectRatio="xMidYMid meet">${HATCH}${planShapes(e.plan.items,null)}${ov}</svg></div></div>`}
+function wetAreaDialog(e,n){const m=mitOf(e),w=(m.wet||[]).includes(n),pts=m.points.filter(p=>p.area===n),eq=m.equip.filter(p=>!p.removed&&p.area===n);
+  $('#dialog').innerHTML=`<div class="mback" style="z-index:80"><div class="modal" style="width:440px;height:auto"><div class="mh"><div><h3>${esc(n)}</h3><p>${esc(estName(e))}</p></div><button class="ib" data-dc title="Close">${ICON.x}</button></div>
+   <div class="mbd stackf"><label class="ck2" style="font-size:15px"><input type="checkbox" id="wtWet" ${w?'checked':''}> <b>Affected — this area needs drying</b></label>
+    <div><div class="dcsec">Moisture points · ${pts.length}</div>${pts.length?pts.map(p=>{const r=lastRead(e,p);return`<div class="dryrow" style="padding:8px 0"><div class="drym"><b>${esc(p.mat||'')}${p.loc?' · '+esc(p.loc):''}</b><small>${p.goal!==''&&p.goal!=null?'Goal '+esc(String(p.goal)):'No dry goal set'}${r?' · last '+r.v+' ('+fshort(r.date)+')':' · no reading yet'}</small></div>${pointDry(e,p)?'<span class="pill s-Approved">Dry</span>':''}</div>`}).join(''):'<div class="muted" style="font-size:13px">None yet</div>'}</div>
+    <div><div class="dcsec">Equipment here · ${eq.length}</div>${eq.length?`<div style="font-size:13.5px;margin-top:4px">${eq.map(p=>esc(eqName(p.eqId))).join(', ')}</div>`:'<div class="muted" style="font-size:13px">None</div>'}</div></div>
+   <div class="mf"><button class="btn" id="wtPt">${ICON.plus}Moisture point</button><button class="btn" id="wtEq">${ICON.plus}Equipment</button><button class="btn pri" id="wtOk">Done</button></div></div></div>`;
+  const keep=()=>{const on=$('#wtWet').checked;if(on===w)return;m.wet=(m.wet||[]).filter(x=>x!==n);if(on)m.wet.push(n);touch(e);save()};
+  $('#wtOk').onclick=()=>{keep();$('#dialog').innerHTML='';render()};
+  $('#wtPt').onclick=()=>{keep();dryPtDialog(e,null,n)};
+  $('#wtEq').onclick=()=>{keep();dryEqDialog(e,n)}}
+function dryPtDialog(e,p,area){const isNew=!p;p=p||{id:uid(),area:area||'',mat:'Drywall',loc:'',goal:''};const areas=[...new Set(e.rooms.map(r=>r.name).filter(Boolean))];
   $('#dialog').innerHTML=`<div class="mback" style="z-index:80"><div class="modal" style="width:440px;height:auto"><div class="mh"><div><h3>${isNew?'New moisture point':'Moisture point'}</h3><p>${esc(estName(e))}</p></div><button class="ib" data-dc title="Close">${ICON.x}</button></div>
    <div class="mbd grid g2"><label class="f span2">Area<input class="in" id="mpA" list="mpAreas" value="${esc(p.area)}" placeholder="e.g. Basement family room"><datalist id="mpAreas">${areas.map(a=>`<option value="${esc(a)}">`).join('')}</datalist></label>
     <label class="f">Material<select class="in" id="mpM">${MATS.map(t=>`<option ${t===p.mat?'selected':''}>${t}</option>`).join('')}</select></label>
@@ -3278,16 +3329,17 @@ function viewDryJobs(bare){const js=mitJobs(),act=js.filter(e=>dryStat(e).active
    ${done.length?`<div class="sec2">Equipment pulled <span>${done.length}</span></div><div class="pgrid">${done.slice(0,12).map(card).join('')}</div>`:''}`}
 // Equipment page: the inventory and where each piece is
 function viewEquipment(bare){const L=S.equipment||[],f=ui.eqF||'all',t0=todayL();
-  const rows=L.map(q=>({q,w:eqWhere(q.id)})).filter(({q,w})=>f==='all'||(f==='out'?!!w:f==='in'?!w&&q.status!=='In repair'&&q.status!=='Retired':q.status==='In repair'||q.status==='Retired')).sort((a,b)=>(a.q.type||'').localeCompare(b.q.type||'')||(a.q.num||'').localeCompare(b.q.num||'',undefined,{numeric:true}));
-  const out=L.filter(q=>eqWhere(q.id)).length;
+  const rows=L.map(q=>({q,w:eqWhere(q.id)})).filter(({q,w})=>f==='all'||(f==='out'?!!w:f==='in'?!w&&q.status!=='In repair'&&q.status!=='Retired':q.status==='In repair'||q.status==='Retired')).sort((a,b)=>CATI(a.q)-CATI(b.q)||(a.q.type||'').localeCompare(b.q.type||'')||(a.q.num||'').localeCompare(b.q.num||'',undefined,{numeric:true}));
+  const out=L.filter(q=>eqWhere(q.id)).length;let lastC=null;
+  const head=q=>{const c=eqCat(q.type);if(c===lastC)return'';lastC=c;const n=rows.filter(r=>eqCat(r.q.type)===c).length;return`<div class="eqsec">${(EQCATS.find(x=>x[0]===c)||[])[1]} · ${n}</div>`};
   return`${bare?'':`<div class="ph"><div><h1>Equipment</h1></div><button class="btn pri" data-a="eqNew">${ICON.plus}Add equipment</button></div>`}
    <div class="seg eqseg">${[['all','All',L.length],['out','On jobs',out],['in','Available',L.length-out-L.filter(q=>!eqWhere(q.id)&&(q.status==='In repair'||q.status==='Retired')).length],['rep','Repair / retired',L.filter(q=>q.status==='In repair'||q.status==='Retired').length]].map(([k,l,n])=>`<button data-a="eqF" data-v="${k}" class="${f===k?'on':''}">${l}${n?` <span>${n}</span>`:''}</button>`).join('')}</div>
-   ${rows.length?`<div class="card">${rows.map(({q,w})=>`<div class="dryrow click" data-a="eqEdit" data-id="${q.id}"><div class="drym"><b>${esc(q.name||q.type)}${q.num?' <span class="mono">#'+esc(q.num)+'</span>':''}</b><small>${esc(q.type||'')}${q.serial?' · S/N '+esc(q.serial):''}</small></div>
+   ${rows.length?`<div class="card">${rows.map(({q,w})=>`${head(q)}<div class="dryrow click" data-a="eqEdit" data-id="${q.id}"><div class="drym"><b>${esc(q.name||q.type)}${q.num?' <span class="mono">#'+esc(q.num)+'</span>':''}</b><small>${esc(q.type||'')}${q.serial?' · S/N '+esc(q.serial):''}</small></div>
      ${w?`<span class="eqwhere"><span class="pill s-Sent">On job</span><small>${esc(estName(w.e))} · day ${eqDays(w.p)}</small></span>`:q.status==='In repair'?'<span class="pill s-Declined">In repair</span>':q.status==='Retired'?'<span class="pill s-Draft">Retired</span>':'<span class="pill s-Approved">Available</span>'}</div>`).join('')}</div>`
    :`<div class="card"><div class="empty"><div class="ic">${ICON.box}</div><h3>${L.length?'Nothing here':'No equipment yet'}</h3><p>Add each dehumidifier, air mover and scrubber with its number so you always know where it is.</p>${L.length?'':`<button class="btn pri" data-a="eqNew">${ICON.plus}Add equipment</button>`}</div></div>`}`}
 function eqDialog(q){const isNew=!q;q=q||{id:uid(),type:EQTYPES[0],name:'',num:'',serial:'',status:'Active',notes:'',added:todayL()};const w=isNew?null:eqWhere(q.id);
   $('#dialog').innerHTML=`<div class="mback" style="z-index:80"><div class="modal" style="width:460px;height:auto"><div class="mh"><div><h3>${isNew?'Add equipment':esc(q.name||q.type)}</h3><p>${w?`On ${esc(estName(w.e))} since ${fshort(w.p.placed)}`:isNew?'A piece of drying equipment':'Not on a job'}</p></div><button class="ib" data-dc title="Close">${ICON.x}</button></div>
-   <div class="mbd grid g2"><label class="f span2">Type<select class="in" id="eqT">${EQTYPES.map(t=>`<option ${t===q.type?'selected':''}>${t}</option>`).join('')}</select></label>
+   <div class="mbd grid g2"><label class="f span2">Type<select class="in" id="eqT">${eqTypeOpts(q.type)}</select></label>
     <label class="f">Name / model<input class="in" id="eqN" value="${esc(q.name||'')}" placeholder="e.g. Dri-Eaz LGR 3500i"></label><label class="f">Number / tag<input class="in" id="eqU" value="${esc(q.num||'')}" placeholder="e.g. D-07"></label>
     <label class="f">Serial #<input class="in" id="eqS" value="${esc(q.serial||'')}"></label><label class="f">Status<select class="in" id="eqSt">${['Active','In repair','Retired'].map(s=>`<option ${s===q.status?'selected':''}>${s}</option>`).join('')}</select></label>
     <label class="f span2">Notes<input class="in" id="eqNo" value="${esc(q.notes||'')}" placeholder="e.g. Needs new filter"></label></div>
@@ -3298,7 +3350,8 @@ function eqDialog(q){const isNew=!q;q=q||{id:uid(),type:EQTYPES[0],name:'',num:'
 // proof on site: the signed work authorization, always at the top of a tech's job
 function techWaBar(e){const s=e.wa&&e.wa.signed;
   return s?`<div class="signbar sok techwa">${ICON.check}<span><b>Work authorization signed</b> · ${esc(s.name)} · ${fdate(locD(s.at))}${s.via==='e-signature'?' · e-signed':''}</span><button class="btn sm" data-a="techWa">${ICON.doc}Show it</button></div>`
-   :`<div class="signbar sbad techwa">${ICON.flag}<span><b>No signed work authorization on file</b> · have the owner sign it before you start</span><button class="btn sm pri" data-a="techWaSign">${ICON.note}Sign here</button></div>`}
+   :(()=>{const L=activeLink(e,'wa',null),sent=L&&L.status!=='declined';
+     return`<div class="signbar sbad techwa">${ICON.flag}<span>${sent?`<b>Signing link sent</b> · waiting on the owner (sent ${fshort(locD(L.created))}). Or have them sign on your phone.`:`<b>No signed work authorization on file</b> · get it signed before you start`}</span><span class="wabtns"><button class="btn sm pri" data-a="techWaSign">${ICON.note}Sign here</button><button class="btn sm" data-a="techWaSend">${ICON.link}${sent?'Resend link':'Send link'}</button></span></div>`})()}
 // a tech's photos: take or upload, view, and remove only their own
 function techPhotosH(e){const me=meLabel(),L=(e.photos||[]).slice().sort((a,b)=>(b.at||'').localeCompare(a.at||''));
   return`<div class="card ppbar"><div class="muted" style="flex:1 1 200px;font-size:13px">Photos you take here are saved to this job for the office and the adjuster.</div>
@@ -3306,12 +3359,13 @@ function techPhotosH(e){const me=meLabel(),L=(e.photos||[]).slice().sort((a,b)=>
    ${L.length?`<div class="card ppgrid">${L.map(p=>`<div class="ppth"><button class="ppimg" data-a="ppView" data-id="${p.id}"><img src="${photoSrc(p)}" data-asset="${esc(p.asset)}" alt="${esc(p.caption||'Job photo')}" loading="lazy"></button><small>${p.at?fshort(locD(p.at)):''}${p.by?' · '+esc(p.by):''}${p.by===me?` · <button class="linkbtn" data-a="phDel" data-id="${p.id}">Delete</button>`:''}</small></div>`).join('')}</div>`
    :`<div class="card"><div class="remnone" style="color:var(--ink2)">No photos yet.</div></div>`}`}
 // what a technician sees on a job: the work (no prices), drying, photos
-function viewTechJob(e){const tab=['scope','mit','photos'].includes(V.tab)?V.tab:'mit',ph=(e.customer.phone||'').replace(/[^\d+]/g,''),addr=[e.address,e.city,[e.st,e.zip].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+function viewTechJob(e){const tab=['scope','mit','plan','photos'].includes(V.tab)?V.tab:'mit',ph=(e.customer.phone||'').replace(/[^\d+]/g,''),addr=[e.address,e.city,[e.st,e.zip].filter(Boolean).join(' ')].filter(Boolean).join(', ');
   const head=`<div class="mhd techhd"><button class="ib mbk" data-a="nav" data-v="mitigation" aria-label="Back">${ICON.back}</button><div class="mt"><b>${esc(estName(e))}</b><span>${esc(addr||'No address')}</span></div></div>
    <div class="techct">${e.customer.name?`<span>${esc(e.customer.name)}</span>`:''}${ph?`<a class="btn sm" href="tel:${esc(ph)}">Call</a>`:''}${addr?`<a class="btn sm" href="https://maps.google.com/?q=${encodeURIComponent(addr)}" target="_blank" rel="noopener">Directions</a>`:''}</div>
    ${techWaBar(e)}
-   <div class="tabs ibar">${[['scope',ICON.list,'Scope'],['mit',ICON.drop,'Drying'],['photos',ICON.camera,'Photos']].map(([k,i,l])=>`<button data-a="tab" data-v="${k}" class="${tab===k?'on':''}">${i}${l}</button>`).join('')}</div>`;
+   <div class="tabs ibar">${[['scope',ICON.list,'Scope'],['mit',ICON.drop,'Drying'],['plan',ICON.plan,'Floor plan'],['photos',ICON.camera,'Photos']].map(([k,i,l])=>`<button data-a="tab" data-v="${k}" class="${tab===k?'on':''}">${i}${l}</button>`).join('')}</div>`;
   if(tab==='photos')return head+techPhotosH(e);
+  if(tab==='plan'){const hasPlan=((e.plan&&e.plan.items)||[]).some(i=>isRoom(i)),w=wetAreasH(e);return head+`<div class="techplan">${w}${hasPlan?'':`<div class="card"><div class="remnone" style="color:var(--ink2)">No floor plan has been drawn for this job yet — the office draws it on the estimate.${w?' Until then, tap the rooms above to mark what’s wet.':''}</div></div>`}</div>`}
   if(tab==='scope'){const rowsH=(r,pick)=>{const L=r.items.filter(pick);return L.length?`<div class="card" style="margin-bottom:10px"><div class="ch"><h3>${esc(r.name)}</h3></div>${L.map(li=>`<div class="dryrow"><div class="drym"><b>${esc(descFor(li))}</b>${li.note?`<small>${esc(li.note)}</small>`:''}</div><span class="mono">${fq(li.qty)} ${esc(li.unit)}</span></div>`).join('')}</div>`:''};
     const mit=li=>li.cat==='WTR',nM=e.rooms.reduce((s,r)=>s+r.items.filter(mit).length,0),nO=e.rooms.reduce((s,r)=>s+r.items.filter(li=>!mit(li)).length,0);
     return head+`<div class="mtabh"><b>Mitigation scope</b><span>${nM} item${nM===1?'':'s'}</span></div>${nM?e.rooms.map(r=>rowsH(r,mit)).join(''):'<div class="card"><div class="remnone" style="color:var(--ink2)">No water mitigation line items on this job.</div></div>'}
@@ -3392,7 +3446,7 @@ function viewToday(){const t0=todayL(),me=meTeam(),hr=new Date().getHours(),allP
   const name=(me&&me.name||PLAT.me&&PLAT.me.name||'').split(/[ @]/)[0];
   const tile=(k,v,h,go,cls)=>`<button class="card stat tdt ${cls||''}" ${go}><div class="k">${k}</div><div class="v">${v}</div><div class="h">${h}</div></button>`;
   return`<div class="ph" style="flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px"><div><h1>${hr<12?'Good morning':hr<17?'Good afternoon':'Good evening'}${name?', '+esc(name):''}</h1><p class="sub">${new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}${PLAT.role&&PLAT.role!=='owner'?' · '+roleLabel(PLAT.role):''}</p></div>
-   ${can('estimates')?`<button class="btn pri" style="flex:none" data-a="newEst">${ICON.plus}New estimate</button>`:''}</div>
+   ${can('estimates')?`<button class="btn pri" style="flex:none" data-a="newEst" data-v="start">${ICON.plus}What do you want to start?</button>`:''}</div>
   ${S.estimates.length?tip('today','Your day at a glance','Reminders due, trades on site, money owed and anything waiting on customers or insurance — across every job. Tap anything to jump to it.'):tip('today-start','Start with your first estimate','Tap <b>New estimate</b> and pick a job template or start blank. Pricing comes from the job’s zip code and updates every month.',can('estimates')?`<button class="btn sm pri" data-a="newEst">${ICON.plus}New estimate</button>`:'')}
   <div class="stats tdstats">
    ${ff?tile('Money to-dos',`<span style="color:${fins.length?'var(--bad)':'var(--ok)'}">${fins.length}</span>`,fins.some(r=>r.over)?`${fins.filter(r=>r.over).length} overdue`:fins.length?'due in the next 3 days':'all caught up','data-a="tdGo" data-v="rem"')
@@ -4321,10 +4375,10 @@ async function sendSign(e,kind,co){
   const old=activeLink(e,kind,co&&co.id);
   if(old&&old.status==='signed'){toast('This was already signed','bad');return}
   if(co&&!co.sentAt)co.sentAt=new Date().toISOString();
-  const html=kind==='co'?coDoc(e,co):kind==='wa'?waDoc(e):estDoc(e),total=kind==='co'?coTotals(e,co).total:totals(e).total,h=strHash(html+'|'+total);
+  const html=kind==='co'?coDoc(e,co):kind==='wa'?waDoc(e,techMode()):estDoc(e),total=kind==='co'?coTotals(e,co).total:totals(e).total,h=strHash(html+'|'+total);
   if(old&&old.h===h&&old.status!=='declined'){signShareDialog(e,old,kind,co);return}
   const st=S.settings,doc={html,kind,title:kind==='co'?`Change order ${co.num}`:kind==='wa'?'Work authorization':`Estimate EST-${e.num}`,project:estName(e),company:st.company||'',phone:st.phone||'',email:st.email||'',
-    customer:e.customer.name||'',total:kind==='wa'&&!e.rooms.some(r=>r.items.length)?0:total,accept:kind==='co'?'I approve this change order and the new contract total.':kind==='wa'?'I have read and agree to this work authorization.':'I accept this estimate and authorize the work.'};
+    customer:e.customer.name||'',total:kind==='wa'&&(techMode()||!e.rooms.some(r=>r.items.length))?0:total,accept:kind==='co'?'I approve this change order and the new contract total.':kind==='wa'?'I have read and agree to this work authorization.':'I accept this estimate and authorize the work.'};
   const token=newToken(),r=await SB.from('sign_links').insert({token,owner_id:PLAT.owner,est_id:e.id,kind,ref_id:co?co.id:null,doc});
   if(r.error){toast(/sign_links|relation|schema|does not exist/i.test(r.error.message)?'Turn on e-signature by running the database update (supabase/schema.sql) in Supabase':"Couldn't create the link — "+r.error.message,'bad');return}
   if(old){old.revoked=true;SB.from('sign_links').update({revoked:true}).eq('token',old.token).then(()=>{},()=>{})}
@@ -4838,12 +4892,12 @@ function tplFromEst(e,name){return{id:uid(),name,desc:`${e.rooms.length} area${e
   rooms:e.rooms.filter(r=>!r.coArea).map(r=>{const o={type:r.type,name:r.name};DIMK.forEach(k=>{if(r[k]!=null&&r[k]!=='')o[k]=r[k]});
    o.items=r.items.filter(li=>!li.co).map(li=>itemMap()[li.code]&&!li.code.startsWith('CUS ')?{code:li.code,act:li.act,qty:li.autoQ?null:li.qty,desc:li.customDesc?li.desc:'',unit:li.unitEdited?li.unit:'',note:li.note||''}
     :{code:li.code,custom:Object.assign({},li,{id:''})});return o})}}
-function tplChooser(){const L=tplList();
-  $('#modal').innerHTML=`<div class="mback" data-a="bg"><div class="modal" style="width:560px"><div class="mh"><div><h3>New estimate</h3><p>Start blank or from one of your job templates.</p></div><button class="ib" data-a="closeModal">${ICON.x}</button></div>
+function tplChooser(start){const L=tplList(),lead=`<button class="tplrow" data-a="ldNew"><span class="tplic" style="background:#7c3aed">${ICON.users}</span><span class="tplm"><b>Just a lead for now</b><small>Save the caller’s info and follow up — turn it into an estimate later</small></span></button>`;
+  $('#modal').innerHTML=`<div class="mback" data-a="bg"><div class="modal" style="width:560px"><div class="mh"><div><h3>${start?'What do you want to start?':'New estimate'}</h3><p>${start?'An estimate — blank or from one of your job templates — or just a lead to follow up on.':'Start blank or from one of your job templates.'}</p></div><button class="ib" data-a="closeModal">${ICON.x}</button></div>
    <div class="mbd"><div class="tpllist">
     <button class="tplrow" data-a="tplUse" data-id="blank"><span class="tplic" style="background:var(--ink)">${ICON.plus}</span><span class="tplm"><b>Blank estimate</b><small>One empty room · priced for your home zip</small></span></button>
-    ${L.map(t=>{const ni=(t.rooms||[]).reduce((n,r)=>n+(r.items||[]).length,0);return`<div class="tplrow" data-a="tplUse" data-id="${t.id}"><span class="tplic" style="background:${t.color||'#2457d6'}">${esc((t.name||'?').split(/\s+/).map(w=>w[0]).join('').slice(0,3).toUpperCase())}</span><span class="tplm"><b>${esc(t.name)}</b><small>${esc(t.desc||'')}${t.desc?' · ':''}${(t.rooms||[]).length} area${(t.rooms||[]).length===1?'':'s'} · ${ni} items</small></span><button class="ib del" data-a="tplDel" data-id="${t.id}" title="Remove this template">${ICON.trash}</button></div>`}).join('')}</div>
-    <button class="tplrow" data-a="ldNew"><span class="tplic" style="background:#7c3aed">${ICON.users}</span><span class="tplm"><b>Just a lead for now</b><small>Save the caller’s info and follow up — turn it into an estimate later</small></span></button>
+    ${start?lead:''}${L.map(t=>{const ni=(t.rooms||[]).reduce((n,r)=>n+(r.items||[]).length,0);return`<div class="tplrow" data-a="tplUse" data-id="${t.id}"><span class="tplic" style="background:${t.color||'#2457d6'}">${esc((t.name||'?').split(/\s+/).map(w=>w[0]).join('').slice(0,3).toUpperCase())}</span><span class="tplm"><b>${esc(t.name)}</b><small>${esc(t.desc||'')}${t.desc?' · ':''}${(t.rooms||[]).length} area${(t.rooms||[]).length===1?'':'s'} · ${ni} items</small></span><button class="ib del" data-a="tplDel" data-id="${t.id}" title="Remove this template">${ICON.trash}</button></div>`}).join('')}</div>
+    ${start?'':lead}
     <div class="tplhint">${ICON.bulb}<span>Save any estimate as a template from its menu. Measured lines (floor, walls, ceiling, roof) re-figure themselves when you change the room sizes.</span></div></div></div></div>`}
 function newRoom(t,name){return{id:uid(),type:t,name:name||({int:'Room',roof:'Roof',gen:'General'}[t]),L:'',W:'',H:t==='int'?8:'',sq:'',eave:'',rake:'',ridge:'',items:[]}}
 function findLine(a){const e=curEst();const r=e.rooms.find(x=>x.id===a.dataset.room);return{e,r,li:r&&r.items.find(x=>x.id===a.dataset.item)}}
@@ -4854,7 +4908,7 @@ const A={
  mArea:a=>{const id=a.dataset.room;ui.mOpen[id]=ui.mOpen[id]===false;render()},
  mStatus:a=>H.est({dataset:{k:'status'}},a.dataset.v),
  nav:a=>{if(a.dataset.v==='projects')ui.pTab='list';if(a.dataset.v==='list')ui.lTab='list';V={view:a.dataset.v,id:null,tab:'items',from:a.dataset.v};closeModal();closeSheet();window.scrollTo(0,0);render()},
- newEst:()=>{closeSheet();tplChooser()},
+ newEst:a=>{closeSheet();tplChooser(!!(a&&a.dataset&&a.dataset.v==='start'))},
  tplUse:(a,ev)=>{if(ev.target.closest('[data-a="tplDel"]'))return;const id=a.dataset.id;closeModal();if(id==='blank'){newEst();return}const t=tplList().find(x=>x.id===id);newEst(t)},
  tplDel:async(a,ev)=>{ev.stopPropagation();const t=tplList().find(x=>x.id===a.dataset.id);if(!t)return;closeModal();if(!await ask({title:`Remove the “${t.name}” template?`,msg:"Estimates already started from it aren't affected.",ok:'Remove',danger:true})){tplChooser();return}
    S.templates=tplOwn().filter(x=>x.id!==t.id);save();tplChooser();toast('Template removed')},
@@ -5013,6 +5067,8 @@ const A={
  finGo:a=>{ui.billSeg=a.dataset.v||'cust';V={view:'est',id:a.dataset.id,tab:'bill',from:V.view==='est'?'list':V.view};ui.lastRun='bill';window.scrollTo(0,0);render()},
  techWa:()=>{const e=curEst();if(e&&e.wa&&e.wa.signed)preview(`Work authorization ${e.customer.name||estName(e)}`,waDoc(e,true))},
  techWaSign:()=>{const e=curEst();if(e&&!(e.wa&&e.wa.signed))waSignDialog(e)},
+ techWaSend:()=>{const e=curEst();if(!e||(e.wa&&e.wa.signed))return;const L=activeLink(e,'wa',null);if(L&&L.status==='sent')signShareDialog(e,L,'wa',null);else sendSign(e,'wa',null)},
+ wetArea:a=>{const e=curEst();if(e)wetAreaDialog(e,a.dataset.v)},
  techAll:()=>{ui.techAll=!ui.techAll;render()},
  psAdd:()=>{const e=curEst();if(!e)return;const rows=paySchedOf(e),bi=rows.findIndex(r=>r.type==='bal'),n=rows.filter(r=>/draw/i.test(r.label||'')).length;const row={id:uid(),label:`Progress draw${n?' #'+(n+1):''}`,type:'pct',val:'',when:''};
    if(bi>=0)rows.splice(bi,0,row);else rows.push(row);touch(e);save();render();setTimeout(()=>{const el=document.getElementById('ps-'+row.id+'-val');el&&el.focus()},40)},
