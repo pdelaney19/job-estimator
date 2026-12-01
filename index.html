@@ -535,6 +535,14 @@ a.btn{text-decoration:none;color:var(--ink)}
 }
 .cbar.cdrag,.cchip.cdrag{z-index:30;opacity:.93;box-shadow:0 10px 24px rgba(15,23,42,.3);cursor:grabbing;transition:none;pointer-events:none}
 #calTip{position:fixed;z-index:200;background:var(--ink);color:#fff;font-size:12.5px;font-weight:650;padding:5px 9px;border-radius:8px;pointer-events:none;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+/* sub paperwork */
+.sdbtn{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.sdlist{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.sdrow{display:flex;align-items:flex-end;gap:10px;padding:11px 12px;border-top:1px solid var(--line2);flex-wrap:wrap}.sdrow:first-child{border-top:0}
+.sdm{flex:1;min-width:180px;align-self:center}.sdm b{display:block;font-weight:600}.sdm small{color:var(--ink2);font-size:12.5px}
+.sdexp{width:150px}.sdbtns{display:flex;gap:6px;align-items:center}
+.wplist{display:flex;flex-direction:column;gap:4px;margin:6px 0}
+.wpr{display:flex;align-items:center;gap:8px;font-size:12.5px}.wpm{flex:1;min-width:0;color:var(--ink2)}
 /* punch list & closeout */
 .puadd{display:flex;gap:8px;margin-bottom:12px}.puadd #puQ{flex:1;min-width:0}.puadd select{width:auto;max-width:160px}
 .pur{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line2);padding-left:12px}.pur:first-child{border-top:0}
@@ -1170,7 +1178,8 @@ const MON=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DE
 const monTag=m=>{const[y,mo]=m.split('-');return MON[+mo-1]+y.slice(2)};
 const monLong=m=>{const[y,mo]=m.split('-');return new Date(+y,+mo-1,1).toLocaleString('en-US',{month:'long',year:'numeric'})};
 const mdiff=(a,b)=>{const[ay,am]=a.split('-').map(Number),[by,bm]=b.split('-').map(Number);return(by-ay)*12+(bm-am)};
-const today=()=>new Date().toISOString().slice(0,10);
+// local calendar date (not UTC — UTC flips to tomorrow in the evening in Ohio)
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const fdate=s=>s?new Date(s+(s.length===10?'T12:00':'')).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'';
 const ACTS={'+':'Replace','-':'Remove','&':'R&R','R':'Detach & reset'};
 const ACTL={'+':'Replace / install','-':'Remove only','&':'Remove & replace','R':'Detach & reset'};
@@ -2138,10 +2147,44 @@ function newItemModal(){
 }
 
 /* ---------- Subcontractors ---------- */
+/* ---------- sub paperwork: insurance, W-9, license, lien waivers ---------- */
+const SDOCS=[['coi','General liability insurance (COI)',true],['wc',"Workers' comp insurance",true],['w9','W-9',false],['lic','Contractor license',true]];
+function subDocs(s){if(!s.docs)s.docs={};return s.docs}
+// insurance status: the earlier of liability / workers' comp expirations ('ok' | 'soon' within 30 days | 'expired' | 'missing')
+function subIns(s){const d=s&&s.docs||{},t0=todayL(),ex=['coi','wc'].map(k=>d[k]&&d[k].expires).filter(Boolean).sort();
+  if(!d.coi||!d.coi.expires&&!d.coi.asset)return{st:'missing',label:'No insurance on file'};
+  const first=ex[0];if(!first)return{st:'ok',label:'Insurance on file'};
+  const days=Math.round((pD(first)-pD(t0))/864e5);
+  if(days<0)return{st:'expired',label:`Insurance expired ${fshort(first)}`,days};
+  if(days<=30)return{st:'soon',label:`Insurance expires in ${days} day${days===1?'':'s'}`,days,date:first};
+  return{st:'ok',label:`Insured through ${fshort(first)}`,days,date:first}}
+const INSCLS={ok:'s-Approved',soon:'s-Sent',expired:'s-Declined',missing:'s-Draft'};
+function insWarn(id){const s=S.subs.find(x=>x.id===id);if(!s)return;const i=subIns(s);if(i.st==='expired'||i.st==='missing')toast(`Heads up: ${s.company||s.name} — ${i.label.toLowerCase()}`,'bad');else if(i.st==='soon')toast(`${s.company||s.name}: ${i.label.toLowerCase()}`)}
+// pick a file (photo or PDF), upload it, hand back {asset,name}
+function pickDoc(cb){if(!PLAT.assets){toast('Uploading files needs your online account','bad');return}const inp=document.createElement('input');inp.type='file';inp.accept='image/*,application/pdf';
+  inp.onchange=async()=>{const f=inp.files[0];if(!f)return;toast('Uploading…');try{const isImg=/^image\//.test(f.type),blob=isImg?await shrinkPhoto(f):f,type=isImg?(['image/jpeg','image/png','image/webp'].includes(blob.type)?blob.type:'image/jpeg'):(f.type||'application/pdf');
+    const r=await PLAT.assets.upload(blob,{type});cb({asset:r.id,name:f.name})}catch(err){toast("That file didn't upload — try again",'bad')}};inp.click()}
+function subDocsDialog(s){const D=subDocs(s),i=subIns(s);
+  $('#dialog').innerHTML=`<div class="mback" style="z-index:80"><div class="modal" style="width:520px;height:auto"><div class="mh"><div><h3>${esc(s.company||s.name||'Subcontractor')} — paperwork</h3><p><span class="pill ${INSCLS[i.st]}">${esc(i.label)}</span></p></div><button class="ib" id="sdX">${ICON.x}</button></div>
+   <div class="mbd"><div class="sdlist">${SDOCS.map(([k,l,exp])=>{const d=D[k]||{};return`<div class="sdrow"><div class="sdm"><b>${l}</b><small>${d.asset?`${esc(d.name||'File on file')} · added ${fshort(d.uploaded||today())}`:'Nothing uploaded'}</small></div>
+     ${exp?`<label class="f sdexp">Expires<input type="date" class="in" data-sd="${k}" value="${d.expires||''}"></label>`:''}
+     <div class="sdbtns">${d.asset?`<button class="btn sm" data-sdv="${k}">${ICON.doc}View</button>`:''}<button class="btn sm ${d.asset?'ghost':'pri'}" data-sdu="${k}">${d.asset?'Replace':'Upload'}</button></div></div>`}).join('')}
+    ${(s.docsOther||[]).map(o=>`<div class="sdrow"><div class="sdm"><b>${esc(o.label||o.name)}</b><small>added ${fshort(o.uploaded)}</small></div><div class="sdbtns"><button class="btn sm" data-sov="${o.id}">${ICON.doc}View</button><button class="ib del" data-sod="${o.id}">${ICON.trash}</button></div></div>`).join('')}</div>
+    <button class="btn sm ghost" id="sdOther" style="margin-top:8px">${ICON.plus}Other document</button></div>
+   <div class="mf"><button class="btn pri" id="sdDone">Done</button></div></div></div>`;
+  const re=()=>{save();subDocsDialog(s);render()};
+  $('#sdX').onclick=$('#sdDone').onclick=()=>{$('#dialog').innerHTML='';render()};
+  $('#dialog').querySelectorAll('[data-sd]').forEach(el=>el.onchange=()=>{const k=el.dataset.sd;D[k]=Object.assign(D[k]||{},{expires:el.value});re()});
+  $('#dialog').querySelectorAll('[data-sdu]').forEach(el=>el.onclick=()=>pickDoc(f=>{const k=el.dataset.sdu;D[k]=Object.assign(D[k]||{},f,{uploaded:today()});re();toast('Uploaded'+(SDOCS.find(x=>x[0]===k)[2]&&!D[k].expires?' — add the expiration date':''))}));
+  $('#dialog').querySelectorAll('[data-sdv]').forEach(el=>el.onclick=()=>openReceipt(D[el.dataset.sdv].asset));
+  $('#dialog').querySelectorAll('[data-sov]').forEach(el=>el.onclick=()=>{const o=s.docsOther.find(x=>x.id===el.dataset.sov);if(o)openReceipt(o.asset)});
+  $('#dialog').querySelectorAll('[data-sod]').forEach(el=>el.onclick=()=>{s.docsOther=s.docsOther.filter(x=>x.id!==el.dataset.sod);re()});
+  $('#sdOther').onclick=()=>pickDoc(f=>{(s.docsOther=s.docsOther||[]).push(Object.assign({id:uid(),label:f.name.replace(/\.[^.]+$/,''),uploaded:today()},f));re()})}
 function viewSubs(){
-  return`<div class="ph"><div><h1>Subcontractors</h1><p class="sub">Saved subs can be picked when you generate a scope of work.</p></div><button class="btn pri" data-a="addSub">${ICON.plus}Add subcontractor</button></div>
-  <div class="card subs-wrap">${S.subs.length?`<table class="tbl mcards"><thead><tr><th>Company</th><th>Contact</th><th>Trade</th><th>Phone</th><th>Email</th><th></th></tr></thead><tbody>
-  ${S.subs.map(s=>{const b=(k,l)=>`<td data-label="${l}"><input class="in" id="sb-${s.id}-${k}" data-c="sub" data-id="${s.id}" data-k="${k}" value="${esc(s[k]||'')}"></td>`;return`<tr>${b('company','Company')}${b('name','Contact')}${b('trade','Trade')}${b('phone','Phone')}${b('email','Email')}<td class="ra"><button class="ib del" data-a="delSub" data-id="${s.id}">${ICON.trash}</button></td></tr>`}).join('')}</tbody></table>`
+  return`<div class="ph"><div><h1>Subcontractors</h1><p class="sub">Saved subs can be picked when you generate a scope of work. Keep their insurance and W-9 on file under Paperwork.</p></div><button class="btn pri" data-a="addSub">${ICON.plus}Add subcontractor</button></div>
+  <div class="card subs-wrap">${S.subs.length?`<table class="tbl mcards"><thead><tr><th>Company</th><th>Contact</th><th>Trade</th><th>Phone</th><th>Email</th><th>Paperwork</th><th></th></tr></thead><tbody>
+  ${S.subs.map(s=>{const b=(k,l)=>`<td data-label="${l}"><input class="in" id="sb-${s.id}-${k}" data-c="sub" data-id="${s.id}" data-k="${k}" value="${esc(s[k]||'')}"></td>`,i=subIns(s),w9=s.docs&&s.docs.w9&&s.docs.w9.asset;
+   return`<tr>${b('company','Company')}${b('name','Contact')}${b('trade','Trade')}${b('phone','Phone')}${b('email','Email')}<td class="full" data-label="Paperwork"><button class="sdbtn" data-a="subDocs" data-id="${s.id}"><span class="pill ${INSCLS[i.st]}">${esc(i.label)}</span>${w9?'':'<span class="pill s-Draft">No W-9</span>'}<span class="muted" style="font-size:12px">Open ›</span></button></td><td class="ra"><button class="ib del" data-a="delSub" data-id="${s.id}">${ICON.trash}</button></td></tr>`}).join('')}</tbody></table>`
   :`<div class="empty"><div class="ic">${ICON.users}</div><h3>No subcontractors saved</h3><p>Add your regular subs to pick them quickly on a scope of work.</p></div>`}</div>`;
 }
 
@@ -2449,7 +2492,7 @@ const canTeam=()=>{const r=PLAT.testRole||PLAT.role;return PLAT.testRole?['owner
 // actions and fields that need a permission
 const APERM={newEst:'estimates',dupEst:'estimates',updPL:'estimates',delEst:'delete',sowModal:'workorders',genSow:'workorders',subSow:'workorders',taskSow:'workorders',
  tsAssign:'projects',autoSched:'projects',syncTrades:'projects',addTask:'projects',delTask:'projects',invNew:'billing',invEdit:'billing',invDel:'billing',invSent:'billing',payNew:'billing',payDel:'billing',subPay:'billing',subPayDel:'billing',
- puAdd:'projects',puTog:'projects',puEdit:'projects',cloSign:'projects',cloComplete:'projects',cloUnsign:'projects',tplSave:'estimates',tplDel:'estimates',tplUse:'estimates',coNew:'estimates',coAdd:'estimates',coCustom:'estimates',coDelLine:'estimates',coApprove:'estimates',coDecline:'estimates',coUndo:'estimates',coDelete:'estimates',lpDup:'estimates',lpUnapprove:'estimates',lpDel:'delete',expAdd:'finance',expEdit:'finance',expCsv:'finance',matCycle:'estimates',matAdd:'estimates',matDel:'estimates',matBuild:'estimates',importCSV:'prices',newItem:'prices',saveItem:'prices',resetItem:'prices',delItem:'prices',addZip:'prices',delZip:'prices',addSub:'subs',delSub:'subs',
+ woDoc:'billing',woDocDel:'billing',subDocs:'subs',puAdd:'projects',puTog:'projects',puEdit:'projects',cloSign:'projects',cloComplete:'projects',cloUnsign:'projects',tplSave:'estimates',tplDel:'estimates',tplUse:'estimates',coNew:'estimates',coAdd:'estimates',coCustom:'estimates',coDelLine:'estimates',coApprove:'estimates',coDecline:'estimates',coUndo:'estimates',coDelete:'estimates',lpDup:'estimates',lpUnapprove:'estimates',lpDel:'delete',expAdd:'finance',expEdit:'finance',expCsv:'finance',matCycle:'estimates',matAdd:'estimates',matDel:'estimates',matBuild:'estimates',importCSV:'prices',newItem:'prices',saveItem:'prices',resetItem:'prices',delItem:'prices',addZip:'prices',delZip:'prices',addSub:'subs',delSub:'subs',
  supAdd:'settings',supDel:'settings',logoDel:'settings',teamAdd:'settings',teamDel:'settings',restore:'settings'};
 const HPERM={clo:'projects',co:'estimates',coln:'estimates',est:'estimates',room:'estimates',item:'estimates',set:'settings',sup:'settings',team:'settings',pl:'prices',zip:'prices',sub:'subs',pm:'projects',proj:'projects',task:'projects',mat:'estimates',photo:'estimates'};
 const VPERM={list:'estimates',projects:'projects',finance:'finance',prices:'prices',subs:'subs'};
@@ -2790,6 +2833,8 @@ function viewToday(){const t0=todayL(),me=meTeam(),hr=new Date().getHours(),allP
   const onsite=can('projects')?act.flatMap(e=>e.schedule.filter(t=>t.status!=='Done'&&t.start&&t.start<=t0&&((t.end||t.start)>=t0||t.status==='In progress')).map(t=>({e,t}))):[];
   const bill=can('billing');let owedIn=0,late=0,owedSub=0,ready=0;
   if(bill)S.estimates.filter(e=>e.status==='Approved').forEach(e=>{(e.invoices||[]).forEach(i=>{const d=r2(i.amount-invPaid(i));if(d>0.005){owedIn+=d;if(invStatus(i)==='Overdue')late++}});const sb=subBill(e);owedSub+=Math.max(0,sb.owed);ready+=sb.ready.length});
+  // subs working on active jobs whose insurance is expired or about to expire
+  const insIssues=can('subs')?[...new Set(act.flatMap(e=>e.schedule.filter(t=>t.status!=='Done'&&t.subId).map(t=>t.subId)))].map(id=>S.subs.find(s=>s.id===id)).filter(Boolean).map(s=>({s,i:subIns(s),jobs:act.filter(e=>e.schedule.some(t=>t.subId===s.id&&t.status!=='Done')).length})).filter(x=>x.i.st==='soon'||x.i.st==='expired'):[];
   const follow=can('estimates')?S.estimates.filter(e=>e.status==='Sent'&&(e.updated||e.created||'').slice(0,10)<=addDays(t0,-7)).slice(0,5):[];
   const coWait=can('estimates')?S.estimates.flatMap(e=>(e.changeOrders||[]).filter(c=>c.status==='Sent').map(c=>({e,c}))):[];
   const name=(me&&me.name||PLAT.me&&PLAT.me.name||'').split(/[ @]/)[0];
@@ -2807,6 +2852,7 @@ function viewToday(){const t0=todayL(),me=meTeam(),hr=new Date().getHours(),allP
    <div class="sec2">On site today <span>${onsite.length}</span></div>
    ${onsite.length?`<div class="card">${onsite.map(({e,t})=>`<div class="agr"><i class="agc" style="background:${tradeColor(t.trade)}"></i><div class="agm" data-a="tkWin" data-id="${e.id}" data-v="${t.id}"><div class="remtop"><span class="pill ts-${cls(t.status)}" style="font-size:10.5px;padding:2px 8px">${t.status}</span><span class="agjob">${esc(estName(e))}</span></div><b>${esc(t.name)} · ${esc(subLabel(t.subId)||'No sub yet')}</b><small class="agsub">${fday(t.start)}${t.end&&t.end!==t.start?' – '+fday(t.end):''}${e.address?' · '+esc(e.address):''}</small></div><span class="agchev">${ICON.chevR}</span></div>`).join('')}</div>`
     :`<div class="card"><div class="remnone" style="color:var(--ink2)">No trades on site today</div></div>`}`:''}
+  ${insIssues.length?`<div class="sec2">Sub paperwork <span>${insIssues.length}</span></div><div class="card">${insIssues.map(({s,i,jobs})=>`<div class="agr"><i class="agc" style="background:${i.st==='expired'?'var(--bad)':'#d97706'}"></i><div class="agm" data-a="subDocs" data-id="${s.id}"><div class="remtop"><span class="remtag ${i.st==='expired'?'rk-late':'rk-pay'}">Insurance</span><span class="agjob">${jobs} active job${jobs>1?'s':''}</span></div><b>${esc(s.company||s.name)} — ${esc(i.label.toLowerCase())}</b><small class="agsub">Ask for a new certificate, then upload it here</small></div><span class="agchev">${ICON.chevR}</span></div>`).join('')}</div>`:''}
   ${follow.length||coWait.length?`<div class="sec2">Waiting on customers <span>${follow.length+coWait.length}</span></div><div class="card">
    ${follow.map(e=>`<div class="agr"><i class="agc" style="background:var(--acc)"></i><div class="agm" data-a="open" data-id="${e.id}"><div class="remtop"><span class="remtag rk-pre">Follow up</span><span class="agjob">EST-${e.num}</span></div><b>${esc(estName(e))} — sent ${Math.round((pD(t0)-pD((e.updated||e.created).slice(0,10)))/864e5)} days ago</b><small class="agsub">${money(totals(e).total)}${e.customer.phone?' · '+esc(e.customer.phone):''}</small></div><span class="agchev">${ICON.chevR}</span></div>`).join('')}
    ${coWait.map(({e,c})=>`<div class="agr"><i class="agc" style="background:#7c3aed"></i><div class="agm" data-a="open" data-id="${e.id}"><div class="remtop"><span class="remtag rk-end">Change order</span><span class="agjob">${esc(estName(e))}</span></div><b>${esc(c.num)} · ${esc(c.title||'Change order')} — waiting for approval</b><small class="agsub">${(t=>(t>=0?'+':'')+money(t))(coTotals(e,c).total)}</small></div><span class="agchev">${ICON.chevR}</span></div>`).join('')}</div>`:''}
@@ -2959,7 +3005,7 @@ function calEdit(id,rk,isNew){const{e,t}=calFind(id);if(!t)return;
     const nm=$('#ceNm').value.trim(),tr=$('#ceTr').value,oldName=t.name;
     if(tr!==t.trade){const auto=oldName===(CATS[t.trade]||'')||oldName==='New task';t.trade=tr;if(auto&&(!nm||nm===oldName))t.name=CATS[tr]||oldName}
     if(nm&&nm!==oldName)t.name=nm;
-    const ns=$('#ceSub').value,os=t.subId||'';if(ns!==os){t.subId=ns;const hit=syncSowSub(e,t.trade,os,ns);if(hit.length)toast(`${hit.join(', ')} updated — ${ns?'now '+subLabel(ns):'subcontractor unassigned'}`)}
+    const ns=$('#ceSub').value,os=t.subId||'';if(ns!==os){t.subId=ns;if(ns)setTimeout(()=>insWarn(ns),400);const hit=syncSowSub(e,t.trade,os,ns);if(hit.length)toast(`${hit.join(', ')} updated — ${ns?'now '+subLabel(ns):'subcontractor unassigned'}`)}
     const nt=$('#ceNote').value.trim();if(nt){t.log=t.log||[];t.log.push({id:uid(),at:new Date().toISOString(),note:nt,by:meLabel()})}
     const st=$('#ceSt').value;close();
     if(s!==t.start||en!==t.end)calApply(e,t,s,en);
@@ -3139,7 +3185,28 @@ function viewSubPay(e){const sb=subBill(e);
     <div class="invnums"><div><span>Work order</span><b>${money(+s.wo.pay||0)}</b></div><div><span>Paid</span><b style="color:var(--ok)">${money(paid)}</b></div><div><span>Balance</span><b>${money(bal)}</b></div><div><span>Budget</span><b ${over?'style="color:var(--bad)"':''}>${s.wo.calc?money(s.wo.calc):'—'}</b></div></div>
     ${over?`<div class="budwarn">${ICON.flag}${money(over)} over the calculated budget for this work</div>`:''}
     ${(s.wo.payments||[]).length?`<div class="invpays">${s.wo.payments.map(p=>`<div><span>${fshort(p.date)} · ${esc(p.method)}${p.ref?' #'+esc(p.ref):''}${p.note?' · '+esc(p.note):''}</span><span>${money(+p.amount)} <button class="ib del" data-a="subPayDel" data-sow="${s.id}" data-id="${p.id}" title="Remove payment">${ICON.trash}</button></span></div>`).join('')}</div>`:''}
-    <div class="mbtns">${st!=='Paid'?`<button class="btn sm ${st==='Ready to pay'?'pri':''}" data-a="subPay" data-id="${e.id}" data-sow="${s.id}">Record payment</button>`:''}<button class="btn sm ghost" data-a="viewSow" data-id="${s.id}">${ICON.doc}Work order</button></div></div>`}).join('')}</div>`}
+    ${woPaperH(e,s)}
+    <div class="mbtns">${st!=='Paid'?`<button class="btn sm ${st==='Ready to pay'?'pri':''}" data-a="subPay" data-id="${e.id}" data-sow="${s.id}">Record payment</button>`:''}<button class="btn sm ghost" data-a="viewSow" data-id="${s.id}">${ICON.doc}Work order</button>
+     <button class="btn sm ghost" data-a="woDoc" data-k="inv" data-sow="${s.id}">${ICON.plus}Their invoice</button><button class="btn sm ghost" data-a="woDoc" data-k="lw" data-sow="${s.id}">${ICON.plus}Lien waiver</button></div></div>`}).join('')}</div>`}
+const LWTYPES=['Conditional — progress','Unconditional — progress','Conditional — final','Unconditional — final'];
+const hasFinalWaiver=s=>((s.wo&&s.wo.waivers)||[]).some(w=>/final/i.test(w.type));
+// the sub's invoices and lien waivers on a work order
+function woPaperH(e,s){const iv=s.wo.subInv||[],lw=s.wo.waivers||[],sub=S.subs.find(x=>x.id===s.subId),ins=sub?subIns(sub):null,fin=hasFinalWaiver(s),bal=r2((+s.wo.pay||0)-woPaid(s));
+  const rows=[...iv.map(x=>`<div class="wpr"><span class="pill s-Sent">Invoice</span><span class="wpm">${esc(x.num?'#'+x.num:x.name||'Invoice')} · ${money(+x.amount||0)} · ${fshort(x.date)}</span>${x.asset?`<button class="ib" data-a="woView" data-asset="${esc(x.asset)}" title="View">${ICON.doc}</button>`:''}<button class="ib del" data-a="woDocDel" data-sow="${s.id}" data-k="inv" data-id="${x.id}" title="Remove">${ICON.trash}</button></div>`),
+    ...lw.map(x=>`<div class="wpr"><span class="pill ${/final/i.test(x.type)?'s-Approved':'s-Draft'}">Waiver</span><span class="wpm">${esc(x.type)}${x.amount?' · through '+money(+x.amount):''} · ${fshort(x.date)}</span>${x.asset?`<button class="ib" data-a="woView" data-asset="${esc(x.asset)}" title="View">${ICON.doc}</button>`:''}<button class="ib del" data-a="woDocDel" data-sow="${s.id}" data-k="lw" data-id="${x.id}" title="Remove">${ICON.trash}</button></div>`)];
+  const warn=[];if(ins&&(ins.st==='expired'||ins.st==='missing'))warn.push(`${ICON.flag}${esc(ins.label)}`);if(bal>0.005&&!fin&&woPaid(s)>0)warn.push(`${ICON.flag}Get a final lien waiver before the last payment`);
+  return`${rows.length?`<div class="wplist">${rows.join('')}</div>`:''}${warn.map(w=>`<div class="budwarn">${w}</div>`).join('')}`}
+function woDocDialog(e,s,kind){const lw=kind==='lw',bal=r2((+s.wo.pay||0)-woPaid(s));let file=null;
+  $('#dialog').innerHTML=`<div class="mback" style="z-index:80"><div class="modal" style="width:440px;height:auto"><div class="mh"><div><h3>${lw?'Lien waiver':"Sub's invoice"}</h3><p>${esc(s.subCompany||s.subName||'Sub')} · ${esc(s.num)}</p></div></div>
+   <div class="mbd grid g2">${lw?`<label class="f span2">Type<select class="in" id="wdT">${LWTYPES.map(t=>`<option ${t===(bal<=0.005||woPaid(s)>0?'Conditional — final':'Conditional — progress')?'selected':''}>${t}</option>`).join('')}</select></label>`:`<label class="f">Their invoice #<input class="in" id="wdN"></label>`}
+    <label class="f">${lw?'Through amount':'Amount'}<input class="in num" id="wdA" inputmode="decimal" value="${lw?fx(r2(woPaid(s)||+s.wo.pay||0)):fx(Math.max(0,bal))}"></label>
+    <label class="f">Date<input type="date" class="in" id="wdD" value="${today()}"></label>
+    <div class="span2 exrc"><b>File</b><span id="wdF">None yet</span><button class="btn sm" id="wdU" type="button">${ICON.camera}Photo or PDF</button></div></div>
+   <div class="mf"><button class="btn" id="wdNo">Cancel</button><button class="btn pri" id="wdOk">Save</button></div></div></div>`;
+  $('#wdU').onclick=()=>pickDoc(f=>{file=f;$('#wdF').textContent=f.name});$('#wdNo').onclick=()=>{$('#dialog').innerHTML=''};
+  $('#wdOk').onclick=()=>{const a=num($('#wdA').value);const x={id:uid(),amount:a==null?0:r2(a),date:$('#wdD').value||today(),asset:file&&file.asset||'',name:file&&file.name||''};
+    if(lw){x.type=$('#wdT').value;(s.wo.waivers=s.wo.waivers||[]).push(x)}else{x.num=$('#wdN').value.trim();(s.wo.subInv=s.wo.subInv||[]).push(x)}
+    $('#dialog').innerHTML='';touch(e);save();render();toast(lw?'Lien waiver saved':"Sub's invoice saved")}}
 function subPayDialog(e,s){const due=r2((+s.wo.pay||0)-woPaid(s));
   $('#dialog').innerHTML=`<div class="mback" style="z-index:80"><div class="modal" style="width:440px;height:auto"><div class="mh"><div><h3>Pay ${esc(s.subCompany||s.subName||'subcontractor')}</h3><p>${esc(s.num)} · ${money(due)} left of ${money(+s.wo.pay||0)}</p></div></div>
    <div class="mbd grid g2"><label class="f">Amount<input class="in num" id="spA" value="${fx(Math.max(0,due))}" inputmode="decimal"></label><label class="f">Date<input type="date" class="in" id="spD" value="${today()}"></label>
@@ -3147,7 +3214,10 @@ function subPayDialog(e,s){const due=r2((+s.wo.pay||0)-woPaid(s));
     <label class="f span2">Note (optional)<input class="in" id="spN" placeholder="e.g. Draw 1 — rough-in complete"></label></div>
    <div class="mf"><button class="btn" id="spNo">Cancel</button><button class="btn pri" id="spOk">Save payment</button></div></div></div>`;
   $('#spNo').onclick=()=>{$('#dialog').innerHTML=''};
-  $('#spOk').onclick=()=>{const a=num($('#spA').value);if(!a||a<=0){toast('Enter the amount paid','bad');return}
+  $('#spOk').onclick=async()=>{const a=num($('#spA').value);if(!a||a<=0){toast('Enter the amount paid','bad');return}
+    if(r2((+s.wo.pay||0)-woPaid(s)-a)<=0.005&&!hasFinalWaiver(s)){const keep={a,d:$('#spD').value,m:$('#spM').value,r:$('#spR').value,n:$('#spN').value};$('#dialog').innerHTML='';
+      if(!await ask({title:'No final lien waiver on file',msg:`This pays ${s.subCompany||s.subName||'the sub'} in full. It's safest to get their final lien waiver first. Record the payment anyway?`,ok:'Record anyway'})){subPayDialog(e,s);return}
+      (s.wo.payments=s.wo.payments||[]).push({id:uid(),amount:r2(keep.a),date:keep.d||today(),method:keep.m,ref:keep.r.trim(),note:keep.n.trim()});touch(e);save();render();toast(`${s.subCompany||s.subName||'Sub'} paid in full — add their final lien waiver when you get it`);return}
     (s.wo.payments=s.wo.payments||[]).push({id:uid(),amount:r2(a),date:$('#spD').value||today(),method:$('#spM').value,ref:$('#spR').value.trim(),note:$('#spN').value.trim()});
     $('#dialog').innerHTML='';touch(e);save();render();const left=r2((+s.wo.pay||0)-woPaid(s));toast(left<=0.005?`${s.subCompany||s.subName||'Sub'} paid in full`:left<0?`Paid ${money(-left)} more than the work order`:`Payment saved — ${money(left)} left`,left<0?'bad':'')}}
 /* ============================================================
@@ -3667,6 +3737,10 @@ const A={
  tplUse:(a,ev)=>{if(ev.target.closest('[data-a="tplDel"]'))return;const id=a.dataset.id;closeModal();if(id==='blank'){newEst();return}const t=tplList().find(x=>x.id===id);newEst(t)},
  tplDel:async(a,ev)=>{ev.stopPropagation();const t=tplList().find(x=>x.id===a.dataset.id);if(!t)return;closeModal();if(!await ask({title:`Remove the “${t.name}” template?`,msg:"Estimates already started from it aren't affected.",ok:'Remove',danger:true})){tplChooser();return}
    S.templates=tplOwn().filter(x=>x.id!==t.id);save();tplChooser();toast('Template removed')},
+ woDoc:a=>{const e=curEst(),s=e&&e.sows.find(x=>x.id===a.dataset.sow);if(s&&s.wo)woDocDialog(e,s,a.dataset.k)},
+ woView:a=>openReceipt(a.dataset.asset),
+ woDocDel:async a=>{const e=curEst(),s=e&&e.sows.find(x=>x.id===a.dataset.sow);if(!s||!await ask({title:'Remove this record?',ok:'Remove',danger:true}))return;const k=a.dataset.k==='lw'?'waivers':'subInv';s.wo[k]=(s.wo[k]||[]).filter(x=>x.id!==a.dataset.id);touch(e);save();render()},
+ subDocs:a=>{const s=S.subs.find(x=>x.id===a.dataset.id);if(s)subDocsDialog(s)},
  tplSave:async a=>{const e=(a&&a.dataset&&a.dataset.id&&S.estimates.find(x=>x.id===a.dataset.id))||curEst();if(!e)return;
    const n=await ask({title:'Save as a job template',msg:'Its areas, sizes and line items are saved (not the customer). Start new estimates from it with New estimate.',input:e.title||estName(e),ok:'Save template'});if(n==null||n===false)return;const name=String(n).trim();if(!name)return;
    tplOwn().push(tplFromEst(e,name));save();toast(`Saved “${name}” — pick it under New estimate`)},
@@ -3820,7 +3894,7 @@ const A={
    st.tr.forEach(c=>{let tks=e.schedule.filter(t=>t.trade===c);if(!tks.length){const t=newTask(c);e.schedule.push(t);tks=[t]}
      tks.forEach(t=>{const old=t.subId||'';if(old===id)return;t.subId=id;changed.push(...syncSowSub(e,c,old,id))})});
    touch(e);save();render();if(!PHONE())A.tradeList({dataset:{}});
-   toast(`${st.tr.length} trade${st.tr.length>1?'s':''} ${id?'assigned to '+subLabel(id):'unassigned'}${changed.length?' · updated '+[...new Set(changed)].join(', '):''}`)},
+   toast(`${st.tr.length} trade${st.tr.length>1?'s':''} ${id?'assigned to '+subLabel(id):'unassigned'}${changed.length?' · updated '+[...new Set(changed)].join(', '):''}`);if(id)setTimeout(()=>insWarn(id),1800)},
  tradeScopeSel:a=>{const box=a.closest('#modal,#msheet'),st=tsState(box);if(!st.tr.length){toast('Check one or more trades','bad');return}
    if(PHONE())closeSheet();scopePreview(curEst(),st.tr,null,'','',a.dataset.wo?st:null)},
  subPeek:a=>{const e=curEst(),x=subGroups(e).find(g=>g.subId===a.dataset.sub);if(!x)return;scopePreview(e,x.trades,S.subs.find(s=>s.id===x.subId),x.start,x.end)},
@@ -4002,7 +4076,7 @@ const H={
    else if(k==='end'){tk.end=v;if(tk.start&&v>=tk.start)tk.days=Math.max(1,wdCount(tk.start,v))}
    else if(k==='trade'){if(tk.name===(CATS[tk.trade]||'')||tk.name==='New task')tk.name=CATS[v];tk.trade=v}
    else tk[k]=typeof v==='string'&&k==='name'?(v.trim()||tk.name):v;
-   if(k==='subId'&&(tk.subId||'')!==oldSub){const hit=syncSowSub(e,tk.trade,oldSub,tk.subId);
+   if(k==='subId'&&(tk.subId||'')!==oldSub){if(tk.subId)setTimeout(()=>insWarn(tk.subId),400);const hit=syncSowSub(e,tk.trade,oldSub,tk.subId);
      if(hit.length)toast(`${hit.join(', ')} updated — ${tk.subId?'now '+subLabel(tk.subId):'subcontractor unassigned'}. Mark it sent again when you resend it.`)}
    taskAfter(e);touch(e);save();render()},
  pl:(t,v)=>{const code=t.dataset.code,k=t.dataset.k,n=num(v);if(n==null){render();return}const base=n/escIdx(CUR);
