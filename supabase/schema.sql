@@ -129,6 +129,67 @@ create policy "members remove" on public.members
   for delete to authenticated
   using (owner_id = (select public.my_company()) and (select public.my_role()) in ('owner','admin') and user_id <> auth.uid());
 
+-- Customer e-signature links: the team creates a link holding a copy of the estimate or change order;
+-- the customer opens it without an account and signs. Customers can only reach a link through the two
+-- functions below, and only with its long random code — never the table itself.
+create table if not exists public.sign_links (
+  token       text primary key check (length(token) >= 32),
+  owner_id    uuid not null references public.company(owner_id) on delete cascade,
+  est_id      text not null,
+  kind        text not null default 'estimate' check (kind in ('estimate','co')),
+  ref_id      text,
+  doc         jsonb not null,
+  created_by  uuid default auth.uid(),
+  created_at  timestamptz not null default now(),
+  expires_at  timestamptz not null default now() + interval '60 days',
+  revoked     boolean not null default false,
+  viewed_at   timestamptz,
+  signed_at   timestamptz,
+  signed_name text,
+  signature   text,
+  declined_at timestamptz,
+  decline_note text
+);
+alter table public.sign_links enable row level security;
+drop policy if exists "company sign links" on public.sign_links;
+create policy "company sign links" on public.sign_links
+  for all to authenticated
+  using (owner_id = (select public.my_company()))
+  with check (owner_id = (select public.my_company()));
+
+-- what the customer sees when they open the link
+create or replace function public.sign_get(p_token text) returns json
+language plpgsql security definer set search_path = public as $$
+declare r public.sign_links;
+begin
+  select * into r from public.sign_links where token = p_token;
+  if not found or r.revoked then return json_build_object('status','missing'); end if;
+  if r.signed_at is null and r.declined_at is null and r.expires_at < now() then return json_build_object('status','expired'); end if;
+  if r.viewed_at is null then update public.sign_links set viewed_at = now() where token = p_token; end if;
+  return json_build_object('status', case when r.signed_at is not null then 'signed' when r.declined_at is not null then 'declined' else 'open' end,
+    'kind', r.kind, 'doc', r.doc, 'signed_at', r.signed_at, 'signed_name', r.signed_name);
+end $$;
+-- the customer signs (or declines); a link can only be answered once
+create or replace function public.sign_submit(p_token text, p_name text, p_signature text, p_decline boolean default false, p_note text default null) returns text
+language plpgsql security definer set search_path = public as $$
+declare r public.sign_links;
+begin
+  select * into r from public.sign_links where token = p_token for update;
+  if not found or r.revoked then return 'missing'; end if;
+  if r.signed_at is not null or r.declined_at is not null then return 'done'; end if;
+  if r.expires_at < now() then return 'expired'; end if;
+  if p_decline then
+    update public.sign_links set declined_at = now(), decline_note = left(coalesce(p_note,''), 1000) where token = p_token;
+    return 'declined';
+  end if;
+  if coalesce(length(trim(p_name)),0) < 2 or length(p_name) > 120 then return 'bad_name'; end if;
+  if p_signature is null or p_signature not like 'data:image/png;base64,%' or length(p_signature) > 400000 then return 'bad_signature'; end if;
+  update public.sign_links set signed_at = now(), signed_name = trim(p_name), signature = p_signature where token = p_token;
+  return 'signed';
+end $$;
+revoke all on function public.sign_get(text), public.sign_submit(text,text,text,boolean,text) from public;
+grant execute on function public.sign_get(text), public.sign_submit(text,text,text,boolean,text) to anon, authenticated;
+
 -- Keep updated_at current
 create or replace function public.touch_updated_at() returns trigger
 language plpgsql as $$ begin new.updated_at = now(); return new; end $$;
@@ -138,6 +199,11 @@ drop trigger if exists estimates_touch on public.estimates;
 create trigger estimates_touch before update on public.estimates for each row execute function public.touch_updated_at();
 drop trigger if exists members_touch on public.members;
 create trigger members_touch before update on public.members for each row execute function public.touch_updated_at();
+
+-- Signed links show up right away on the team's screens
+do $$ begin
+  alter publication supabase_realtime add table public.sign_links;
+exception when duplicate_object then null; end $$;
 
 -- Live sync between everyone's phones and computers
 do $$ begin

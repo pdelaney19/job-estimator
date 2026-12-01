@@ -450,6 +450,17 @@ a.btn{text-decoration:none;color:var(--ink)}
 .finper{width:auto}
 .finstats{margin-bottom:16px}
 .fingrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.signbar{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:9px 14px;border-radius:10px;background:#eef4ff;border:1px solid #d6e2fb;font-size:13.5px}
+.signbar>svg{width:17px;height:17px;flex:none;color:var(--acc)}.signbar span{flex:1;min-width:0}.signbar .btn{flex:none}
+.signbar.sok{background:var(--okbg);border-color:#bfe3cc}.signbar.sok>svg{color:var(--ok)}.signbar.sbad{background:#fff3f2;border-color:#f6d0cc}.signbar.sbad>svg{color:var(--bad)}
+.signlink{display:flex;gap:8px}.signlink .in{flex:1;min-width:0;font-size:13px}.signsend{display:flex;gap:8px;flex-wrap:wrap}.signsend .btn{flex:1 1 140px;justify-content:center;text-decoration:none}
+body.signpage{background:#f3f5f9}body.signpage .app{display:block}body.signpage main{padding:0}
+.sgwrap{max-width:880px;margin:0 auto;padding:18px 16px 40px;display:flex;flex-direction:column;gap:14px}
+.sghead{display:flex;align-items:center;gap:10px}.sghead b{font-size:17px;display:block}.sghead small{color:var(--ink2);font-size:12.5px}
+.sgtop{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}.sgtop h1{margin:0;font-size:22px}.sgtop p{margin:3px 0 0;color:var(--ink2)}
+.sgtot{text-align:right}.sgtot small{display:block;color:var(--ink2);font-size:12px}.sgtot b{font-size:24px}
+.sgdoc{padding:4px;overflow:hidden}.sgdoc iframe{display:block;width:100%;height:70vh;border:0;background:#fff}
+.sgpanel{padding:18px;display:flex;flex-direction:column;gap:12px}.sgpanel h3{margin:0}.sgmsg{padding:28px 22px;text-align:center}.sgmsg h2{margin:0 0 8px}.sgmsg p{margin:0;color:var(--ink2);line-height:1.5}
 .qbl{display:flex;flex-direction:column;gap:2px}.qbrow{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line2)}.qbrow:first-child{border-top:0}
 .qbrow span{flex:1;min-width:0}.qbrow b{display:block;font-size:14px}.qbrow em{font-style:normal;font-weight:500;color:var(--ink3);font-size:12px;margin-left:4px}.qbrow small{display:block;color:var(--ink2);font-size:12.5px;margin-top:2px;line-height:1.35}.qbrow .btn{flex:none}
 .qbnote{font-size:12.5px;margin:10px 0 0;line-height:1.4}
@@ -1422,6 +1433,8 @@ async function startSupa(user,resume){
   else{offWrite();setSync('saved');if(wasOff)toast('Back online')}
   loadQueuedPhotos().then(sendQueuedPhotos);
   if(canTeam()&&!PLAT.legacy)loadMembers();
+  // customers' e-signatures: check now, and listen for new ones (own channel, so live sync is unaffected if signing isn't set up yet)
+  if(!PLAT.legacy){setTimeout(checkSigns,800);if(!PLAT.signChan)try{PLAT.signChan=SB.channel('estimator-sign').on('postgres_changes',{event:'UPDATE',schema:'public',table:'sign_links',filter:`owner_id=eq.${me}`},()=>setTimeout(checkSigns,300)).subscribe()}catch(e){}}
   if(S.settings.lastMonth!==CUR){const prev=S.settings.lastMonth;S.settings.lastMonth=CUR;save();toast(`New monthly price list active: ${monTag(CUR)} (was ${monTag(prev)})`)}
   if(PLAT.chan)return;
   // live updates from your other devices
@@ -1634,6 +1647,7 @@ document.addEventListener('mouseup',()=>{mouseIsDown=false;if(pendingRender)setT
 let coPending=false;function coRender(){if(mouseIsDown){coPending=true;return}renderCO()}
 document.addEventListener('touchend',()=>{if(coPending)setTimeout(()=>{if(coPending&&!mouseIsDown){coPending=false;renderCO()}},350)},{capture:true,passive:true});
 function render(){
+  if(PLAT.state==='sign')return;
   if(mouseIsDown){pendingRender=true;return}
   pendingRender=false;
   const ae=document.activeElement,fid=ae&&ae.id&&ae.closest('#view,#msheet')?ae.id:null,sel=fid&&ae.selectionStart!=null?[ae.selectionStart,ae.selectionEnd]:null;
@@ -1743,7 +1757,7 @@ function viewEst(){
      return`<button data-a="tab" data-v="rem" class="${V.tab==='rem'?'on':''}">${ICON.bell}Reminders${due||fl?`<span class="cnt cntred">${due+fl}</span>`:rs.length?`<span class="cnt">${rs.length}</span>`:''}</button>`})():''}
    ${approved&&can('projects')?(()=>{const P=e.punch||[],open=P.filter(x=>!x.done).length,signed=e.closeout&&e.closeout.signedAt;return`<button data-a="tab" data-v="punch" class="${V.tab==='punch'?'on':''}">${ICON.check}Closeout${signed?'<span class="cnt" style="background:var(--okbg);color:var(--ok)">Signed</span>':P.length?`<span class="cnt">${P.length-open}/${P.length}</span>`:''}</button>`})():''}
    <button data-a="tab" data-v="bill" style="${can('billing')?'':'display:none'}" class="${V.tab==='bill'?'on':''}" ${approved?'':'disabled title="Available once the estimate is approved"'}>${ICON.doc}Billing${approved&&e.invoices.length?`<span class="cnt">${money0(billSum(e).paid)} paid</span>`:''}</button></div>`;
-  const head=PHONE()?mHead(e)+tabsH:headTop+tabsH;
+  const head=(PHONE()?mHead(e):headTop)+(can('estimates')?signBar(e):'')+tabsH;
   if(V.tab==='plan')return head+viewPlan(e);
   if(V.tab==='photos')return head+viewPhotos(e);
   if(V.tab==='mat')return head+viewMaterials(e);
@@ -2126,7 +2140,7 @@ function estDoc(e){
   <table class="dsum">${CP.fold?`${t.tax?`<tr><td>Subtotal</td><td>${money(CP.sub)}</td></tr><tr><td>Sales tax (${e.tax}%)</td><td>${money(t.tax)}</td></tr>`:''}<tr class="gt"><td>Total</td><td>${money(t.total)}</td></tr>`:`<tr><td>Line item total</td><td>${money(t.sub)}</td></tr>${t.oh?`<tr><td>Overhead (${e.oh}%)</td><td>${money(t.oh)}</td></tr>`:''}${t.pr?`<tr><td>Profit (${e.pr}%)</td><td>${money(t.pr)}</td></tr>`:''}${t.tax?`<tr><td>Sales tax (${e.tax}%)</td><td>${money(t.tax)}</td></tr>`:''}<tr class="gt"><td>Total</td><td>${money(t.total)}</td></tr>`}</table>
   ${e.notes?`<div class="dnotes"><div class="lb">Notes</div><p>${esc(e.notes)}</p></div>`:''}
   ${e.terms?`<div class="dnotes"><div class="lb">Terms &amp; conditions</div><p>${esc(e.terms)}</p></div>`:''}
-  <div class="sigs"><div class="sig">Customer signature — I accept this estimate and authorize the work</div><div class="sig">Date</div></div></div>`;
+  ${e.signed&&e.signed.sig?signedSigsH(e.signed,'Customer — accepted this estimate and authorized the work'):'<div class="sigs"><div class="sig">Customer signature — I accept this estimate and authorize the work</div><div class="sig">Date</div></div>'}</div>`;
 }
 function sowDoc(e,s){
   const rooms=e.rooms.filter(r=>s.rooms.includes(r.id)).map(r=>({r,items:r.items.filter(li=>s.trades.includes(li.cat))})).filter(x=>x.items.length);
@@ -2189,9 +2203,10 @@ function preview(title,html,sow){PVT=title;PVSOW=sow||null;
   setTimeout(fitPreview,0);
   $('#preview').innerHTML=`<div class="pvbar"><button class="btn ghost" data-a="closePv">${ICON.back}Back</button><b class="pvt">${esc(title)}</b><span class="sp"></span>
    <button class="btn pvzoom" data-a="pvZoom" id="pvZoomBtn">Actual size</button>
-   ${sow?`<button class="btn" data-a="copyMsg">${ICON.copy}Copy message</button>`:''}
-   ${CLOUD?`<button class="btn pri" id="pdfBtn" data-a="pdf">${ICON.print}${sow?(sow.inv?'Send PDF to customer':'Send PDF to sub'):'Download PDF'}</button>`
-    :SUPA?`<button class="btn" data-a="doPrint">${ICON.print}Print</button><button class="btn pri" id="pdfBtn" data-a="pdf">${ICON.doc}${sow?(sow.inv?'Send PDF to customer':'Send PDF to sub'):'Download PDF'}</button>`
+   ${sow&&(sow.sow||sow.inv)?`<button class="btn" data-a="copyMsg">${ICON.copy}Copy message</button>`:''}
+   ${sow&&sow.sign&&SUPA&&can('estimates')&&(()=>{const e=S.estimates.find(x=>x.id===sow.est),co=e&&sow.co&&e.changeOrders.find(x=>x.id===sow.co);return e&&!(co?co.signed||co.status==='Approved':e.signed)})()?`<button class="btn pri" data-a="pvSign">${ICON.link}Send for signature</button>`:''}
+   ${CLOUD?`<button class="btn pri" id="pdfBtn" data-a="pdf">${ICON.print}${sow&&sow.inv?'Send PDF to customer':sow&&sow.sow?'Send PDF to sub':'Download PDF'}</button>`
+    :SUPA?`<button class="btn" data-a="doPrint">${ICON.print}Print</button><button class="btn ${sow&&sow.sign?'':'pri'}" id="pdfBtn" data-a="pdf">${ICON.doc}${sow&&sow.inv?'Send PDF to customer':sow&&sow.sow?'Send PDF to sub':'Download PDF'}</button>`
     :`<span class="muted pvtip" style="font-size:12.5px">Tip: choose “Save as PDF” in the print dialog to email it</span><button class="btn pri" data-a="doPrint">${ICON.print}Print / Save PDF</button>`}</div><div class="pvscroll">${html}</div>`;
   if(!CLOUD)document.title=title;
   setTimeout(hydratePhotos,0);
@@ -2584,7 +2599,7 @@ const canTeam=()=>{const r=PLAT.testRole||PLAT.role;return PLAT.testRole?['owner
 // actions and fields that need a permission
 const APERM={newEst:'estimates',dupEst:'estimates',updPL:'estimates',delEst:'delete',sowModal:'workorders',genSow:'workorders',subSow:'workorders',taskSow:'workorders',
  tsAssign:'projects',autoSched:'projects',syncTrades:'projects',addTask:'projects',delTask:'projects',invNew:'billing',invEdit:'billing',invDel:'billing',invSent:'billing',payNew:'billing',payDel:'billing',subPay:'billing',subPayDel:'billing',
- insPay:'estimates',insPayDel:'estimates',insSup:'estimates',woDoc:'billing',woDocDel:'billing',subDocs:'subs',puAdd:'projects',puTog:'projects',puEdit:'projects',cloSign:'projects',cloComplete:'projects',cloUnsign:'projects',tplSave:'estimates',tplDel:'estimates',tplUse:'estimates',coNew:'estimates',coAdd:'estimates',coCustom:'estimates',coDelLine:'estimates',coApprove:'estimates',coDecline:'estimates',coUndo:'estimates',coDelete:'estimates',lpDup:'estimates',lpUnapprove:'estimates',lpDel:'delete',expAdd:'finance',expEdit:'finance',expCsv:'finance',qbOpen:'finance',qbDl:'finance',matCycle:'estimates',matAdd:'estimates',matDel:'estimates',matBuild:'estimates',importCSV:'prices',newItem:'prices',saveItem:'prices',resetItem:'prices',delItem:'prices',addZip:'prices',delZip:'prices',addSub:'subs',delSub:'subs',
+ insPay:'estimates',insPayDel:'estimates',insSup:'estimates',woDoc:'billing',woDocDel:'billing',subDocs:'subs',puAdd:'projects',puTog:'projects',puEdit:'projects',cloSign:'projects',cloComplete:'projects',cloUnsign:'projects',tplSave:'estimates',tplDel:'estimates',tplUse:'estimates',coNew:'estimates',coAdd:'estimates',coCustom:'estimates',coDelLine:'estimates',coApprove:'estimates',coDecline:'estimates',coUndo:'estimates',coDelete:'estimates',lpDup:'estimates',lpUnapprove:'estimates',lpDel:'delete',expAdd:'finance',expEdit:'finance',expCsv:'finance',pvSign:'estimates',signSend:'estimates',coSign:'estimates',signCancel:'estimates',qbOpen:'finance',qbDl:'finance',matCycle:'estimates',matAdd:'estimates',matDel:'estimates',matBuild:'estimates',importCSV:'prices',newItem:'prices',saveItem:'prices',resetItem:'prices',delItem:'prices',addZip:'prices',delZip:'prices',addSub:'subs',delSub:'subs',
  supAdd:'settings',supDel:'settings',logoDel:'settings',teamAdd:'settings',teamDel:'settings',restore:'settings'};
 const HPERM={ins:'estimates',clo:'projects',co:'estimates',coln:'estimates',est:'estimates',room:'estimates',item:'estimates',set:'settings',sup:'settings',team:'settings',pl:'prices',zip:'prices',sub:'subs',pm:'projects',proj:'projects',task:'projects',mat:'estimates',photo:'estimates'};
 const VPERM={list:'estimates',projects:'projects',finance:'finance',prices:'prices',subs:'subs'};
@@ -3574,6 +3589,9 @@ function renderCO(){const s=ui.co;if(!s)return;const e=S.estimates.find(x=>x.id=
   $('#modal').innerHTML=`<div class="mback" data-a="bg"><div class="modal lg comodal">
    <div class="mh"><div><h3>${esc(co.num)} <span class="pill ${COSTAT[co.status]}" style="vertical-align:middle">${co.status}</span></h3><p>${esc(estName(e))} · EST-${e.num}${lock?' · approved and added to the estimate':''}</p></div><button class="ib" data-a="coClose">${ICON.x}</button></div>
    <div class="mbd">
+    ${(()=>{if(!SUPA)return'';const L=activeLink(e,'co',co.id),d=x=>x?fshort(locD(x)):'';if(co.signed&&co.signed.sig)return`<div class="signbar sok">${ICON.check}<span><b>Signed by ${esc(co.signed.name)}</b> · ${d(co.signed.at)} by e-signature</span></div>`;if(!L)return'';
+      if(L.status==='declined')return`<div class="signbar sbad">${ICON.flag}<span><b>Customer declined</b> · ${d(L.declinedAt)}${L.note?' — “'+esc(L.note)+'”':''}</span></div>`;
+      return`<div class="signbar">${ICON.link}<span><b>Waiting for signature</b> · sent ${d(L.created)}${L.viewedAt?' · opened '+d(L.viewedAt):' · not opened yet'}</span><button class="btn sm ghost" data-a="signCancel" data-co="${co.id}">Cancel link</button></div>`})()}
     <div class="grid g2"><label class="f">Title<input class="in" id="co-title" data-c="co" data-k="title" value="${esc(co.title)}" placeholder="e.g. Rotted subfloor at tub" ${lock?'disabled':''}></label>
      <label class="f">Reason / notes for the customer<input class="in" id="co-reason" data-c="co" data-k="reason" value="${esc(co.reason)}" placeholder="What was found and why it's needed" ${lock?'disabled':''}></label></div>
     ${lock?'':`<div class="coadd"><div class="search" style="max-width:none;flex:1">${ICON.search}<input class="in" id="coQ" placeholder="Add a line — search the price list (e.g. subfloor, outlet, drywall)" value="${esc(ui.coQ||'')}"></div><button class="btn" data-a="coCustom">${ICON.plus}Custom line</button></div>
@@ -3599,6 +3617,7 @@ function renderCO(){const s=ui.co;if(!s)return;const e=S.estimates.find(x=>x.id=
    </div>
    <div class="mf">${!lock?`<button class="btn ghost danger" data-a="coDelete" style="margin-right:auto">${ICON.trash}Delete</button>`:`<button class="btn ghost" data-a="coUndo" style="margin-right:auto">Undo approval</button>`}
     <button class="btn" data-a="coPreview" ${co.lines.length?'':'disabled'}>${ICON.doc}Preview &amp; send</button>
+    ${SUPA&&!lock&&co.status!=='Declined'?`<button class="btn" data-a="coSign" ${co.lines.length?'':'disabled'}>${ICON.link}${activeLink(e,'co',co.id)?'Signing link':'Send for signature'}</button>`:''}
     ${lock?'':`${co.status!=='Declined'?`<button class="btn ghost" data-a="coDecline">Declined</button>`:''}<button class="btn pri" data-a="coApprove" ${co.lines.length?'':'disabled'}>${ICON.check}Customer approved</button>`}</div></div></div>`;
   const mb=$('#modal .mbd');if(mb)mb.scrollTop=sc;if(fid){const el=document.getElementById(fid);if(el){el.focus();try{if(el.type==='text')el.setSelectionRange(el.value.length,el.value.length)}catch(err){}}}}
 // customer copy settings: fall back to the estimate's own choices
@@ -3614,7 +3633,7 @@ function coDoc(e,co){const t=coTotals(e,co),s=coSums(e),others=r2(s.apT-(co.appl
   const sum=fold?`${t.tax?`<tr><td>Subtotal</td><td>${money(r2(t.sub+t.oh+t.pr))}</td></tr><tr><td>Sales tax</td><td>${money(t.tax)}</td></tr>`:''}`
     :`<tr><td>Line items</td><td>${money(t.sub)}</td></tr>${t.oh?`<tr><td>Overhead (${e.oh}%)</td><td>${money(t.oh)}</td></tr>`:''}${t.pr?`<tr><td>Profit (${e.pr}%)</td><td>${money(t.pr)}</td></tr>`:''}${t.tax?`<tr><td>Sales tax</td><td>${money(t.tax)}</td></tr>`:''}`;
   return`<div class="doc"><div class="dh">${coHeader()}<div><div class="dtitle">CHANGE ORDER</div><table class="dmeta">
-   <tr><td>Change order #</td><td><b>${esc(co.num)}</b></td></tr><tr><td>Date</td><td>${fdate((co.sentAt||co.created||'').slice(0,10))}</td></tr><tr><td>Estimate</td><td>EST-${e.num}</td></tr></table></div></div>
+   <tr><td>Change order #</td><td><b>${esc(co.num)}</b></td></tr><tr><td>Date</td><td>${co.sentAt||co.created?fdate(locD(co.sentAt||co.created)):''}</td></tr><tr><td>Estimate</td><td>EST-${e.num}</td></tr></table></div></div>
   <div class="dparties"><div><div class="lb">Customer</div><b>${esc(e.customer.name||'—')}</b><br>${[e.customer.phone,e.customer.email].filter(Boolean).map(esc).join('<br>')}</div>
    <div><div class="lb">Property</div>${esc(e.address||'—')}<br>${esc([e.city,[e.st,e.zip].filter(Boolean).join(' ')].filter(Boolean).join(', '))}</div>
    <div><div class="lb">Change</div><b>${esc(co.title||'Change order')}</b></div></div>
@@ -3625,13 +3644,131 @@ function coDoc(e,co){const t=coTotals(e,co),s=coSums(e),others=r2(s.apT-(co.appl
    <tr class="gt"><td>This change order</td><td>${t.total>=0?'':'−'}${money(Math.abs(t.total))}</td></tr></table>
   <table class="dsum" style="margin-top:10px"><tr><td>Original contract</td><td>${money(s.orig)}</td></tr>${others?`<tr><td>Previous change orders</td><td>${others>=0?'+':''}${money(others)}</td></tr>`:''}<tr><td>This change order</td><td>${t.total>=0?'+':''}${money(t.total)}</td></tr><tr class="gt"><td>New contract total</td><td>${money(after)}</td></tr></table>
   <div class="dnotes"><p>By signing below, the customer approves this change to the scope of work and contract amount. All other terms of the original agreement remain the same.</p></div>
-  <div class="sigs"><div class="sig">Customer signature — I approve this change order</div><div class="sig">Date</div></div></div>`}
+  ${co.signed&&co.signed.sig?signedSigsH(co.signed,'Customer — approved this change order'):'<div class="sigs"><div class="sig">Customer signature — I approve this change order</div><div class="sig">Date</div></div>'}</div>`}
 // approve: put the lines into the estimate (tagged with the CO number); undo takes them back out
 function coApply(e,co){let coRoom=null;
   co.lines.forEach(l=>{let r=e.rooms.find(x=>x.id===l.room);if(!r){coRoom=coRoom||e.rooms.find(x=>x.coArea);if(!coRoom){coRoom=newRoom('gen','Change orders');coRoom.coArea=true;e.rooms.push(coRoom)}r=coRoom}
     const li=Object.assign({},l,{id:uid(),qty:(l.dir==='credit'?-1:1)*(+l.qty||0),desc:(l.dir==='credit'?'Credit: ':'')+l.desc,customDesc:true,co:co.num,coLine:l.id,note:(l.note?l.note+' · ':'')+'Change order '+co.num});delete li.dir;delete li.room;r.items.push(li)});
   co.applied=true}
 function coUnapply(e,co){e.rooms.forEach(r=>{r.items=r.items.filter(li=>li.co!==co.num)});e.rooms=e.rooms.filter(r=>!(r.coArea&&!r.items.length));co.applied=false}
+/* ============================================================
+   E-SIGNATURE BY LINK — the customer opens a link, reviews a copy of the estimate or change order and signs on their phone.
+   The copy lives in sign_links (supabase/schema.sql); customers reach it only through sign_get / sign_submit with the link's code.
+   ============================================================ */
+const SIGNTOK=(()=>{try{return new URLSearchParams(location.search).get('sign')||''}catch(e){return''}})();
+const canESign=()=>SUPA&&!!SB&&!PLAT.legacy&&PLAT.state==='ready'&&!PLAT.offBoot&&can('estimates');
+function newToken(){const b=new Uint8Array(32);crypto.getRandomValues(b);return btoa(String.fromCharCode(...b)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+const signUrl=t=>location.origin+location.pathname+'?sign='+encodeURIComponent(t);
+const locD=x=>{if(/^\d{4}-\d\d-\d\d$/.test(x))return x;const d=new Date(x);return isNaN(d)?String(x).slice(0,10):isoD(d)};
+function strHash(s){let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return(h>>>0).toString(36)}
+function activeLink(e,kind,ref){return(e.esign||[]).filter(x=>x.kind===kind&&(kind==='estimate'||x.ref===ref)&&!x.revoked).slice(-1)[0]||null}
+async function sendSign(e,kind,co){
+  if(!SUPA){toast('E-signature works with your online account','bad');return}
+  if(PLAT.legacy){toast('Turn on e-signature by running the database update (supabase/schema.sql) in Supabase','bad');return}
+  if(!canESign()||!navigator.onLine){toast('Connect to the internet to create a signing link','bad');return}
+  const old=activeLink(e,kind,co&&co.id);
+  if(old&&old.status==='signed'){toast('This was already signed','bad');return}
+  if(co&&!co.sentAt)co.sentAt=new Date().toISOString();
+  const html=kind==='co'?coDoc(e,co):estDoc(e),total=kind==='co'?coTotals(e,co).total:totals(e).total,h=strHash(html+'|'+total);
+  if(old&&old.h===h&&old.status!=='declined'){signShareDialog(e,old,kind,co);return}
+  const st=S.settings,doc={html,kind,title:kind==='co'?`Change order ${co.num}`:`Estimate EST-${e.num}`,project:estName(e),company:st.company||'',phone:st.phone||'',email:st.email||'',
+    customer:e.customer.name||'',total,accept:kind==='co'?'I approve this change order and the new contract total.':'I accept this estimate and authorize the work.'};
+  const token=newToken(),r=await SB.from('sign_links').insert({token,owner_id:PLAT.owner,est_id:e.id,kind,ref_id:co?co.id:null,doc});
+  if(r.error){toast(/sign_links|relation|schema|does not exist/i.test(r.error.message)?'Turn on e-signature by running the database update (supabase/schema.sql) in Supabase':"Couldn't create the link — "+r.error.message,'bad');return}
+  if(old){old.revoked=true;SB.from('sign_links').update({revoked:true}).eq('token',old.token).then(()=>{},()=>{})}
+  const L={token,kind,ref:co?co.id:null,h,created:new Date().toISOString(),by:meLabel(),status:'sent'};(e.esign=e.esign||[]).push(L);
+  if(kind==='estimate'&&e.status==='Draft')e.status='Sent';if(co&&co.status==='Draft'){co.status='Sent';co.sentAt=new Date().toISOString()}
+  touch(e);save();render();if(co&&ui.co)renderCO();signShareDialog(e,L,kind,co)}
+function signShareDialog(e,L,kind,co){const url=signUrl(L.token),first=(e.customer.name||'').trim().split(/\s+/)[0],what=kind==='co'?'change order '+co.num:'estimate',
+    msg=`Hi${first?' '+first:''}, here is your ${what} from ${S.settings.company||'us'} for ${estName(e)}. You can review it and sign on your phone here: ${url}`,
+    subj=`${kind==='co'?'Change order '+co.num:'Estimate EST-'+e.num}${S.settings.company?' from '+S.settings.company:''}`,ph=(e.customer.phone||'').replace(/[^\d+]/g,''),em=e.customer.email||'';
+  ui.signMsg={msg,url,subj};
+  $('#dialog').innerHTML=`<div class="mback" style="z-index:85"><div class="modal" style="width:480px;height:auto"><div class="mh"><div><h3>Send for signature</h3><p>${esc(estName(e))} · ${kind==='co'?esc(co.num):'EST-'+e.num}</p></div><button class="ib" data-dc title="Close">${ICON.x}</button></div>
+   <div class="mbd stackf"><p style="margin:0;font-size:14px">Your customer opens this link, reviews the ${what.replace(/ [A-Z]+-.*/,'')} and signs with their finger. It's marked approved here as soon as they sign.</p>
+    <div class="signlink"><input class="in" id="sgUrl" value="${esc(url)}" readonly><button class="btn sm" data-a="signCopy">${ICON.copy}Copy link</button></div>
+    <div class="signsend"><a class="btn ${ph?'pri':''}" href="sms:${esc(ph)}?&body=${encodeURIComponent(msg)}">Text${ph?' '+esc(e.customer.phone):' message'}</a>
+     <a class="btn ${!ph&&em?'pri':''}" href="mailto:${encodeURIComponent(em)}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(msg)}">Email${em?' '+esc(em):''}</a>
+     ${navigator.share?'<button class="btn" data-a="signShare">Share…</button>':''}</div>
+    <p class="muted" style="font-size:12.5px;margin:0">The link works for 60 days. If you change the ${kind==='co'?'change order':'estimate'}, send it again — the old link stops working.</p></div>
+   <div class="mf"><button class="btn" data-dc>Done</button></div></div></div>`}
+function signBar(e){if(!SUPA)return'';const L=activeLink(e,'estimate');if(!L)return'';const d=x=>x?fshort(locD(x)):'';
+  if(L.status==='signed')return`<div class="signbar sok">${ICON.check}<span><b>Signed by ${esc(L.name||'the customer')}</b> · ${d(L.signedAt)} by e-signature</span><button class="btn sm ghost" data-a="printEst">View</button></div>`;
+  if(L.status==='declined')return`<div class="signbar sbad">${ICON.flag}<span><b>Customer declined</b> · ${d(L.declinedAt)}${L.note?' — “'+esc(L.note)+'”':''}</span><button class="btn sm ghost" data-a="signSend">Send again</button></div>`;
+  return`<div class="signbar">${ICON.link}<span><b>Waiting for signature</b> · sent ${d(L.created)}${L.viewedAt?' · opened '+d(L.viewedAt):' · not opened yet'}</span><button class="btn sm ghost" data-a="signSend">Link</button><button class="btn sm ghost" data-a="signCancel">Cancel</button></div>`}
+// pick up answers from customers: on start, when the app comes back to the front, and every minute while open
+async function checkSigns(){if(!SUPA||!SB||PLAT.legacy||PLAT.state!=='ready'||PLAT.offBoot||!navigator.onLine||PLAT.chkSign)return;
+  const open=[];S.estimates.forEach(e=>(e.esign||[]).forEach(L=>{if(!L.revoked&&L.status==='sent')open.push([e,L])}));if(!open.length)return;
+  PLAT.chkSign=true;let r;try{r=await SB.from('sign_links').select('token,viewed_at,signed_at,signed_name,signature,declined_at,decline_note').in('token',open.map(x=>x[1].token))}catch(err){}PLAT.chkSign=false;
+  if(!r||r.error||!r.data)return;let ch=false;
+  r.data.forEach(row=>{const it=open.find(x=>x[1].token===row.token);if(!it)return;const[e,L]=it;
+    if(row.viewed_at&&!L.viewedAt){L.viewedAt=row.viewed_at;touch(e);ch=true}
+    if(row.signed_at){signApply(e,L,row);ch=true}
+    else if(row.declined_at){L.status='declined';L.declinedAt=row.declined_at;L.note=row.decline_note||'';const co=L.kind==='co'&&e.changeOrders.find(c=>c.id===L.ref);
+      if(co){if(co.status!=='Approved')co.status='Declined'}else if(e.status!=='Approved')e.status='Declined';touch(e);ch=true;
+      toast(`${estName(e)}: the customer declined ${co?co.num:'the estimate'}`,'bad')}});
+  if(ch){save();if(ui.co)renderCO();render()}}
+function signApply(e,L,row){L.status='signed';L.signedAt=row.signed_at;L.name=row.signed_name;
+  const sg={name:row.signed_name,at:row.signed_at,sig:row.signature,via:'e-signature'};
+  if(L.kind==='co'){const co=e.changeOrders.find(c=>c.id===L.ref);if(!co)return;co.signed=sg;
+    if(co.status!=='Approved'){coApply(e,co);co.status='Approved';co.approvedAt=row.signed_at;
+      if(e.status==='Approved'){const have=new Set(e.schedule.map(x=>x.trade));tradesIn(e).filter(c=>!have.has(c)).forEach(c=>e.schedule.push(newTask(c)))}}
+    toast(`${row.signed_name} signed ${co.num} — contract is now ${money(totals(e).total)}`)}
+  else{e.signed=sg;if(e.status!=='Approved'){e.status='Approved';initProject(e)}toast(`${row.signed_name} signed ${estName(e)} — it's now a project`)}
+  touch(e)}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkSigns()});
+setInterval(()=>{if(document.visibilityState==='visible')checkSigns()},60000);
+// signature block on the documents once signed
+const sigImgH=sg=>`<img src="${esc(sg.sig)}" alt="Signature" style="height:52px;display:block;margin-bottom:-4px">`;
+function signedSigsH(sg,what){return`<div class="sigs"><div class="sig">${sigImgH(sg)}${esc(what)} — ${esc(sg.name)} · signed electronically</div><div class="sig"><b>${fdate(locD(sg.at))}</b><br>Date</div></div>`}
+/* ---------- the customer's signing page (?sign=code) ---------- */
+const SG={st:'loading',d:null,ink:false,err:''};
+async function bootSign(){document.body.classList.add('authscreen','signpage');PLAT.state='sign';signRender();
+  try{await loadScript(SUPA_LIB);SB=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}})}
+  catch(e){SG.st='error';SG.err='Couldn\'t load the page. Check your internet connection and try again.';signRender();return}
+  let r;try{r=await SB.rpc('sign_get',{p_token:SIGNTOK})}catch(e){r={error:e}}
+  if(r.error||!r.data){SG.st='error';SG.err='Couldn\'t open this link. Check your internet connection and try again.';signRender();return}
+  SG.d=r.data;SG.st=r.data.status;signRender()}
+function signRender(){const v=$('#view'),d=SG.d&&SG.d.doc||{},co=esc(d.company||'');document.title=d.title?`${d.title}${d.company?' — '+d.company:''}`:'Review & sign';
+  const head=`<div class="sghead"><div><b>${co||'Review &amp; sign'}</b>${d.phone||d.email?`<small>${[d.phone,d.email].filter(Boolean).map(esc).join(' · ')}</small>`:''}</div></div>`;
+  const box=(t,m)=>`<div class="sgwrap">${head}<div class="card sgmsg"><h2>${t}</h2><p>${m}</p></div></div>`;
+  if(SG.st==='loading'){v.innerHTML=box('Opening…','One moment.');return}
+  if(SG.st==='error'){v.innerHTML=box('Something went wrong',esc(SG.err)+` <br><br><button class="btn pri" onclick="location.reload()">Try again</button>`);return}
+  if(SG.st==='missing'){v.innerHTML=box('This link isn\'t active','It may have been replaced by a newer version. Ask the contractor to send you the latest link.');return}
+  if(SG.st==='expired'){v.innerHTML=box('This link has expired',`Ask ${co||'the contractor'} to send you a new one.`);return}
+  if(SG.st==='signed'||SG.st==='thanks'){const n=SG.d.signed_name||SG.name||'';v.innerHTML=box(SG.st==='thanks'?'Thank you — it\'s signed':'Already signed',`${esc(d.title||'This document')} was signed${n?' by <b>'+esc(n)+'</b>':''}${SG.d.signed_at?' on '+fdate(locD(SG.d.signed_at)):''}. ${co||'The contractor'} has been notified. You can close this page.`);return}
+  if(SG.st==='declined'||SG.st==='declinedNow'){v.innerHTML=box('Response sent',`You declined ${esc(d.title||'this document')}. ${co||'The contractor'} has been notified and may follow up with you.`);return}
+  v.innerHTML=`<div class="sgwrap">${head}
+   <div class="sgtop"><div><h1>${esc(d.title||'Review & sign')}</h1><p>${esc(d.project||'')}${d.customer?' · for '+esc(d.customer):''}</p></div><div class="sgtot"><small>${d.kind==='co'?'This change':'Total'}</small><b>${money(+d.total||0)}</b></div></div>
+   <div class="card sgdoc"><iframe id="sgFrame" sandbox="allow-same-origin" title="Document"></iframe></div>
+   <div class="card sgpanel" id="sgPanel"><h3>Sign</h3>
+    <label class="f">Your full name<input class="in" id="sgName" autocomplete="name" value="${esc(d.customer||'')}"></label>
+    <div><div class="f" style="margin-bottom:5px">Signature <span class="muted">— sign with your finger or mouse</span></div><canvas id="sgCan" class="sgpad"></canvas><button class="btn sm ghost" id="sgClear" type="button" style="margin-top:4px">Clear</button></div>
+    <label class="ck2"><input type="checkbox" id="sgAgree"> ${esc(d.accept||'I accept.')} I agree my electronic signature is the same as signing on paper.</label>
+    <div class="lgerr" id="sgErr"></div>
+    <button class="btn pri lgbtn" id="sgGo">Sign ${d.kind==='co'?'change order':'estimate'}</button>
+    <button class="btn ghost lgforgot" id="sgDecl" type="button">I don't want to go ahead</button></div></div>`;
+  const css=[...document.querySelectorAll('style')].map(s=>s.textContent).join('\n'),fr=$('#sgFrame');
+  fr.onload=()=>{try{const dd=fr.contentDocument,doc=dd.querySelector('.doc');if(!doc)return;const fit=()=>{doc.style.zoom='';const w=doc.scrollWidth,avail=fr.clientWidth-8;doc.style.zoom=w>avail?(avail/w).toFixed(3):'';fr.style.height=Math.ceil(doc.getBoundingClientRect().height+12)+'px'};fit();addEventListener('resize',fit)}catch(e){}};
+  fr.srcdoc=`<!doctype html><html><head><meta charset="utf-8"><style>${css.replace(/<\/style/gi,'')}</style><style>html,body{background:#fff;margin:0;padding:4px;min-height:0}.doc{box-shadow:none;margin:0 auto;min-height:0}</style></head><body>${d.html||''}</body></html>`;
+  const c=$('#sgCan'),dp=window.devicePixelRatio||1,b=c.getBoundingClientRect();c.width=b.width*dp;c.height=b.height*dp;const g=c.getContext('2d');g.scale(dp,dp);g.lineWidth=2.4;g.lineCap='round';g.lineJoin='round';g.strokeStyle='#0f172a';
+  let dn=false;SG.ink=false;const pt=ev=>{const r=c.getBoundingClientRect();return[ev.clientX-r.left,ev.clientY-r.top]};
+  c.onpointerdown=ev=>{dn=true;SG.ink=true;try{c.setPointerCapture(ev.pointerId)}catch(err){}const[x,y]=pt(ev);g.beginPath();g.moveTo(x,y)};c.onpointermove=ev=>{if(!dn)return;const[x,y]=pt(ev);g.lineTo(x,y);g.stroke()};c.onpointerup=c.onpointercancel=()=>{dn=false};
+  $('#sgClear').onclick=()=>{g.clearRect(0,0,c.width,c.height);SG.ink=false};
+  const err=t=>{$('#sgErr').textContent=t};
+  $('#sgGo').onclick=async()=>{const n=$('#sgName').value.trim();if(n.length<2){err('Type your full name.');return}if(!SG.ink){err('Sign in the box above.');return}if(!$('#sgAgree').checked){err('Check the box to agree.');return}
+    const btn=$('#sgGo');btn.disabled=true;btn.textContent='Signing…';
+    // smaller copy of the signature to store
+    const o=document.createElement('canvas');o.width=Math.min(600,c.width);o.height=Math.round(o.width*c.height/c.width);const og=o.getContext('2d');og.fillStyle='#fff';og.fillRect(0,0,o.width,o.height);og.drawImage(c,0,0,o.width,o.height);
+    let r;try{r=await SB.rpc('sign_submit',{p_token:SIGNTOK,p_name:n,p_signature:o.toDataURL('image/png'),p_decline:false,p_note:null})}catch(e){r={error:e}}
+    if(r.error){btn.disabled=false;btn.textContent='Try again';err('Couldn\'t send your signature — check your connection and try again.');return}
+    if(r.data==='signed'){SG.st='thanks';SG.name=n;SG.d.signed_name=n;SG.d.signed_at=new Date().toISOString();signRender();scrollTo(0,0)}
+    else if(r.data==='done'){SG.st='signed';signRender()}else if(r.data==='expired'||r.data==='missing'){SG.st=r.data;signRender()}
+    else{btn.disabled=false;btn.textContent='Try again';err(r.data==='bad_name'?'Type your full name.':'Please sign again in the box.')}};
+  $('#sgDecl').onclick=()=>{$('#sgPanel').innerHTML=`<h3>Not going ahead?</h3><p class="muted" style="margin:0">Let ${co||'the contractor'} know. A short reason helps (optional).</p><textarea class="in" id="sgNote" style="min-height:90px" placeholder="e.g. Price is higher than expected"></textarea><div class="lgerr" id="sgErr"></div>
+     <button class="btn danger lgbtn" id="sgDeclGo">Send — I decline</button><button class="btn ghost lgforgot" id="sgBack" type="button">Go back and sign instead</button>`;
+    $('#sgBack').onclick=()=>signRender();
+    $('#sgDeclGo').onclick=async()=>{const bt=$('#sgDeclGo');bt.disabled=true;let r;try{r=await SB.rpc('sign_submit',{p_token:SIGNTOK,p_name:null,p_signature:null,p_decline:true,p_note:$('#sgNote').value.trim()})}catch(e){r={error:e}}
+      if(r.error){bt.disabled=false;$('#sgErr').textContent='Couldn\'t send — check your connection and try again.';return}SG.st=r.data==='declined'?'declinedNow':r.data==='done'?'signed':r.data;signRender()}}}
 function viewBilling(e){
   const b=billSum(e),hasDep=e.invoices.some(i=>i.type==='Deposit'),hasFinal=e.invoices.some(i=>i.type==='Final'),sb=subBill(e),seg=ui.billSeg||'cust';
   const segH=`<div class="seg billseg"><button data-a="billSeg" data-v="cust" class="${seg==='cust'?'on':''}">Customer invoices${b.owed>0?` <span class="cnt">${money0(b.owed)} owed</span>`:''}</button><button data-a="billSeg" data-v="subs" class="${seg==='subs'?'on':''}">Subcontractor payments${sb.ready.length?` <span class="cnt cntred">${sb.ready.length} ready to pay</span>`:sb.owed>0?` <span class="cnt">${money0(sb.owed)} owed</span>`:''}</button></div>`;
@@ -3949,7 +4086,16 @@ const A={
  updPL:()=>{const e=curEst();e.plMonth=CUR;reprice(e);touch(e);save();render();toast('Estimate repriced to the '+monTag(CUR)+' price list (custom prices kept)')},
  dupEst:()=>{const e=curEst();const c=JSON.parse(JSON.stringify(e));c.id=uid();c.num=S.settings.nextNum++;c.status='Draft';c.created=today();c.date=today();c.sows=[];c.schedule=[];c.photos=[];c.invoices=[];(c.materials||[]).forEach(m=>{m.status='To buy'});delete c.project;if(c.name)c.name+=' (copy)';c.plMonth=CUR;reprice(c);touch(c);S.estimates.push(c);save();V.id=c.id;render();toast('Duplicated as EST-'+c.num)},
  delEst:async()=>{const e=curEst();if(!await ask({title:`Delete EST-${e.num}?`,msg:`${estName(e)} and its photos will be deleted. This can't be undone.`,ok:'Delete estimate',danger:true}))return;if(PLAT.assets)(e.photos||[]).forEach(p=>PLAT.assets.delete(p.asset).catch(()=>{}));S.estimates=S.estimates.filter(x=>x!==e);save();V={view:'list'};render()},
- printEst:()=>{const e=curEst();preview(`EST-${e.num} ${estName(e)}`,estDoc(e)+(e.printPhotos?photoDoc(e,reportPhotos(e),'Estimate EST-'+e.num):''))},
+ printEst:()=>{const e=curEst();preview(`EST-${e.num} ${estName(e)}`,estDoc(e)+(e.printPhotos?photoDoc(e,reportPhotos(e),'Estimate EST-'+e.num):''),{est:e.id,sign:'estimate'})},
+ pvSign:()=>{if(!PVSOW)return;const e=S.estimates.find(x=>x.id===PVSOW.est);if(!e)return;const co=PVSOW.co&&e.changeOrders.find(x=>x.id===PVSOW.co);sendSign(e,co?'co':'estimate',co||null)},
+ signSend:()=>{const e=curEst();if(e)sendSign(e,'estimate',null)},
+ coSign:()=>{const s=ui.co,e=S.estimates.find(x=>x.id===s.eid),co=e&&e.changeOrders.find(x=>x.id===s.id);if(co)sendSign(e,'co',co)},
+ signCancel:async a=>{const e=a.dataset.co&&ui.co?S.estimates.find(x=>x.id===ui.co.eid):curEst();if(!e)return;const co=a.dataset.co&&e.changeOrders.find(x=>x.id===a.dataset.co),L=activeLink(e,co?'co':'estimate',co?co.id:undefined);if(!L)return;
+   if(!await ask({title:'Cancel the signing link?',msg:'The customer won\'t be able to open or sign it anymore. You can send a new one later.',ok:'Cancel link',cancel:'Keep it',danger:true}))return;
+   if(SB){const r=await SB.from('sign_links').update({revoked:true}).eq('token',L.token);if(r.error){toast("Couldn't cancel the link — check your connection",'bad');return}}
+   L.revoked=true;touch(e);save();render();if(ui.co)renderCO();toast('Signing link cancelled')},
+ signCopy:async()=>{const u=ui.signMsg&&ui.signMsg.url;if(!u)return;try{await navigator.clipboard.writeText(u);toast('Link copied')}catch(e){const i=$('#sgUrl');if(i){i.focus();i.select()}toast('Select the link and copy it','bad')}},
+ signShare:()=>{const m=ui.signMsg;if(m&&navigator.share)navigator.share({title:m.subj,text:m.msg}).catch(()=>{})},
  phReport:()=>{const e=curEst(),f=ui.photoRoom||'',list=f?photoList(e).filter(p=>p.inReport!==false):reportPhotos(e);if(!list.length){toast('No photos are checked for reports','bad');return}const rn=f&&f!=='general'?(e.rooms.find(r=>r.id===f)||{}).name:f==='general'?'General':'';preview(`Photo report ${estName(e)}${rn?' '+rn:''}`,photoDoc(e,list,rn?rn+' photos':''))},
  logoDel:async()=>{if(!await ask({title:'Remove your logo?',ok:'Remove',danger:true}))return;S.settings.logo='';save();render()},
  sowModal:()=>sowModal(),
@@ -4000,7 +4146,7 @@ const A={
  coAdd:a=>{const s=ui.co,e=S.estimates.find(x=>x.id===s.eid),co=e.changeOrders.find(x=>x.id===s.id),l=coLine(e,a.dataset.code);if(!l)return;co.lines.push(l);ui.coQ='';touch(e);save();renderCO();setTimeout(()=>{const el=$('#col-'+l.id+'-qty');el&&(el.focus(),el.select())},30)},
  coCustom:()=>{const s=ui.co,e=S.estimates.find(x=>x.id===s.eid),co=e.changeOrders.find(x=>x.id===s.id);const l={id:uid(),code:'CUS CO',cat:'CUS',desc:'',unit:'EA',act:'+',qty:1,note:'',pu:0,pm:0,ovUnit:null,ovTotal:null,taxable:false,dir:'add',room:(e.rooms[0]||{}).id||'__co'};co.lines.push(l);touch(e);save();renderCO();setTimeout(()=>{const el=$('#col-'+l.id+'-desc');el&&el.focus()},30)},
  coDelLine:a=>{const s=ui.co,e=S.estimates.find(x=>x.id===s.eid),co=e.changeOrders.find(x=>x.id===s.id);co.lines=co.lines.filter(l=>l.id!==a.dataset.id);touch(e);save();renderCO()},
- coPreview:()=>{const s=ui.co,e=S.estimates.find(x=>x.id===s.eid),co=e.changeOrders.find(x=>x.id===s.id);if(co.status==='Draft'){co.status='Sent';co.sentAt=new Date().toISOString();touch(e);save();renderCO()}preview(`${co.num} ${estName(e)}`,coDoc(e,co))},
+ coPreview:()=>{const s=ui.co,e=S.estimates.find(x=>x.id===s.eid),co=e.changeOrders.find(x=>x.id===s.id);if(co.status==='Draft'){co.status='Sent';co.sentAt=new Date().toISOString();touch(e);save();renderCO()}preview(`${co.num} ${estName(e)}`,coDoc(e,co),{est:e.id,sign:'co',co:co.id})},
  coApprove:async()=>{const s=ui.co,e=S.estimates.find(x=>x.id===s.eid),co=e.changeOrders.find(x=>x.id===s.id),t=coTotals(e,co).total;
    if(!await ask({title:`Customer approved ${co.num}?`,msg:`Its ${co.lines.length} line${co.lines.length>1?'s':''} will be added to the estimate (tagged ${co.num}) and the contract becomes ${money(r2(totals(e).total+t))}. Billing, the job budget and scopes will use the new total.`,ok:'Add to estimate'}))return;
    coApply(e,co);co.status='Approved';co.approvedAt=new Date().toISOString();
@@ -4394,7 +4540,7 @@ function parseCSV(t){const rows=[];let row=[],cur='',q=false;for(let i=0;i<t.len
 S.estimates.forEach(normEst);
 if(!REMOTE&&S.settings.lastMonth!==CUR){const prev=S.settings.lastMonth;S.settings.lastMonth=CUR;save();setTimeout(()=>toast(`New monthly price list active: ${monTag(CUR)} (was ${monTag(prev)})`),400)}
 render();
-if(SUPA)bootSupa();else if(CLOUD)bootCloud();
+if(SUPA&&SIGNTOK)bootSign();else if(SUPA)bootSupa();else if(CLOUD)bootCloud();
 if(SUPA&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
