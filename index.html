@@ -780,7 +780,7 @@ html:has(#modal .mback) body,html:has(#dialog .mback) body,html:has(#msheet .msc
 .cerem.over{background:#fff4f4}.cerem.flagged{background:#fff4f4}.cerem>div:first-child{flex:1;min-width:200px}.cerem b{font-size:13.5px}
 .okbtn{background:var(--okbg);border-color:#b7e4cd;color:var(--ok)}.okbtn:hover{background:#d5f3e4}.okbtn svg{width:15px;height:15px}
 @media (max-width:760px){.cerem{margin:0 14px}.cerem .rembtns{width:100%}.cerem .rembtns .btn{flex:1;justify-content:center}#dialog .mf{flex-wrap:wrap}}
-.remnone{display:flex;align-items:center;gap:8px;padding:16px 18px;color:var(--ok);font-weight:600;font-size:14px}.remnone svg{width:18px;height:18px;flex:none}
+.remnone{display:flex;align-items:center;gap:8px;padding:16px 18px;color:var(--ok);font-weight:600;font-size:14px}.remnone:not(:has(>svg)){display:block}.remnone svg{width:18px;height:18px;flex:none}
 .cnt.cntred{background:#e11d48;color:#fff}
 .billseg{align-self:flex-start}.billseg button{display:inline-flex;align-items:center;gap:6px}
 .budcash{display:flex;flex-wrap:wrap;gap:6px 22px;padding:10px 18px 14px;border-top:1px solid var(--line2);font-size:13px;color:var(--ink2)}.budcash b{color:var(--ink)}
@@ -2801,7 +2801,7 @@ function can0(p){const r=PLAT.testRole||PLAT.role;if(!PLAT.testRole&&(!SUPA||PLA
   const o=(S.settings.perms||{})[r]||{};return p in o?!!o[p]:!!(PDEF[r]||{})[p]}
 const canTeam=()=>{const r=PLAT.testRole||PLAT.role;return PLAT.testRole?['owner','admin'].includes(r):(!SUPA||PLAT.legacy||['owner','admin'].includes(r))};
 // actions and fields that need a permission
-const APERM={techWa:'mitigation',psAdd:'estimates',psDel:'estimates',psSaveDef:'estimates',cdNew:'settings',cdEdit:'settings',cdTpl:'settings',addonT:'settings',warrAct:'projects',warrCall:'projects',warrCallEdit:'projects',themeSet:'settings',subEdit:'subs',dryCheck:'mitigation',dryCheckEdit:'mitigation',dryEqAdd:'mitigation',dryEqOff:'mitigation',dryEqDel:'mitigation',dryPt:'mitigation',dryPtEdit:'mitigation',dryLog:'mitigation',eqNew:'mitigation',eqEdit:'mitigation',newEst:'estimates',ldNew:'estimates',ldEdit:'estimates',ldEst:'estimates',dupEst:'estimates',updPL:'estimates',delEst:'delete',sowModal:'workorders',genSow:'workorders',subSow:'workorders',taskSow:'workorders',
+const APERM={techWa:'mitigation',techWaSign:'mitigation',psAdd:'estimates',psDel:'estimates',psSaveDef:'estimates',cdNew:'settings',cdEdit:'settings',cdTpl:'settings',addonT:'settings',warrAct:'projects',warrCall:'projects',warrCallEdit:'projects',themeSet:'settings',subEdit:'subs',dryCheck:'mitigation',dryCheckEdit:'mitigation',dryEqAdd:'mitigation',dryEqOff:'mitigation',dryEqDel:'mitigation',dryPt:'mitigation',dryPtEdit:'mitigation',dryLog:'mitigation',eqNew:'mitigation',eqEdit:'mitigation',newEst:'estimates',ldNew:'estimates',ldEdit:'estimates',ldEst:'estimates',dupEst:'estimates',updPL:'estimates',delEst:'delete',sowModal:'workorders',genSow:'workorders',subSow:'workorders',taskSow:'workorders',
  tsAssign:'projects',autoSched:'projects',syncTrades:'projects',addTask:'projects',delTask:'projects',invNew:'billing',invEdit:'billing',invDel:'billing',invSent:'billing',payNew:'billing',payEdit:'billing',payDel:'billing',subPay:'billing',subPayDel:'billing',
  insPay:'estimates',insPayDel:'estimates',insSup:'estimates',woDoc:'billing',woDocDel:'billing',subDocs:'subs',puAdd:'projects',warrDocV:'projects',warrAttach:'projects',warrReset:'settings',lwGen:'projects',puNew:'projects',puGo:'projects',puTog:'projects',puEdit:'projects',cloSign:'projects',cloComplete:'projects',cloUnsign:'projects',cloClr:'projects',cloEditSign:'projects',cloReopen:'projects',tplSave:'estimates',tplDel:'estimates',tplUse:'estimates',coNew:'estimates',coAdd:'estimates',coCustom:'estimates',coDelLine:'estimates',coApprove:'estimates',coDecline:'estimates',coUndo:'estimates',coDelete:'estimates',lpDup:'estimates',lpUnapprove:'estimates',lpDel:'delete',expAdd:'finance',expEdit:'finance',expCsv:'finance',payLink:'billing',pvPay:'billing',payCancel:'billing',payOnT:'settings',payPing:'settings',qboGoSet:'finance',qboRefresh:'finance',qboSync:'finance',qboConnect:'settings',qboOff:'settings',pvSign:'estimates',waReset:'settings',waView:'estimates',waSend:'estimates',waInPerson:'estimates',waUnsign:'estimates',signSend:'estimates',coSign:'estimates',signCancel:'estimates',qbOpen:'finance',finCalGo:'finance',finGo:'billing',qbDl:'finance',matCycle:'estimates',matAdd:'estimates',matDel:'estimates',matBuild:'estimates',importCSV:'prices',newItem:'prices',saveItem:'prices',resetItem:'prices',delItem:'prices',addZip:'prices',delZip:'prices',addSub:'subs',delSub:'subs',
  supAdd:'settings',supDel:'settings',logoDel:'settings',teamAdd:'settings',teamDel:'settings',restore:'settings'};
@@ -3298,7 +3298,7 @@ function eqDialog(q){const isNew=!q;q=q||{id:uid(),type:EQTYPES[0],name:'',num:'
 // proof on site: the signed work authorization, always at the top of a tech's job
 function techWaBar(e){const s=e.wa&&e.wa.signed;
   return s?`<div class="signbar sok techwa">${ICON.check}<span><b>Work authorization signed</b> · ${esc(s.name)} · ${fdate(locD(s.at))}${s.via==='e-signature'?' · e-signed':''}</span><button class="btn sm" data-a="techWa">${ICON.doc}Show it</button></div>`
-   :`<div class="signbar sbad techwa">${ICON.flag}<span><b>No signed work authorization on file</b> · call the office before starting work</span></div>`}
+   :`<div class="signbar sbad techwa">${ICON.flag}<span><b>No signed work authorization on file</b> · have the owner sign it before you start</span><button class="btn sm pri" data-a="techWaSign">${ICON.note}Sign here</button></div>`}
 // a tech's photos: take or upload, view, and remove only their own
 function techPhotosH(e){const me=meLabel(),L=(e.photos||[]).slice().sort((a,b)=>(b.at||'').localeCompare(a.at||''));
   return`<div class="card ppbar"><div class="muted" style="flex:1 1 200px;font-size:13px">Photos you take here are saved to this job for the office and the adjuster.</div>
@@ -5012,6 +5012,7 @@ const A={
    closeSheet();calEdit(e.id+'|'+id,key)},
  finGo:a=>{ui.billSeg=a.dataset.v||'cust';V={view:'est',id:a.dataset.id,tab:'bill',from:V.view==='est'?'list':V.view};ui.lastRun='bill';window.scrollTo(0,0);render()},
  techWa:()=>{const e=curEst();if(e&&e.wa&&e.wa.signed)preview(`Work authorization ${e.customer.name||estName(e)}`,waDoc(e,true))},
+ techWaSign:()=>{const e=curEst();if(e&&!(e.wa&&e.wa.signed))waSignDialog(e)},
  techAll:()=>{ui.techAll=!ui.techAll;render()},
  psAdd:()=>{const e=curEst();if(!e)return;const rows=paySchedOf(e),bi=rows.findIndex(r=>r.type==='bal'),n=rows.filter(r=>/draw/i.test(r.label||'')).length;const row={id:uid(),label:`Progress draw${n?' #'+(n+1):''}`,type:'pct',val:'',when:''};
    if(bi>=0)rows.splice(bi,0,row);else rows.push(row);touch(e);save();render();setTimeout(()=>{const el=document.getElementById('ps-'+row.id+'-val');el&&el.focus()},40)},
