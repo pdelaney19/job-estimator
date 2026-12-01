@@ -232,6 +232,39 @@ end $$;
 revoke all on function public.pay_get(text) from public;
 grant execute on function public.pay_get(text) to anon, authenticated;
 
+-- QuickBooks Online connection (used only by the "qbo" Edge Function — the app and the public can't read these tables)
+create table if not exists public.qbo_conn (
+  owner_id      uuid primary key references public.company(owner_id) on delete cascade,
+  realm_id      text not null,
+  company_name  text,
+  access_token  text,
+  refresh_token text,
+  access_exp    timestamptz,
+  connected_at  timestamptz not null default now(),
+  connected_by  uuid,
+  last_sync     timestamptz
+);
+create table if not exists public.qbo_state (
+  state      text primary key,
+  owner_id   uuid not null references public.company(owner_id) on delete cascade,
+  user_id    uuid,
+  back       text not null,
+  created_at timestamptz not null default now()
+);
+create table if not exists public.qbo_map (
+  owner_id   uuid not null references public.company(owner_id) on delete cascade,
+  kind       text not null,
+  app_id     text not null,
+  qbo_id     text not null,
+  hash       text,
+  updated_at timestamptz not null default now(),
+  primary key (owner_id, kind, app_id)
+);
+alter table public.qbo_conn  enable row level security;
+alter table public.qbo_state enable row level security;
+alter table public.qbo_map   enable row level security;
+revoke all on public.qbo_conn, public.qbo_state, public.qbo_map from anon, authenticated;
+
 -- Keep updated_at current
 create or replace function public.touch_updated_at() returns trigger
 language plpgsql as $$ begin new.updated_at = now(); return new; end $$;

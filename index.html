@@ -454,7 +454,7 @@ a.btn{text-decoration:none;color:var(--ink)}
 .signbar>svg{width:17px;height:17px;flex:none;color:var(--acc)}.signbar span{flex:1;min-width:0}.signbar .btn{flex:none}
 .signbar.sok{background:var(--okbg);border-color:#bfe3cc}.signbar.sok>svg{color:var(--ok)}.signbar.sbad{background:#fff3f2;border-color:#f6d0cc}.signbar.sbad>svg{color:var(--bad)}
 .paysetup summary{cursor:pointer;font-weight:600;font-size:13.5px}.paysetup ol{margin:8px 0 0;padding-left:20px;font-size:13.5px;line-height:1.55;color:var(--ink2)}.paysetup li{margin-bottom:6px}
-.card .bad{color:var(--bad)}.inv .signbar{margin:10px 0 0}
+.card .bad,.qbrow .bad{color:var(--bad)}.okc{color:var(--ok)}.qblive{background:var(--accbg);border-radius:10px;padding:11px 12px!important;margin-bottom:6px;border-top:0!important}.qbrow small.bad,.qbrow small.okc{margin-top:5px}.inv .signbar{margin:10px 0 0}
 .signlink{display:flex;gap:8px}.signlink .in{flex:1;min-width:0;font-size:13px}.signsend{display:flex;gap:8px;flex-wrap:wrap}.signsend .btn{flex:1 1 140px;justify-content:center;text-decoration:none}
 body.signpage{background:#f3f5f9}body.signpage .app{display:block}body.signpage main{padding:0}
 .sgwrap{max-width:880px;margin:0 auto;padding:18px 16px 40px;display:flex;flex-direction:column;gap:14px}
@@ -1436,6 +1436,9 @@ async function startSupa(user,resume){
   loadQueuedPhotos().then(sendQueuedPhotos);
   if(canTeam()&&!PLAT.legacy)loadMembers();
   // customers' e-signatures: check now, and listen for new ones (own channel, so live sync is unaffected if signing isn't set up yet)
+  // back from connecting QuickBooks
+  try{const qp=new URLSearchParams(location.search),qv=qp.get('qbo');if(qv){const why=qp.get('why')||'';history.replaceState(null,'',location.pathname);V={view:'settings',id:null,tab:'items',from:'settings'};ui.qbo=null;render();
+    toast(qv==='connected'?'QuickBooks connected — tap Sync now to send your invoices and payments':`QuickBooks wasn't connected${why==='cancelled'||why==='access_denied'?' (cancelled)':why?' ('+why+')':''}`,qv==='connected'?'':'bad')}}catch(e){}
   if(!PLAT.legacy){setTimeout(()=>{checkSigns();checkPays()},800);if(!PLAT.signChan)try{PLAT.signChan=SB.channel('estimator-sign').on('postgres_changes',{event:'UPDATE',schema:'public',table:'sign_links',filter:`owner_id=eq.${me}`},()=>setTimeout(checkSigns,300)).on('postgres_changes',{event:'UPDATE',schema:'public',table:'pay_links',filter:`owner_id=eq.${me}`},()=>setTimeout(checkPays,300)).subscribe()}catch(e){}}
   if(S.settings.lastMonth!==CUR){const prev=S.settings.lastMonth;S.settings.lastMonth=CUR;save();toast(`New monthly price list active: ${monTag(CUR)} (was ${monTag(prev)})`)}
   if(PLAT.chan)return;
@@ -2341,6 +2344,7 @@ function viewSettingsCo(s,f,k){return`
    <label class="f span4">How to pay (prints on every invoice)<textarea class="in" id="st-payInstr" data-c="set" data-k="payInstr">${esc(s.payInstr||'')}</textarea></label>
    ${f('invoiceNote','Thank-you note on invoices','span4')}</div></div>
   ${SUPA?payCardH():''}
+  ${SUPA&&can('finance')?(qboStatus(),qboCardH()):''}
   <div class="card"><div class="ch"><h3>Material suppliers</h3><button class="btn sm" data-a="supAdd">${ICON.plus}Add supplier</button></div><div class="cb">
    <p style="margin:0 0 12px;color:var(--ink2)">Each store gets a search button on the Materials tab. The search link uses <b class="mono">{q}</b> where the item name goes. To add Lowe's, use <span class="mono">https://www.lowes.com/search?searchTerm={q}</span>.</p>
    <table class="tbl mcards"><thead><tr><th>Store</th><th>Search link</th><th></th></tr></thead><tbody>
@@ -2603,7 +2607,7 @@ const canTeam=()=>{const r=PLAT.testRole||PLAT.role;return PLAT.testRole?['owner
 // actions and fields that need a permission
 const APERM={newEst:'estimates',dupEst:'estimates',updPL:'estimates',delEst:'delete',sowModal:'workorders',genSow:'workorders',subSow:'workorders',taskSow:'workorders',
  tsAssign:'projects',autoSched:'projects',syncTrades:'projects',addTask:'projects',delTask:'projects',invNew:'billing',invEdit:'billing',invDel:'billing',invSent:'billing',payNew:'billing',payDel:'billing',subPay:'billing',subPayDel:'billing',
- insPay:'estimates',insPayDel:'estimates',insSup:'estimates',woDoc:'billing',woDocDel:'billing',subDocs:'subs',puAdd:'projects',puTog:'projects',puEdit:'projects',cloSign:'projects',cloComplete:'projects',cloUnsign:'projects',tplSave:'estimates',tplDel:'estimates',tplUse:'estimates',coNew:'estimates',coAdd:'estimates',coCustom:'estimates',coDelLine:'estimates',coApprove:'estimates',coDecline:'estimates',coUndo:'estimates',coDelete:'estimates',lpDup:'estimates',lpUnapprove:'estimates',lpDel:'delete',expAdd:'finance',expEdit:'finance',expCsv:'finance',payLink:'billing',pvPay:'billing',payCancel:'billing',payOnT:'settings',payPing:'settings',pvSign:'estimates',signSend:'estimates',coSign:'estimates',signCancel:'estimates',qbOpen:'finance',qbDl:'finance',matCycle:'estimates',matAdd:'estimates',matDel:'estimates',matBuild:'estimates',importCSV:'prices',newItem:'prices',saveItem:'prices',resetItem:'prices',delItem:'prices',addZip:'prices',delZip:'prices',addSub:'subs',delSub:'subs',
+ insPay:'estimates',insPayDel:'estimates',insSup:'estimates',woDoc:'billing',woDocDel:'billing',subDocs:'subs',puAdd:'projects',puTog:'projects',puEdit:'projects',cloSign:'projects',cloComplete:'projects',cloUnsign:'projects',tplSave:'estimates',tplDel:'estimates',tplUse:'estimates',coNew:'estimates',coAdd:'estimates',coCustom:'estimates',coDelLine:'estimates',coApprove:'estimates',coDecline:'estimates',coUndo:'estimates',coDelete:'estimates',lpDup:'estimates',lpUnapprove:'estimates',lpDel:'delete',expAdd:'finance',expEdit:'finance',expCsv:'finance',payLink:'billing',pvPay:'billing',payCancel:'billing',payOnT:'settings',payPing:'settings',qboGoSet:'finance',qboRefresh:'finance',qboSync:'finance',qboConnect:'settings',qboOff:'settings',pvSign:'estimates',signSend:'estimates',coSign:'estimates',signCancel:'estimates',qbOpen:'finance',qbDl:'finance',matCycle:'estimates',matAdd:'estimates',matDel:'estimates',matBuild:'estimates',importCSV:'prices',newItem:'prices',saveItem:'prices',resetItem:'prices',delItem:'prices',addZip:'prices',delZip:'prices',addSub:'subs',delSub:'subs',
  supAdd:'settings',supDel:'settings',logoDel:'settings',teamAdd:'settings',teamDel:'settings',restore:'settings'};
 const HPERM={ins:'estimates',clo:'projects',co:'estimates',coln:'estimates',est:'estimates',room:'estimates',item:'estimates',set:'settings',sup:'settings',team:'settings',pl:'prices',zip:'prices',sub:'subs',pm:'projects',proj:'projects',task:'projects',mat:'estimates',photo:'estimates'};
 const VPERM={list:'estimates',projects:'projects',finance:'finance',prices:'prices',subs:'subs'};
@@ -3426,9 +3430,45 @@ const QBFILES=[['trans','All money in and out','Every customer payment, sub paym
 function qbDialog(){const r=finRange();
   const n=k=>qbRows(k,r).length-1;
   $('#dialog').innerHTML=`<div class="mback" style="z-index:80"><div class="modal" style="width:520px;height:auto"><div class="mh"><div><h3>Export for QuickBooks</h3><p>${esc(r.label)} · change the period on the Finances page</p></div><button class="ib" data-dc title="Close">${ICON.x}</button></div>
-   <div class="mbd qbl">${QBFILES.map(([k,t,h])=>{const c=n(k);return`<div class="qbrow"><span><b>${t} <em>${c} row${c===1?'':'s'}</em></b><small>${h}</small></span><button class="btn sm ${k==='trans'?'pri':''}" data-a="qbDl" data-v="${k}" ${c?'':'disabled'}>${ICON.doc}Download</button></div>`}).join('')}
+   <div class="mbd qbl">${SUPA?qboRowH():''}${QBFILES.map(([k,t,h])=>{const c=n(k);return`<div class="qbrow"><span><b>${t} <em>${c} row${c===1?'':'s'}</em></b><small>${h}</small></span><button class="btn sm ${k==='trans'?'pri':''}" data-a="qbDl" data-v="${k}" ${c?'':'disabled'}>${ICON.doc}Download</button></div>`}).join('')}
     <p class="muted qbnote">Customers and jobs are matched by name: the customer is the name on the estimate, and the job is “EST-number name”. Receipt photos stay in the app.</p></div>
    <div class="mf"><button class="btn" data-dc>Done</button></div></div></div>`}
+/* Live QuickBooks Online sync — through the "qbo" Edge Function (supabase/functions/qbo), which holds the Intuit keys and tokens */
+const qboFnUrl=()=>String(CFG&&CFG.supabaseUrl||'').replace(/\/$/,'')+'/functions/v1/qbo';
+async function qboFn(body){let tok='';try{const s=SB&&(await SB.auth.getSession()).data.session;tok=s?s.access_token:''}catch(e){}
+  let r;try{r=await fetch(qboFnUrl(),{method:'POST',headers:{'Content-Type':'application/json',apikey:CFG.supabaseKey,...(tok?{Authorization:'Bearer '+tok}:{})},body:JSON.stringify(body)})}catch(e){return{error:'network'}}
+  let d={};try{d=await r.json()}catch(e){}if(!r.ok&&!d.error)d.error=r.status===404?'not_deployed':'http_'+r.status;return d}
+const qboErr=e=>({not_deployed:'The “qbo” function isn\'t deployed yet.',not_configured:'The QuickBooks keys aren\'t set in Supabase yet.',network:'Couldn\'t reach Supabase — check your connection, and that JWT verification is off for “qbo”.',signin:'Sign in again, then retry.',role:'Only the owner, admins and accounting can use QuickBooks sync.',not_connected:'QuickBooks isn\'t connected yet — connect it in Settings.',server:'QuickBooks sync hit an error.'}[e]||'Something went wrong ('+e+').');
+async function qboStatus(force){if(!SUPA||PLAT.legacy||!navigator.onLine)return;if(ui.qbo&&!force&&Date.now()-ui.qbo.at<60000)return;ui.qbo={at:Date.now(),loading:true};
+  const r=await qboFn({action:'status'});ui.qbo=Object.assign({at:Date.now()},r);qbLive();if(V.view==='settings')render()}
+function qbLive(){const el=$('#dialog .qblive');if(el)el.outerHTML=qboRowH()}
+// everything the books need: customers (one per name), invoices, and customer payments
+function qboPayload(){const cust=new Map(),invoices=[],payments=[];
+  S.estimates.forEach(e=>{if(!(e.invoices||[]).length)return;const n=qbCust(e);if(!n)return;const ck=n.toLowerCase();
+    if(!cust.has(ck))cust.set(ck,{key:ck,name:n,email:e.customer.email||'',phone:e.customer.phone||'',street:e.address||'',city:e.city||'',state:e.st||'',zip:e.zip||''});
+    e.invoices.forEach(i=>{if(!(+i.amount>0))return;invoices.push({key:i.id,custKey:ck,num:i.num,date:i.issued||today(),due:i.due||'',amount:r2(+i.amount),desc:`${i.desc||i.type} — ${estName(e)}`,memo:qbJob(e)});
+      (i.payments||[]).forEach(p=>{if(+p.amount>0)payments.push({key:p.id,invKey:i.id,custKey:ck,date:p.date||today(),amount:r2(+p.amount),method:p.method||'',ref:p.ref||''})})})});
+  return{customers:[...cust.values()],invoices,payments}}
+function qboRowH(){const q=ui.qbo;if(q&&q.loading)return`<div class="qbrow qblive"><span><b>Live sync with QuickBooks</b><small>Checking the connection…</small></span></div>`;
+  if(!q||!q.connected)return`<div class="qbrow qblive"><span><b>Live sync with QuickBooks</b><small>${q&&q.error&&q.error!=='not_deployed'&&q.error!=='not_configured'?esc(qboErr(q.error)):'Not connected. Connect it once in Settings → QuickBooks and invoices and payments go straight into your books.'}</small></span><button class="btn sm" data-a="qboGoSet">Set up</button></div>`;
+  const res=ui.qboRes;
+  return`<div class="qbrow qblive"><span><b>Live sync with QuickBooks <em>${esc(q.company||'connected')}</em></b><small>${q.last_sync?'Last synced '+fshort(locD(q.last_sync))+' · ':''}Sends new customers, invoices and payments (all dates, each only once).</small>
+    ${res?`<small class="${res.bad?'bad':'okc'}">${esc(res.text)}</small>${(res.errors||[]).length?`<small class="bad">${res.errors.slice(0,5).map(x=>esc(x.what+': '+x.msg)).join('<br>')}</small>`:''}`:''}</span>
+   <button class="btn sm pri" data-a="qboSync" ${ui.qboBusy?'disabled':''}>${ui.qboBusy?'Syncing…':'Sync now'}</button></div>`}
+function qboCardH(){const q=ui.qbo,adm=PLAT.role==='owner'||PLAT.role==='admin'||PLAT.legacy;
+  const st=!q?(PLAT.legacy?'Run the database update (supabase/schema.sql) first':'Not connected'):q.loading?'Checking…':q.connected?`Connected to <b>${esc(q.company||'QuickBooks')}</b>${q.env==='sandbox'?' (sandbox / test company)':''}${q.last_sync?' · last synced '+fshort(locD(q.last_sync)):''}`:q.error&&q.error!=='not_deployed'&&q.error!=='not_configured'?esc(qboErr(q.error)):'Not connected';
+  return`<div class="card"><div class="ch"><h3>${ICON.money}QuickBooks (live sync)</h3>${q&&q.connected?'<span class="pill s-Approved">Connected</span>':''}</div><div class="cb stackf">
+   <div style="font-size:14px">${st}</div>
+   ${ui.qboRes?`<div style="font-size:13px" class="${ui.qboRes.bad?'bad':'okc'}">${esc(ui.qboRes.text)}${(ui.qboRes.errors||[]).slice(0,5).map(x=>'<br>'+esc(x.what+': '+x.msg)).join('')}</div>`:''}
+   <div style="display:flex;gap:8px;flex-wrap:wrap">${q&&q.connected?`<button class="btn sm pri" data-a="qboSync">Sync now</button>${adm?'<button class="btn sm ghost danger" data-a="qboOff">Disconnect</button>':''}`:adm?'<button class="btn sm pri" data-a="qboConnect">Connect QuickBooks</button>':''}<button class="btn sm ghost" data-a="qboRefresh">Refresh</button></div>
+   <p class="muted" style="margin:0;font-size:12.5px">Sends customers, invoices and customer payments to QuickBooks Online — each only once, and invoices are updated if you change them here. Expenses and sub payments stay in the CSV export. If QuickBooks adds sales tax automatically, check the first few invoices.</p>
+   <details class="paysetup"${q&&q.connected?'':' open'}><summary>One-time setup</summary><ol>
+    <li>Run the latest <span class="mono">supabase/schema.sql</span> in Supabase → SQL Editor.</li>
+    <li>At <b>developer.intuit.com</b>, sign in with your Intuit login and create an app (QuickBooks Online and Payments → Accounting scope).</li>
+    <li>In the app's settings, add this <b>Redirect URI</b>: <span class="mono" style="word-break:break-all">${esc(qboFnUrl())}</span></li>
+    <li>In Supabase → <b>Edge Functions</b>, deploy a function named <span class="mono">qbo</span> with <span class="mono">supabase/functions/qbo/index.ts</span>, and turn <b>off</b> “Enforce JWT verification” for it.</li>
+    <li>In Supabase → Edge Functions → <b>Secrets</b>, add <span class="mono">QBO_CLIENT_ID</span> and <span class="mono">QBO_CLIENT_SECRET</span> from the Intuit app's keys. Start with the development keys and a sandbox company.</li>
+    <li>Click <b>Connect QuickBooks</b>, approve, then <b>Sync now</b> and check the sandbox. For your real books, finish Intuit's production-keys questions, switch to the production keys, and add the secret <span class="mono">QBO_ENV</span> = <span class="mono">production</span>.</li></ol></details></div></div>`}
 function expDialog(x){const ed=!!x;x=x||{date:today(),amount:'',vendor:'',category:'Materials',job:V.view==='est'&&curEst()?curEst().id:'',method:'Card',note:'',receipt:''};
   const ests=S.estimates.filter(e=>e.status==='Approved'||e.id===x.job);let rc=x.receipt||'',rcName='';
   $('#dialog').innerHTML=`<div class="mback" style="z-index:80"><div class="modal" style="width:480px;height:auto"><div class="mh"><div><h3>${ed?'Edit expense':'Add expense'}</h3><p>Tie it to a job to track that job's profit, or leave it as overhead.</p></div></div>
@@ -4413,7 +4453,19 @@ const A={
  matF:a=>{ui.matF=a.dataset.v;render()},
  finT:a=>{ui.finT=a.dataset.v;render()},
  expAdd:()=>expDialog(),
- qbOpen:()=>qbDialog(),
+ qbOpen:()=>{qbDialog();if(SUPA&&!PLAT.legacy)qboStatus()},
+ qboGoSet:()=>{$('#dialog').innerHTML='';V={view:'settings',id:null,tab:'items',from:'settings'};render();setTimeout(()=>{const c=[...document.querySelectorAll('.card h3')].find(h=>/QuickBooks/.test(h.textContent));c&&c.scrollIntoView({block:'start'})},50)},
+ qboRefresh:()=>{qboStatus(true)},
+ qboSync:async()=>{if(ui.qboBusy)return;if(!navigator.onLine){toast('Connect to the internet to sync','bad');return}
+   const rr=()=>{qbLive();if(V.view==='settings')render()};ui.qboBusy=true;ui.qboRes=null;rr();
+   const r=await qboFn(Object.assign({action:'sync'},qboPayload()));ui.qboBusy=false;
+   if(r.error)ui.qboRes={bad:true,text:qboErr(r.error)+(r.message?' '+r.message:'')};
+   else{const pl=(n,w)=>n?`${n} ${w}${n>1?'s':''}`:'',parts=[pl(r.customers,'new customer'),pl(r.invoices,'invoice'),pl(r.payments,'payment')].filter(Boolean),up=r.updated?`Updated ${pl(r.updated,'invoice')}.`:'';
+     ui.qboRes={bad:!!(r.errors||[]).length,text:(parts.length||up?[parts.length?'Sent '+parts.join(', ')+'.':'',up].filter(Boolean).join(' '):'Everything was already in QuickBooks.')+((r.errors||[]).length?` ${r.errors.length} couldn't be sent:`:''),errors:r.errors||[]};if(ui.qbo)ui.qbo.last_sync=new Date().toISOString()}
+   toast(ui.qboRes.text.replace(/:$/,' — see details'),ui.qboRes.bad?'bad':'');rr()},
+ qboConnect:async()=>{if(!navigator.onLine){toast('Connect to the internet first','bad');return}const r=await qboFn({action:'connect',back:location.origin+location.pathname});if(r.url){location.href=r.url;return}toast(qboErr(r.error),'bad')},
+ qboOff:async()=>{if(!await ask({title:'Disconnect QuickBooks?',msg:'The app stops sending to QuickBooks. Nothing already in QuickBooks is changed. You can connect again later.',ok:'Disconnect',danger:true}))return;
+   const r=await qboFn({action:'disconnect'});if(r.error){toast(qboErr(r.error),'bad');return}ui.qboRes=null;toast('QuickBooks disconnected');qboStatus(true)},
  qbDl:a=>{const k=a.dataset.v,r=finRange(),rows=qbRows(k,r);if(rows.length<2){toast('Nothing to export in this period','bad');return}
    const nm={trans:'money-in-out',bank:'quickbooks-bank',inv:'quickbooks-invoices',cust:'quickbooks-customers'}[k];
    download(`${nm}-${r.label.replace(/\s+/g,'-')}.csv`,'﻿'+csvStr(rows),'text/csv').then(ok=>{if(ok)toast(`Saved ${rows.length-1} row${rows.length===2?'':'s'}`)})},

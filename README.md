@@ -25,6 +25,13 @@ Re-run `supabase/schema.sql` whenever it changes (it's safe to run more than onc
 4. Stripe → Developers → **Webhooks**: add the endpoint `https://<project-ref>.supabase.co/functions/v1/pay` with events `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`. Put its signing secret in a Supabase secret named `STRIPE_WEBHOOK_SECRET`.
 5. In the app: Settings → Online payments → tick the box, **Test connection**, then try a pay link with test card 4242 4242 4242 4242. Switch to the live key when it works.
 
+## QuickBooks Online live sync (optional)
+Sends customers, invoices and customer payments to QuickBooks — each once; invoices are updated when changed. Expenses and sub payments use the CSV export on the Finances page.
+1. At developer.intuit.com, create an app with the Accounting scope. Add the Redirect URI `https://<project-ref>.supabase.co/functions/v1/qbo`.
+2. Supabase → **Edge Functions** → deploy `qbo` from `supabase/functions/qbo/index.ts`, with "Enforce JWT verification" **off** (the function checks each person's login and role itself).
+3. Supabase secrets: `QBO_CLIENT_ID`, `QBO_CLIENT_SECRET` (development keys + a sandbox company first). For your real books, complete Intuit's production-keys questions, use the production keys, and add `QBO_ENV` = `production`.
+4. In the app: Settings → QuickBooks → **Connect QuickBooks**, then **Sync now** (also in Finances → QuickBooks export).
+
 ## Hosting
 GitHub Pages serves the repository root (`main` branch). Push to `main` and the site updates in about a minute.
 
