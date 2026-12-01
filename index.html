@@ -535,6 +535,21 @@ a.btn{text-decoration:none;color:var(--ink)}
 }
 .cbar.cdrag,.cchip.cdrag{z-index:30;opacity:.93;box-shadow:0 10px 24px rgba(15,23,42,.3);cursor:grabbing;transition:none;pointer-events:none}
 #calTip{position:fixed;z-index:200;background:var(--ink);color:#fff;font-size:12.5px;font-weight:650;padding:5px 9px;border-radius:8px;pointer-events:none;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+/* change orders */
+.cocard .ch h3{display:flex;align-items:center;gap:8px}.cocard .ch h3 svg{width:16px;height:16px;color:var(--ink3)}
+.cosum{display:flex;flex-wrap:wrap;gap:6px 22px;padding:10px 18px;border-bottom:1px solid var(--line2);font-size:13px;color:var(--ink2)}.cosum b{color:var(--ink)}
+.corow{display:flex;align-items:center;gap:12px;padding:11px 18px;border-top:1px solid var(--line2);cursor:pointer}.corow:hover{background:#f8faff}.cosum+.corow,.ch+.corow{border-top:0}
+.cot{flex:1;min-width:0}.cot b{display:block;font-weight:600}.cot small{color:var(--ink2);font-size:12.5px}.coamt{font-variant-numeric:tabular-nums}.corow>svg{width:16px;height:16px;color:var(--ink3)}
+.comodal{width:min(1000px,100%)}
+.coadd{display:flex;gap:8px;margin:14px 0 6px}.cores{border:1px solid var(--line);border-radius:10px;max-height:260px;overflow:auto;margin-bottom:10px}
+.cori{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:80px 1fr auto;gap:10px;width:100%;padding:8px 12px;border-top:1px solid var(--line2);font-size:13px}.cori:first-child{border-top:0}.cori:hover{background:var(--accbg)}.cori .mono{font-size:11.5px;color:var(--acc)}
+.colines{margin-top:8px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.colh,.col{display:grid;grid-template-columns:104px minmax(180px,2fr) minmax(110px,1fr) 70px 72px 92px 92px 30px;gap:6px;align-items:center;padding:6px 10px}
+.colh{font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink3);font-weight:700;background:#f7f8fa}.colh .r,.col .r{text-align:right}
+.col{border-top:1px solid var(--line2)}.col .in{min-width:0;width:100%}.col.cocr{background:#fff7f7}.col.cocr b{color:var(--bad)}
+.cotot{margin:14px 0 0 auto;max-width:360px;display:flex;flex-direction:column;gap:4px;font-size:13.5px}.cotot>div{display:flex;justify-content:space-between;color:var(--ink2)}.cotot b{color:var(--ink);font-variant-numeric:tabular-nums}
+.cotot .cobig{border-top:1px solid var(--line);padding-top:6px;margin-top:2px;font-size:16px;font-weight:700;color:var(--ink)}
+@media (max-width:760px){#modal .mf{flex-wrap:wrap;gap:8px}#modal .mf .btn{flex:1 1 auto;justify-content:center}.comodal .mf .btn[data-a="coDelete"],.comodal .mf .btn[data-a="coUndo"]{flex:0 0 auto}.comodal .grid.g2{grid-template-columns:1fr}.coadd{flex-direction:column}.colh{display:none}.col{grid-template-columns:1fr 1fr;gap:6px 8px;padding:10px}.col>input[data-k="desc"]{grid-column:1/-1;order:-1}.col>b{text-align:left!important;align-self:center}.cotot{max-width:none}.corow{padding:11px 14px}.cosum{padding:10px 14px}}
 /* 7-day mini calendar on the Trades tab */
 .wmini{padding:12px 14px 14px;margin-bottom:14px}
 .wmh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}.wmh b{font-size:14px}.wmh .linkbtn{font-size:12.5px}
@@ -1117,7 +1132,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const r2=n=>Math.round((+n+Number.EPSILON)*100)/100;
 const num=v=>{const n=parseFloat(String(v).replace(/[$,\s]/g,''));return isNaN(n)?null:n};
 const money=n=>(n<0?'-':'')+'$'+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
-const money0=n=>'$'+Math.round(n).toLocaleString('en-US');
+const money0=n=>(Math.round(n)<0?'-':'')+'$'+Math.abs(Math.round(n)).toLocaleString('en-US');
 const fx=n=>(+n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const fq=n=>String(r2(n||0));
 const ym=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
@@ -1237,7 +1252,7 @@ async function bootCloud(){
     if(changed&&PLAT.state==='ready'){if(V.view==='est'&&!curEst())V={view:'list',tab:'items',from:'list'};render()}},fail);
 }
 if(!S.settings.homeZip&&!S.estimates.length)S.settings.homeZip='43215';
-function normEst(e){if(e.name==null)e.name='';if(!e.printMode)e.printMode='full';if(e.printPlan==null)e.printPlan=false;if(!e.plan)e.plan={items:[]};if(!e.schedule)e.schedule=[];if(!e.photos)e.photos=[];if(!e.materials)e.materials=[];if(!e.invoices)e.invoices=[];if(e.status==='Approved'&&!e.project)initProject(e);return e}
+function normEst(e){if(e.name==null)e.name='';if(!e.printMode)e.printMode='full';if(e.printPlan==null)e.printPlan=false;if(!e.plan)e.plan={items:[]};if(!e.schedule)e.schedule=[];if(!e.photos)e.photos=[];if(!e.materials)e.materials=[];if(!e.invoices)e.invoices=[];if(!e.changeOrders)e.changeOrders=[];if(e.status==='Approved'&&!e.project)initProject(e);return e}
 const estName=e=>e.name||e.customer.name||'Untitled estimate';
 /* ---------- Supabase: your own login, database and photo storage ---------- */
 let SB=null;
@@ -1491,7 +1506,10 @@ const touch=e=>{e.updated=new Date().toISOString()};
 // If a field's change fires because the user pressed the mouse on a button, wait until the click lands before re-rendering
 let mouseIsDown=false,pendingRender=false,TABSCROLL=null;
 document.addEventListener('mousedown',()=>{mouseIsDown=true},true);
-document.addEventListener('mouseup',()=>{mouseIsDown=false;if(pendingRender)setTimeout(()=>{if(pendingRender)render()},0)},true);
+document.addEventListener('mouseup',()=>{mouseIsDown=false;if(pendingRender)setTimeout(()=>{if(pendingRender)render()},0);if(coPending)setTimeout(()=>{if(coPending){coPending=false;renderCO()}},0)},true);
+// change order editor: same idea — don't redraw under a click that's in progress
+let coPending=false;function coRender(){if(mouseIsDown){coPending=true;return}renderCO()}
+document.addEventListener('touchend',()=>{if(coPending)setTimeout(()=>{if(coPending&&!mouseIsDown){coPending=false;renderCO()}},350)},{capture:true,passive:true});
 function render(){
   if(mouseIsDown){pendingRender=true;return}
   pendingRender=false;
@@ -1646,7 +1664,7 @@ function viewEst(){
     ${approved?'':`<div class="lock">Mark the estimate <b>Approved</b> to create a subcontractor scope of work.</div>`}</div>`;
   if(PHONE()){MSUM=sumH;return head+mItems(e,t,custH,addH,notesH,sowsH)}
   const secH=`<div class="secthead"><div><h2>${ICON.list}Areas &amp; line items</h2><p>${e.rooms.length} area${e.rooms.length===1?'':'s'} · ${nItems} line item${nItems===1?'':'s'}</p></div><span class="secmeta">${money(t.sub)}<small>line items before O&amp;P</small></span></div>`;
-  return head+`<div class="egrid"><div class="emain">${custH}${secH}${e.rooms.map(r=>roomCard(e,r,t)).join('')}${addH}${notesH}${sowsH}</div>
+  return head+`<div class="egrid"><div class="emain">${custH}${secH}${e.rooms.map(r=>roomCard(e,r,t)).join('')}${addH}${coCard(e)}${notesH}${sowsH}</div>
   <aside class="esum"><div class="card">${sumH}</div></aside></div>`;
 }
 /* ---------- phone layout: compact estimate + slide-up panels ---------- */
@@ -1662,7 +1680,7 @@ function mItems(e,t,custH,addH,notesH,sowsH){
   <div class="msect"><span>${ICON.list}Areas &amp; line items</span><b>${money0(t.sub)}</b></div>
   ${e.rooms.map(r=>mRoom(e,r,t)).join('')}
   ${e.rooms.length?'':`<div class="card"><div class="empty" style="padding:30px 16px"><p>No areas yet. Add a room, roof or general area below.</p></div></div>`}
-  ${addH}${notesH}${sowsH}
+  ${addH}${coCard(e)}${notesH}${sowsH}
   <div style="height:120px"></div>
   <button class="mfab" data-a="mSheet" data-v="add" aria-label="Add">${ICON.plus}</button>
   <button class="mtot" data-a="mSheet" data-v="total"><span><small>Total${opShown(e)?' · O&amp;P shown':''}</small><b>${money(t.total)}</b></span><span class="mtr">Details ${ICON.chev}</span></button>`}
@@ -1697,6 +1715,7 @@ function renderSheet(){
   else if(s.kind==='menu'){const ap=e.status==='Approved',nItems=e.rooms.reduce((n,r)=>n+r.items.length,0);title=`EST-${e.num}`;
     body=`<div class="macts">${mAct('printEst','print','Preview &amp; print estimate','','data-mc="1"')}
      ${mAct('fullScope','doc','View full scope of work','No pricing, every trade',`data-mc="1" ${nItems?'':'disabled'}`)}
+     ${mAct('coNew','note','New change order','Add or credit work after the estimate','data-mc="1"')}
      ${mAct('tradeList','doc','View scope by trade','One trade at a time, no sub needed',`${nItems?'':'disabled'}`)}
      ${mAct('sowModal','clip','Create scope of work',ap?'Pick a sub and trades':'Mark Approved first',`data-mc="1" ${ap?'':'disabled'}`)}
      ${e.rooms.some(r=>r.items.length>1)?mAct('sortAll','sort','Organize all areas','Construction order','data-mc="1"'):''}
@@ -2385,9 +2404,9 @@ const canTeam=()=>{const r=PLAT.testRole||PLAT.role;return PLAT.testRole?['owner
 // actions and fields that need a permission
 const APERM={newEst:'estimates',dupEst:'estimates',updPL:'estimates',delEst:'delete',sowModal:'workorders',genSow:'workorders',subSow:'workorders',taskSow:'workorders',
  tsAssign:'projects',autoSched:'projects',syncTrades:'projects',addTask:'projects',delTask:'projects',invNew:'billing',invEdit:'billing',invDel:'billing',invSent:'billing',payNew:'billing',payDel:'billing',subPay:'billing',subPayDel:'billing',
- lpDup:'estimates',lpUnapprove:'estimates',lpDel:'delete',expAdd:'finance',expEdit:'finance',expCsv:'finance',matCycle:'estimates',matAdd:'estimates',matDel:'estimates',matBuild:'estimates',importCSV:'prices',newItem:'prices',saveItem:'prices',resetItem:'prices',delItem:'prices',addZip:'prices',delZip:'prices',addSub:'subs',delSub:'subs',
+ coNew:'estimates',coAdd:'estimates',coCustom:'estimates',coDelLine:'estimates',coApprove:'estimates',coDecline:'estimates',coUndo:'estimates',coDelete:'estimates',lpDup:'estimates',lpUnapprove:'estimates',lpDel:'delete',expAdd:'finance',expEdit:'finance',expCsv:'finance',matCycle:'estimates',matAdd:'estimates',matDel:'estimates',matBuild:'estimates',importCSV:'prices',newItem:'prices',saveItem:'prices',resetItem:'prices',delItem:'prices',addZip:'prices',delZip:'prices',addSub:'subs',delSub:'subs',
  supAdd:'settings',supDel:'settings',logoDel:'settings',teamAdd:'settings',teamDel:'settings',restore:'settings'};
-const HPERM={est:'estimates',room:'estimates',item:'estimates',set:'settings',sup:'settings',team:'settings',pl:'prices',zip:'prices',sub:'subs',pm:'projects',proj:'projects',task:'projects',mat:'estimates',photo:'estimates'};
+const HPERM={co:'estimates',coln:'estimates',est:'estimates',room:'estimates',item:'estimates',set:'settings',sup:'settings',team:'settings',pl:'prices',zip:'prices',sub:'subs',pm:'projects',proj:'projects',task:'projects',mat:'estimates',photo:'estimates'};
 const VPERM={list:'estimates',projects:'projects',finance:'finance',prices:'prices',subs:'subs'};
 function denied(){toast("Your role doesn't allow that — ask the owner or an admin",'bad')}
 async function loadMembers(){if(!SB||PLAT.legacy||!canTeam())return;const r=await SB.from('members').select('user_id,email,name,role,created_at').order('created_at');
@@ -3137,6 +3156,76 @@ function expDialog(x){const ed=!!x;x=x||{date:today(),amount:'',vendor:'',catego
     $('#dialog').innerHTML='';save();render();toast(ed?'Expense saved':`Expense of ${money(a)} added`)};
   setTimeout(()=>$('#exA')&&$('#exA').focus(),30)}
 async function openReceipt(id){try{let url;if(SB){const r=await SB.storage.from('photos').createSignedUrl(id,600);if(r.error)throw r.error;url=r.data.signedUrl}else url='/_blob/'+encodeURIComponent(id);window.open(url,'_blank','noopener')}catch(e){toast("Couldn't open the receipt",'bad')}}
+/* ============================================================
+   CHANGE ORDERS — add or credit work after the estimate; approved ones go into the estimate (tagged) so billing, budget and scopes follow
+   ============================================================ */
+const COSTAT={Draft:'s-Draft',Sent:'s-Sent',Approved:'s-Approved',Declined:'s-Declined'};
+function coItems(co){return(co.lines||[]).map(l=>Object.assign({},l,{qty:(l.dir==='credit'?-1:1)*(+l.qty||0)}))}
+// priced like the estimate: line items + the job's overhead, profit and tax
+function coTotals(e,co){return totals(Object.assign({},e,{rooms:[{id:'co',items:coItems(co)}]}))}
+function coSums(e){const ap=(e.changeOrders||[]).filter(c=>c.status==='Approved'&&c.applied),apT=r2(ap.reduce((a,c)=>a+coTotals(e,c).total,0));return{ap,apT,orig:r2(totals(e).total-apT)}}
+function coCard(e){const L=e.changeOrders||[],s=coSums(e);
+  return`<div class="card cocard"><div class="ch"><h3>${ICON.note}Change orders${L.length?` <span class="muted" style="font-weight:500">· ${L.length}</span>`:''}</h3>${can('estimates')?`<button class="btn sm pri" data-a="coNew">${ICON.plus}New change order</button>`:''}</div>
+   ${L.length?`${s.ap.length?`<div class="cosum"><span>Original contract <b>${money(s.orig)}</b></span><span>Approved changes <b style="color:${s.apT>=0?'var(--ink)':'var(--bad)'}">${s.apT>=0?'+':''}${money(s.apT)}</b></span><span>Current contract <b>${money(totals(e).total)}</b></span></div>`:''}
+    ${L.map(c=>{const t=coTotals(e,c).total;return`<div class="corow" data-a="coOpen" data-id="${c.id}"><div class="cot"><b><span class="mono">${esc(c.num)}</span> · ${esc(c.title||'Change order')}</b><small>${c.lines.length} line${c.lines.length===1?'':'s'} · ${fdate((c.created||'').slice(0,10))}${c.reason?' · '+esc(c.reason.slice(0,70)):''}</small></div>
+     <b class="coamt" style="color:${t<0?'var(--bad)':'var(--ink)'}">${t>=0?'+':''}${money(t)}</b><span class="pill ${COSTAT[c.status]}">${c.status}</span>${ICON.chevR}</div>`}).join('')}`
+   :`<div class="cb muted" style="font-size:13px">Found something that needs to be added or taken out? Write a change order — once the customer approves it, it's added to this estimate and the contract total updates.</div>`}</div>`}
+function coNewObj(e){const nums=(e.changeOrders||[]).map(c=>+String(c.num).split('-').pop()||0);
+  return{id:uid(),num:`CO-${e.num}-${(nums.length?Math.max(...nums):0)+1}`,title:'',reason:'',status:'Draft',created:new Date().toISOString(),lines:[],applied:false}}
+function coLine(e,code){const it=itemMap()[code];if(!it)return null;const li={id:uid(),code,cat:it.cat,desc:it.d,unit:it.u,act:defAct(it),qty:1,note:'',pu:0,pm:0,ovUnit:null,ovTotal:null,dir:'add',room:(e.rooms[0]||{}).id||''};priceLine(li,e);return li}
+function renderCO(){const s=ui.co;if(!s)return;const e=S.estimates.find(x=>x.id===s.eid),co=e&&e.changeOrders.find(x=>x.id===s.id);if(!e||!co){closeModal();return}
+  const ae=document.activeElement,fid=ae&&ae.id&&ae.closest('#modal')?ae.id:null,sc=$('#modal .mbd')?$('#modal .mbd').scrollTop:0;
+  const t=coTotals(e,co),lock=co.status==='Approved'&&co.applied,q=(ui.coQ||'').toLowerCase().split(/\s+/).filter(Boolean);
+  const res=q.length?allItems().filter(i=>q.every(w=>(i.code+' '+i.d+' '+CATS[i.cat]).toLowerCase().includes(w))).slice(0,12):[];
+  const b=(l,k)=>`id="col-${l.id}-${k}" data-c="coln" data-id="${l.id}" data-k="${k}" ${lock?'disabled':''}`;
+  const roomOpts=sel=>e.rooms.map(r=>`<option value="${r.id}" ${r.id===sel?'selected':''}>${esc(r.name)}</option>`).join('')+`<option value="__co" ${sel==='__co'?'selected':''}>New area: Change orders</option>`;
+  $('#modal').innerHTML=`<div class="mback" data-a="bg"><div class="modal lg comodal">
+   <div class="mh"><div><h3>${esc(co.num)} <span class="pill ${COSTAT[co.status]}" style="vertical-align:middle">${co.status}</span></h3><p>${esc(estName(e))} · EST-${e.num}${lock?' · approved and added to the estimate':''}</p></div><button class="ib" data-a="coClose">${ICON.x}</button></div>
+   <div class="mbd">
+    <div class="grid g2"><label class="f">Title<input class="in" id="co-title" data-c="co" data-k="title" value="${esc(co.title)}" placeholder="e.g. Rotted subfloor at tub" ${lock?'disabled':''}></label>
+     <label class="f">Reason / notes for the customer<input class="in" id="co-reason" data-c="co" data-k="reason" value="${esc(co.reason)}" placeholder="What was found and why it's needed" ${lock?'disabled':''}></label></div>
+    ${lock?'':`<div class="coadd"><div class="search" style="max-width:none;flex:1">${ICON.search}<input class="in" id="coQ" placeholder="Add a line — search the price list (e.g. subfloor, outlet, drywall)" value="${esc(ui.coQ||'')}"></div><button class="btn" data-a="coCustom">${ICON.plus}Custom line</button></div>
+     ${res.length?`<div class="cores">${res.map(i=>`<button class="cori" data-a="coAdd" data-code="${esc(i.code)}"><span class="mono">${esc(i.code)}</span><span>${esc(i.d)}</span><b>${money(unitCost(i,defAct(i),e.factor,e.plMonth).total)}/${esc(i.u)}</b></button>`).join('')}</div>`:''}`}
+    ${co.lines.length?`<div class="colines"><div class="colh"><span>Add / credit</span><span>Description</span><span>Area</span><span class="r">Qty</span><span>Unit</span><span class="r">Unit price</span><span class="r">Total</span><span></span></div>
+     ${co.lines.map(l=>{const c=lineCalc(Object.assign({},l,{qty:+l.qty||0}));return`<div class="col ${l.dir==='credit'?'cocr':''}">
+      <select class="in" ${b(l,'dir')}><option value="add" ${l.dir!=='credit'?'selected':''}>+ Add</option><option value="credit" ${l.dir==='credit'?'selected':''}>− Credit</option></select>
+      <input class="in" ${b(l,'desc')} value="${esc(l.desc)}" placeholder="Description">
+      <select class="in" ${b(l,'room')}>${roomOpts(l.room)}</select>
+      <input class="in num" ${b(l,'qty')} value="${fq(l.qty)}" inputmode="decimal">
+      <select class="in" ${b(l,'unit')}>${UNITS.concat(UNITS.includes(l.unit)?[]:[l.unit]).map(u=>`<option ${u===l.unit?'selected':''}>${esc(u)}</option>`).join('')}</select>
+      <input class="in num" ${b(l,'price')} value="${fx(c.unit)}" inputmode="decimal">
+      <b class="r">${l.dir==='credit'?'−':''}${money(c.total)}</b>
+      ${lock?'<span></span>':`<button class="ib del" data-a="coDelLine" data-id="${l.id}" title="Remove line">${ICON.trash}</button>`}</div>`}).join('')}</div>`
+     :`<div class="empty" style="padding:22px 10px"><p>No lines yet. Search the price list above or add a custom line.</p></div>`}
+    <div class="cotot"><div><span>Line items</span><b>${money(t.sub)}</b></div>${t.oh?`<div><span>Overhead (${e.oh}%)</span><b>${money(t.oh)}</b></div>`:''}${t.pr?`<div><span>Profit (${e.pr}%)</span><b>${money(t.pr)}</b></div>`:''}${t.tax?`<div><span>Sales tax</span><b>${money(t.tax)}</b></div>`:''}
+     <div class="cobig"><span>This change order</span><b style="color:${t.total<0?'var(--bad)':'var(--ink)'}">${t.total>=0?'+':''}${money(t.total)}</b></div>
+     <div><span>Contract after this change</span><b>${money(r2(coSums(e).orig+coSums(e).apT+(lock?0:t.total)))}</b></div></div>
+   </div>
+   <div class="mf">${!lock?`<button class="btn ghost danger" data-a="coDelete" style="margin-right:auto">${ICON.trash}Delete</button>`:`<button class="btn ghost" data-a="coUndo" style="margin-right:auto">Undo approval</button>`}
+    <button class="btn" data-a="coPreview" ${co.lines.length?'':'disabled'}>${ICON.doc}Preview &amp; send</button>
+    ${lock?'':`${co.status!=='Declined'?`<button class="btn ghost" data-a="coDecline">Declined</button>`:''}<button class="btn pri" data-a="coApprove" ${co.lines.length?'':'disabled'}>${ICON.check}Customer approved</button>`}</div></div></div>`;
+  const mb=$('#modal .mbd');if(mb)mb.scrollTop=sc;if(fid){const el=document.getElementById(fid);if(el){el.focus();try{if(el.type==='text')el.setSelectionRange(el.value.length,el.value.length)}catch(err){}}}}
+function coDoc(e,co){const t=coTotals(e,co),s=coSums(e),others=r2(s.apT-(co.applied?t.total:0)),before=r2(s.orig+others),after=r2(before+t.total);
+  const rn=id=>id==='__co'?'Change orders':(e.rooms.find(r=>r.id===id)||{}).name||'';
+  return`<div class="doc"><div class="dh">${coHeader()}<div><div class="dtitle">CHANGE ORDER</div><table class="dmeta">
+   <tr><td>Change order #</td><td><b>${esc(co.num)}</b></td></tr><tr><td>Date</td><td>${fdate((co.sentAt||co.created||'').slice(0,10))}</td></tr><tr><td>Estimate</td><td>EST-${e.num}</td></tr></table></div></div>
+  <div class="dparties"><div><div class="lb">Customer</div><b>${esc(e.customer.name||'—')}</b><br>${[e.customer.phone,e.customer.email].filter(Boolean).map(esc).join('<br>')}</div>
+   <div><div class="lb">Property</div>${esc(e.address||'—')}<br>${esc([e.city,[e.st,e.zip].filter(Boolean).join(' ')].filter(Boolean).join(', '))}</div>
+   <div><div class="lb">Change</div><b>${esc(co.title||'Change order')}</b></div></div>
+  ${co.reason?`<div class="dnotes box"><div class="lb">Reason for change</div><p>${esc(co.reason)}</p></div>`:''}
+  <div class="droom"><table class="dt"><thead><tr><th style="width:70px">Type</th><th>Description</th><th style="width:120px">Area</th><th class="r" style="width:80px">Qty</th><th class="r" style="width:100px">Amount</th></tr></thead><tbody>
+   ${co.lines.map(l=>{const c=lineCalc(Object.assign({},l,{qty:+l.qty||0}));return`<tr><td><b>${l.dir==='credit'?'Credit':'Add'}</b></td><td>${esc(descFor(l))}</td><td>${esc(rn(l.room))}</td><td class="r">${fq(l.qty)} ${esc(l.unit)}</td><td class="r">${l.dir==='credit'?'−':''}${fx(c.total)}</td></tr>`}).join('')}</tbody></table></div>
+  <table class="dsum"><tr><td>Line items</td><td>${money(t.sub)}</td></tr>${t.oh||t.pr?`<tr><td>Overhead &amp; profit</td><td>${money(r2(t.oh+t.pr))}</td></tr>`:''}${t.tax?`<tr><td>Sales tax</td><td>${money(t.tax)}</td></tr>`:''}
+   <tr class="gt"><td>This change order</td><td>${t.total>=0?'':'−'}${money(Math.abs(t.total))}</td></tr></table>
+  <table class="dsum" style="margin-top:10px"><tr><td>Original contract</td><td>${money(s.orig)}</td></tr>${others?`<tr><td>Previous change orders</td><td>${others>=0?'+':''}${money(others)}</td></tr>`:''}<tr><td>This change order</td><td>${t.total>=0?'+':''}${money(t.total)}</td></tr><tr class="gt"><td>New contract total</td><td>${money(after)}</td></tr></table>
+  <div class="dnotes"><p>By signing below, the customer approves this change to the scope of work and contract amount. All other terms of the original agreement remain the same.</p></div>
+  <div class="sigs"><div class="sig">Customer signature — I approve this change order</div><div class="sig">Date</div></div></div>`}
+// approve: put the lines into the estimate (tagged with the CO number); undo takes them back out
+function coApply(e,co){let coRoom=null;
+  co.lines.forEach(l=>{let r=e.rooms.find(x=>x.id===l.room);if(!r){coRoom=coRoom||e.rooms.find(x=>x.coArea);if(!coRoom){coRoom=newRoom('gen','Change orders');coRoom.coArea=true;e.rooms.push(coRoom)}r=coRoom}
+    const li=Object.assign({},l,{id:uid(),qty:(l.dir==='credit'?-1:1)*(+l.qty||0),desc:(l.dir==='credit'?'Credit: ':'')+l.desc,customDesc:true,co:co.num,coLine:l.id,note:(l.note?l.note+' · ':'')+'Change order '+co.num});delete li.dir;delete li.room;r.items.push(li)});
+  co.applied=true}
+function coUnapply(e,co){e.rooms.forEach(r=>{r.items=r.items.filter(li=>li.co!==co.num)});e.rooms=e.rooms.filter(r=>!(r.coArea&&!r.items.length));co.applied=false}
 function viewBilling(e){
   const b=billSum(e),hasDep=e.invoices.some(i=>i.type==='Deposit'),hasFinal=e.invoices.some(i=>i.type==='Final'),sb=subBill(e),seg=ui.billSeg||'cust';
   const segH=`<div class="seg billseg"><button data-a="billSeg" data-v="cust" class="${seg==='cust'?'on':''}">Customer invoices${b.owed>0?` <span class="cnt">${money0(b.owed)} owed</span>`:''}</button><button data-a="billSeg" data-v="subs" class="${seg==='subs'?'on':''}">Subcontractor payments${sb.ready.length?` <span class="cnt cntred">${sb.ready.length} ready to pay</span>`:sb.owed>0?` <span class="cnt">${money0(sb.owed)} owed</span>`:''}</button></div>`;
@@ -3147,7 +3236,7 @@ function viewBilling(e){
     <button class="btn sm ${hasDep&&!hasFinal?'pri':''}" data-a="invNew" data-v="Draw" ${b.toInv>0?'':'disabled'}>${ICON.plus}Draw</button>
     <button class="btn sm" data-a="invNew" data-v="Final" ${b.toInv>0?'':'disabled'}>${ICON.plus}Final invoice</button></div></div>
    <div class="cb grid g4 matsum">
-    <div><div class="k">Contract</div><div class="v">${money(b.c)}</div><div class="h">estimate total incl. tax</div></div>
+    <div><div class="k">Contract</div><div class="v">${money(b.c)}</div><div class="h">${(s=>s.ap.length?`includes ${s.ap.length} change order${s.ap.length>1?'s':''} (${s.apT>=0?'+':''}${money0(s.apT)})`:'estimate total incl. tax')(coSums(e))}</div></div>
     <div><div class="k">Invoiced</div><div class="v">${money(b.inv)}</div><div class="h">${b.toInv>0?money(b.toInv)+' not invoiced yet':b.toInv<0?'over contract by '+money(-b.toInv):'fully invoiced'}</div></div>
     <div><div class="k">Paid</div><div class="v" style="color:var(--ok)">${money(b.paid)}</div><div class="h">${b.owed>0?money(b.owed)+' invoiced, not paid':'nothing outstanding'}</div></div>
     <div><div class="k">Balance</div><div class="v">${money(b.bal)}</div><div class="bar" style="margin-top:8px"><i style="width:${b.pct}%"></i></div><div class="h">${b.pct}% of contract collected</div></div>
@@ -3450,6 +3539,22 @@ const A={
  subPay:a=>{const e=S.estimates.find(x=>x.id===a.dataset.id)||curEst(),s=e&&e.sows.find(x=>x.id===a.dataset.sow);if(s&&s.wo)subPayDialog(e,s)},
  subPayDel:async a=>{const e=curEst(),s=e.sows.find(x=>x.id===a.dataset.sow);if(!s||!s.wo)return;if(!await ask({title:'Remove this payment?',ok:'Remove',danger:true}))return;s.wo.payments=(s.wo.payments||[]).filter(p=>p.id!==a.dataset.id);touch(e);save();render()},
  tkOpen:a=>{ui.tkOpen=ui.tkOpen===a.dataset.id?null:a.dataset.id;render()},
+ coNew:()=>{const e=curEst();if(!e)return;const co=coNewObj(e);e.changeOrders.push(co);touch(e);save();ui.co={eid:e.id,id:co.id};ui.coQ='';closeSheet();renderCO();setTimeout(()=>{const el=$('#co-title');el&&el.focus()},40)},
+ coOpen:a=>{const e=curEst();if(!e)return;ui.co={eid:e.id,id:a.dataset.id};ui.coQ='';closeSheet();renderCO()},
+ coClose:()=>{const s=ui.co,e=s&&S.estimates.find(x=>x.id===s.eid),co=e&&e.changeOrders.find(x=>x.id===s.id);if(co&&!co.lines.length&&!co.title&&!co.reason&&co.status==='Draft'){e.changeOrders=e.changeOrders.filter(x=>x!==co);save()}closeModal();render()},
+ coAdd:a=>{const s=ui.co,e=S.estimates.find(x=>x.id===s.eid),co=e.changeOrders.find(x=>x.id===s.id),l=coLine(e,a.dataset.code);if(!l)return;co.lines.push(l);ui.coQ='';touch(e);save();renderCO();setTimeout(()=>{const el=$('#col-'+l.id+'-qty');el&&(el.focus(),el.select())},30)},
+ coCustom:()=>{const s=ui.co,e=S.estimates.find(x=>x.id===s.eid),co=e.changeOrders.find(x=>x.id===s.id);const l={id:uid(),code:'CUS CO',cat:'CUS',desc:'',unit:'EA',act:'+',qty:1,note:'',pu:0,pm:0,ovUnit:null,ovTotal:null,taxable:false,dir:'add',room:(e.rooms[0]||{}).id||'__co'};co.lines.push(l);touch(e);save();renderCO();setTimeout(()=>{const el=$('#col-'+l.id+'-desc');el&&el.focus()},30)},
+ coDelLine:a=>{const s=ui.co,e=S.estimates.find(x=>x.id===s.eid),co=e.changeOrders.find(x=>x.id===s.id);co.lines=co.lines.filter(l=>l.id!==a.dataset.id);touch(e);save();renderCO()},
+ coPreview:()=>{const s=ui.co,e=S.estimates.find(x=>x.id===s.eid),co=e.changeOrders.find(x=>x.id===s.id);if(co.status==='Draft'){co.status='Sent';co.sentAt=new Date().toISOString();touch(e);save();renderCO()}preview(`${co.num} ${estName(e)}`,coDoc(e,co))},
+ coApprove:async()=>{const s=ui.co,e=S.estimates.find(x=>x.id===s.eid),co=e.changeOrders.find(x=>x.id===s.id),t=coTotals(e,co).total;
+   if(!await ask({title:`Customer approved ${co.num}?`,msg:`Its ${co.lines.length} line${co.lines.length>1?'s':''} will be added to the estimate (tagged ${co.num}) and the contract becomes ${money(r2(totals(e).total+t))}. Billing, the job budget and scopes will use the new total.`,ok:'Add to estimate'}))return;
+   coApply(e,co);co.status='Approved';co.approvedAt=new Date().toISOString();
+   if(e.status==='Approved'){const have=new Set(e.schedule.map(x=>x.trade)),add=tradesIn(e).filter(c=>!have.has(c));add.forEach(c=>e.schedule.push(newTask(c)));if(add.length)toast(`${add.length} new trade${add.length>1?'s':''} added to the schedule`)}
+   touch(e);save();renderCO();render();toast(`${co.num} approved — contract is now ${money(totals(e).total)}`)},
+ coDecline:()=>{const s=ui.co,e=S.estimates.find(x=>x.id===s.eid),co=e.changeOrders.find(x=>x.id===s.id);co.status='Declined';touch(e);save();renderCO();render()},
+ coUndo:async()=>{const s=ui.co,e=S.estimates.find(x=>x.id===s.eid),co=e.changeOrders.find(x=>x.id===s.id);if(!await ask({title:`Undo approval of ${co.num}?`,msg:'Its lines come back out of the estimate and the contract total goes back down. You can approve it again later.',ok:'Undo approval'}))return;
+   coUnapply(e,co);co.status='Sent';touch(e);save();renderCO();render()},
+ coDelete:async()=>{const s=ui.co,e=S.estimates.find(x=>x.id===s.eid),co=e.changeOrders.find(x=>x.id===s.id);if(!await ask({title:`Delete ${co.num}?`,ok:'Delete',danger:true}))return;e.changeOrders=e.changeOrders.filter(x=>x!==co);touch(e);save();ui.co=null;closeModal();render()},
  lpClose:()=>{$('#dialog').innerHTML=''},
  lpDup:a=>{V.id=a.dataset.id;const keepView=V.view;A.dupEst();V.view=keepView;render()},
  lpUnapprove:async a=>{const e=S.estimates.find(x=>x.id===a.dataset.id);if(!e)return;if(!await ask({title:`Move ${estName(e)} back to estimates?`,msg:'It comes off the Projects page and goes back to "Sent". Its schedule, notes, photos and billing stay with it — mark it Approved again to bring it back.',ok:'Move back'}))return;e.status='Sent';touch(e);save();render();toast(`${estName(e)} moved back to Estimates`)},
@@ -3659,6 +3764,10 @@ const H={
    else if(k==='unit'){const n=num(v);li.ovTotal=null;li.ovUnit=(n==null||Math.abs(n-li.pu)<0.005)?null:n}
    else if(k==='total'){const n=num(v);li.ovUnit=null;li.ovTotal=(n==null||Math.abs(n-r2(li.pu*li.qty))<0.005)?null:n}
    touch(e);save();render()},
+ co:(t,v)=>{const s=ui.co,e=s&&S.estimates.find(x=>x.id===s.eid),co=e&&e.changeOrders.find(x=>x.id===s.id);if(!co)return;co[t.dataset.k]=String(v).trim();touch(e);save();coRender()},
+ coln:(t,v)=>{const s=ui.co,e=s&&S.estimates.find(x=>x.id===s.eid),co=e&&e.changeOrders.find(x=>x.id===s.id),l=co&&co.lines.find(x=>x.id===t.dataset.id),k=t.dataset.k;if(!l)return;
+   if(k==='qty')l.qty=Math.abs(num(v)??0);else if(k==='price'){const n=num(v);if(l.code.startsWith('CUS ')){l.pu=n||0;l.ovUnit=null}else l.ovUnit=(n==null||Math.abs(n-l.pu)<0.005)?null:n}
+   else if(k==='unit'){l.unit=v;l.unitEdited=true}else if(k==='desc')l.desc=v.trim();else l[k]=v;touch(e);save();coRender()},
  perm:(t,v)=>{if(!canTeam()){denied();render();return}const P=S.settings.perms=S.settings.perms||{},r=t.dataset.r;P[r]=Object.assign({},P[r]||{});P[r][t.dataset.p]=!!v;save();toast(`${roleLabel(r)}: ${(PERMS.find(x=>x[0]===t.dataset.p)||[])[1]} ${v?'on':'off'}`)},
  team:(t,v)=>{const m=team().find(x=>x.id===t.dataset.id);if(!m)return;m[t.dataset.k]=typeof v==='string'?v.trim():v;save();render()},
  pm:(t,v)=>{const e=curEst();if(!e)return;if(!e.project)initProject(e);e.project.pm=v;touch(e);save();render();if(v)toast(`${teamName(v)} is the project manager — reminders show on Projects`)},
@@ -3735,6 +3844,7 @@ document.addEventListener('change',ev=>{const t=ev.target;if(t.matches&&t.matche
 document.addEventListener('input',ev=>{const t=ev.target;if(t.id==='tsMg')tsRefresh(t.closest('#modal,#msheet'));
   if(t.id==='q'){ui.q=t.value;$('#estRows').innerHTML=listRows()}
   if(t.id==='pickQ'){ui.pickQ=t.value;$('#pickList').innerHTML=pickList()}
+  if(t.id==='coQ'){ui.coQ=t.value;clearTimeout(ui.coT);ui.coT=setTimeout(renderCO,120)}
   if(t.id==='plQ'){ui.plQ=t.value;$('#plBody').innerHTML=plRows()}
   if(t.id==='plZip'){ui.plZip=t.value;const f=lookupZip(t.value);$('#plLoc').textContent=`${f.label} · L×${f.l} M×${f.m}`;$('#plBody').innerHTML=plRows()}});
 document.addEventListener('keydown',ev=>{const t=ev.target;if($('#dialog').innerHTML)return;
@@ -3749,6 +3859,7 @@ document.addEventListener('keydown',ev=>{const t=ev.target;if($('#dialog').inner
     if(ev.key==='Enter'){ev.preventDefault();finishShape(curEst());return}
     if(ev.key==='Backspace'){ev.preventDefault();PL.temp.pts.pop();if(!PL.temp.pts.length)PL.temp=null;drawPlan();return}}
   if(ev.key==='Escape'){if($('#modal').innerHTML)closeModal();else if($('#preview').innerHTML)A.closePv()}
+  if(ev.key==='Enter'&&t.id==='coQ'){const b=$('#modal .cori');if(b){ev.preventDefault();b.click()}return}
   if(ev.key==='Enter'&&t.id==='pickQ'){const f=pickFiltered()[0];if(f){addItem(f.code,$('#pickList .pk-row:not(.pk-head)'));t.select()}}
   else if(ev.key==='Enter'&&t.tagName==='INPUT'&&t.dataset.c){t.dispatchEvent(new Event('change',{bubbles:true}));const el=document.getElementById(t.id);el&&el.select&&el.select();ev.preventDefault()}});
 /* ---------- drag to reorder line items (within or between areas) ---------- */
@@ -3767,7 +3878,7 @@ document.addEventListener('drop',ev=>{if(!DRAG)return;ev.preventDefault();const 
   DRAG=null;clearDropMarks();mouseIsDown=false;render()});
 document.addEventListener('dragend',()=>{if(!DRAG)return;DRAG=null;clearDropMarks();mouseIsDown=false;render()});
 // prevent change firing twice after Enter (value unchanged → browser won't fire again)
-function closeModal(){$('#modal').innerHTML='';ui.pick=null}
+function closeModal(){$('#modal').innerHTML='';ui.pick=null;ui.co=null}
 function toast(msg,kind){const d=document.createElement('div');d.className='t '+(kind||'');d.textContent=msg;$('#toast').appendChild(d);setTimeout(()=>d.remove(),3400)}
 async function download(name,data,type){
   if(CLOUD){if(!PLAT.dl){toast("Saving files isn't available here — try on a computer",'bad');return false}
