@@ -547,6 +547,7 @@ a.btn{text-decoration:none;color:var(--ink)}
 .colh,.col{display:grid;grid-template-columns:104px minmax(180px,2fr) minmax(110px,1fr) 70px 72px 92px 92px 30px;gap:6px;align-items:center;padding:6px 10px}
 .colh{font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink3);font-weight:700;background:#f7f8fa}.colh .r,.col .r{text-align:right}
 .col{border-top:1px solid var(--line2)}.col .in{min-width:0;width:100%}.col.cocr{background:#fff7f7}.col.cocr b{color:var(--bad)}
+.cocopy{margin-top:16px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#f8fafc;display:flex;flex-direction:column;gap:8px;max-width:520px}.cocopy>b{font-size:13.5px}
 .cotot{margin:14px 0 0 auto;max-width:360px;display:flex;flex-direction:column;gap:4px;font-size:13.5px}.cotot>div{display:flex;justify-content:space-between;color:var(--ink2)}.cotot b{color:var(--ink);font-variant-numeric:tabular-nums}
 .cotot .cobig{border-top:1px solid var(--line);padding-top:6px;margin-top:2px;font-size:16px;font-weight:700;color:var(--ink)}
 @media (max-width:760px){#modal .mf{flex-wrap:wrap;gap:8px}#modal .mf .btn{flex:1 1 auto;justify-content:center}.comodal .mf .btn[data-a="coDelete"],.comodal .mf .btn[data-a="coUndo"]{flex:0 0 auto}.comodal .grid.g2{grid-template-columns:1fr}.coadd{flex-direction:column}.colh{display:none}.col{grid-template-columns:1fr 1fr;gap:6px 8px;padding:10px}.col>input[data-k="desc"]{grid-column:1/-1;order:-1}.col>b{text-align:left!important;align-self:center}.cotot{max-width:none}.corow{padding:11px 14px}.cosum{padding:10px 14px}}
@@ -3200,22 +3201,36 @@ function renderCO(){const s=ui.co;if(!s)return;const e=S.estimates.find(x=>x.id=
     <div class="cotot"><div><span>Line items</span><b>${money(t.sub)}</b></div>${t.oh?`<div><span>Overhead (${e.oh}%)</span><b>${money(t.oh)}</b></div>`:''}${t.pr?`<div><span>Profit (${e.pr}%)</span><b>${money(t.pr)}</b></div>`:''}${t.tax?`<div><span>Sales tax</span><b>${money(t.tax)}</b></div>`:''}
      <div class="cobig"><span>This change order</span><b style="color:${t.total<0?'var(--bad)':'var(--ink)'}">${t.total>=0?'+':''}${money(t.total)}</b></div>
      <div><span>Contract after this change</span><b>${money(r2(coSums(e).orig+coSums(e).apT+(lock?0:t.total)))}</b></div></div>
+    <div class="cocopy"><b>Customer copy</b>
+     <label class="f">Shows<select class="in" id="co-printMode" data-c="co" data-k="printMode">${[['full','Full detail — unit prices & totals'],['nounit','Hide unit prices — line totals only'],['area','Hide line pricing — change order total only']].map(([v,l])=>`<option value="${v}" ${coMode(e,co)===v?'selected':''}>${l}</option>`).join('')}</select></label>
+     <label class="ck2"><input type="checkbox" id="co-showOP" data-c="co" data-k="showOP" ${coShowOP(e,co)?'checked':''}> Show overhead &amp; profit${co.showOP==null?` <span class="muted" style="font-size:11.5px">(same as the estimate)</span>`:''}</label>
+     ${!coShowOP(e,co)&&(t.oh||t.pr)?`<div class="muted" style="font-size:11.5px">O&amp;P is built into the line prices on the customer copy — the total stays the same.</div>`:''}</div>
    </div>
    <div class="mf">${!lock?`<button class="btn ghost danger" data-a="coDelete" style="margin-right:auto">${ICON.trash}Delete</button>`:`<button class="btn ghost" data-a="coUndo" style="margin-right:auto">Undo approval</button>`}
     <button class="btn" data-a="coPreview" ${co.lines.length?'':'disabled'}>${ICON.doc}Preview &amp; send</button>
     ${lock?'':`${co.status!=='Declined'?`<button class="btn ghost" data-a="coDecline">Declined</button>`:''}<button class="btn pri" data-a="coApprove" ${co.lines.length?'':'disabled'}>${ICON.check}Customer approved</button>`}</div></div></div>`;
   const mb=$('#modal .mbd');if(mb)mb.scrollTop=sc;if(fid){const el=document.getElementById(fid);if(el){el.focus();try{if(el.type==='text')el.setSelectionRange(el.value.length,el.value.length)}catch(err){}}}}
+// customer copy settings: fall back to the estimate's own choices
+const coMode=(e,co)=>co.printMode||e.printMode||'full';
+const coShowOP=(e,co)=>co.showOP!=null?co.showOP:opShown(e);
 function coDoc(e,co){const t=coTotals(e,co),s=coSums(e),others=r2(s.apT-(co.applied?t.total:0)),before=r2(s.orig+others),after=r2(before+t.total);
   const rn=id=>id==='__co'?'Change orders':(e.rooms.find(r=>r.id===id)||{}).name||'';
+  const pm=coMode(e,co),showU=pm==='full',showT=pm!=='area',op=coShowOP(e,co);
+  // when O&P is hidden it's spread into each line so the lines still add up to the change order
+  const fold=!op&&(t.oh||t.pr)&&t.sub!==0,k=fold?(t.sub+t.oh+t.pr)/t.sub:1;
+  const amts=co.lines.map(l=>{const c=lineCalc(Object.assign({},l,{qty:+l.qty||0}));return{c,tot:r2(c.total*k*(l.dir==='credit'?-1:1))}});
+  if(fold&&amts.length){const target=r2(t.sub+t.oh+t.pr),diff=r2(target-amts.reduce((a,x)=>a+x.tot,0));if(diff){const big=amts.reduce((a,b)=>Math.abs(b.tot)>Math.abs(a.tot)?b:a);big.tot=r2(big.tot+diff)}}
+  const sum=fold?`${t.tax?`<tr><td>Subtotal</td><td>${money(r2(t.sub+t.oh+t.pr))}</td></tr><tr><td>Sales tax</td><td>${money(t.tax)}</td></tr>`:''}`
+    :`<tr><td>Line items</td><td>${money(t.sub)}</td></tr>${t.oh?`<tr><td>Overhead (${e.oh}%)</td><td>${money(t.oh)}</td></tr>`:''}${t.pr?`<tr><td>Profit (${e.pr}%)</td><td>${money(t.pr)}</td></tr>`:''}${t.tax?`<tr><td>Sales tax</td><td>${money(t.tax)}</td></tr>`:''}`;
   return`<div class="doc"><div class="dh">${coHeader()}<div><div class="dtitle">CHANGE ORDER</div><table class="dmeta">
    <tr><td>Change order #</td><td><b>${esc(co.num)}</b></td></tr><tr><td>Date</td><td>${fdate((co.sentAt||co.created||'').slice(0,10))}</td></tr><tr><td>Estimate</td><td>EST-${e.num}</td></tr></table></div></div>
   <div class="dparties"><div><div class="lb">Customer</div><b>${esc(e.customer.name||'—')}</b><br>${[e.customer.phone,e.customer.email].filter(Boolean).map(esc).join('<br>')}</div>
    <div><div class="lb">Property</div>${esc(e.address||'—')}<br>${esc([e.city,[e.st,e.zip].filter(Boolean).join(' ')].filter(Boolean).join(', '))}</div>
    <div><div class="lb">Change</div><b>${esc(co.title||'Change order')}</b></div></div>
   ${co.reason?`<div class="dnotes box"><div class="lb">Reason for change</div><p>${esc(co.reason)}</p></div>`:''}
-  <div class="droom"><table class="dt"><thead><tr><th style="width:70px">Type</th><th>Description</th><th style="width:120px">Area</th><th class="r" style="width:80px">Qty</th><th class="r" style="width:100px">Amount</th></tr></thead><tbody>
-   ${co.lines.map(l=>{const c=lineCalc(Object.assign({},l,{qty:+l.qty||0}));return`<tr><td><b>${l.dir==='credit'?'Credit':'Add'}</b></td><td>${esc(descFor(l))}</td><td>${esc(rn(l.room))}</td><td class="r">${fq(l.qty)} ${esc(l.unit)}</td><td class="r">${l.dir==='credit'?'−':''}${fx(c.total)}</td></tr>`}).join('')}</tbody></table></div>
-  <table class="dsum"><tr><td>Line items</td><td>${money(t.sub)}</td></tr>${t.oh||t.pr?`<tr><td>Overhead &amp; profit</td><td>${money(r2(t.oh+t.pr))}</td></tr>`:''}${t.tax?`<tr><td>Sales tax</td><td>${money(t.tax)}</td></tr>`:''}
+  <div class="droom"><table class="dt"><thead><tr><th style="width:70px">Type</th><th>Description</th><th style="width:120px">Area</th><th class="r" style="width:80px">Qty</th>${showU?'<th class="r" style="width:96px">Unit price</th>':''}${showT?'<th class="r" style="width:100px">Amount</th>':''}</tr></thead><tbody>
+   ${co.lines.map((l,i)=>{const a=amts[i],q=+l.qty||0,up=q?Math.abs(a.tot)/q:0;return`<tr><td><b>${l.dir==='credit'?'Credit':'Add'}</b></td><td>${esc(descFor(l))}</td><td>${esc(rn(l.room))}</td><td class="r">${fq(l.qty)} ${esc(l.unit)}</td>${showU?`<td class="r">${fx(up)}</td>`:''}${showT?`<td class="r">${a.tot<0?'−':''}${fx(Math.abs(a.tot))}</td>`:''}</tr>`}).join('')}</tbody></table></div>
+  <table class="dsum">${showT?sum:''}
    <tr class="gt"><td>This change order</td><td>${t.total>=0?'':'−'}${money(Math.abs(t.total))}</td></tr></table>
   <table class="dsum" style="margin-top:10px"><tr><td>Original contract</td><td>${money(s.orig)}</td></tr>${others?`<tr><td>Previous change orders</td><td>${others>=0?'+':''}${money(others)}</td></tr>`:''}<tr><td>This change order</td><td>${t.total>=0?'+':''}${money(t.total)}</td></tr><tr class="gt"><td>New contract total</td><td>${money(after)}</td></tr></table>
   <div class="dnotes"><p>By signing below, the customer approves this change to the scope of work and contract amount. All other terms of the original agreement remain the same.</p></div>
@@ -3764,7 +3779,7 @@ const H={
    else if(k==='unit'){const n=num(v);li.ovTotal=null;li.ovUnit=(n==null||Math.abs(n-li.pu)<0.005)?null:n}
    else if(k==='total'){const n=num(v);li.ovUnit=null;li.ovTotal=(n==null||Math.abs(n-r2(li.pu*li.qty))<0.005)?null:n}
    touch(e);save();render()},
- co:(t,v)=>{const s=ui.co,e=s&&S.estimates.find(x=>x.id===s.eid),co=e&&e.changeOrders.find(x=>x.id===s.id);if(!co)return;co[t.dataset.k]=String(v).trim();touch(e);save();coRender()},
+ co:(t,v)=>{const s=ui.co,e=s&&S.estimates.find(x=>x.id===s.eid),co=e&&e.changeOrders.find(x=>x.id===s.id);if(!co)return;co[t.dataset.k]=typeof v==='boolean'?v:String(v).trim();touch(e);save();coRender()},
  coln:(t,v)=>{const s=ui.co,e=s&&S.estimates.find(x=>x.id===s.eid),co=e&&e.changeOrders.find(x=>x.id===s.id),l=co&&co.lines.find(x=>x.id===t.dataset.id),k=t.dataset.k;if(!l)return;
    if(k==='qty')l.qty=Math.abs(num(v)??0);else if(k==='price'){const n=num(v);if(l.code.startsWith('CUS ')){l.pu=n||0;l.ovUnit=null}else l.ovUnit=(n==null||Math.abs(n-l.pu)<0.005)?null:n}
    else if(k==='unit'){l.unit=v;l.unitEdited=true}else if(k==='desc')l.desc=v.trim();else l[k]=v;touch(e);save();coRender()},
