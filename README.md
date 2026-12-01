@@ -32,6 +32,13 @@ Sends customers, invoices and customer payments to QuickBooks — each once; inv
 3. Supabase secrets: `QBO_CLIENT_ID`, `QBO_CLIENT_SECRET` (development keys + a sandbox company first). For your real books, complete Intuit's production-keys questions, use the production keys, and add `QBO_ENV` = `production`.
 4. In the app: Settings → QuickBooks → **Connect QuickBooks**, then **Sync now** (also in Finances → QuickBooks export).
 
+## AI estimate builder (optional)
+Type or dictate a job (rooms, sizes, scope) and Claude drafts areas and line items from your price list. The user reviews the draft before it is added; it is a starting point, not a final price. Each draft costs a few cents of API usage.
+1. At console.anthropic.com, create an API key (and add billing).
+2. Supabase → **Edge Functions** → deploy `ai-estimate` from `supabase/functions/ai-estimate/index.ts`. Leave "Enforce JWT verification" **on**.
+3. Supabase secret: `ANTHROPIC_API_KEY`. Never put it in the app or on GitHub.
+4. In the app: **New → Build an estimate with AI**, or **Add with AI** inside an estimate.
+
 ## Hosting
 GitHub Pages serves the repository root (`main` branch). Push to `main` and the site updates in about a minute.
 
