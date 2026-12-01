@@ -606,17 +606,18 @@ html:has(#modal .mback) body,html:has(#dialog .mback) body,html:has(#msheet .msc
 .jrtabs{max-width:360px;margin-bottom:6px}.jrtabs button svg{width:15px;height:15px}
 .tabs.grp-job button[data-v="sched"],.tabs.grp-job button[data-v="rem"],.tabs.grp-job button[data-v="punch"],.tabs.grp-job button[data-v="bill"],.tabs.grp-job button[data-v="wo"]{display:none!important}
 .tabs.grp-run button[data-v="claim"],.tabs.grp-run button[data-v="items"],.tabs.grp-run button[data-v="plan"],.tabs.grp-run button[data-v="photos"],.tabs.grp-run button[data-v="mat"]{display:none!important}
-@media (max-width:760px){.jrtabs{max-width:none}
-  /* phone: job sections as one row of icon buttons — everything visible, nothing slides */
-  .jrtabs{margin:0 0 8px}.jrtabs button{padding:7px 0!important;font-size:13.5px!important}
-  .tabs.ibar{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;background:var(--panel);border:0;border-radius:16px;padding:6px;margin:0 0 4px;box-shadow:0 1px 2px rgba(15,23,42,.06);overflow:visible;scroll-snap-type:none}
-  .tabs.ibar button{flex-direction:column;justify-content:flex-start;gap:4px;padding:9px 2px 8px;border:0;border-radius:12px;margin:0;font-size:11.5px;font-weight:550;line-height:1.15;color:var(--ink2);text-align:center;white-space:normal!important;position:relative;min-height:56px;box-sizing:border-box}
-  .tabs.ibar button svg{width:22px;height:22px;flex:none}
-  .tabs.ibar button.on{background:var(--accbg);color:var(--acc);font-weight:650;border:0}
-  .tabs.ibar button:disabled{display:none}
-  .tabs.ibar .cnt{display:none}
-  .tabs.ibar .cnt.cntred{display:block;position:absolute;top:3px;left:calc(50% + 6px);background:#e11d48;color:#fff;font-size:10.5px;font-weight:700;min-width:17px;height:17px;line-height:17px;border-radius:99px;padding:0 4px;box-sizing:border-box}
-  .mtabh{display:flex;align-items:baseline;gap:8px;padding:10px 4px 12px}.mtabh b{font-size:17px}.mtabh span{font-size:12.5px;color:var(--ink2)}}
+/* job sections as one row of icon buttons — same on phone and desktop; everything visible, nothing slides */
+.jrtabs{max-width:640px;margin:0 0 8px}.jrtabs button{padding:7px 0!important;font-size:13.5px!important}
+.tabs.ibar{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;max-width:640px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:6px;margin:0 0 4px;box-shadow:0 1px 2px rgba(15,23,42,.06);overflow:visible;scroll-snap-type:none}
+.tabs.ibar button{flex-direction:column;justify-content:flex-start;gap:4px;padding:9px 2px 8px;border:0;border-radius:12px;margin:0;font-size:12px;font-weight:550;line-height:1.15;color:var(--ink2);text-align:center;white-space:normal!important;position:relative;min-height:58px;box-sizing:border-box}
+.tabs.ibar button:hover{background:var(--line2);color:var(--ink)}
+.tabs.ibar button svg{width:22px;height:22px;flex:none}
+.tabs.ibar button.on{background:var(--accbg);color:var(--acc);font-weight:650;border:0}
+.tabs.ibar button:disabled{display:none}
+.tabs.ibar .cnt{display:none}
+.tabs.ibar .cnt.cntred{display:block;position:absolute;top:3px;left:calc(50% + 6px);background:#e11d48;color:#fff;font-size:10.5px;font-weight:700;min-width:17px;height:17px;line-height:17px;border-radius:99px;padding:0 4px;box-sizing:border-box}
+.mtabh{display:flex;align-items:baseline;gap:8px;padding:10px 4px 12px}.mtabh b{font-size:18px}.mtabh span{font-size:13px;color:var(--ink2)}
+@media (max-width:760px){.jrtabs,.tabs.ibar{max-width:none}.tabs.ibar{border:0}.tabs.ibar button{font-size:11.5px;min-height:56px}.mtabh b{font-size:17px}.mtabh span{font-size:12.5px}}
 /* Today */
 .tdstats{margin-bottom:6px}.tdt{all:unset;box-sizing:border-box;cursor:pointer;display:block;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}.tdt:hover{border-color:#c9d3e3}
 .sec2{display:flex;align-items:center;gap:8px;font-weight:700;font-size:13px;color:var(--ink2);text-transform:uppercase;letter-spacing:.04em;margin:18px 2px 8px}.sec2 span{font-size:11px;background:#e4e8ee;border-radius:99px;padding:1px 7px}
@@ -1798,7 +1799,7 @@ function viewEst(){
    ${approved&&can('projects')?(()=>{const w=activeWOs(e),need=w.filter(s=>woPaid(s)>0&&r2((+s.wo.pay||0)-woPaid(s))>0.005&&!hasFinalWaiver(s)).length;return`<button data-a="tab" data-v="wo" class="${V.tab==='wo'?'on':''}">${ICON.clip}Work orders${w.length?`<span class="cnt">${w.length}</span>`:''}</button>`})():''}
    ${approved&&can('projects')?(()=>{const P=e.punch||[],open=P.filter(x=>!x.done).length,signed=e.closeout&&e.closeout.signedAt;return`<button data-a="tab" data-v="punch" class="${V.tab==='punch'?'on':''}">${ICON.check}Closeout${signed?'<span class="cnt" style="background:var(--okbg);color:var(--ok)">Signed</span>':P.length?`<span class="cnt">${P.length-open}/${P.length}</span>`:''}</button>`})():''}
    <button data-a="tab" data-v="bill" style="${can('billing')?'':'display:none'}" class="${V.tab==='bill'?'on':''}" ${approved?'':'disabled title="Available once the estimate is approved"'}>${ICON.doc}Billing${approved&&e.invoices.length?`<span class="cnt">${money0(billSum(e).paid)} paid</span>`:''}</button></div>`;
-  const head=(PHONE()?mHead(e):headTop)+(can('estimates')?signBar(e)+(V.tab==='items'||V.tab==='claim'?waBar(e):''):'')+tabsH+(PHONE()?tabSumH(e,approved):'');
+  const head=(PHONE()?mHead(e):headTop)+(can('estimates')?signBar(e)+(V.tab==='items'||V.tab==='claim'?waBar(e):''):'')+tabsH+tabSumH(e,approved);
   if(V.tab==='plan')return head+viewPlan(e);
   if(V.tab==='photos')return head+viewPhotos(e);
   if(V.tab==='mat')return head+viewMaterials(e);
