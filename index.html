@@ -535,6 +535,12 @@ a.btn{text-decoration:none;color:var(--ink)}
 }
 .cbar.cdrag,.cchip.cdrag{z-index:30;opacity:.93;box-shadow:0 10px 24px rgba(15,23,42,.3);cursor:grabbing;transition:none;pointer-events:none}
 #calTip{position:fixed;z-index:200;background:var(--ink);color:#fff;font-size:12.5px;font-weight:650;padding:5px 9px;border-radius:8px;pointer-events:none;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+/* insurance claim */
+.card .ch h3>svg{width:16px;height:16px;vertical-align:-3px;color:var(--ink3);margin-right:4px}
+.clmath{display:grid;grid-template-columns:1fr 1fr;gap:6px 28px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line2)}
+.clrow2{display:flex;justify-content:space-between;gap:10px;padding:4px 0;font-size:13.5px;color:var(--ink2)}.clrow2 b{color:var(--ink)}
+.clgap{margin-top:8px;padding:9px 11px;border-radius:10px;font-size:13px}.clgap.up{background:var(--warnbg);color:var(--warn)}.clgap.down{background:var(--accbg);color:#1e3a8a}.clgap.ok{background:var(--okbg);color:var(--ok)}
+@media (max-width:760px){.clmath{grid-template-columns:1fr}}
 /* sub paperwork */
 .sdbtn{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
 .sdlist{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;overflow:hidden}
@@ -566,7 +572,7 @@ a.btn{text-decoration:none;color:var(--ink)}
 /* Job / Run groups on approved projects */
 .jrtabs{max-width:360px;margin-bottom:6px}.jrtabs button svg{width:15px;height:15px}
 .tabs.grp-job button[data-v="sched"],.tabs.grp-job button[data-v="rem"],.tabs.grp-job button[data-v="punch"],.tabs.grp-job button[data-v="bill"]{display:none!important}
-.tabs.grp-run button[data-v="items"],.tabs.grp-run button[data-v="plan"],.tabs.grp-run button[data-v="photos"],.tabs.grp-run button[data-v="mat"]{display:none!important}
+.tabs.grp-run button[data-v="claim"],.tabs.grp-run button[data-v="items"],.tabs.grp-run button[data-v="plan"],.tabs.grp-run button[data-v="photos"],.tabs.grp-run button[data-v="mat"]{display:none!important}
 @media (max-width:760px){.jrtabs{max-width:none}}
 /* Today */
 .tdstats{margin-bottom:6px}.tdt{all:unset;box-sizing:border-box;cursor:pointer;display:block;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}.tdt:hover{border-color:#c9d3e3}
@@ -1186,6 +1192,7 @@ const ACTL={'+':'Replace / install','-':'Remove only','&':'Remove & replace','R'
 const actsFor=it=>['+',...(it.r>0?['-','&']:[]),...(it.dr>0?['R']:[])];
 const defAct=it=>it.r>0?'&':'+';
 const ICON={
+ shield:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/></svg>',
  sun:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
  money:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 10v4M18 10v4"/></svg>',
  link:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a5 5 0 007 0l3-3a5 5 0 00-7-7l-1 1"/><path d="M14 10a5 5 0 00-7 0l-3 3a5 5 0 007 7l1-1"/></svg>',
@@ -1650,6 +1657,7 @@ function viewEst(){
   const rDue=approved&&can('projects')?remindersFor(e).filter(r=>r.over||r.today).length+Object.keys(e.project&&e.project.remFlag||{}).length:0;
   const grpH=grp?`<div class="ptabs jrtabs"><button data-a="jrGrp" data-v="job" class="${grp==='job'?'on':''}">${ICON.list}Job</button><button data-a="jrGrp" data-v="run" class="${grp==='run'?'on':''}">${ICON.cal}Run${rDue?` <span class="red">${rDue}</span>`:''}</button></div>`:'';
   const tabsH=grpH+`<div class="tabs ${grp?'grp-'+grp:''}"><button data-a="tab" data-v="items" class="${V.tab==='items'?'on':''}">${ICON.list}Estimate<span class="cnt">${nItems}</span></button>
+   ${isIns(e)?`<button data-a="tab" data-v="claim" class="${V.tab==='claim'?'on':''}">${ICON.shield}Claim${(e.ins&&e.ins.sups||[]).some(x=>x.status==='Submitted')?'<span class="cnt">Supplement</span>':''}</button>`:''}
    <button data-a="tab" data-v="plan" class="${V.tab==='plan'?'on':''}">${ICON.plan}Floor plan${nPlan?`<span class="cnt">${e.plan.items.filter(i=>i.type==='room').length} rooms</span>`:''}</button>
    <button data-a="tab" data-v="photos" class="${V.tab==='photos'?'on':''}">${ICON.camera}Photos${e.photos.length?`<span class="cnt">${e.photos.length}</span>`:''}</button>
    <button data-a="tab" data-v="mat" class="${V.tab==='mat'?'on':''}">${ICON.tag}Materials${e.materials.length?`<span class="cnt">${e.materials.filter(m=>m.status==='Picked up').length}/${e.materials.length}</span>`:''}</button>
@@ -1666,11 +1674,13 @@ function viewEst(){
   if(V.tab==='bill'&&approved)return head+viewBilling(e);
   if(V.tab==='rem'&&approved)return head+viewRem(e);
   if(V.tab==='punch'&&approved)return head+viewPunch(e);
+  if(V.tab==='claim'&&isIns(e))return head+viewClaim(e);
   const custH=`<div class="card custcard"><div class="ch"><h3>${ICON.users}Customer &amp; property</h3><span class="muted" style="font-size:12.5px">Created ${fdate(e.created)}</span></div><div class="cb grid g4">
     ${f('customer.name','Customer name','span2')}${f('customer.phone','Phone')}${f('customer.email','Email')}
     ${f('address','Property address','span2')}${f('city','City')}
     <div class="grid g2">${f('st','State','','TX')}${f('zip','Zip code','','Prices by zip')}</div>
     ${f('claim','Claim / reference #','','Optional')}${f('carrier','Insurance carrier','','Optional')}${f('date','Estimate date')}${f('title','Job description','','e.g. Kitchen water loss')}
+    <label class="ck2 span4"><input type="checkbox" id="e-insJob" data-c="est" data-k="insJob" ${isIns(e)?'checked':''} ${e.carrier||e.claim?'disabled':''}> Insurance job${isIns(e)?' — claim details and money are on the <b>Claim</b> tab':' — adds a Claim tab for the adjuster, RCV/ACV, depreciation and supplements'}</label>
    </div></div>`;
   const addH=`<div class="addarea"><button class="btn" data-a="addRoom" data-t="int">${ICON.plus}Interior room</button><button class="btn" data-a="addRoom" data-t="roof">${ICON.plus}Roof / exterior</button><button class="btn" data-a="addRoom" data-t="gen">${ICON.plus}General / other area</button>${e.rooms.some(r=>r.items.length>1)?`<span style="flex:1"></span><button class="btn ghost" style="border-style:solid;border-color:transparent" data-a="sortAll">${ICON.sort}Organize all areas</button>`:''}</div>`;
   const notesH=`<div class="card"><div class="ch"><h3>Notes &amp; terms</h3><span class="muted" style="font-size:12.5px">Shown on the printed estimate</span></div><div class="cb grid">
@@ -2012,7 +2022,8 @@ function splitPay(byTrade,pay){const ks=Object.keys(byTrade).sort((a,b)=>ORDER.i
 function coHeader(){const s=S.settings;return`<div class="co">${s.logo?`<img class="dlogo" src="${esc(s.logo)}" alt="">`:''}<div class="cotext"><div class="coname">${esc(s.company||'Your Company Name')}</div>${s.address?`<div>${esc(s.address).replace(/\n/g,'<br>')}</div>`:''}<div>${[s.phone,s.email,s.website].filter(Boolean).map(esc).join(' · ')}</div>${s.license?`<div>License # ${esc(s.license)}</div>`:''}</div></div>`}
 const descFor=li=>(li.act==='&'?'R&R ':li.act==='-'?'Remove ':li.act==='R'?'Detach & reset ':'')+li.desc;
 // Overhead & profit shown on the customer copy? Auto-on for insurance jobs (claim # or carrier entered) unless set by hand.
-const opShown=e=>e.showOP!=null?e.showOP:!!(e.carrier||e.claim);
+const opShown=e=>e.showOP!=null?e.showOP:!!(e.carrier||e.claim||e.insJob);
+const isIns=e=>!!(e&&(e.carrier||e.claim||e.insJob));
 // Line prices for the customer copy. When O&P is hidden it is spread into every line so the lines still add up to the total.
 function custPrices(e,t){
   const L=new Map(),rooms={};const fold=!opShown(e)&&(t.oh||t.pr)&&t.sub>0;const k=fold?(t.sub+t.oh+t.pr)/t.sub:1;
@@ -2492,9 +2503,9 @@ const canTeam=()=>{const r=PLAT.testRole||PLAT.role;return PLAT.testRole?['owner
 // actions and fields that need a permission
 const APERM={newEst:'estimates',dupEst:'estimates',updPL:'estimates',delEst:'delete',sowModal:'workorders',genSow:'workorders',subSow:'workorders',taskSow:'workorders',
  tsAssign:'projects',autoSched:'projects',syncTrades:'projects',addTask:'projects',delTask:'projects',invNew:'billing',invEdit:'billing',invDel:'billing',invSent:'billing',payNew:'billing',payDel:'billing',subPay:'billing',subPayDel:'billing',
- woDoc:'billing',woDocDel:'billing',subDocs:'subs',puAdd:'projects',puTog:'projects',puEdit:'projects',cloSign:'projects',cloComplete:'projects',cloUnsign:'projects',tplSave:'estimates',tplDel:'estimates',tplUse:'estimates',coNew:'estimates',coAdd:'estimates',coCustom:'estimates',coDelLine:'estimates',coApprove:'estimates',coDecline:'estimates',coUndo:'estimates',coDelete:'estimates',lpDup:'estimates',lpUnapprove:'estimates',lpDel:'delete',expAdd:'finance',expEdit:'finance',expCsv:'finance',matCycle:'estimates',matAdd:'estimates',matDel:'estimates',matBuild:'estimates',importCSV:'prices',newItem:'prices',saveItem:'prices',resetItem:'prices',delItem:'prices',addZip:'prices',delZip:'prices',addSub:'subs',delSub:'subs',
+ insPay:'estimates',insPayDel:'estimates',insSup:'estimates',woDoc:'billing',woDocDel:'billing',subDocs:'subs',puAdd:'projects',puTog:'projects',puEdit:'projects',cloSign:'projects',cloComplete:'projects',cloUnsign:'projects',tplSave:'estimates',tplDel:'estimates',tplUse:'estimates',coNew:'estimates',coAdd:'estimates',coCustom:'estimates',coDelLine:'estimates',coApprove:'estimates',coDecline:'estimates',coUndo:'estimates',coDelete:'estimates',lpDup:'estimates',lpUnapprove:'estimates',lpDel:'delete',expAdd:'finance',expEdit:'finance',expCsv:'finance',matCycle:'estimates',matAdd:'estimates',matDel:'estimates',matBuild:'estimates',importCSV:'prices',newItem:'prices',saveItem:'prices',resetItem:'prices',delItem:'prices',addZip:'prices',delZip:'prices',addSub:'subs',delSub:'subs',
  supAdd:'settings',supDel:'settings',logoDel:'settings',teamAdd:'settings',teamDel:'settings',restore:'settings'};
-const HPERM={clo:'projects',co:'estimates',coln:'estimates',est:'estimates',room:'estimates',item:'estimates',set:'settings',sup:'settings',team:'settings',pl:'prices',zip:'prices',sub:'subs',pm:'projects',proj:'projects',task:'projects',mat:'estimates',photo:'estimates'};
+const HPERM={ins:'estimates',clo:'projects',co:'estimates',coln:'estimates',est:'estimates',room:'estimates',item:'estimates',set:'settings',sup:'settings',team:'settings',pl:'prices',zip:'prices',sub:'subs',pm:'projects',proj:'projects',task:'projects',mat:'estimates',photo:'estimates'};
 const VPERM={list:'estimates',projects:'projects',finance:'finance',prices:'prices',subs:'subs'};
 function denied(){toast("Your role doesn't allow that — ask the owner or an admin",'bad')}
 async function loadMembers(){if(!SB||PLAT.legacy||!canTeam())return;const r=await SB.from('members').select('user_id,email,name,role,created_at').order('created_at');
@@ -2837,6 +2848,7 @@ function viewToday(){const t0=todayL(),me=meTeam(),hr=new Date().getHours(),allP
   const insIssues=can('subs')?[...new Set(act.flatMap(e=>e.schedule.filter(t=>t.status!=='Done'&&t.subId).map(t=>t.subId)))].map(id=>S.subs.find(s=>s.id===id)).filter(Boolean).map(s=>({s,i:subIns(s),jobs:act.filter(e=>e.schedule.some(t=>t.subId===s.id&&t.status!=='Done')).length})).filter(x=>x.i.st==='soon'||x.i.st==='expired'):[];
   const follow=can('estimates')?S.estimates.filter(e=>e.status==='Sent'&&(e.updated||e.created||'').slice(0,10)<=addDays(t0,-7)).slice(0,5):[];
   const coWait=can('estimates')?S.estimates.flatMap(e=>(e.changeOrders||[]).filter(c=>c.status==='Sent').map(c=>({e,c}))):[];
+  const supWait=can('estimates')?S.estimates.flatMap(e=>((e.ins&&e.ins.sups)||[]).filter(s=>s.status==='Submitted'&&s.date<=addDays(t0,-10)).map(s=>({e,s}))):[];
   const name=(me&&me.name||PLAT.me&&PLAT.me.name||'').split(/[ @]/)[0];
   const tile=(k,v,h,go,cls)=>`<button class="card stat tdt ${cls||''}" ${go}><div class="k">${k}</div><div class="v">${v}</div><div class="h">${h}</div></button>`;
   return`<div class="ph" style="flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px"><div><h1>${hr<12?'Good morning':hr<17?'Good afternoon':'Good evening'}${name?', '+esc(name):''}</h1><p class="sub">${new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}${PLAT.role&&PLAT.role!=='owner'?' · '+roleLabel(PLAT.role):''}</p></div>
@@ -2853,6 +2865,7 @@ function viewToday(){const t0=todayL(),me=meTeam(),hr=new Date().getHours(),allP
    ${onsite.length?`<div class="card">${onsite.map(({e,t})=>`<div class="agr"><i class="agc" style="background:${tradeColor(t.trade)}"></i><div class="agm" data-a="tkWin" data-id="${e.id}" data-v="${t.id}"><div class="remtop"><span class="pill ts-${cls(t.status)}" style="font-size:10.5px;padding:2px 8px">${t.status}</span><span class="agjob">${esc(estName(e))}</span></div><b>${esc(t.name)} · ${esc(subLabel(t.subId)||'No sub yet')}</b><small class="agsub">${fday(t.start)}${t.end&&t.end!==t.start?' – '+fday(t.end):''}${e.address?' · '+esc(e.address):''}</small></div><span class="agchev">${ICON.chevR}</span></div>`).join('')}</div>`
     :`<div class="card"><div class="remnone" style="color:var(--ink2)">No trades on site today</div></div>`}`:''}
   ${insIssues.length?`<div class="sec2">Sub paperwork <span>${insIssues.length}</span></div><div class="card">${insIssues.map(({s,i,jobs})=>`<div class="agr"><i class="agc" style="background:${i.st==='expired'?'var(--bad)':'#d97706'}"></i><div class="agm" data-a="subDocs" data-id="${s.id}"><div class="remtop"><span class="remtag ${i.st==='expired'?'rk-late':'rk-pay'}">Insurance</span><span class="agjob">${jobs} active job${jobs>1?'s':''}</span></div><b>${esc(s.company||s.name)} — ${esc(i.label.toLowerCase())}</b><small class="agsub">Ask for a new certificate, then upload it here</small></div><span class="agchev">${ICON.chevR}</span></div>`).join('')}</div>`:''}
+  ${supWait.length?`<div class="sec2">Waiting on insurance <span>${supWait.length}</span></div><div class="card">${supWait.map(({e,s})=>`<div class="agr"><i class="agc" style="background:#0369a1"></i><div class="agm" data-a="open" data-id="${e.id}" data-tab="claim"><div class="remtop"><span class="remtag rk-pre">Supplement</span><span class="agjob">${esc(estName(e))}</span></div><b>Follow up on ${esc(s.num)} — ${Math.round((pD(t0)-pD(s.date))/864e5)} days with no answer</b><small class="agsub">${esc(e.carrier||'Carrier')}${e.claim?' · #'+esc(e.claim):''}${e.ins&&e.ins.adjPhone?' · adjuster '+esc(e.ins.adjPhone):''} · ${money(+s.amount||0)}</small></div><span class="agchev">${ICON.chevR}</span></div>`).join('')}</div>`:''}
   ${follow.length||coWait.length?`<div class="sec2">Waiting on customers <span>${follow.length+coWait.length}</span></div><div class="card">
    ${follow.map(e=>`<div class="agr"><i class="agc" style="background:var(--acc)"></i><div class="agm" data-a="open" data-id="${e.id}"><div class="remtop"><span class="remtag rk-pre">Follow up</span><span class="agjob">EST-${e.num}</span></div><b>${esc(estName(e))} — sent ${Math.round((pD(t0)-pD((e.updated||e.created).slice(0,10)))/864e5)} days ago</b><small class="agsub">${money(totals(e).total)}${e.customer.phone?' · '+esc(e.customer.phone):''}</small></div><span class="agchev">${ICON.chevR}</span></div>`).join('')}
    ${coWait.map(({e,c})=>`<div class="agr"><i class="agc" style="background:#7c3aed"></i><div class="agm" data-a="open" data-id="${e.id}"><div class="remtop"><span class="remtag rk-end">Change order</span><span class="agjob">${esc(estName(e))}</span></div><b>${esc(c.num)} · ${esc(c.title||'Change order')} — waiting for approval</b><small class="agsub">${(t=>(t>=0?'+':'')+money(t))(coTotals(e,c).total)}</small></div><span class="agchev">${ICON.chevR}</span></div>`).join('')}</div>`:''}
@@ -3304,6 +3317,55 @@ function expDialog(x){const ed=!!x;x=x||{date:today(),amount:'',vendor:'',catego
   setTimeout(()=>$('#exA')&&$('#exA').focus(),30)}
 async function openReceipt(id){try{let url;if(SB){const r=await SB.storage.from('photos').createSignedUrl(id,600);if(r.error)throw r.error;url=r.data.signedUrl}else url='/_blob/'+encodeURIComponent(id);window.open(url,'_blank','noopener')}catch(e){toast("Couldn't open the receipt",'bad')}}
 /* ============================================================
+   INSURANCE CLAIM — adjuster, RCV/ACV, depreciation, deductible, carrier checks, supplements
+   ============================================================ */
+const LOSSTYPES=['Water','Wind / hail','Fire / smoke','Mold','Storm / tree','Theft / vandalism','Other'];
+const SUPST={Submitted:'s-Sent',Approved:'s-Approved',Denied:'s-Declined',Paid:'s-Approved'};
+const insObj=e=>{if(!e.ins)e.ins={pays:[],sups:[]};if(!e.ins.pays)e.ins.pays=[];if(!e.ins.sups)e.ins.sups=[];return e.ins};
+function claimMath(e){const n=insObj(e),v=k=>+n[k]||0,rcv=v('rcv'),rd=v('recDep'),nd=v('nonDep'),ded=v('ded');
+  const supAp=r2(n.sups.filter(s=>s.status==='Approved'||s.status==='Paid').reduce((a,s)=>a+(+s.amount||0),0));
+  const acv=r2(rcv-rd-nd),owed=r2(rcv+supAp-nd-ded),paid=r2(n.pays.reduce((a,p)=>a+(+p.amount||0),0)),depRec=r2(n.pays.filter(p=>p.type==='Depreciation').reduce((a,p)=>a+(+p.amount||0),0));
+  const est=totals(e).total;return{rcv,rd,nd,ded,supAp,acv,owed,paid,left:r2(owed-paid),depLeft:r2(Math.max(0,rd-depRec)),est,gap:r2(est-(rcv+supAp))}}
+function viewClaim(e){const n=insObj(e),m=claimMath(e),f=(k,l,ph='',type='text',cls='')=>`<label class="f ${cls}">${l}<input class="in ${type==='money'?'num':''}" id="cl-${k}" data-c="ins" data-k="${k}" value="${esc(type==='money'?(n[k]!=null&&n[k]!==''?fx(n[k]):''):n[k]||'')}" placeholder="${ph}" ${type==='date'?'type="date"':type==='money'?'inputmode="decimal"':''}></label>`;
+  const ef=(k,l,ph)=>`<label class="f">${l}<input class="in" id="e-${k}" data-c="est" data-k="${k}" value="${esc(e[k]||'')}" placeholder="${ph||''}"></label>`;
+  const row=(l,v,b,c)=>`<div class="clrow2"><span>${l}</span><${b?'b':'span'} class="money" ${c?`style="color:${c}"`:''}>${v}</${b?'b':'span'}></div>`;
+  return`<div class="grid" style="gap:16px">
+  <div class="card"><div class="ch"><h3>${ICON.shield} Claim details</h3><span class="muted" style="font-size:12.5px">${esc(e.carrier||'Carrier not set')}${e.claim?' · #'+esc(e.claim):''}</span></div><div class="cb grid g4">
+   ${ef('carrier','Insurance carrier')}${ef('claim','Claim #')}${f('policy','Policy #')}
+   <label class="f">Type of loss<select class="in" id="cl-lossType" data-c="ins" data-k="lossType"><option value="">Choose</option>${LOSSTYPES.map(t=>`<option ${t===n.lossType?'selected':''}>${t}</option>`).join('')}</select></label>
+   ${f('lossDate','Date of loss','','date')}${f('adj','Field adjuster','Name')}${f('adjPhone','Adjuster phone','','text')}${f('adjEmail','Adjuster email')}
+   ${f('desk','Desk adjuster / file handler','Optional','text','span2')}${f('mortgage','Mortgage company','If checks are co-payable','text','span2')}</div></div>
+  <div class="card"><div class="ch"><h3>Claim money</h3><span class="muted" style="font-size:12.5px">From the carrier's estimate / settlement letter</span></div><div class="cb">
+   <div class="grid g4">${f('rcv','RCV — replacement cost','0.00','money')}${f('recDep','Recoverable depreciation','0.00','money')}${f('nonDep','Non-recoverable depreciation','0.00','money')}${f('ded','Deductible','0.00','money')}</div>
+   <div class="clmath">
+    <div>${row('ACV (RCV − depreciation)',money(m.acv))}${row('Approved supplements','+'+money(m.supAp))}${row('Less non-recoverable depreciation','−'+money(m.nd))}${row('Less deductible (homeowner pays)','−'+money(m.ded))}${row('Carrier should pay in total',money(m.owed),1)}</div>
+    <div>${row('Checks received so far',money(m.paid),0,'var(--ok)')}${row('Still to come from the carrier',money(m.left),1,m.left>0.005?'var(--warn)':'var(--ok)')}${row('Depreciation not yet released',money(m.depLeft))}
+     ${m.rcv?`<div class="clgap ${Math.abs(m.gap)<1?'ok':m.gap>0?'up':'down'}">${Math.abs(m.gap)<1?'Your estimate matches the carrier’s number.':m.gap>0?`Your estimate is <b>${money(m.gap)}</b> above the carrier's number — worth a supplement.`:`Your estimate is <b>${money(-m.gap)}</b> below the carrier's number.`}</div>`:''}</div></div></div></div>
+  <div class="card"><div class="ch"><h3>Insurance checks</h3><button class="btn sm" data-a="insPay">${ICON.plus}Add check</button></div>
+   ${n.pays.length?n.pays.map(p=>`<div class="corow" style="cursor:default"><div class="cot"><b>${esc(p.type)} · ${money(+p.amount||0)}</b><small>${fdate(p.date)}${p.ref?' · check #'+esc(p.ref):''}${p.payee?' · to '+esc(p.payee):''}${p.note?' · '+esc(p.note):''}</small></div><button class="ib del" data-a="insPayDel" data-id="${p.id}">${ICON.trash}</button></div>`).join('')
+   :`<div class="cb muted" style="font-size:13px">Log each check the carrier issues — ACV, depreciation release, supplements — to see what's still owed.</div>`}</div>
+  <div class="card"><div class="ch"><h3>Supplements</h3><button class="btn sm" data-a="insSup">${ICON.plus}Add supplement</button></div>
+   ${n.sups.length?n.sups.map(s=>`<div class="corow" data-a="insSup" data-id="${s.id}"><div class="cot"><b>${esc(s.num||'Supplement')} · ${esc(s.desc||'')}</b><small>Submitted ${fdate(s.date)}${s.status==='Submitted'?` · ${Math.round((pD(todayL())-pD(s.date))/864e5)} days waiting`:''}</small></div><b class="coamt">${money(+s.amount||0)}</b><span class="pill ${SUPST[s.status]}">${s.status}</span>${ICON.chevR}</div>`).join('')
+   :`<div class="cb muted" style="font-size:13px">Found damage the adjuster missed? Add a supplement — or write a change order and send it to the carrier.</div>`}</div>
+  <div class="card"><div class="cb" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><div style="flex:1;min-width:220px"><b>Import an Xactimate file (ESX)</b><div class="muted" style="font-size:12.5px">Coming next — send a sample .esx export and it can be built to bring the carrier's line items straight into this estimate.</div></div><button class="btn" disabled>${ICON.doc}Import ESX</button></div></div></div>`}
+function insPayDialog(e){const n=insObj(e);
+  $('#dialog').innerHTML=`<div class="mback" style="z-index:80"><div class="modal" style="width:440px;height:auto"><div class="mh"><div><h3>Insurance check</h3><p>${esc(e.carrier||'Carrier')}${e.claim?' · #'+esc(e.claim):''}</p></div></div>
+   <div class="mbd grid g2"><label class="f">Type<select class="in" id="ipT">${['ACV','Depreciation','Supplement','Other'].map(t=>`<option>${t}</option>`).join('')}</select></label><label class="f">Amount<input class="in num" id="ipA" inputmode="decimal"></label>
+    <label class="f">Date<input type="date" class="in" id="ipD" value="${today()}"></label><label class="f">Check #<input class="in" id="ipR"></label>
+    <label class="f span2">Made out to<input class="in" id="ipP" placeholder="e.g. Homeowner & mortgage co."></label><label class="f span2">Note<input class="in" id="ipN"></label></div>
+   <div class="mf"><button class="btn" id="ipNo">Cancel</button><button class="btn pri" id="ipOk">Save</button></div></div></div>`;
+  $('#ipNo').onclick=()=>{$('#dialog').innerHTML=''};
+  $('#ipOk').onclick=()=>{const a=num($('#ipA').value);if(!a||a<=0){toast('Enter the check amount','bad');return}n.pays.push({id:uid(),type:$('#ipT').value,amount:r2(a),date:$('#ipD').value||today(),ref:$('#ipR').value.trim(),payee:$('#ipP').value.trim(),note:$('#ipN').value.trim()});$('#dialog').innerHTML='';touch(e);save();render()}}
+function insSupDialog(e,s){const n=insObj(e),ed=!!s;s=s||{num:'Supplement '+(n.sups.length+1),desc:'',amount:'',date:today(),status:'Submitted'};
+  $('#dialog').innerHTML=`<div class="mback" style="z-index:80"><div class="modal" style="width:440px;height:auto"><div class="mh"><div><h3>${ed?'Supplement':'New supplement'}</h3><p>${esc(e.carrier||'Carrier')}${e.claim?' · #'+esc(e.claim):''}</p></div></div>
+   <div class="mbd grid g2"><label class="f">Name<input class="in" id="isN" value="${esc(s.num)}"></label><label class="f">Amount requested<input class="in num" id="isA" value="${s.amount!==''?fx(s.amount):''}" inputmode="decimal"></label>
+    <label class="f span2">What it covers<input class="in" id="isD" value="${esc(s.desc)}" placeholder="e.g. Mold remediation behind north wall"></label>
+    <label class="f">Submitted<input type="date" class="in" id="isT" value="${s.date}"></label><label class="f">Status<select class="in" id="isS">${Object.keys(SUPST).map(t=>`<option ${t===s.status?'selected':''}>${t}</option>`).join('')}</select></label></div>
+   <div class="mf">${ed?'<button class="btn ghost danger" id="isDel" style="margin-right:auto">Delete</button>':''}<button class="btn" id="isNo">Cancel</button><button class="btn pri" id="isOk">Save</button></div></div></div>`;
+  $('#isNo').onclick=()=>{$('#dialog').innerHTML=''};
+  if($('#isDel'))$('#isDel').onclick=()=>{n.sups=n.sups.filter(x=>x!==s);$('#dialog').innerHTML='';touch(e);save();render()};
+  $('#isOk').onclick=()=>{const a=num($('#isA').value);Object.assign(s,{num:$('#isN').value.trim()||'Supplement',desc:$('#isD').value.trim(),amount:a==null?0:r2(a),date:$('#isT').value||today(),status:$('#isS').value});if(!ed)n.sups.push(Object.assign({id:uid()},s));$('#dialog').innerHTML='';touch(e);save();render()}}
+/* ============================================================
    PUNCH LIST & CLOSEOUT — walkthrough items, customer sign-off, completion & warranty certificate
    ============================================================ */
 const warrEnd=co=>{if(!co||!co.signedAt)return'';const d=pD(co.signedAt.slice(0,10));d.setFullYear(d.getFullYear()+(+co.wy||1));return isoD(d)};
@@ -3737,6 +3799,9 @@ const A={
  tplUse:(a,ev)=>{if(ev.target.closest('[data-a="tplDel"]'))return;const id=a.dataset.id;closeModal();if(id==='blank'){newEst();return}const t=tplList().find(x=>x.id===id);newEst(t)},
  tplDel:async(a,ev)=>{ev.stopPropagation();const t=tplList().find(x=>x.id===a.dataset.id);if(!t)return;closeModal();if(!await ask({title:`Remove the “${t.name}” template?`,msg:"Estimates already started from it aren't affected.",ok:'Remove',danger:true})){tplChooser();return}
    S.templates=tplOwn().filter(x=>x.id!==t.id);save();tplChooser();toast('Template removed')},
+ insPay:()=>{const e=curEst();if(e)insPayDialog(e)},
+ insPayDel:async a=>{const e=curEst();if(!e||!await ask({title:'Remove this check?',ok:'Remove',danger:true}))return;const n=insObj(e);n.pays=n.pays.filter(p=>p.id!==a.dataset.id);touch(e);save();render()},
+ insSup:a=>{const e=curEst();if(!e)return;const n=insObj(e);insSupDialog(e,a.dataset.id?n.sups.find(s=>s.id===a.dataset.id):null)},
  woDoc:a=>{const e=curEst(),s=e&&e.sows.find(x=>x.id===a.dataset.sow);if(s&&s.wo)woDocDialog(e,s,a.dataset.k)},
  woView:a=>openReceipt(a.dataset.asset),
  woDocDel:async a=>{const e=curEst(),s=e&&e.sows.find(x=>x.id===a.dataset.sow);if(!s||!await ask({title:'Remove this record?',ok:'Remove',danger:true}))return;const k=a.dataset.k==='lw'?'waivers':'subInv';s.wo[k]=(s.wo[k]||[]).filter(x=>x.id!==a.dataset.id);touch(e);save();render()},
@@ -4040,6 +4105,7 @@ const H={
    else if(k==='unit'){const n=num(v);li.ovTotal=null;li.ovUnit=(n==null||Math.abs(n-li.pu)<0.005)?null:n}
    else if(k==='total'){const n=num(v);li.ovUnit=null;li.ovTotal=(n==null||Math.abs(n-r2(li.pu*li.qty))<0.005)?null:n}
    touch(e);save();render()},
+ ins:(t,v)=>{const e=curEst();if(!e)return;const n=insObj(e),k=t.dataset.k;n[k]=['rcv','recDep','nonDep','ded'].includes(k)?(num(v)??''):String(v).trim();touch(e);save();render()},
  clo:(t,v)=>{const e=curEst();if(!e)return;const k=t.dataset.k;e.closeout[k]=k==='wy'?(+v||1):v;touch(e);save();render()},
  co:(t,v)=>{const s=ui.co,e=s&&S.estimates.find(x=>x.id===s.eid),co=e&&e.changeOrders.find(x=>x.id===s.id);if(!co)return;co[t.dataset.k]=typeof v==='boolean'?v:String(v).trim();touch(e);save();coRender()},
  coln:(t,v)=>{const s=ui.co,e=s&&S.estimates.find(x=>x.id===s.eid),co=e&&e.changeOrders.find(x=>x.id===s.id),l=co&&co.lines.find(x=>x.id===t.dataset.id),k=t.dataset.k;if(!l)return;
