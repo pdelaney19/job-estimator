@@ -212,6 +212,9 @@ tr:hover .chips,tr:focus-within .chips{visibility:visible}
 .cathead td{background:#f7f8fa;font-weight:650;font-size:12.5px;color:var(--ink2);padding:8px 10px}
 .tag{font-size:10.5px;font-weight:650;background:#f0f2f5;color:var(--ink2);padding:1px 6px;border-radius:5px;margin-left:6px}
 /* toast */
+#offbar{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:85;display:flex;align-items:center;gap:8px;max-width:calc(100% - 24px);background:#334155;color:#fff;border-radius:99px;padding:7px 14px;font-size:12.5px;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+#offbar .dot{width:8px;height:8px;border-radius:50%;background:#fbbf24;flex:none}#offbar span:last-child{opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:760px){#offbar{top:auto;bottom:calc(70px + env(safe-area-inset-bottom,0px));font-size:12px;padding:6px 12px}}
 #toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:90;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
 .t{background:#0f172a;color:#fff;padding:10px 16px;border-radius:10px;font-size:13.5px;box-shadow:0 8px 24px rgba(0,0,0,.2);animation:up .2s}
 .t.bad{background:var(--bad)}
@@ -1269,19 +1272,63 @@ const PLAT={db:null,assets:null,dl:null,state:REMOTE?'loading':'local',slow:fals
 let S=REMOTE?defaults():load();
 const stable=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.keys(x).sort().reduce((o,kk)=>(o[kk]=x[kk],o),{}):x);
 const mainDoc=()=>({settings:S.settings,edits:S.edits,custom:S.custom,customZips:S.customZips,subs:S.subs,expenses:S.expenses||[],templates:S.templates==null?null:S.templates});
-function setSync(s){PLAT.sync=s;if(s==='saved'&&PLAT.state==='ready')PLAT.lastSaved=new Date();document.querySelectorAll('.syncState').forEach(el=>el.innerHTML=syncLabel())}
+function setSync(s){PLAT.sync=s;if(s==='saved'&&PLAT.state==='ready')PLAT.lastSaved=new Date();document.querySelectorAll('.syncState').forEach(el=>el.innerHTML=syncLabel());offBar()}
+const pendN=()=>PLAT.pending.size+(PLAT.photoQ||0);
 function syncLabel(){if(PLAT.state==='local')return'<span class="dot" style="background:#94a3b8"></span>Saved on this device';
   if(PLAT.state==='loading')return'<span class="dot" style="background:#f59e0b"></span>Loading…';
+  if(PLAT.offline||(PLAT.sync==='error'&&!navigator.onLine)){const n=pendN();return`<span class="dot" style="background:#94a3b8"></span>Offline${n?` — ${n} change${n===1?'':'s'} saved on this device`:''}`}
   return PLAT.sync==='error'?'<span class="dot" style="background:#ef4444"></span>Not saved — retrying':PLAT.sync==='saving'?'<span class="dot" style="background:#f59e0b"></span>Saving…':'<span class="dot"></span>Saved online'}
+/* ---------- working without signal ----------
+   A copy of the company's data is kept on this device (IndexedDB). Changes made with no signal are saved there,
+   listed as "pending", and sent as soon as the connection is back. Photos taken offline wait there too. */
+PLAT.pending=new Set();
+const IDB={db:null,open(){return this.db||(this.db=new Promise((ok,no)=>{if(!window.indexedDB){no(new Error('no idb'));return}const r=indexedDB.open('estimator-offline',1);
+    r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('kv'))d.createObjectStore('kv');if(!d.objectStoreNames.contains('photos'))d.createObjectStore('photos')};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}))},
+  async op(store,mode,fn){const d=await this.open();return new Promise((ok,no)=>{const t=d.transaction(store,mode),s=t.objectStore(store);const r=fn(s);t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>no(t.error)})},
+  get(store,k){return this.op(store,'readonly',s=>s.get(k))},put(store,k,v){return this.op(store,'readwrite',s=>s.put(v,k))},del(store,k){return this.op(store,'readwrite',s=>s.delete(k))},
+  all(store){return this.op(store,'readonly',s=>s.getAll())},clear(){return Promise.all(['kv','photos'].map(st=>this.op(st,'readwrite',s=>s.clear())))}};
+const isNetErr=e=>!navigator.onLine||/fetch|network|load failed|timeout|offline|ECONN/i.test(String(e&&(e.message||e)||''));
+function offSave(){if(!SUPA||!PLAT.uid||!PLAT.owner||PLAT.state!=='ready')return;clearTimeout(PLAT.offT);PLAT.offT=setTimeout(offWrite,250)}
+function offWrite(){if(!PLAT.uid||!PLAT.owner)return Promise.resolve();
+  const snap={uid:PLAT.uid,owner:PLAT.owner,role:PLAT.role,me:PLAT.me,legacy:PLAT.legacy,at:Date.now(),main:JSON.parse(JSON.stringify(mainDoc())),estimates:JSON.parse(JSON.stringify(S.estimates)),pending:[...PLAT.pending]};
+  return Promise.all([IDB.put('kv','snap:'+PLAT.uid,snap),IDB.put('kv','lastUser',{id:PLAT.uid,email:PLAT.me&&PLAT.me.email})]).catch(()=>{})}
+async function offLoad(uid){try{return await IDB.get('kv','snap:'+uid)}catch(e){return null}}
+// open from the copy on this device when there's no signal
+function offStart(snap){PLAT.offline=true;PLAT.offBoot=true;PLAT.uid=snap.uid;PLAT.owner=snap.owner;PLAT.role=snap.role;PLAT.legacy=!!snap.legacy;PLAT.me=snap.me;
+  applyMain(snap.main);S.estimates=(snap.estimates||[]).map(normEst);PLAT.pending=new Set(snap.pending||[]);
+  PLAT.LAST['app/main']=stable(mainDoc());S.estimates.forEach(e=>PLAT.LAST['estimates/'+e.id]=stable(e));
+  setupDb(snap.owner);PLAT.state='ready';PLAT.starting=false;loadQueuedPhotos();render();setSync('error');
+  toast('No signal — using the copy on this device')}
+// back online after opening offline: sign-in check, then the normal start (which merges pending changes)
+async function offReconnect(){if(!navigator.onLine||PLAT.recon)return;PLAT.recon=true;
+  try{await offWrite();if(!SB){location.reload();return}const{data}=await SB.auth.getSession();if(data&&data.session){PLAT.starting=false;await startSupa(data.session.user,true)}
+    else{PLAT.offBoot=false;PLAT.offline=false;PLAT.state='login';render();offBar();toast('Sign in to sync the changes you made offline')}}catch(e){}PLAT.recon=false}
+window.addEventListener('online',()=>{PLAT.offline=false;if(PLAT.offBoot)offReconnect();else if(PLAT.state==='ready'){clearTimeout(PLAT.timer);flush();sendQueuedPhotos()}offBar()});
+window.addEventListener('offline',()=>{if(SUPA&&PLAT.state==='ready'){PLAT.offline=true;setSync(PLAT.sync)}});
+function offBar(){let b=document.getElementById('offbar');const show=SUPA&&PLAT.state==='ready'&&(PLAT.offline||(PLAT.sync==='error'&&!navigator.onLine));
+  if(!show){if(b)b.remove();return}if(!b){b=document.createElement('div');b.id='offbar';document.body.appendChild(b)}
+  const n=pendN();b.innerHTML=`<span class="dot"></span><b>Offline</b><span>${n?`${n} change${n===1?'':'s'} waiting to sync`:'Changes save on this device'}</span>`}
+// photos taken with no signal: kept on the device and shown from there, uploaded later
+async function loadQueuedPhotos(){try{const q=await IDB.all('photos');PLAT.photoQ=q.length;q.forEach(x=>{if(!PHURL[x.path])PHURL[x.path]={url:URL.createObjectURL(x.blob),exp:9e15}});if(q.length)hydratePhotos()}catch(e){}}
+async function sendQueuedPhotos(){if(!SB||!navigator.onLine||PLAT.sendingPh)return;PLAT.sendingPh=true;let sent=0;
+  try{const q=await IDB.all('photos');for(const x of q){const r=await SB.storage.from('photos').upload(x.path,x.blob,{contentType:x.type,upsert:false});
+      if(!r.error||/exists|duplicate/i.test(r.error.message)){await IDB.del('photos',x.path);sent++}else if(isNetErr(r.error))break}
+    PLAT.photoQ=(await IDB.all('photos')).length}catch(e){}
+  PLAT.sendingPh=false;offBar();if(sent)toast(`${sent} photo${sent===1?'':'s'} taken offline uploaded`)}
 function flush(){const db=PLAT.db;if(!db)return;const jobs=[];
-  const m=stable(mainDoc());if(m!==PLAT.LAST['app/main']){PLAT.LAST['app/main']=m;jobs.push(['app/main',JSON.parse(m)])}
-  const ids=new Set();S.estimates.forEach(e=>{const p='estimates/'+e.id;ids.add(p);const s=stable(e);if(s!==PLAT.LAST[p]){PLAT.LAST[p]=s;jobs.push([p,JSON.parse(s)])}});
+  const m=stable(mainDoc());if(m!==PLAT.LAST['app/main']){PLAT.LAST['app/main']=m;jobs.push(['app/main',JSON.parse(m),m])}
+  const ids=new Set();S.estimates.forEach(e=>{const p='estimates/'+e.id;ids.add(p);const s=stable(e);if(s!==PLAT.LAST[p]){PLAT.LAST[p]=s;jobs.push([p,JSON.parse(s),s])}});
   Object.keys(PLAT.LAST).filter(p=>p.startsWith('estimates/')&&!ids.has(p)).forEach(p=>{delete PLAT.LAST[p];jobs.push([p,null])});
-  if(!jobs.length)return;setSync('saving');let failed=false;
-  jobs.forEach(([p,d])=>{PLAT.chain=PLAT.chain.then(()=>d?db.doc(p).set(d):db.doc(p).delete()).catch(err=>{failed=true;if(d)delete PLAT.LAST[p];
+  // anything still waiting from before (e.g. made offline) goes too
+  PLAT.pending.forEach(p=>{if(jobs.some(j=>j[0]===p))return;if(p==='app/main'){jobs.push([p,JSON.parse(m),m]);return}const e=S.estimates.find(x=>'estimates/'+x.id===p);if(e){const s=stable(e);jobs.push([p,JSON.parse(s),s])}else if(!(p in PLAT.LAST))jobs.push([p,null])});
+  if(!jobs.length){if(PLAT.sync!=='saved')setSync('saved');return}
+  jobs.forEach(j=>PLAT.pending.add(j[0]));offSave();
+  if(PLAT.offline&&!navigator.onLine){setSync('error');return}
+  setSync('saving');let failed=false;
+  jobs.forEach(([p,d,s])=>{PLAT.chain=PLAT.chain.then(()=>d?db.doc(p).set(d):db.doc(p).delete()).then(()=>{if(d?PLAT.LAST[p]===s:!(p in PLAT.LAST))PLAT.pending.delete(p)}).catch(err=>{failed=true;
     if(err&&err.code==='quota_exceeded')toast('Online storage is full — delete old estimates or photos to keep saving','bad');
-    else if(err&&err.code==='invalid_argument')toast("This change couldn't be saved (the estimate may be too large)",'bad')})});
-  PLAT.chain=PLAT.chain.then(()=>{if(failed){setSync('error');clearTimeout(PLAT.timer);PLAT.timer=setTimeout(flush,6000)}else setSync('saved')})}
+    else if(err&&err.code==='invalid_argument'){PLAT.pending.delete(p);toast("This change couldn't be saved (the estimate may be too large)",'bad')}})});
+  PLAT.chain=PLAT.chain.then(()=>{offSave();if(failed){if(!navigator.onLine)PLAT.offline=true;setSync('error');clearTimeout(PLAT.timer);PLAT.timer=setTimeout(flush,navigator.onLine?6000:20000)}else{PLAT.offline=false;setSync('saved')}})}
 async function bootCloud(){
   let db=null;try{db=await window.claude.use('db')}catch(e){}
   if(!db){PLAT.state='local';S=load();S.estimates.forEach(normEst);render();toast("Couldn't reach your online storage — changes are kept on this device for now",'bad');return}
@@ -1317,48 +1364,71 @@ function initialsAvatar(txt){const t=(String(txt||'?').trim()[0]||'?').toUpperCa
   return'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" rx="20" fill="#2457d6"/><text x="20" y="26" font-family="Segoe UI,Arial" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">${t.replace(/[<&>]/g,'')}</text></svg>`)}
 async function bootSupa(){
   try{await loadScript(SUPA_LIB);SB=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}})}
-  catch(e){PLAT.state='error';PLAT.err="Couldn't load the sign-in system. Check your internet connection and reload.";render();return}
+  catch(e){if(await offLast()){PLAT.noLib=true;return}PLAT.state='error';PLAT.err="Couldn't load the sign-in system. Check your internet connection and reload.";render();return}
   SB.auth.onAuthStateChange((ev,session)=>{
     if(ev==='PASSWORD_RECOVERY'){PLAT.state='newpass';render();return}
     if(ev==='SIGNED_OUT'){location.reload();return}
-    if(session&&session.user&&!PLAT.starting&&PLAT.state!=='newpass')setTimeout(()=>startSupa(session.user),0)});
-  const {data}=await SB.auth.getSession();
-  if(data&&data.session)startSupa(data.session.user);else if(PLAT.state!=='newpass'){PLAT.state='login';render()}
+    if(session&&session.user&&!PLAT.starting&&PLAT.state!=='newpass'&&!(PLAT.state==='ready'&&!PLAT.offBoot))setTimeout(()=>startSupa(session.user,PLAT.offBoot),0)});
+  let data=null;try{data=(await SB.auth.getSession()).data}catch(e){}
+  if(data&&data.session)startSupa(data.session.user);
+  else if(PLAT.state!=='newpass'){if(!navigator.onLine&&await offLast())return;PLAT.state='login';render()}
 }
-async function startSupa(user){
-  if(PLAT.starting)return;PLAT.starting=true;PLAT.state='loading';render();
-  const nm=(user.user_metadata&&user.user_metadata.name)||'';
-  PLAT.me={name:nm||user.email,email:user.email,avatarUrl:initialsAvatar(nm||user.email),isOwner:true};
-  // which company's data this login uses, and its role (owner · admin · accounting · pm · pending · declined)
-  let acc=null;
-  try{let r=await SB.rpc('my_access');
-    if(r.error){if(/my_access|function|schema cache|PGRST202|404/i.test(r.error.message+' '+(r.error.code||'')))acc={owner:user.id,role:'owner',legacy:true};else throw r.error}
-    else{acc=r.data||{};if(!acc.role){const q=await SB.rpc('request_access',{p_name:nm});if(q.error)throw q.error;r=await SB.rpc('my_access');if(r.error)throw r.error;acc=r.data||{}}}}
-  catch(e){PLAT.state='error';PLAT.err="Couldn't check your account. Check your connection and reload.";PLAT.starting=false;render();return}
-  PLAT.role=acc.role||'pending';PLAT.legacy=!!acc.legacy;PLAT.me.isOwner=PLAT.role==='owner';
-  if(!acc.owner||PLAT.role==='pending'||PLAT.role==='declined'){PLAT.state='pending';PLAT.starting=false;render();return}
-  const me=acc.owner;PLAT.owner=me;
-  // same small interface the claude.ai version uses, so saving works the same way
+// open the last signed-in person's copy on this device (no signal and the sign-in can't be checked)
+async function offLast(){try{const lu=await IDB.get('kv','lastUser');const snap=lu&&await offLoad(lu.id);if(snap&&snap.owner){offStart(snap);return true}}catch(e){}return false}
+// same small interface the claude.ai version uses, so saving works the same way
+function setupDb(me){
   PLAT.db={doc:p=>{const[c,id]=p.split('/');return{
     set:async d=>{const r=c==='app'?await SB.from('app_state').upsert({user_id:me,data:d}):await SB.from('estimates').upsert({user_id:me,id,data:d});if(r.error)throw{code:/too large|payload/i.test(r.error.message)?'invalid_argument':'unavailable',message:r.error.message}},
     delete:async()=>{const r=c==='app'?await SB.from('app_state').delete().eq('user_id',me):await SB.from('estimates').delete().eq('user_id',me).eq('id',id);if(r.error)throw{code:'unavailable',message:r.error.message}}}}};
   PLAT.assets={
     upload:async(blob,o)=>{const type=(o&&o.type)||blob.type||'image/jpeg';const ext=type==='image/png'?'png':type==='image/webp'?'webp':type==='image/gif'?'gif':'jpg';const path=`${me}/${uid()}${uid()}.${ext}`;
-      const r=await SB.storage.from('photos').upload(path,blob,{contentType:type,upsert:false});if(r.error)throw{code:/size|large/i.test(r.error.message)?'too_large':/mime|type/i.test(r.error.message)?'unsupported_type':'upstream_error',message:r.error.message};return{id:path}},
-    delete:async path=>{const r=await SB.storage.from('photos').remove([path]);if(r.error)throw{code:'upstream_error',message:r.error.message};delete PHURL[path];return{deleted:true}}};
-  try{const[a,b]=await Promise.all([SB.from('app_state').select('data').eq('user_id',me).maybeSingle(),SB.from('estimates').select('id,data').eq('user_id',me)]);
-    if(a.error||b.error)throw(a.error||b.error);
-    if(a.data&&a.data.data)applyMain(a.data.data);
-    S.estimates=(b.data||[]).map(row=>{const s=stable(row.data);PLAT.LAST['estimates/'+row.id]=s;return normEst(JSON.parse(s))})}
-  catch(e){PLAT.state='error';PLAT.err=/relation|does not exist|schema/i.test(e.message||'')?'The database tables are missing. Run supabase/schema.sql in the Supabase SQL Editor, then reload.':"Couldn't load your saved data. Check your connection and reload.";render();return}
-  PLAT.state='ready';render();if(PLAT.needSave){PLAT.needSave=false;save()}
+      const keep=async()=>{await IDB.put('photos',path,{path,blob,type});PHURL[path]={url:URL.createObjectURL(blob),exp:9e15};PLAT.photoQ=(PLAT.photoQ||0)+1;PLAT.offline=true;offBar();return{id:path}};
+      if(!navigator.onLine)return keep();
+      let r;try{r=await SB.storage.from('photos').upload(path,blob,{contentType:type,upsert:false})}catch(e){return keep()}
+      if(r.error){if(isNetErr(r.error))return keep();throw{code:/size|large/i.test(r.error.message)?'too_large':/mime|type/i.test(r.error.message)?'unsupported_type':'upstream_error',message:r.error.message}}return{id:path}},
+    delete:async path=>{try{if(await IDB.get('photos',path)){await IDB.del('photos',path);PLAT.photoQ=Math.max(0,(PLAT.photoQ||1)-1);delete PHURL[path];offBar();return{deleted:true}}}catch(e){}
+      const r=await SB.storage.from('photos').remove([path]);if(r.error)throw{code:'upstream_error',message:r.error.message};delete PHURL[path];return{deleted:true}}}}
+async function startSupa(user,resume){
+  if(PLAT.starting)return;PLAT.starting=true;if(!resume){PLAT.state='loading';render()}
+  const nm=(user.user_metadata&&user.user_metadata.name)||'';
+  PLAT.uid=user.id;PLAT.me={name:nm||user.email,email:user.email,avatarUrl:initialsAvatar(nm||user.email),isOwner:true};
+  // no signal: open from the copy saved on this device, if there is one
+  const offline=async msg=>{PLAT.starting=false;if(resume)return;const snap=await offLoad(user.id);if(snap&&snap.owner){offStart(snap);return}PLAT.state='error';PLAT.err=msg;render()};
+  if(!navigator.onLine&&!resume)return offline("You're offline and this device doesn't have a saved copy yet. Connect once to sign in, then it will work without signal.");
+  // which company's data this login uses, and its role (owner · admin · accounting · pm · pending · declined)
+  let acc=null;
+  try{let r=await SB.rpc('my_access');
+    if(r.error){if(isNetErr(r.error))throw r.error;if(/my_access|function|schema cache|PGRST202|404/i.test(r.error.message+' '+(r.error.code||'')))acc={owner:user.id,role:'owner',legacy:true};else throw r.error}
+    else{acc=r.data||{};if(!acc.role){const q=await SB.rpc('request_access',{p_name:nm});if(q.error)throw q.error;r=await SB.rpc('my_access');if(r.error)throw r.error;acc=r.data||{}}}}
+  catch(e){if(isNetErr(e))return offline("Couldn't check your account. Check your connection and reload.");PLAT.state='error';PLAT.err="Couldn't check your account. Check your connection and reload.";PLAT.starting=false;render();return}
+  PLAT.role=acc.role||'pending';PLAT.legacy=!!acc.legacy;PLAT.me.isOwner=PLAT.role==='owner';
+  if(!acc.owner||PLAT.role==='pending'||PLAT.role==='declined'){PLAT.state='pending';PLAT.starting=false;render();return}
+  const me=acc.owner;PLAT.owner=me;setupDb(me);
+  let a,b;try{[a,b]=await Promise.all([SB.from('app_state').select('data').eq('user_id',me).maybeSingle(),SB.from('estimates').select('id,data').eq('user_id',me)]);
+    if(a.error||b.error)throw(a.error||b.error)}
+  catch(e){if(isNetErr(e))return offline("Couldn't load your saved data. Check your connection and reload.");PLAT.state='error';PLAT.starting=false;PLAT.err=/relation|does not exist|schema/i.test(e.message||'')?'The database tables are missing. Run supabase/schema.sql in the Supabase SQL Editor, then reload.':"Couldn't load your saved data. Check your connection and reload.";render();return}
+  // the online copy, then on top of it anything changed on this device that hadn't been sent yet
+  const snap=await offLoad(user.id),pend=snap&&snap.owner===me?(snap.pending||[]):[];
+  PLAT.LAST={};if(a.data&&a.data.data)applyMain(a.data.data);else PLAT.LAST['app/main']=undefined;
+  S.estimates=(b.data||[]).map(row=>{const s=stable(row.data);PLAT.LAST['estimates/'+row.id]=s;return normEst(JSON.parse(s))});
+  PLAT.pending=new Set(pend);
+  pend.forEach(p=>{if(p==='app/main'){const keep=PLAT.LAST['app/main'];applyMain(snap.main);PLAT.LAST['app/main']=keep;return}
+    const id=p.slice(10),loc=(snap.estimates||[]).find(x=>x.id===id),i=S.estimates.findIndex(x=>x.id===id);
+    if(loc){const e=normEst(JSON.parse(JSON.stringify(loc)));if(i>=0)S.estimates[i]=e;else S.estimates.push(e)}else if(i>=0)S.estimates.splice(i,1)});
+  if(pend.includes('app/main'))invalidate();
+  const wasOff=PLAT.offBoot;PLAT.offline=false;PLAT.offBoot=false;PLAT.starting=false;
+  PLAT.state='ready';if(resume&&V.view==='est'&&!curEst())V={view:'list',tab:'items',from:'list'};render();
+  if(pend.length||PLAT.needSave){PLAT.needSave=false;clearTimeout(PLAT.timer);flush();if(pend.length)PLAT.chain.then(()=>{if(!PLAT.pending.size)toast(`Back online — ${pend.length} change${pend.length===1?'':'s'} made offline synced`)})}
+  else{offWrite();setSync('saved');if(wasOff)toast('Back online')}
+  loadQueuedPhotos().then(sendQueuedPhotos);
   if(canTeam()&&!PLAT.legacy)loadMembers();
   if(S.settings.lastMonth!==CUR){const prev=S.settings.lastMonth;S.settings.lastMonth=CUR;save();toast(`New monthly price list active: ${monTag(CUR)} (was ${monTag(prev)})`)}
+  if(PLAT.chan)return;
   // live updates from your other devices
   const onEst=pl=>{if(pl.eventType==='DELETE'){const o=pl.old||{};if(o.user_id&&o.user_id!==me)return;if(S.estimates.some(e=>e.id===o.id)){delete PLAT.LAST['estimates/'+o.id];S.estimates=S.estimates.filter(e=>e.id!==o.id);afterRemote()}return}
     const row=pl.new;if(!row||row.user_id!==me)return;const p='estimates/'+row.id,s=stable(row.data);if(s===PLAT.LAST[p])return;PLAT.LAST[p]=s;
     const e=normEst(JSON.parse(s)),i=S.estimates.findIndex(x=>x.id===row.id);if(i>=0)S.estimates[i]=e;else S.estimates.push(e);afterRemote()};
-  SB.channel('estimator-sync')
+  PLAT.chan=SB.channel('estimator-sync')
     .on('postgres_changes',{event:'INSERT',schema:'public',table:'estimates',filter:`user_id=eq.${me}`},onEst)
     .on('postgres_changes',{event:'UPDATE',schema:'public',table:'estimates',filter:`user_id=eq.${me}`},onEst)
     .on('postgres_changes',{event:'DELETE',schema:'public',table:'estimates'},onEst)
@@ -3902,7 +3972,7 @@ const A={
  pflt:a=>{ui.pf=a.dataset.s;render()},
  lgMode:a=>{ui.lgMode=a.dataset.v;render()},
  recheck:async()=>{const{data}=await SB.auth.getSession();if(data&&data.session){PLAT.starting=false;startSupa(data.session.user)}else{PLAT.state='login';render()}},
- signOutNow:async()=>{await SB.auth.signOut()},
+ signOutNow:async()=>{try{await IDB.clear()}catch(e){}await SB.auth.signOut()},
  memReload:()=>{PLAT.members=null;loadMembers();render()},
  memSet:async a=>{if(!canTeam()){denied();return}const id=a.dataset.id,m=(PLAT.members||[]).find(x=>x.user_id===id);if(!m)return;
    const role=a.dataset.v||($('#mr-'+id)||{}).value||'pm';
@@ -4093,7 +4163,9 @@ const A={
  supAdd:()=>{S.settings.suppliers=suppliers().slice();S.settings.suppliers.push({id:uid(),name:'',search:''});save();render()},
  supDel:a=>{S.settings.suppliers=suppliers().filter(s=>s.id!==a.dataset.id);save();render()},
  signOut:async()=>{if(!SB)return;if(!await ask({title:'Sign out?',msg:'You\'ll need your email and password to sign back in on this device.',ok:'Sign out'}))return;
-   clearTimeout(PLAT.timer);flush();await PLAT.chain;await SB.auth.signOut()},
+   clearTimeout(PLAT.timer);flush();await PLAT.chain;
+   if(pendN()&&!await ask({title:'Some changes haven’t synced',msg:`${pendN()} change${pendN()===1?'':'s'} made without signal ${pendN()===1?'is':'are'} still only on this device. Signing out now deletes ${pendN()===1?'it':'them'}. Connect to the internet first to keep ${pendN()===1?'it':'them'}.`,ok:'Sign out anyway',danger:true}))return;
+   try{await IDB.clear()}catch(e){}await SB.auth.signOut()},
  changePass:async()=>{if(!SB)return;const p=await ask({title:'Change password',msg:'Enter a new password (at least 8 characters).',input:'',ok:'Save password'});if(!p)return;
    if(p.length<8){toast('Use at least 8 characters','bad');return}const r=await SB.auth.updateUser({password:p});toast(r.error?r.error.message:'Password changed',r.error?'bad':'')},
  forgotPass:async()=>{if(!SB)return;const email=($('#lgEmail')&&$('#lgEmail').value.trim())||'';if(!email){const el=$('#lgErr');if(el)el.textContent='Type your email above first, then tap “Forgot password?”';return}
