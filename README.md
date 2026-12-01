@@ -12,9 +12,18 @@ One file runs the whole app: `index.html`. It picks where to keep data:
 ## Supabase setup (one time)
 1. Supabase → **SQL Editor** → New query → paste `supabase/schema.sql` → **Run**.
 2. **Authentication → Users → Add user**: your email and a password, tick *Auto confirm*.
-3. **Authentication → Sign In / Providers**: turn **off** "Allow new users to sign up".
+3. **Authentication → Sign In / Providers**: leave "Allow new users to sign up" **on** so team members can create a login. New logins see nothing until the owner or an admin approves them in Settings → Logins & access.
 4. **Authentication → URL Configuration**: set *Site URL* to the GitHub Pages address.
 5. Put the Project URL and the **publishable / anon** key in `config.js`. Never the secret or service_role key.
+
+Re-run `supabase/schema.sql` whenever it changes (it's safe to run more than once). It also turns on customer e-signature links and online payment links.
+
+## Online payments (Stripe, optional)
+1. Create a Stripe account and finish its business and bank details.
+2. Supabase → **Edge Functions** → deploy a function named `pay` with the code in `supabase/functions/pay/index.ts`. Turn **off** "Enforce JWT verification" for it (customers and Stripe call it without a login).
+3. Supabase → Edge Functions → **Secrets**: add `STRIPE_SECRET_KEY` (start with the `sk_test_…` key). The secret key lives only here — never in `config.js` or this repository.
+4. Stripe → Developers → **Webhooks**: add the endpoint `https://<project-ref>.supabase.co/functions/v1/pay` with events `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`. Put its signing secret in a Supabase secret named `STRIPE_WEBHOOK_SECRET`.
+5. In the app: Settings → Online payments → tick the box, **Test connection**, then try a pay link with test card 4242 4242 4242 4242. Switch to the live key when it works.
 
 ## Hosting
 GitHub Pages serves the repository root (`main` branch). Push to `main` and the site updates in about a minute.

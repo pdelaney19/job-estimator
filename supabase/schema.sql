@@ -190,6 +190,48 @@ end $$;
 revoke all on function public.sign_get(text), public.sign_submit(text,text,text,boolean,text) from public;
 grant execute on function public.sign_get(text), public.sign_submit(text,text,text,boolean,text) to anon, authenticated;
 
+-- Online payment links (Stripe): the team creates a link for an invoice; the customer opens it without an account and pays.
+-- The "pay" Edge Function (supabase/functions/pay) talks to Stripe and records the payment here.
+create table if not exists public.pay_links (
+  token        text primary key check (length(token) >= 32),
+  owner_id     uuid not null references public.company(owner_id) on delete cascade,
+  est_id       text not null,
+  inv_id       text not null,
+  amount       numeric(12,2) not null check (amount > 0 and amount < 1000000),
+  doc          jsonb not null,
+  created_by   uuid default auth.uid(),
+  created_at   timestamptz not null default now(),
+  expires_at   timestamptz not null default now() + interval '90 days',
+  revoked      boolean not null default false,
+  viewed_at    timestamptz,
+  status       text not null default 'open' check (status in ('open','processing','paid','failed')),
+  paid_at      timestamptz,
+  paid_amount  numeric(12,2),
+  method       text,
+  stripe_session text,
+  stripe_pi    text
+);
+alter table public.pay_links enable row level security;
+drop policy if exists "company pay links" on public.pay_links;
+create policy "company pay links" on public.pay_links
+  for all to authenticated
+  using (owner_id = (select public.my_company()))
+  with check (owner_id = (select public.my_company()));
+
+-- what the customer sees when they open a payment link
+create or replace function public.pay_get(p_token text) returns json
+language plpgsql security definer set search_path = public as $$
+declare r public.pay_links;
+begin
+  select * into r from public.pay_links where token = p_token;
+  if not found or r.revoked then return json_build_object('status','missing'); end if;
+  if r.status = 'open' and r.expires_at < now() then return json_build_object('status','expired'); end if;
+  if r.viewed_at is null then update public.pay_links set viewed_at = now() where token = p_token; end if;
+  return json_build_object('status', r.status, 'amount', r.amount, 'doc', r.doc, 'paid_at', r.paid_at, 'paid_amount', r.paid_amount, 'method', r.method);
+end $$;
+revoke all on function public.pay_get(text) from public;
+grant execute on function public.pay_get(text) to anon, authenticated;
+
 -- Keep updated_at current
 create or replace function public.touch_updated_at() returns trigger
 language plpgsql as $$ begin new.updated_at = now(); return new; end $$;
@@ -203,6 +245,9 @@ create trigger members_touch before update on public.members for each row execut
 -- Signed links show up right away on the team's screens
 do $$ begin
   alter publication supabase_realtime add table public.sign_links;
+exception when duplicate_object then null; end $$;
+do $$ begin
+  alter publication supabase_realtime add table public.pay_links;
 exception when duplicate_object then null; end $$;
 
 -- Live sync between everyone's phones and computers
