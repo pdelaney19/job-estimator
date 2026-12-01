@@ -535,6 +535,12 @@ a.btn{text-decoration:none;color:var(--ink)}
 }
 .cbar.cdrag,.cchip.cdrag{z-index:30;opacity:.93;box-shadow:0 10px 24px rgba(15,23,42,.3);cursor:grabbing;transition:none;pointer-events:none}
 #calTip{position:fixed;z-index:200;background:var(--ink);color:#fff;font-size:12.5px;font-weight:650;padding:5px 9px;border-radius:8px;pointer-events:none;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+/* job templates */
+.tpllist{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:6px}
+.tplrow{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;padding:11px 12px;border-top:1px solid var(--line2);width:100%}.tplrow:first-child{border-top:0}.tplrow:hover{background:#f8faff}
+.tplic{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:12px;flex:none}.tplic svg{width:18px;height:18px}
+.tplhint{margin-top:12px;display:flex;gap:8px;align-items:flex-start;background:var(--accbg);color:#1e3a8a;border-radius:10px;padding:10px 12px;font-size:12.5px}.tplhint svg{width:17px;height:17px;flex:none;color:var(--acc)}
+.tplm{flex:1;min-width:0}.tplm b{display:block;font-weight:650}.tplm small{color:var(--ink2);font-size:12.5px}
 /* Job / Run groups on approved projects */
 .jrtabs{max-width:360px;margin-bottom:6px}.jrtabs button svg{width:15px;height:15px}
 .tabs.grp-job button[data-v="sched"],.tabs.grp-job button[data-v="rem"],.tabs.grp-job button[data-v="bill"]{display:none!important}
@@ -1214,7 +1220,7 @@ function defaults(){return{settings:{company:'',phone:'',email:'',address:'',lic
  woTerms:'Payment is made within 7 days after the work is complete and has passed our walkthrough. Extra work must be approved in writing before it starts; unapproved extras will not be paid. Subcontractor is responsible for their own taxes, insurance and workers.',
  terms:'This estimate is valid for 30 days. Any additional work discovered during the project that is not included above will be documented and approved by the owner before it is performed. Payment terms: 50% deposit at approval, balance due at completion.',
  sowTerms:'Subcontractor shall supply all labor, tools and equipment needed to complete the work listed above in a professional manner and to local code. Protect all finished surfaces, clean the work area daily and remove all debris. Any work outside this scope must be approved in writing by the contractor before it is started. Subcontractor must carry active general liability insurance.'},
- edits:{},custom:[],customZips:{},subs:[],expenses:[],estimates:[]}}
+ edits:{},custom:[],customZips:{},subs:[],expenses:[],templates:null,estimates:[]}}
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.settings){const df=defaults(),oldSup=d.settings.suppliers&&!d.settings.supplierDefaultsV;const o=Object.assign(df,d,{settings:Object.assign(df.settings,d.settings)});if(oldSup){o.settings.supplierDefaultsV=1;upgradeSuppliers(o.settings)}return o}}catch(e){}return defaults()}
 /* ---------- storage: online (claude.ai link: shared across phone + computer) or this browser only ---------- */
 // Where data lives: your Supabase project (config.js present) › claude.ai link › this browser only
@@ -1225,7 +1231,7 @@ const REMOTE=SUPA||CLOUD;
 const PLAT={db:null,assets:null,dl:null,state:REMOTE?'loading':'local',slow:false,LAST:{},chain:Promise.resolve(),timer:null,sync:'saved'};
 let S=REMOTE?defaults():load();
 const stable=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.keys(x).sort().reduce((o,kk)=>(o[kk]=x[kk],o),{}):x);
-const mainDoc=()=>({settings:S.settings,edits:S.edits,custom:S.custom,customZips:S.customZips,subs:S.subs,expenses:S.expenses||[]});
+const mainDoc=()=>({settings:S.settings,edits:S.edits,custom:S.custom,customZips:S.customZips,subs:S.subs,expenses:S.expenses||[],templates:S.templates==null?null:S.templates});
 function setSync(s){PLAT.sync=s;if(s==='saved'&&PLAT.state==='ready')PLAT.lastSaved=new Date();document.querySelectorAll('.syncState').forEach(el=>el.innerHTML=syncLabel())}
 function syncLabel(){if(PLAT.state==='local')return'<span class="dot" style="background:#94a3b8"></span>Saved on this device';
   if(PLAT.state==='loading')return'<span class="dot" style="background:#f59e0b"></span>Loading…';
@@ -1252,7 +1258,7 @@ async function bootCloud(){
     if(S.settings.lastMonth!==CUR){const prev=S.settings.lastMonth;S.settings.lastMonth=CUR;save();toast(`New monthly price list active: ${monTag(CUR)} (was ${monTag(prev)})`)}}};
   const fail=err=>{clearTimeout(slow);if(PLAT.state==='loading'){PLAT.state='error';render()}else toast('Lost the connection to your saved data — reload the page','bad')};
   db.doc('app/main').onSnapshot(snap=>{const d=snap.exists?snap.data():null;const s=d?stable(d):null;
-    if(s&&s!==PLAT.LAST['app/main']){PLAT.LAST['app/main']=s;const c=JSON.parse(s),df=defaults();S.settings=Object.assign(df.settings,c.settings||{});S.edits=c.edits||{};S.custom=c.custom||[];S.customZips=c.customZips||{};S.subs=c.subs||[];S.expenses=c.expenses||[];invalidate();if(PLAT.state==='ready')render()}
+    if(s&&s!==PLAT.LAST['app/main']){PLAT.LAST['app/main']=s;const c=JSON.parse(s),df=defaults();S.settings=Object.assign(df.settings,c.settings||{});S.edits=c.edits||{};S.custom=c.custom||[];S.customZips=c.customZips||{};S.subs=c.subs||[];S.expenses=c.expenses||[];S.templates=c.templates==null?null:c.templates;invalidate();if(PLAT.state==='ready')render()}
     if(!snap.metadata.fromCache){gotMain=true;settle()}},fail);
   db.collection('estimates').onSnapshot(qs=>{let changed=false;
     qs.docChanges().forEach(ch=>{const id=ch.doc.id,p='estimates/'+id;
@@ -1269,7 +1275,7 @@ let SB=null;
 const SUPA_LIB='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.0/dist/umd/supabase.min.js';
 function applyMain(c){const s=stable(c);PLAT.LAST['app/main']=s;c=JSON.parse(s);const df=defaults();
   const oldSup=c.settings&&c.settings.suppliers&&!c.settings.supplierDefaultsV;
-  S.settings=Object.assign(df.settings,c.settings||{});if(oldSup){S.settings.supplierDefaultsV=1;upgradeSuppliers(S.settings);PLAT.needSave=true}S.edits=c.edits||{};S.custom=c.custom||[];S.customZips=c.customZips||{};S.subs=c.subs||[];S.expenses=c.expenses||[];invalidate()}
+  S.settings=Object.assign(df.settings,c.settings||{});if(oldSup){S.settings.supplierDefaultsV=1;upgradeSuppliers(S.settings);PLAT.needSave=true}S.edits=c.edits||{};S.custom=c.custom||[];S.customZips=c.customZips||{};S.subs=c.subs||[];S.expenses=c.expenses||[];S.templates=c.templates==null?null:c.templates;invalidate()}
 function initialsAvatar(txt){const t=(String(txt||'?').trim()[0]||'?').toUpperCase();
   return'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" rx="20" fill="#2457d6"/><text x="20" y="26" font-family="Segoe UI,Arial" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">${t.replace(/[<&>]/g,'')}</text></svg>`)}
 async function bootSupa(){
@@ -1674,6 +1680,7 @@ function viewEst(){
    <div class="sact"><button class="btn pri" data-a="printEst">${ICON.print}Preview &amp; print estimate</button>
     <button class="btn" data-a="fullScope" ${nItems?'':'disabled'}>${ICON.doc}View full scope of work</button>
     <button class="btn" data-a="tradeList" ${nItems?'':'disabled'}>${ICON.doc}View scope by trade</button>
+    <button class="btn ghost" data-a="tplSave" ${nItems?'':'disabled'}>${ICON.copy}Save as template</button>
     <button class="btn" data-a="sowModal" ${approved?'':'disabled'}>${ICON.clip}Create scope of work</button>
     ${approved?'':`<div class="lock">Mark the estimate <b>Approved</b> to create a subcontractor scope of work.</div>`}</div>`;
   if(PHONE()){MSUM=sumH;return head+mItems(e,t,custH,addH,notesH,sowsH)}
@@ -1730,6 +1737,7 @@ function renderSheet(){
     body=`<div class="macts">${mAct('printEst','print','Preview &amp; print estimate','','data-mc="1"')}
      ${mAct('fullScope','doc','View full scope of work','No pricing, every trade',`data-mc="1" ${nItems?'':'disabled'}`)}
      ${mAct('coNew','note','New change order','Add or credit work after the estimate','data-mc="1"')}
+     ${mAct('tplSave','copy','Save as template','Start future jobs from this one','data-mc="1"')}
      ${mAct('tradeList','doc','View scope by trade','One trade at a time, no sub needed',`${nItems?'':'disabled'}`)}
      ${mAct('sowModal','clip','Create scope of work',ap?'Pick a sub and trades':'Mark Approved first',`data-mc="1" ${ap?'':'disabled'}`)}
      ${e.rooms.some(r=>r.items.length>1)?mAct('sortAll','sort','Organize all areas','Construction order','data-mc="1"'):''}
@@ -1870,13 +1878,20 @@ function suggModal(e,r){
    <div class="mh"><div><h3>Related items · ${esc(r.name)}</h3><p>Items that usually go with what's in this area. Check what the job needs — quantities fill in from the area's measurements.</p></div><button class="ib" data-a="closeModal">${ICON.x}</button></div>
    <div class="mbd" style="padding:6px 18px 12px;max-height:62vh;overflow:auto">${suggBody(e,r)}</div>
    <div class="mf"><span class="sp muted" style="font-size:12.5px">× hides an item for this area</span><button class="btn" data-a="closeModal">Not now</button>${relatedFor(r).length?`<button class="btn pri" data-a="sgAdd" data-room="${r.id}">${ICON.plus}Add checked</button>`:''}</div></div></div>`}
+// quantity from the area's measurements (floor, walls, perimeter, roof squares…), or null when it doesn't apply
+function autoQty(it,r,unit){const m=meas(r);if(!m)return null;
+  if(it.code==='RFG IWS'){const ev=(m.LF&&m.LF.find(x=>x[0]==='Eaves')||[])[1]||0,va=(m.LF&&m.LF.find(x=>x[0]==='Valleys')||[])[1]||0;return ev||va?r2(ev*6+va*3):null}
+  const AUTO=new Set(['WTR','CLN','DRY','PNT','INS','FCC','FCV','FCW','FCT','FNC','RFG','SDG','GTR']),NOAUTO=new Set(['FNC TRAN','FCT BASE','PNT CAS','FNC STL']);
+  const u=unit||it.u;if(NOAUTO.has(it.code)||!AUTO.has(it.cat)||!m[u])return null;
+  const opt=m[u],want=autoMeas(it),hit=(want&&opt.find(x=>x[0]===want))||opt[0];return hit&&hit[1]?r2(hit[1]):null}
+// when an area's size changes, measured lines re-figure their quantity (lines you typed a quantity into are left alone)
+function refillRoom(e,r){let n=0;r.items.forEach(li=>{if(!li.autoQ)return;const it=itemMap()[li.code];if(!it)return;const q=autoQty(it,r,li.unit);if(q!=null&&q!==li.qty){li.qty=q;n++}});return n}
 function addItem(code,el,act,quiet){
   const e=curEst(),r=e.rooms.find(x=>x.id===ui.pick),it=itemMap()[code];if(!it)return;
   if(!act&&el&&el.dataset&&el.dataset.act)act=el.dataset.act;
   const li={id:uid(),code,cat:it.cat,desc:it.d,unit:it.u,act:act&&actsFor(it).includes(act)?act:defAct(it),qty:1,note:'',pu:0,pm:0,ovUnit:null,ovTotal:null};
-  const AUTO=new Set(['WTR','CLN','DRY','PNT','INS','FCC','FCV','FCW','FCT','FNC','RFG','SDG','GTR']);if(it.code==='RFG IWS'&&meas(r)){const mm=meas(r),ev=(mm.LF.find(x=>x[0]==='Eaves')||[])[1]||0,va=(mm.LF.find(x=>x[0]==='Valleys')||[])[1]||0;if(ev||va){li.qty=r2(ev*6+va*3);}}
-  const NOAUTO=new Set(['RFG IWS','FNC TRAN','FCT BASE','PNT CAS','FNC STL']);if(it.code==='FNC TRAN')li.qty=3;
-  const m=meas(r);if(!NOAUTO.has(it.code)&&AUTO.has(it.cat)&&m&&m[it.u]){const opt=m[it.u],want=autoMeas(it),hit=(want&&opt.find(x=>x[0]===want))||opt[0];if(hit&&hit[1])li.qty=r2(hit[1])}
+  if(it.code==='FNC TRAN')li.qty=3;
+  const aq=autoQty(it,r,li.unit);if(aq!=null){li.qty=aq;li.autoQ=true}
   priceLine(li,e);r.items.push(li);touch(e);save();ui.pickAdded++;
   const c=$('#pickCount');if(c)c.textContent=ui.pickAdded+' added to '+r.name;
   if(el&&el.classList){el.classList.remove('added');void el.offsetWidth;el.classList.add('added')}
@@ -2418,7 +2433,7 @@ const canTeam=()=>{const r=PLAT.testRole||PLAT.role;return PLAT.testRole?['owner
 // actions and fields that need a permission
 const APERM={newEst:'estimates',dupEst:'estimates',updPL:'estimates',delEst:'delete',sowModal:'workorders',genSow:'workorders',subSow:'workorders',taskSow:'workorders',
  tsAssign:'projects',autoSched:'projects',syncTrades:'projects',addTask:'projects',delTask:'projects',invNew:'billing',invEdit:'billing',invDel:'billing',invSent:'billing',payNew:'billing',payDel:'billing',subPay:'billing',subPayDel:'billing',
- coNew:'estimates',coAdd:'estimates',coCustom:'estimates',coDelLine:'estimates',coApprove:'estimates',coDecline:'estimates',coUndo:'estimates',coDelete:'estimates',lpDup:'estimates',lpUnapprove:'estimates',lpDel:'delete',expAdd:'finance',expEdit:'finance',expCsv:'finance',matCycle:'estimates',matAdd:'estimates',matDel:'estimates',matBuild:'estimates',importCSV:'prices',newItem:'prices',saveItem:'prices',resetItem:'prices',delItem:'prices',addZip:'prices',delZip:'prices',addSub:'subs',delSub:'subs',
+ tplSave:'estimates',tplDel:'estimates',tplUse:'estimates',coNew:'estimates',coAdd:'estimates',coCustom:'estimates',coDelLine:'estimates',coApprove:'estimates',coDecline:'estimates',coUndo:'estimates',coDelete:'estimates',lpDup:'estimates',lpUnapprove:'estimates',lpDel:'delete',expAdd:'finance',expEdit:'finance',expCsv:'finance',matCycle:'estimates',matAdd:'estimates',matDel:'estimates',matBuild:'estimates',importCSV:'prices',newItem:'prices',saveItem:'prices',resetItem:'prices',delItem:'prices',addZip:'prices',delZip:'prices',addSub:'subs',delSub:'subs',
  supAdd:'settings',supDel:'settings',logoDel:'settings',teamAdd:'settings',teamDel:'settings',restore:'settings'};
 const HPERM={co:'estimates',coln:'estimates',est:'estimates',room:'estimates',item:'estimates',set:'settings',sup:'settings',team:'settings',pl:'prices',zip:'prices',sub:'subs',pm:'projects',proj:'projects',task:'projects',mat:'estimates',photo:'estimates'};
 const VPERM={list:'estimates',projects:'projects',finance:'finance',prices:'prices',subs:'subs'};
@@ -3523,11 +3538,39 @@ function openLightbox(pid){const e=curEst();const list=photoList(e);let i=list.f
 /* ============================================================
    EVENTS
    ============================================================ */
-function newEst(){
+function newEst(tpl){
   const s=S.settings;const e={id:uid(),num:s.nextNum++,status:'Draft',created:today(),date:today(),updated:new Date().toISOString(),customer:{name:'',phone:'',email:''},address:'',city:'',st:'',zip:s.homeZip||'',claim:'',carrier:'',title:'',notes:'',terms:s.terms,oh:+s.oh,pr:+s.pr,tax:+s.tax,plMonth:CUR,factor:null,rooms:[],sows:[]};
   e.factor=lookupZip(e.zip);if(e.factor.state)e.st=e.factor.state;
-  e.rooms.push(newRoom('int','Room 1'));normEst(e);S.estimates.push(e);save();V={view:'est',id:e.id,tab:'items',from:'list'};render();setTimeout(()=>$('#e-customer-name')&&$('#e-customer-name').focus(),20);
+  normEst(e);S.estimates.push(e);V={view:'est',id:e.id,tab:'items',from:'list'};
+  if(tpl&&tpl.rooms)tplApply(e,tpl);else e.rooms.push(newRoom('int','Room 1'));
+  save();render();setTimeout(()=>$('#e-customer-name')&&$('#e-customer-name').focus(),20);
+  if(tpl&&tpl.rooms)toast(`Started from “${tpl.name}” — change the room sizes and quantities follow`);
 }
+/* ---------- job templates: save an estimate's areas and lines, start new estimates from them ---------- */
+const DIMK=['L','W','H','shape','fsf','perim','less','sq','eave','rake','ridge','valley'];
+const STARTER_TPL=[
+ {id:'st-bath',name:'Hall bath remodel',desc:'Tile floor and tub surround, vanity, toilet, fan, paint',color:'#0891b2',rooms:[{type:'int',name:'Hall Bath',L:8,W:5,H:8,items:[['DMO HAUL',1],['FCT CER'],['FCT CBU'],['TIL TUB',1],['PLM TOIL',1,'&'],['PLM WAX',1],['PLM SUP',2],['CAB VAN',3,'&'],['CNT VAN',3,'&'],['PLM FB',1,'&'],['ELE EXH',1,'&'],['ELE GFI',1],['PNT W2'],['PNT C2'],['FNC B3'],['CLN FIN']]}]},
+ {id:'st-bsmt',name:'Basement finish',desc:'Framing, insulation, drywall, paint, LVP, trim, doors, electrical',color:'#7c3aed',rooms:[{type:'int',name:'Family room',L:24,W:16,H:8,items:[['FRM WALL',640],['INS R13'],['DRY 1/2'],['DRY TAPE',40],['PNT PRM'],['PNT W2'],['PNT C2'],['FCV LVP'],['FCW UL'],['FNC B3'],['FNC CAS',34],['DOR INT',2,'+'],['ELE OUT',8,'+'],['ELE REC',6,'+'],['ELE SMK',1,'+'],['DMO DUMP',1],['CLN FIN']]}]},
+ {id:'st-roof',name:'Roof replacement',desc:'Tear-off to ridge vent, flashing, dumpster, permit',color:'#b91c1c',rooms:[{type:'roof',name:'Roof',sq:25,eave:120,rake:80,ridge:40,valley:0,items:[['RFG LAM',null,'&'],['RFG SYN'],['RFG IWS'],['RFG DRIP'],['RFG STRT'],['RFG RIDG'],['RFG RVNT',40],['RFG PIPE',3],['RFG STEP',20],['DMO DUMP',1],['FEE PERM',1]]}]},
+ {id:'st-paint',name:'Paint a room',desc:'Prep, walls, ceiling, trim and doors',color:'#db2777',rooms:[{type:'int',name:'Room',L:12,W:12,H:8,items:[['CON RMS',1],['PNT MASK',1],['PNT CAULK'],['PNT W2'],['PNT C2'],['PNT BASE'],['PNT CAS',34],['PNT DOOR',2]]}]}];
+const tplList=()=>S.templates==null?STARTER_TPL:S.templates;
+const tplOwn=()=>{if(S.templates==null)S.templates=JSON.parse(JSON.stringify(STARTER_TPL));return S.templates};
+function tplItem(x){return Array.isArray(x)?{code:x[0],qty:x[1]==null?null:x[1],act:x[2]||''}:x}
+function tplApply(e,tpl){(tpl.rooms||[]).forEach(tr=>{const r=newRoom(tr.type,tr.name);DIMK.forEach(k=>{if(tr[k]!=null&&tr[k]!=='')r[k]=tr[k]});e.rooms.push(r);ui.pick=r.id;
+  (tr.items||[]).map(tplItem).forEach(ti=>{if(itemMap()[ti.code]){addItem(ti.code,null,ti.act||null,true);const li=r.items[r.items.length-1];if(!li)return;
+      if(ti.qty!=null){li.qty=ti.qty;delete li.autoQ}if(ti.desc){li.desc=ti.desc;li.customDesc=true}if(ti.unit){li.unit=ti.unit;li.unitEdited=true}if(ti.note)li.note=ti.note}
+    else if(ti.custom)r.items.push(Object.assign({},ti.custom,{id:uid()}))})});
+  ui.pick=null;if(tpl.notes)e.notes=tpl.notes;if(tpl.terms)e.terms=tpl.terms;if(tpl.title)e.title=tpl.title;e.fromTpl=tpl.name}
+function tplFromEst(e,name){return{id:uid(),name,desc:`${e.rooms.length} area${e.rooms.length===1?'':'s'} · ${e.rooms.reduce((n,r)=>n+r.items.length,0)} items`,color:'#2457d6',created:today(),title:e.title||'',notes:e.notes||'',
+  rooms:e.rooms.filter(r=>!r.coArea).map(r=>{const o={type:r.type,name:r.name};DIMK.forEach(k=>{if(r[k]!=null&&r[k]!=='')o[k]=r[k]});
+   o.items=r.items.filter(li=>!li.co).map(li=>itemMap()[li.code]&&!li.code.startsWith('CUS ')?{code:li.code,act:li.act,qty:li.autoQ?null:li.qty,desc:li.customDesc?li.desc:'',unit:li.unitEdited?li.unit:'',note:li.note||''}
+    :{code:li.code,custom:Object.assign({},li,{id:''})});return o})}}
+function tplChooser(){const L=tplList();
+  $('#modal').innerHTML=`<div class="mback" data-a="bg"><div class="modal" style="width:560px"><div class="mh"><div><h3>New estimate</h3><p>Start blank or from one of your job templates.</p></div><button class="ib" data-a="closeModal">${ICON.x}</button></div>
+   <div class="mbd"><div class="tpllist">
+    <button class="tplrow" data-a="tplUse" data-id="blank"><span class="tplic" style="background:var(--ink)">${ICON.plus}</span><span class="tplm"><b>Blank estimate</b><small>One empty room · priced for your home zip</small></span></button>
+    ${L.map(t=>{const ni=(t.rooms||[]).reduce((n,r)=>n+(r.items||[]).length,0);return`<div class="tplrow" data-a="tplUse" data-id="${t.id}"><span class="tplic" style="background:${t.color||'#2457d6'}">${esc((t.name||'?').split(/\s+/).map(w=>w[0]).join('').slice(0,3).toUpperCase())}</span><span class="tplm"><b>${esc(t.name)}</b><small>${esc(t.desc||'')}${t.desc?' · ':''}${(t.rooms||[]).length} area${(t.rooms||[]).length===1?'':'s'} · ${ni} items</small></span><button class="ib del" data-a="tplDel" data-id="${t.id}" title="Remove this template">${ICON.trash}</button></div>`}).join('')}</div>
+    <div class="tplhint">${ICON.bulb}<span>Save any estimate as a template from its menu. Measured lines (floor, walls, ceiling, roof) re-figure themselves when you change the room sizes.</span></div></div></div></div>`}
 function newRoom(t,name){return{id:uid(),type:t,name:name||({int:'Room',roof:'Roof',gen:'General'}[t]),L:'',W:'',H:t==='int'?8:'',sq:'',eave:'',rake:'',ridge:'',items:[]}}
 function findLine(a){const e=curEst();const r=e.rooms.find(x=>x.id===a.dataset.room);return{e,r,li:r&&r.items.find(x=>x.id===a.dataset.item)}}
 const A={
@@ -3537,7 +3580,13 @@ const A={
  mArea:a=>{const id=a.dataset.room;ui.mOpen[id]=ui.mOpen[id]===false;render()},
  mStatus:a=>H.est({dataset:{k:'status'}},a.dataset.v),
  nav:a=>{if(a.dataset.v==='projects')ui.pTab='list';if(a.dataset.v==='list')ui.lTab='list';V={view:a.dataset.v,id:null,tab:'items',from:a.dataset.v};closeModal();closeSheet();window.scrollTo(0,0);render()},
- newEst,
+ newEst:()=>{closeSheet();tplChooser()},
+ tplUse:(a,ev)=>{if(ev.target.closest('[data-a="tplDel"]'))return;const id=a.dataset.id;closeModal();if(id==='blank'){newEst();return}const t=tplList().find(x=>x.id===id);newEst(t)},
+ tplDel:async(a,ev)=>{ev.stopPropagation();const t=tplList().find(x=>x.id===a.dataset.id);if(!t)return;closeModal();if(!await ask({title:`Remove the “${t.name}” template?`,msg:"Estimates already started from it aren't affected.",ok:'Remove',danger:true})){tplChooser();return}
+   S.templates=tplOwn().filter(x=>x.id!==t.id);save();tplChooser();toast('Template removed')},
+ tplSave:async a=>{const e=(a&&a.dataset&&a.dataset.id&&S.estimates.find(x=>x.id===a.dataset.id))||curEst();if(!e)return;
+   const n=await ask({title:'Save as a job template',msg:'Its areas, sizes and line items are saved (not the customer). Start new estimates from it with New estimate.',input:e.title||estName(e),ok:'Save template'});if(n==null||n===false)return;const name=String(n).trim();if(!name)return;
+   tplOwn().push(tplFromEst(e,name));save();toast(`Saved “${name}” — pick it under New estimate`)},
  open:a=>{TABSCROLL=null;closeSheet();ui.mCust=false;V={view:'est',id:a.dataset.id,tab:a.dataset.tab||'items',from:V.view==='projects'?'projects':V.view==='today'?'today':'list'};window.scrollTo(0,0);render()},
  flt:a=>{ui.status=a.dataset.s;render()},
  addRoom:a=>{const e=curEst();const t=a.dataset.t;const n=e.rooms.filter(r=>r.type===t).length+1;e.rooms.push(newRoom(t,t==='int'?'Room '+n:t==='roof'?(n>1?'Roof '+n:'Roof'):(n>1?'General '+n:'General'))) ;touch(e);save();render();const last=e.rooms[e.rooms.length-1];if(PHONE()){ui.sheet={kind:'area',room:last.id,fresh:true};renderSheet()}setTimeout(()=>{const el=$('#r-'+last.id+'-name');if(el){el.focus();el.select()}},20)},
@@ -3553,7 +3602,7 @@ const A={
    if($('#cl-s').checked){const sel=d.replace(/[^A-Za-z]/g,'').slice(0,4).toUpperCase()+S.custom.length;code=cat+' '+sel;const ci={cat,sel,code,d,u,m:tax?p:0,l:tax?0:p,r:0,dr:0};
      const fct=(cat==='FEE')?1:(tax?e.factor.m:e.factor.l);ci.m=r2(ci.m/fct/escIdx(e.plMonth));ci.l=r2(ci.l/fct/escIdx(e.plMonth));S.custom.push(ci);invalidate()}
    r.items.push({id:uid(),code,cat,desc:d,unit:u,act:'+',qty:num($('#cl-q').value)||1,note:'',pu:p,pm:tax?p:0,taxable:tax,ovUnit:null,ovTotal:null});touch(e);save();closeModal();render()},
- chip:a=>{const{e,li}=findLine(a);li.qty=+a.dataset.v;touch(e);save();render()},
+ chip:a=>{const{e,li}=findLine(a);li.qty=+a.dataset.v;delete li.autoQ;touch(e);save();render()},
  note:a=>{const{li}=findLine(a);li.showNote=!li.showNote||!!li.note;render();setTimeout(()=>{const el=$('#n-'+li.id);el&&el.focus()},10)},
  delLine:a=>{const{e,r,li}=findLine(a);r.items=r.items.filter(x=>x!==li);touch(e);save();render()},
  resetOv:a=>{const{e,li}=findLine(a);li.ovUnit=null;li.ovTotal=null;touch(e);save();render()},
@@ -3813,9 +3862,10 @@ const H={
    touch(e);save();render()},
  room:(t,v)=>{const e=curEst(),r=e.rooms.find(x=>x.id===t.dataset.room),k=t.dataset.k;if(k==='less')delete r.lessSrc;r[k]=k==='name'?(v.trim()||'Untitled'):(v===''?'':(num(v)??''));
    const pr=e.plan.items.find(p=>p.type==='room'&&p.areaId===r.id);if(pr){if(k==='name')pr.name=r.name;if(k==='L'&&r.L>0)pr.w=+r.L;if(k==='W'&&r.W>0)pr.h=+r.W;if(k==='H')pr.H=r.H}
+   if(k!=='name'){const n=refillRoom(e,r);if(n)toast(`${n} quantit${n>1?'ies':'y'} updated from the new size`)}
    touch(e);save();render()},
  item:(t,v)=>{const{e,li}=findLine(t),k=t.dataset.k;
-   if(k==='qty'){li.qty=num(v)??0}
+   if(k==='qty'){li.qty=num(v)??0;delete li.autoQ}
    else if(k==='act'){li.act=v;priceLine(li,e)}
    else if(k==='note'){li.note=v}
    else if(k==='uom'){const it=itemMap()[li.code];li.unit=v;li.unitEdited=!!(it&&v!==it.u);if(!li.unitEdited)delete li.unitEdited}
@@ -3872,6 +3922,7 @@ function estMenu(id,kind){const e=S.estimates.find(x=>x.id===id);if(!e)return;
   $('#dialog').innerHTML=`<div class="mback" style="z-index:80"><div class="modal" style="width:380px;height:auto"><div class="mh"><div><h3>${esc(estName(e))}</h3><p>EST-${e.num} · ${e.status}${e.customer.name&&e.name?' · '+esc(e.customer.name):''}</p></div><button class="ib" data-a="lpClose" title="Close">${ICON.x}</button></div>
    <div class="mbd macts">${mAct('open','doc','Open','',`data-id="${e.id}" ${kind==='proj'?'data-tab="sched"':''} data-dc="1"`)}
     ${can('estimates')?mAct('lpDup','copy','Duplicate','Copy as a new draft',`data-id="${e.id}" data-dc="1"`):''}
+    ${can('estimates')?mAct('tplSave','copy','Save as template','Start future jobs from this one',`data-id="${e.id}" data-dc="1"`):''}
     ${kind==='proj'&&can('estimates')?mAct('lpUnapprove','back','Move back to estimates','Takes it off Projects — schedule, notes and billing are kept',`data-id="${e.id}" data-dc="1"`):''}
     ${can('delete')?mAct('lpDel','trash',kind==='proj'?'Delete job':'Delete estimate',"Removes it for good — can't be undone",`data-id="${e.id}" data-dc="1"`,'bad'):''}</div></div></div>`;
   const bg=$('#dialog .mback');bg.addEventListener('click',ev=>{if(ev.target===bg)$('#dialog').innerHTML=''})}
