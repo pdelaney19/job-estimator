@@ -2814,7 +2814,7 @@ function can0(p){const r=PLAT.testRole||PLAT.role;if(!PLAT.testRole&&(!SUPA||PLA
   const o=(S.settings.perms||{})[r]||{};return p in o?!!o[p]:!!(PDEF[r]||{})[p]}
 const canTeam=()=>{const r=PLAT.testRole||PLAT.role;return PLAT.testRole?['owner','admin'].includes(r):(!SUPA||PLAT.legacy||['owner','admin'].includes(r))};
 // actions and fields that need a permission
-const APERM={techWa:'mitigation',techWaSign:'mitigation',techWaSend:'mitigation',wetArea:'mitigation',psAdd:'estimates',psDel:'estimates',psSaveDef:'estimates',cdNew:'settings',cdEdit:'settings',cdTpl:'settings',addonT:'settings',warrAct:'projects',warrCall:'projects',warrCallEdit:'projects',themeSet:'settings',subEdit:'subs',dryCheck:'mitigation',dryCheckEdit:'mitigation',dryEqAdd:'mitigation',dryEqOff:'mitigation',dryEqDel:'mitigation',dryPt:'mitigation',dryPtEdit:'mitigation',dryLog:'mitigation',eqNew:'mitigation',eqEdit:'mitigation',newEst:'estimates',ldNew:'estimates',ldEdit:'estimates',ldEst:'estimates',dupEst:'estimates',updPL:'estimates',delEst:'delete',sowModal:'workorders',genSow:'workorders',subSow:'workorders',taskSow:'workorders',
+const APERM={techWa:'mitigation',techWaSign:'mitigation',techWaSend:'mitigation',wetArea:'mitigation',dryNew:'mitigation',psAdd:'estimates',psDel:'estimates',psSaveDef:'estimates',cdNew:'settings',cdEdit:'settings',cdTpl:'settings',addonT:'settings',warrAct:'projects',warrCall:'projects',warrCallEdit:'projects',themeSet:'settings',subEdit:'subs',dryCheck:'mitigation',dryCheckEdit:'mitigation',dryEqAdd:'mitigation',dryEqOff:'mitigation',dryEqDel:'mitigation',dryPt:'mitigation',dryPtEdit:'mitigation',dryLog:'mitigation',eqNew:'mitigation',eqEdit:'mitigation',newEst:'estimates',ldNew:'estimates',ldEdit:'estimates',ldEst:'estimates',dupEst:'estimates',updPL:'estimates',delEst:'delete',sowModal:'workorders',genSow:'workorders',subSow:'workorders',taskSow:'workorders',
  tsAssign:'projects',autoSched:'projects',syncTrades:'projects',addTask:'projects',delTask:'projects',invNew:'billing',invEdit:'billing',invDel:'billing',invSent:'billing',payNew:'billing',payEdit:'billing',payDel:'billing',subPay:'billing',subPayDel:'billing',
  insPay:'estimates',insPayDel:'estimates',insSup:'estimates',woDoc:'billing',woDocDel:'billing',subDocs:'subs',puAdd:'projects',warrDocV:'projects',warrAttach:'projects',warrReset:'settings',lwGen:'projects',puNew:'projects',puGo:'projects',puTog:'projects',puEdit:'projects',cloSign:'projects',cloComplete:'projects',cloUnsign:'projects',cloClr:'projects',cloEditSign:'projects',cloReopen:'projects',tplSave:'estimates',tplDel:'estimates',tplUse:'estimates',coNew:'estimates',coAdd:'estimates',coCustom:'estimates',coDelLine:'estimates',coApprove:'estimates',coDecline:'estimates',coUndo:'estimates',coDelete:'estimates',lpDup:'estimates',lpUnapprove:'estimates',lpDel:'delete',expAdd:'finance',expEdit:'finance',expCsv:'finance',payLink:'billing',pvPay:'billing',payCancel:'billing',payOnT:'settings',payPing:'settings',qboGoSet:'finance',qboRefresh:'finance',qboSync:'finance',qboConnect:'settings',qboOff:'settings',pvSign:'estimates',waReset:'settings',waView:'estimates',waSend:'estimates',waInPerson:'estimates',waUnsign:'estimates',signSend:'estimates',coSign:'estimates',signCancel:'estimates',qbOpen:'finance',finCalGo:'finance',finGo:'billing',qbDl:'finance',matCycle:'estimates',matAdd:'estimates',matDel:'estimates',matBuild:'estimates',importCSV:'prices',newItem:'prices',saveItem:'prices',resetItem:'prices',delItem:'prices',addZip:'prices',delZip:'prices',addSub:'subs',delSub:'subs',
  supAdd:'settings',supDel:'settings',logoDel:'settings',teamAdd:'settings',teamDel:'settings',restore:'settings'};
@@ -3201,7 +3201,8 @@ const MATS=['Drywall','Baseboard / trim','Wood subfloor','Hardwood floor','Frami
 const mitOf=e=>e.mit||(e.mit={equip:[],points:[],checks:[]});
 // a mitigation job: approved, and it has Water Mitigation line items (automatic) or was ticked by hand; unticking keeps it off
 const hasMitItems=e=>(e.rooms||[]).some(r=>r.items.some(li=>li.cat==='WTR'));
-const isMit=e=>!!e&&e.status==='Approved'&&(e.mitJob===true||(e.mitJob!==false&&hasMitItems(e)));
+// …or opened in the field as a new drying job (no estimate yet — the office builds it later)
+const isMit=e=>!!e&&((e.dryNew===true&&e.mitJob!==false)||e.status==='Approved'&&(e.mitJob===true||(e.mitJob!==false&&hasMitItems(e))));
 const mitJobs=()=>S.estimates.filter(isMit);
 function eqWhere(id){for(const e of S.estimates){const p=((e.mit&&e.mit.equip)||[]).find(x=>x.eqId===id&&!x.removed);if(p)return{e,p}}return null}
 const eqDays=p=>Math.max(1,Math.round((pD(p.removed||todayL())-pD(p.placed))/864e5)+1);
@@ -3275,6 +3276,23 @@ function wetAreaDialog(e,n){const m=mitOf(e),w=(m.wet||[]).includes(n),pts=m.poi
   $('#wtOk').onclick=()=>{keep();$('#dialog').innerHTML='';render()};
   $('#wtPt').onclick=()=>{keep();dryPtDialog(e,null,n)};
   $('#wtEq').onclick=()=>{keep();dryEqDialog(e,n)}}
+// a new drying job started on site — makes a draft estimate (customer, address, affected rooms) the office prices later
+function dryJobDialog(){const f=(k,l,cls,type,ph)=>`<label class="f ${cls||''}">${l}<input class="in" id="ld-${k}" type="${type||'text'}" ${ph?`placeholder="${ph}"`:''} ${k==='address'?'autocomplete="off"':''}></label>`;
+  $('#dialog').innerHTML=`<div class="mback" style="z-index:80"><div class="modal" style="width:560px;height:auto"><div class="mh"><div><h3>New drying job</h3><p>Who, where and which rooms are wet</p></div><button class="ib" data-dc title="Close">${ICON.x}</button></div>
+   <div class="mbd grid g2">${f('name','Property owner','span2','text','Customer name')}${f('phone','Phone','','tel')}${f('email','Email','','email')}
+    ${f('address','Property address','span2','text','Start typing — suggestions appear')}<div class="grid g3 span2" style="gap:10px">${f('city','City')}${f('st','State')}${f('zip','Zip')}</div>
+    ${f('need','What happened','span2','text','e.g. Water heater leak in the basement')}
+    ${f('rooms','Affected rooms','span2','text','e.g. Basement family room, Laundry, Hallway')}
+    ${f('carrier','Insurance company','','text','Optional')}${f('claim','Claim #','','text','Optional')}
+    <p class="muted span2" style="margin:0;font-size:12.5px">The office gets this as a draft estimate to price. You can place equipment, take readings and get the work authorization signed right away.</p></div>
+   <div class="mf"><button class="btn" data-dc>Cancel</button><button class="btn pri" id="djOk">${ICON.drop}Start drying job</button></div></div></div>`;
+  $('#djOk').onclick=()=>{const v=k=>$('#ld-'+k).value.trim();if(!v('name')&&!v('address')){toast('Add the owner’s name or the address','bad');return}
+    const s=S.settings,zip=v('zip')||s.homeZip||'',e={id:uid(),num:s.nextNum++,status:'Draft',created:today(),date:today(),updated:new Date().toISOString(),customer:{name:v('name'),phone:v('phone'),email:v('email')},address:v('address'),city:v('city'),st:v('st'),zip,claim:v('claim'),carrier:v('carrier'),title:v('need')||'Water mitigation',notes:'',terms:s.terms,oh:+s.oh,pr:+s.pr,tax:+s.tax,plMonth:CUR,factor:null,rooms:[],sows:[]};
+    e.factor=lookupZip(zip);if(!e.st&&e.factor.state)e.st=e.factor.state;normEst(e);
+    const rooms=[...new Set(v('rooms').split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean))];(rooms.length?rooms:['Room 1']).forEach(n=>e.rooms.push(newRoom('int',n)));
+    e.dryNew=true;e.mitJob=true;e.dryBy=meLabel();if(e.carrier||e.claim)e.insJob=true;mitOf(e).wet=rooms.slice();
+    S.estimates.push(e);$('#dialog').innerHTML='';V={view:'est',id:e.id,tab:'mit',from:'mitigation'};save();render();window.scrollTo(0,0);toast('Drying job started')};
+  setTimeout(()=>{const el=$('#ld-name');el&&el.focus()},40)}
 function dryPtDialog(e,p,area){const isNew=!p;p=p||{id:uid(),area:area||'',mat:'Drywall',loc:'',goal:''};const areas=[...new Set(e.rooms.map(r=>r.name).filter(Boolean))];
   $('#dialog').innerHTML=`<div class="mback" style="z-index:80"><div class="modal" style="width:440px;height:auto"><div class="mh"><div><h3>${isNew?'New moisture point':'Moisture point'}</h3><p>${esc(estName(e))}</p></div><button class="ib" data-dc title="Close">${ICON.x}</button></div>
    <div class="mbd grid g2"><label class="f span2">Area<input class="in" id="mpA" list="mpAreas" value="${esc(p.area)}" placeholder="e.g. Basement family room"><datalist id="mpAreas">${areas.map(a=>`<option value="${esc(a)}">`).join('')}</datalist></label>
@@ -3446,7 +3464,7 @@ function viewToday(){const t0=todayL(),me=meTeam(),hr=new Date().getHours(),allP
   const name=(me&&me.name||PLAT.me&&PLAT.me.name||'').split(/[ @]/)[0];
   const tile=(k,v,h,go,cls)=>`<button class="card stat tdt ${cls||''}" ${go}><div class="k">${k}</div><div class="v">${v}</div><div class="h">${h}</div></button>`;
   return`<div class="ph" style="flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px"><div><h1>${hr<12?'Good morning':hr<17?'Good afternoon':'Good evening'}${name?', '+esc(name):''}</h1><p class="sub">${new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}${PLAT.role&&PLAT.role!=='owner'?' · '+roleLabel(PLAT.role):''}</p></div>
-   ${can('estimates')?`<button class="btn pri" style="flex:none" data-a="newEst" data-v="start">${ICON.plus}What do you want to start?</button>`:''}</div>
+   ${can('estimates')||can('mitigation')?`<button class="btn pri" style="flex:none" data-a="newAny">${ICON.plus}New</button>`:''}</div>
   ${S.estimates.length?tip('today','Your day at a glance','Reminders due, trades on site, money owed and anything waiting on customers or insurance — across every job. Tap anything to jump to it.'):tip('today-start','Start with your first estimate','Tap <b>New estimate</b> and pick a job template or start blank. Pricing comes from the job’s zip code and updates every month.',can('estimates')?`<button class="btn sm pri" data-a="newEst">${ICON.plus}New estimate</button>`:'')}
   <div class="stats tdstats">
    ${ff?tile('Money to-dos',`<span style="color:${fins.length?'var(--bad)':'var(--ok)'}">${fins.length}</span>`,fins.some(r=>r.over)?`${fins.filter(r=>r.over).length} overdue`:fins.length?'due in the next 3 days':'all caught up','data-a="tdGo" data-v="rem"')
@@ -4892,13 +4910,14 @@ function tplFromEst(e,name){return{id:uid(),name,desc:`${e.rooms.length} area${e
   rooms:e.rooms.filter(r=>!r.coArea).map(r=>{const o={type:r.type,name:r.name};DIMK.forEach(k=>{if(r[k]!=null&&r[k]!=='')o[k]=r[k]});
    o.items=r.items.filter(li=>!li.co).map(li=>itemMap()[li.code]&&!li.code.startsWith('CUS ')?{code:li.code,act:li.act,qty:li.autoQ?null:li.qty,desc:li.customDesc?li.desc:'',unit:li.unitEdited?li.unit:'',note:li.note||''}
     :{code:li.code,custom:Object.assign({},li,{id:''})});return o})}}
-function tplChooser(start){const L=tplList(),lead=`<button class="tplrow" data-a="ldNew"><span class="tplic" style="background:#7c3aed">${ICON.users}</span><span class="tplm"><b>Just a lead for now</b><small>Save the caller’s info and follow up — turn it into an estimate later</small></span></button>`;
-  $('#modal').innerHTML=`<div class="mback" data-a="bg"><div class="modal" style="width:560px"><div class="mh"><div><h3>${start?'What do you want to start?':'New estimate'}</h3><p>${start?'An estimate — blank or from one of your job templates — or just a lead to follow up on.':'Start blank or from one of your job templates.'}</p></div><button class="ib" data-a="closeModal">${ICON.x}</button></div>
+function tplChooser(start){const est=can('estimates'),dry=can('mitigation'),L=est?tplList():[],lead=`<button class="tplrow" data-a="ldNew"><span class="tplic" style="background:#7c3aed">${ICON.users}</span><span class="tplm"><b>${start?'New lead':'Just a lead for now'}</b><small>Save the caller’s info and follow up — turn it into an estimate later</small></span></button>`;
+  const dryRow=`<button class="tplrow" data-a="dryNew"><span class="tplic" style="background:#0284c7">${ICON.drop}</span><span class="tplm"><b>New drying job</b><small>Water loss on site — customer, address and affected rooms, then start placing equipment</small></span></button>`;
+  $('#modal').innerHTML=`<div class="mback" data-a="bg"><div class="modal" style="width:560px"><div class="mh"><div><h3>${start?'New':'New estimate'}</h3><p>${start?'What do you want to start?':'Start blank or from one of your job templates.'}</p></div><button class="ib" data-a="closeModal">${ICON.x}</button></div>
    <div class="mbd"><div class="tpllist">
-    <button class="tplrow" data-a="tplUse" data-id="blank"><span class="tplic" style="background:var(--ink)">${ICON.plus}</span><span class="tplm"><b>Blank estimate</b><small>One empty room · priced for your home zip</small></span></button>
-    ${start?lead:''}${L.map(t=>{const ni=(t.rooms||[]).reduce((n,r)=>n+(r.items||[]).length,0);return`<div class="tplrow" data-a="tplUse" data-id="${t.id}"><span class="tplic" style="background:${t.color||'#2457d6'}">${esc((t.name||'?').split(/\s+/).map(w=>w[0]).join('').slice(0,3).toUpperCase())}</span><span class="tplm"><b>${esc(t.name)}</b><small>${esc(t.desc||'')}${t.desc?' · ':''}${(t.rooms||[]).length} area${(t.rooms||[]).length===1?'':'s'} · ${ni} items</small></span><button class="ib del" data-a="tplDel" data-id="${t.id}" title="Remove this template">${ICON.trash}</button></div>`}).join('')}</div>
+    ${est?`<button class="tplrow" data-a="tplUse" data-id="blank"><span class="tplic" style="background:var(--ink)">${ICON.plus}</span><span class="tplm"><b>${start?'New estimate':'Blank estimate'}</b><small>${start?'Blank — one empty room, priced for your home zip':'One empty room · priced for your home zip'}</small></span></button>`:''}
+    ${start&&est?lead:''}${start&&dry?dryRow:''}${start&&L.length?`<div class="dcsec" style="margin:10px 2px 2px">Or start an estimate from a template</div>`:''}${L.map(t=>{const ni=(t.rooms||[]).reduce((n,r)=>n+(r.items||[]).length,0);return`<div class="tplrow" data-a="tplUse" data-id="${t.id}"><span class="tplic" style="background:${t.color||'#2457d6'}">${esc((t.name||'?').split(/\s+/).map(w=>w[0]).join('').slice(0,3).toUpperCase())}</span><span class="tplm"><b>${esc(t.name)}</b><small>${esc(t.desc||'')}${t.desc?' · ':''}${(t.rooms||[]).length} area${(t.rooms||[]).length===1?'':'s'} · ${ni} items</small></span><button class="ib del" data-a="tplDel" data-id="${t.id}" title="Remove this template">${ICON.trash}</button></div>`}).join('')}</div>
     ${start?'':lead}
-    <div class="tplhint">${ICON.bulb}<span>Save any estimate as a template from its menu. Measured lines (floor, walls, ceiling, roof) re-figure themselves when you change the room sizes.</span></div></div></div></div>`}
+    ${est?`<div class="tplhint">`:'<div class="tplhint" style="display:none">'}${ICON.bulb}<span>Save any estimate as a template from its menu. Measured lines (floor, walls, ceiling, roof) re-figure themselves when you change the room sizes.</span></div></div></div></div>`}
 function newRoom(t,name){return{id:uid(),type:t,name:name||({int:'Room',roof:'Roof',gen:'General'}[t]),L:'',W:'',H:t==='int'?8:'',sq:'',eave:'',rake:'',ridge:'',items:[]}}
 function findLine(a){const e=curEst();const r=e.rooms.find(x=>x.id===a.dataset.room);return{e,r,li:r&&r.items.find(x=>x.id===a.dataset.item)}}
 const A={
@@ -4908,7 +4927,9 @@ const A={
  mArea:a=>{const id=a.dataset.room;ui.mOpen[id]=ui.mOpen[id]===false;render()},
  mStatus:a=>H.est({dataset:{k:'status'}},a.dataset.v),
  nav:a=>{if(a.dataset.v==='projects')ui.pTab='list';if(a.dataset.v==='list')ui.lTab='list';V={view:a.dataset.v,id:null,tab:'items',from:a.dataset.v};closeModal();closeSheet();window.scrollTo(0,0);render()},
- newEst:a=>{closeSheet();tplChooser(!!(a&&a.dataset&&a.dataset.v==='start'))},
+ newEst:()=>{closeSheet();tplChooser()},
+ newAny:()=>{closeSheet();tplChooser(true)},
+ dryNew:()=>{closeModal();closeSheet();dryJobDialog()},
  tplUse:(a,ev)=>{if(ev.target.closest('[data-a="tplDel"]'))return;const id=a.dataset.id;closeModal();if(id==='blank'){newEst();return}const t=tplList().find(x=>x.id===id);newEst(t)},
  tplDel:async(a,ev)=>{ev.stopPropagation();const t=tplList().find(x=>x.id===a.dataset.id);if(!t)return;closeModal();if(!await ask({title:`Remove the “${t.name}” template?`,msg:"Estimates already started from it aren't affected.",ok:'Remove',danger:true})){tplChooser();return}
    S.templates=tplOwn().filter(x=>x.id!==t.id);save();tplChooser();toast('Template removed')},
