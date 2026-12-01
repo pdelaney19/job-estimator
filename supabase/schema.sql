@@ -48,17 +48,21 @@ create table if not exists public.members (
   owner_id   uuid not null references public.company(owner_id) on delete cascade,
   email      text,
   name       text,
-  role       text not null default 'pending' check (role in ('pending','admin','accounting','pm','declined')),
+  role       text not null default 'pending',
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+-- roles: pending · admin · accounting · pm (project manager) · tech (mitigation technician) · declined
+alter table public.members drop constraint if exists members_role_check;
+alter table public.members add constraint members_role_check check (role in ('pending','admin','accounting','pm','tech','declined'));
 
 -- Who am I? (owner, or an approved member) — used by every access rule below
 create or replace function public.my_company() returns uuid
 language sql stable security definer set search_path = public as $$
   select coalesce(
     (select owner_id from public.company where owner_id = auth.uid()),
-    (select owner_id from public.members where user_id = auth.uid() and role in ('admin','accounting','pm')))
+    (select owner_id from public.members where user_id = auth.uid() and role in ('admin','accounting','pm','tech')))
 $$;
 create or replace function public.my_role() returns text
 language sql stable security definer set search_path = public as $$

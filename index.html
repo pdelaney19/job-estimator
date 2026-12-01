@@ -471,6 +471,16 @@ html:has(#modal .mback) body,html:has(#dialog .mback) body,html:has(#msheet .msc
 .wochk{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0 2px;font-size:12.5px;color:var(--ink2)}.wochk span{display:inline-flex;align-items:center;gap:5px}.wochk svg{width:14px;height:14px}.wochk .ok{color:var(--ok)}.wochk .bad{color:var(--bad)}
 .watext{max-height:34vh;overflow:auto;background:var(--line2);border-radius:10px;padding:4px 14px;font-size:13.5px;line-height:1.5}.watext p{margin:10px 0}
 .acsep{border-top:1px solid var(--line2);padding-top:12px;margin-top:2px;font-size:13.5px}
+/* drying */
+.drybtns{display:flex;gap:8px;flex-wrap:wrap;padding:0 16px 14px}
+.dryrow{display:flex;align-items:center;gap:12px;padding:11px 16px;border-top:1px solid var(--line2)}.dryrow.click{cursor:pointer}.dryrow.click:hover{background:#f8faff}.drym{flex:1;min-width:0}.drym b{display:block;font-size:14.5px}.drym small{display:block;color:var(--ink2);font-size:12.5px;margin-top:1px}.dryoff{opacity:.7}
+.drytbl{overflow-x:auto}.drytbl table{min-width:420px}.drytbl tr.click{cursor:pointer}.dryok{color:var(--ok);font-weight:650}.drywet{color:#b45309;font-weight:650}
+.eqpick{display:flex;flex-direction:column;gap:6px;max-height:34vh;overflow:auto;border:1px solid var(--line2);border-radius:10px;padding:8px 10px}
+.dcsec{font-size:12px;font-weight:700;color:var(--ink2);text-transform:uppercase;letter-spacing:.04em;margin-top:4px}.dcpts{display:flex;flex-direction:column;gap:6px}
+.dcpt{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line2);border-radius:10px}.dcpt>span{flex:1;min-width:0}.dcpt b{display:block;font-size:14px}.dcpt small{display:block;color:var(--ink2);font-size:12px}.dcpt input{width:90px;flex:none}
+.eqwhere{display:flex;flex-direction:column;align-items:flex-end;gap:2px}.eqwhere small{font-size:12px;color:var(--ink2)}
+.techct{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px}.techct span{font-weight:600;margin-right:auto}.techct a.btn{text-decoration:none}
+@media (max-width:760px){.grid.dcg4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* leads */
 .ldlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}.ldcard{padding:14px 16px;display:flex;flex-direction:column;gap:10px}
 .ldtop{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;cursor:pointer}.ldtop b{display:block;font-size:16px}.ldtop small{display:block;color:var(--ink2);font-size:13px;margin-top:2px}
@@ -625,7 +635,7 @@ html:has(#modal .mback) body,html:has(#dialog .mback) body,html:has(#msheet .msc
 /* Job / Run groups on approved projects */
 .jrtabs{max-width:360px;margin-bottom:6px}.jrtabs button svg{width:15px;height:15px}
 .tabs.grp-job button[data-v="sched"],.tabs.grp-job button[data-v="rem"],.tabs.grp-job button[data-v="punch"],.tabs.grp-job button[data-v="bill"],.tabs.grp-job button[data-v="wo"]{display:none!important}
-.tabs.grp-run button[data-v="claim"],.tabs.grp-run button[data-v="items"],.tabs.grp-run button[data-v="plan"],.tabs.grp-run button[data-v="photos"],.tabs.grp-run button[data-v="mat"]{display:none!important}
+.tabs.grp-run button[data-v="claim"],.tabs.grp-run button[data-v="items"],.tabs.grp-run button[data-v="plan"],.tabs.grp-run button[data-v="photos"],.tabs.grp-run button[data-v="mat"],.tabs.grp-run button[data-v="mit"]{display:none!important}
 /* job sections as one row of icon buttons — same on phone and desktop; everything visible, nothing slides */
 .jrtabs{max-width:none!important;margin:0 0 8px}.jrtabs button{padding:7px 0!important;font-size:13.5px!important}
 .tabs.ibar{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;max-width:none;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:6px;margin:0 0 4px;box-shadow:0 1px 2px rgba(15,23,42,.06);overflow:visible;scroll-snap-type:none}
@@ -1707,13 +1717,13 @@ function render(){
   pendingRender=false;
   const ae=document.activeElement,fid=ae&&ae.id&&ae.closest('#view,#msheet')?ae.id:null,sel=fid&&ae.selectionStart!=null?[ae.selectionStart,ae.selectionEnd]:null;
   if(PLAT.state==='ready'||PLAT.state==='local'){
-    const okView=vw=>vw==='est'?(can('estimates')||can('projects')):vw==='settings'||!VPERM[vw]||can(VPERM[vw]);
-    if(!okView(V.view)){const to=['list','projects','settings'].find(okView);V={view:to,id:null,tab:'items',from:to}}
+    const okView=vw=>vw==='est'?(can('estimates')||can('projects')||(can('mitigation')&&!!curEst()&&!!curEst().mitJob)):vw==='settings'||!VPERM[vw]||can(VPERM[vw]);
+    if(!okView(V.view)){const to=['list','projects','drying','settings'].find(okView);V={view:to,id:null,tab:'items',from:to}}
     if(V.view==='est'&&((V.tab==='bill'&&!can('billing'))||((V.tab==='sched'||V.tab==='rem'||V.tab==='punch'||V.tab==='wo')&&!can('projects'))))V.tab='items'}
   renderNav();
   const v=$('#view');
   const auth=PLAT.state==='login'||PLAT.state==='newpass'||PLAT.state==='pending';document.body.classList.toggle('authscreen',auth);
-  v.innerHTML=auth?viewLogin():PLAT.state==='loading'||PLAT.state==='error'?viewLoading():V.view==='est'&&curEst()?viewEst():V.view==='today'?viewToday():V.view==='projects'?viewProjects():V.view==='finance'?viewFinance():V.view==='leads'?viewLeads():V.view==='prices'?viewPrices():V.view==='settings'?viewSettings():V.view==='subs'?viewSubs():viewList();
+  v.innerHTML=auth?viewLogin():PLAT.state==='loading'||PLAT.state==='error'?viewLoading():V.view==='est'&&curEst()?viewEst():V.view==='today'?viewToday():V.view==='projects'?viewProjects():V.view==='finance'?viewFinance():V.view==='leads'?viewLeads():V.view==='drying'?viewDryJobs():V.view==='equipment'?viewEquipment():V.view==='prices'?viewPrices():V.view==='settings'?viewSettings():V.view==='subs'?viewSubs():viewList();
   const ready=PLAT.state==='ready'||PLAT.state==='local';
   if(ready&&V.view==='est'&&V.tab==='plan'&&curEst())initPlan();
   if(ui.sheet)renderSheet();
@@ -1726,8 +1736,10 @@ function render(){
     tb.addEventListener('scroll',()=>{TABSCROLL=tb.scrollLeft},{passive:true})}
   if(fid){const el=document.getElementById(fid);if(el){el.focus();try{if(sel&&el.type==='text')el.setSelectionRange(el.value.length,el.value.length)}catch(e){}}}
 }
+ICON.drop='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.7C12 2.7 5 10 5 14.5a7 7 0 0 0 14 0C19 10 12 2.7 12 2.7z"/></svg>';
+ICON.box='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>';
 function renderNav(){
-  const it=[['today','Today',ICON.sun],['leads','Leads',ICON.users],['list','Estimates',ICON.list],['projects','Projects',ICON.folder],['finance','Finances',ICON.money],['prices','Price list',ICON.tag],['subs','Subcontractors',ICON.users],['settings','Settings',ICON.gear]];
+  const it=[['today','Today',ICON.sun],['leads','Leads',ICON.users],['list','Estimates',ICON.list],['projects','Projects',ICON.folder],['drying','Drying',ICON.drop],['equipment','Equipment',ICON.box],['finance','Finances',ICON.money],['prices','Price list',ICON.tag],['subs','Subcontractors',ICON.users],['settings','Settings',ICON.gear]];
   const cv=V.view==='est'?(V.from||'list'):V.view;
   let due=0;try{due=can('projects')?dueCount():0}catch(err){}const badge=due?`<em class="nbadge" title="${due} reminder${due>1?'s':''} due">${due}</em>`:'';
   const np=canTeam()&&PLAT.members?PLAT.members.filter(m=>m.role==='pending').length:0,sbadge=np?`<em class="nbadge" title="${np} waiting for approval">${np}</em>`:'';
@@ -1736,6 +1748,7 @@ function renderNav(){
   $('#sideFoot').innerHTML=`${PLAT.me?`<button class="acct" data-a="nav" data-v="settings" title="Account & settings"><img src="${esc(PLAT.me.avatarUrl)}" alt=""><span><b>${esc(PLAT.me.name||'Signed in')}</b><small>Claude account</small></span></button>`:''}<div class="syncState" id="syncState" style="margin-bottom:10px">${syncLabel()}</div>Price list active<b>${monTag(CUR)} · ${monLong(CUR)}</b>Next update ${new Date(new Date().getFullYear(),new Date().getMonth()+1,1).toLocaleDateString('en-US',{month:'short',day:'numeric'})}`;
   const more=['prices','subs','settings'].includes(cv),ready=PLAT.state==='ready'||PLAT.state==='local';
   $('#mnav').innerHTML=`<button data-a="nav" data-v="today" class="${cv==='today'?'on':''}">${ICON.sun}<span>Today</span></button>${can('estimates')?`<button data-a="nav" data-v="list" class="${cv==='list'?'on':''}">${ICON.list}<span>Estimates</span></button>`:''}${can('projects')?`<button data-a="nav" data-v="projects" class="${cv==='projects'?'on':''}" style="position:relative">${ICON.folder}<span>Projects</span>${badge}</button>`:''}
+   ${techMode()?`<button data-a="nav" data-v="drying" class="${cv==='drying'?'on':''}">${ICON.drop}<span>Drying</span></button><button data-a="nav" data-v="equipment" class="${cv==='equipment'?'on':''}">${ICON.box}<span>Equipment</span></button>`:''}
    ${can('estimates')?`<button class="mnew" data-a="newEst" ${ready?'':'disabled'}><i>${ICON.plus}</i><span>New</span></button>`:''}<button data-a="mSheet" data-v="more" class="${more?'on':''}" style="position:relative">${ICON.grid}<span>More</span>${sbadge}</button>`;
 }
 function viewLoading(){
@@ -1792,6 +1805,7 @@ const RUNTABS=['sched','rem','wo','punch','bill'];
 function tabSumH(e,approved){const t=V.tab,pl=(n,w)=>`${n} ${w}${n===1?'':'s'}`;let name='',sum='';
   if(t==='items'){name='Estimate';const n=e.rooms.reduce((s,r)=>s+r.items.length,0);sum=n?`${pl(n,'item')} · ${money(totals(e).total)}`:'No line items yet'}
   else if(t==='claim'){name='Insurance claim'}
+  else if(t==='mit'&&e.mitJob){name='Drying';const d=dryStat(e);sum=d.active?`Day ${d.day} · ${d.on} on site${d.pts?` · ${d.dry}/${d.pts} points dry`:''}`:d.start?'Equipment pulled':'Not started'}
   else if(t==='plan'){name='Floor plan';const n=e.plan.items.filter(i=>i.type==='room').length;sum=n?pl(n,'room'):''}
   else if(t==='photos'){name='Photos';sum=e.photos.length?pl(e.photos.length,'photo'):''}
   else if(t==='mat'){name='Materials';sum=e.materials.length?`${e.materials.filter(m=>m.status==='Picked up').length} of ${e.materials.length} picked up`:''}
@@ -1802,6 +1816,7 @@ function tabSumH(e,approved){const t=V.tab,pl=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
   else if(approved&&t==='bill'){name='Billing';const b=billSum(e);sum=`${money0(b.paid)} paid · ${money0(Math.max(0,b.bal))} left`}
   return name?`<div class="mtabh"><b>${name}</b>${sum?`<span>${esc(sum)}</span>`:''}</div>`:''}
 function viewEst(){
+  if(techMode())return viewTechJob(curEst());
   const e=curEst(),t=totals(e);const approved=e.status==='Approved';
   const f=(k,l,cls='',ph='')=>`<label class="f ${cls}">${l}<input class="in" id="e-${k.replace('.','-')}" data-c="est" data-k="${k}" value="${esc(getPath(e,k))}" placeholder="${ph}"></label>`;
   const back=V.from==='projects'?'Projects':V.from==='today'?'Today':'Estimates';
@@ -1822,6 +1837,7 @@ function viewEst(){
    <button data-a="tab" data-v="plan" class="${V.tab==='plan'?'on':''}">${ICON.plan}Floor plan${nPlan?`<span class="cnt">${e.plan.items.filter(i=>i.type==='room').length} rooms</span>`:''}</button>
    <button data-a="tab" data-v="photos" class="${V.tab==='photos'?'on':''}">${ICON.camera}Photos${e.photos.length?`<span class="cnt">${e.photos.length}</span>`:''}</button>
    <button data-a="tab" data-v="mat" class="${V.tab==='mat'?'on':''}">${ICON.tag}Materials${e.materials.length?`<span class="cnt">${e.materials.filter(m=>m.status==='Picked up').length}/${e.materials.length}</span>`:''}</button>
+   ${e.mitJob&&can('mitigation')?`<button data-a="tab" data-v="mit" class="${V.tab==='mit'?'on':''}">${ICON.drop}Drying${dryStat(e).due?'<span class="cnt cntred">!</span>':''}</button>`:''}
    <button data-a="tab" data-v="sched" style="${can('projects')?'':'display:none'}" class="${V.tab==='sched'?'on':''}" ${approved?'':'disabled title="Available once the estimate is approved"'}>${ICON.cal}Schedule${approved&&e.schedule.length?`<span class="cnt">${e.schedule.filter(x=>x.status==='Done').length}/${e.schedule.length}</span>`:''}</button>
    ${approved&&can('projects')?(()=>{const rs=remindersFor(e),due=rs.filter(r=>r.over||r.today).length,fl=Object.keys(e.project&&e.project.remFlag||{}).length;
      return`<button data-a="tab" data-v="rem" class="${V.tab==='rem'?'on':''}">${ICON.bell}Reminders${due||fl?`<span class="cnt cntred">${due+fl}</span>`:rs.length?`<span class="cnt">${rs.length}</span>`:''}</button>`})():''}
@@ -1838,11 +1854,13 @@ function viewEst(){
   if(V.tab==='punch'&&approved)return head+viewPunch(e);
   if(V.tab==='wo'&&approved)return head+viewWOs(e);
   if(V.tab==='claim'&&isIns(e))return head+viewClaim(e);
+  if(V.tab==='mit'&&e.mitJob&&can('mitigation'))return head+viewDry(e);
   const custH=`<div class="card custcard"><div class="ch"><h3>${ICON.users}Customer &amp; property</h3><span class="muted" style="font-size:12.5px">Created ${fdate(e.created)}</span></div><div class="cb grid g4">
     ${f('customer.name','Customer name','span2')}${f('customer.phone','Phone')}${f('customer.email','Email')}
     ${f('address','Property address','span2')}${f('city','City')}
     <div class="grid g2">${f('st','State','','TX')}${f('zip','Zip code','','Prices by zip')}</div>
     ${f('claim','Claim / reference #','','Optional')}${f('carrier','Insurance carrier','','Optional')}${f('date','Estimate date')}${f('title','Job description','','e.g. Kitchen water loss')}
+    <label class="ck2 span4"><input type="checkbox" id="e-mitJob" data-c="est" data-k="mitJob" ${e.mitJob?'checked':''}> Water mitigation / drying job${e.mitJob?' — equipment, moisture readings and dry checks are on the <b>Drying</b> tab; technicians can see this job':' — adds a Drying tab for equipment, moisture readings and dry checks, and shows the job to technicians'}</label>
     <label class="ck2 span4"><input type="checkbox" id="e-insJob" data-c="est" data-k="insJob" ${isIns(e)?'checked':''} ${e.carrier||e.claim?'disabled':''}> Insurance job${isIns(e)?' — claim details and money are on the <b>Claim</b> tab':' — adds a Claim tab for the adjuster, RCV/ACV, depreciation and supplements'}</label>
    </div></div>`;
   const addH=`<div class="addarea"><button class="btn" data-a="addRoom" data-t="int">${ICON.plus}Interior room</button><button class="btn" data-a="addRoom" data-t="roof">${ICON.plus}Roof / exterior</button><button class="btn" data-a="addRoom" data-t="gen">${ICON.plus}General / other area</button>${e.rooms.some(r=>r.items.length>1)?`<span style="flex:1"></span><button class="btn ghost" style="border-style:solid;border-color:transparent" data-a="sortAll">${ICON.sort}Organize all areas</button>`:''}</div>`;
@@ -1976,7 +1994,7 @@ function renderSheet(){
       ${mAct('delTask','trash','Remove task','',`data-id="${tk.id}" data-mc="1"`,'bad')}</div>`}
   else if(s.kind==='more'){title='More';
     const np=canTeam()&&PLAT.members?PLAT.members.filter(m=>m.role==='pending').length:0;
-    body=`<div class="macts">${can('estimates')?mAct('nav','users','Leads',(n=>n?n+' open':'Callers before there’s an estimate')((S.leads||[]).filter(L=>['New','Contacted','Appointment set'].includes(leadStat(L))).length),'data-v="leads" data-mc="1"'):''}${can('finance')?mAct('nav','money','Finances','Profit, expenses, receipts','data-v="finance" data-mc="1"'):''}${can('prices')?mAct('nav','tag','Price list',`${monTag(CUR)} · zip pricing`,'data-v="prices" data-mc="1"'):''}${can('subs')?mAct('nav','users','Subcontractors','','data-v="subs" data-mc="1"'):''}${mAct('nav','gear','Settings',np?`${np} waiting for approval`:can('settings')?'Company, team, permissions':'Your account','data-v="settings" data-mc="1"')}</div>
+    body=`<div class="macts">${can('mitigation')&&!techMode()?mAct('nav','drop','Drying',(n=>n?n+' active':'Mitigation jobs')(mitJobs().filter(e=>dryStat(e).active).length),'data-v="drying" data-mc="1"')+mAct('nav','box','Equipment','Inventory and where it is','data-v="equipment" data-mc="1"'):''}${can('estimates')?mAct('nav','users','Leads',(n=>n?n+' open':'Callers before there’s an estimate')((S.leads||[]).filter(L=>['New','Contacted','Appointment set'].includes(leadStat(L))).length),'data-v="leads" data-mc="1"'):''}${can('finance')?mAct('nav','money','Finances','Profit, expenses, receipts','data-v="finance" data-mc="1"'):''}${can('prices')?mAct('nav','tag','Price list',`${monTag(CUR)} · zip pricing`,'data-v="prices" data-mc="1"'):''}${can('subs')?mAct('nav','users','Subcontractors','','data-v="subs" data-mc="1"'):''}${mAct('nav','gear','Settings',np?`${np} waiting for approval`:can('settings')?'Company, team, permissions':'Your account','data-v="settings" data-mc="1"')}</div>
      <div class="muted" style="font-size:12.5px;padding:4px 4px 0">${syncLabel()}</div>`}
   const sc=el.querySelector('.msb'),top=sc?sc.scrollTop:0;
   el.innerHTML=`<div class="mscrim" data-a="mClose"></div><div class="msh ${s.fresh?'in':''}" role="dialog" aria-label="${title}"><div class="mgrab"></div><div class="mshd"><h3>${title}</h3><button class="ib" data-a="mClose" aria-label="Close">${ICON.x}</button></div><div class="msb">${body}</div></div>`;
@@ -2667,23 +2685,27 @@ const TSTAT=['Pending','Scheduled','In progress','Done'],PSTAT=['Not started','I
 /* ---------- team, project managers & reminders ---------- */
 const ROLES=['Project manager','Admin','Accounting','Other'];
 /* ---------- logins, roles & permissions ---------- */
-const PROLES=[['admin','Admin'],['accounting','Accounting'],['pm','Project manager']];
+const PROLES=[['admin','Admin'],['accounting','Accounting'],['pm','Project manager'],['tech','Technician']];
 const PERMS=[['estimates','Estimates','Create and edit estimates'],['delete','Delete estimates',''],['projects','Projects & schedule','Schedule, reminders, progress notes'],['all_projects','See every project','Off: only projects where they\'re the project manager'],
+ ['mitigation','Drying & equipment','Mitigation jobs: equipment, moisture readings, dry checks, equipment inventory'],
  ['workorders','Scopes & work orders','Create scopes and work orders, see what subs are paid'],['billing','Billing','Invoices and payments'],['finance','Finances','Company profit, expenses and receipts'],['prices','Price list','Change prices and items'],['subs','Subcontractors','Add and edit subs'],['settings','Company settings','Company info, defaults, suppliers, team list']];
 const PDEF={admin:Object.fromEntries(PERMS.map(p=>[p[0],true])),
- accounting:{estimates:true,delete:false,projects:true,all_projects:true,workorders:true,billing:true,finance:true,prices:false,subs:true,settings:false},
- pm:{estimates:true,delete:false,projects:true,all_projects:false,workorders:true,billing:false,finance:false,prices:false,subs:true,settings:false}};
-const roleLabel=r=>({owner:'Owner',admin:'Admin',accounting:'Accounting',pm:'Project manager',pending:'Waiting for approval',declined:'No access'})[r]||r;
+ accounting:{estimates:true,delete:false,projects:true,all_projects:true,mitigation:false,workorders:true,billing:true,finance:true,prices:false,subs:true,settings:false},
+ pm:{estimates:true,delete:false,projects:true,all_projects:false,mitigation:true,workorders:true,billing:false,finance:false,prices:false,subs:true,settings:false},
+ tech:{estimates:false,delete:false,projects:false,all_projects:false,mitigation:true,workorders:false,billing:false,finance:false,prices:false,subs:false,settings:false}};
+const roleLabel=r=>({owner:'Owner',admin:'Admin',accounting:'Accounting',pm:'Project manager',tech:'Technician',pending:'Waiting for approval',declined:'No access'})[r]||r;
+// technicians: mitigation jobs only — scope without prices, drying, photos
+const techMode=()=>!can('estimates')&&!can('projects')&&can('mitigation');
 function can(p){const r=PLAT.testRole||PLAT.role;if(!PLAT.testRole&&(!SUPA||PLAT.legacy||!r||r==='owner'))return true;if(r==='owner')return true;
   const o=(S.settings.perms||{})[r]||{};return p in o?!!o[p]:!!(PDEF[r]||{})[p]}
 const canTeam=()=>{const r=PLAT.testRole||PLAT.role;return PLAT.testRole?['owner','admin'].includes(r):(!SUPA||PLAT.legacy||['owner','admin'].includes(r))};
 // actions and fields that need a permission
-const APERM={newEst:'estimates',ldNew:'estimates',ldEdit:'estimates',ldEst:'estimates',dupEst:'estimates',updPL:'estimates',delEst:'delete',sowModal:'workorders',genSow:'workorders',subSow:'workorders',taskSow:'workorders',
+const APERM={dryCheck:'mitigation',dryCheckEdit:'mitigation',dryEqAdd:'mitigation',dryEqOff:'mitigation',dryEqDel:'mitigation',dryPt:'mitigation',dryPtEdit:'mitigation',dryLog:'mitigation',eqNew:'mitigation',eqEdit:'mitigation',newEst:'estimates',ldNew:'estimates',ldEdit:'estimates',ldEst:'estimates',dupEst:'estimates',updPL:'estimates',delEst:'delete',sowModal:'workorders',genSow:'workorders',subSow:'workorders',taskSow:'workorders',
  tsAssign:'projects',autoSched:'projects',syncTrades:'projects',addTask:'projects',delTask:'projects',invNew:'billing',invEdit:'billing',invDel:'billing',invSent:'billing',payNew:'billing',payEdit:'billing',payDel:'billing',subPay:'billing',subPayDel:'billing',
  insPay:'estimates',insPayDel:'estimates',insSup:'estimates',woDoc:'billing',woDocDel:'billing',subDocs:'subs',puAdd:'projects',warrDocV:'projects',warrAttach:'projects',warrReset:'settings',lwGen:'projects',puNew:'projects',puGo:'projects',puTog:'projects',puEdit:'projects',cloSign:'projects',cloComplete:'projects',cloUnsign:'projects',cloClr:'projects',cloEditSign:'projects',cloReopen:'projects',tplSave:'estimates',tplDel:'estimates',tplUse:'estimates',coNew:'estimates',coAdd:'estimates',coCustom:'estimates',coDelLine:'estimates',coApprove:'estimates',coDecline:'estimates',coUndo:'estimates',coDelete:'estimates',lpDup:'estimates',lpUnapprove:'estimates',lpDel:'delete',expAdd:'finance',expEdit:'finance',expCsv:'finance',payLink:'billing',pvPay:'billing',payCancel:'billing',payOnT:'settings',payPing:'settings',qboGoSet:'finance',qboRefresh:'finance',qboSync:'finance',qboConnect:'settings',qboOff:'settings',pvSign:'estimates',waReset:'settings',waView:'estimates',waSend:'estimates',waInPerson:'estimates',waUnsign:'estimates',signSend:'estimates',coSign:'estimates',signCancel:'estimates',qbOpen:'finance',finCalGo:'finance',finGo:'billing',qbDl:'finance',matCycle:'estimates',matAdd:'estimates',matDel:'estimates',matBuild:'estimates',importCSV:'prices',newItem:'prices',saveItem:'prices',resetItem:'prices',delItem:'prices',addZip:'prices',delZip:'prices',addSub:'subs',delSub:'subs',
  supAdd:'settings',supDel:'settings',logoDel:'settings',teamAdd:'settings',teamDel:'settings',restore:'settings'};
 const HPERM={ins:'estimates',clo:'projects',co:'estimates',coln:'estimates',est:'estimates',room:'estimates',item:'estimates',set:'settings',sup:'settings',team:'settings',pl:'prices',zip:'prices',sub:'subs',pm:'projects',proj:'projects',task:'projects',mat:'estimates',photo:'estimates'};
-const VPERM={leads:'estimates',list:'estimates',projects:'projects',finance:'finance',prices:'prices',subs:'subs'};
+const VPERM={drying:'mitigation',equipment:'mitigation',leads:'estimates',list:'estimates',projects:'projects',finance:'finance',prices:'prices',subs:'subs'};
 function denied(){toast("Your role doesn't allow that — ask the owner or an admin",'bad')}
 async function loadMembers(){if(!SB||PLAT.legacy||!canTeam())return;const r=await SB.from('members').select('user_id,email,name,role,created_at').order('created_at');
   if(!r.error){PLAT.members=r.data||[];PLAT.membersAt=Date.now();renderNav();if(V.view==='settings')render()}}
@@ -3023,6 +3045,125 @@ function viewProjects(){
     return top+tip('proj','Projects','Approved estimates land here. <b>Reminders</b> shows what to check today and <b>Upcoming</b> shows who’s on site this week, across every job.')+flt+listH+(PHONE()?'':`<div style="margin-top:16px">${statsH}</div>`)}
 }
 /* ============================================================
+   MITIGATION / DRYING — equipment inventory, equipment on each job, moisture points, daily dry checks
+   ============================================================ */
+const EQTYPES=['Dehumidifier (LGR)','Dehumidifier (desiccant)','Air mover','Air scrubber / HEPA','Heat drying system','Wall cavity dryer','Moisture meter / thermal camera','Other'];
+const MATS=['Drywall','Baseboard / trim','Wood subfloor','Hardwood floor','Framing / studs','Carpet pad','Carpet','Concrete','Cabinet','Plaster','Insulation','Other'];
+const mitOf=e=>e.mit||(e.mit={equip:[],points:[],checks:[]});
+const mitJobs=()=>S.estimates.filter(e=>e.mitJob&&e.status!=='Declined');
+function eqWhere(id){for(const e of S.estimates){const p=((e.mit&&e.mit.equip)||[]).find(x=>x.eqId===id&&!x.removed);if(p)return{e,p}}return null}
+const eqDays=p=>Math.max(1,Math.round((pD(p.removed||todayL())-pD(p.placed))/864e5)+1);
+const eqName=id=>{const q=(S.equipment||[]).find(x=>x.id===id);return q?`${q.name||q.type}${q.num?' #'+q.num:''}`:'Removed from inventory'};
+function lastRead(e,p){const c=((e.mit&&e.mit.checks)||[]).filter(c=>c.reads&&c.reads[p.id]!=null&&c.reads[p.id]!=='').sort((a,b)=>b.date.localeCompare(a.date))[0];return c?{v:+c.reads[p.id],date:c.date}:null}
+const pointDry=(e,p)=>{const r=lastRead(e,p);return!!r&&p.goal!==''&&p.goal!=null&&r.v<=+p.goal};
+function dryStat(e){const m=e.mit||{},eq=m.equip||[],on=eq.filter(x=>!x.removed),ch=(m.checks||[]).slice().sort((a,b)=>b.date.localeCompare(a.date)),t0=todayL();
+  const start=[...eq.map(x=>x.placed),...ch.map(c=>c.date)].filter(Boolean).sort()[0],pts=m.points||[];
+  return{on:on.length,last:ch[0]||null,start,day:start?Math.round((pD(t0)-pD(start))/864e5)+1:0,pts:pts.length,dry:pts.filter(p=>pointDry(e,p)).length,active:on.length>0,due:on.length>0&&(!ch[0]||ch[0].date<t0),eqDays:eq.reduce((s,x)=>s+eqDays(x),0)}}
+// Job → Drying tab
+function viewDry(e){const m=mitOf(e),d=dryStat(e),t0=todayL(),on=m.equip.filter(x=>!x.removed),off=m.equip.filter(x=>x.removed);
+  const checks=m.checks.slice().sort((a,b)=>b.date.localeCompare(a.date)),cols=checks.slice(0,6).reverse();
+  return`<div class="card schsum"><div class="schtop"><div class="schring" style="--p:${d.pts?Math.round(d.dry/d.pts*100):0}"><b>${d.pts?d.dry+'/'+d.pts:'—'}</b></div>
+    <div class="schinfo"><div class="schl1">${d.active?`<span class="pill s-Sent">Drying · day ${d.day}</span>`:d.start?'<span class="pill s-Approved">Equipment pulled</span>':'<span class="pill s-Draft">Not started</span>'}<b>${d.pts?`${d.dry} of ${d.pts} points at dry goal`:'No moisture points yet'}</b></div>
+     <div class="schl2">${d.on} piece${d.on===1?'':'s'} of equipment on site${d.last?` · last dry check ${fday(d.last.date)}${d.last.by?' by '+esc(d.last.by):''}`:''}</div>
+     ${d.due?`<div class="schl3" style="color:var(--bad);font-weight:600">${ICON.flag} Dry check due today</div>`:''}</div></div>
+   <div class="drybtns"><button class="btn pri" data-a="dryCheck">${ICON.plus}Dry check</button><button class="btn" data-a="dryEqAdd">${ICON.plus}Equipment</button><button class="btn" data-a="dryPt">${ICON.plus}Moisture point</button><button class="btn ghost" data-a="dryLog">${ICON.doc}Drying log</button></div></div>
+  <div class="card"><div class="ch"><h3>Equipment on site <span class="muted" style="font-weight:500">· ${on.length}</span></h3></div>
+   ${on.length?on.map(p=>`<div class="dryrow"><div class="drym"><b>${esc(eqName(p.eqId))}</b><small>${esc([((S.equipment||[]).find(q=>q.id===p.eqId)||{}).type,p.area].filter(Boolean).join(' · '))} · placed ${fshort(p.placed)} · day ${eqDays(p)}</small></div><button class="btn sm" data-a="dryEqOff" data-id="${p.id}">Pull</button></div>`).join('')
+   :'<div class="remnone" style="color:var(--ink2)">Nothing on site. Tap <b>+ Equipment</b> to place dehus, air movers and scrubbers from your inventory.</div>'}
+   ${off.length?`<button class="schdone" data-a="dryShowOff" style="margin:4px 16px 10px">${ui.dryOff?'Hide':'Show'} ${off.length} pulled ${ui.dryOff?ICON.chev:ICON.chevR}</button>${ui.dryOff?off.map(p=>`<div class="dryrow dryoff"><div class="drym"><b>${esc(eqName(p.eqId))}</b><small>${esc(p.area||'')} · ${fshort(p.placed)} – ${fshort(p.removed)} · ${eqDays(p)} day${eqDays(p)>1?'s':''}</small></div><button class="ib del" data-a="dryEqDel" data-id="${p.id}" title="Remove from this job">${ICON.trash}</button></div>`).join(''):''}`:''}</div>
+  <div class="card"><div class="ch"><h3>Moisture readings</h3>${cols.length?`<span class="muted" style="font-size:12.5px">green = at or below the dry goal</span>`:''}</div>
+   ${m.points.length?`<div class="drytbl"><table class="tbl"><thead><tr><th>Point</th><th class="r">Goal</th>${cols.map(c=>`<th class="r">${fshort(c.date)}</th>`).join('')}</tr></thead><tbody>
+    ${m.points.map(p=>`<tr data-a="dryPtEdit" data-id="${p.id}" class="click"><td><b>${esc(p.area||'Area')}</b><div class="muted" style="font-size:12px">${esc([p.mat,p.loc].filter(Boolean).join(' · '))}</div></td><td class="r">${p.goal!==''&&p.goal!=null?esc(String(p.goal)):'—'}</td>${cols.map(c=>{const v=c.reads&&c.reads[p.id];return`<td class="r ${v!=null&&v!==''&&p.goal!==''&&p.goal!=null?(+v<=+p.goal?'dryok':'drywet'):''}">${v!=null&&v!==''?esc(String(v)):'—'}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>`
+   :'<div class="remnone" style="color:var(--ink2)">Add a moisture point for each spot you\'re monitoring (area, material and its dry goal), then log readings at every dry check.</div>'}</div>
+  <div class="card"><div class="ch"><h3>Dry checks <span class="muted" style="font-weight:500">· ${checks.length}</span></h3></div>
+   ${checks.length?checks.map(c=>{const nr=Object.values(c.reads||{}).filter(v=>v!==''&&v!=null).length;return`<div class="dryrow click" data-a="dryCheckEdit" data-id="${c.id}"><div class="drym"><b>${fday(c.date)}${c.by?' · '+esc(c.by):''}</b><small>${[c.tin||c.rhin?`Inside ${c.tin?c.tin+'°F':''}${c.rhin?' '+c.rhin+'% RH':''}`:'',c.tout||c.rhout?`Outside ${c.tout?c.tout+'°F':''}${c.rhout?' '+c.rhout+'% RH':''}`:'',nr?nr+' reading'+(nr>1?'s':''):''].filter(Boolean).join(' · ')}${c.notes?' — '+esc(c.notes):''}</small></div><span class="agchev">${ICON.chevR}</span></div>`}).join('')
+   :'<div class="remnone" style="color:var(--ink2)">No dry checks yet. Do one at every visit: temperature, humidity and a reading at each point.</div>'}</div>`}
+// place equipment from inventory on this job (or add new pieces on the spot)
+function dryEqDialog(e){const free=(S.equipment||[]).filter(q=>!eqWhere(q.id)&&q.status!=='Retired'&&q.status!=='In repair'),areas=[...new Set([...e.rooms.map(r=>r.name),...(mitOf(e).points.map(p=>p.area))].filter(Boolean))];
+  $('#dialog').innerHTML=`<div class="mback" style="z-index:80"><div class="modal" style="width:500px;height:auto"><div class="mh"><div><h3>Place equipment</h3><p>${esc(estName(e))}</p></div><button class="ib" data-dc title="Close">${ICON.x}</button></div>
+   <div class="mbd stackf">${free.length?`<div class="eqpick">${free.map(q=>`<label class="ck2"><input type="checkbox" value="${q.id}"> <b>${esc(q.name||q.type)}${q.num?' #'+esc(q.num):''}</b> <span class="muted">${esc(q.type||'')}</span></label>`).join('')}</div>`:`<div class="remflag" style="margin:0">${ICON.flag}No available equipment in your inventory — add pieces below or on the Equipment page.</div>`}
+    <details${free.length?'':' open'}><summary style="cursor:pointer;font-weight:600;font-size:13.5px">Add a new piece to the inventory</summary><div class="grid g3" style="margin-top:8px"><label class="f">Type<select class="in" id="eqNT">${EQTYPES.map(t=>`<option>${t}</option>`).join('')}</select></label><label class="f">Name / model<input class="in" id="eqNN" placeholder="e.g. Phoenix 200"></label><label class="f">Number / tag<input class="in" id="eqNU" placeholder="e.g. D-07"></label></div></details>
+    <div class="grid g2"><label class="f">Area<input class="in" id="eqA" list="eqAreas" placeholder="e.g. Basement family room"><datalist id="eqAreas">${areas.map(a=>`<option value="${esc(a)}">`).join('')}</datalist></label><label class="f">Placed on<input type="date" class="in" id="eqD" value="${todayL()}"></label></div></div>
+   <div class="mf"><button class="btn" data-dc>Cancel</button><button class="btn pri" id="eqOk">Place on job</button></div></div></div>`;
+  $('#eqOk').onclick=()=>{const ids=[...document.querySelectorAll('.eqpick input:checked')].map(i=>i.value),nn=$('#eqNN').value.trim(),nu=$('#eqNU').value.trim();
+    if(nn||nu){const q={id:uid(),type:$('#eqNT').value,name:nn,num:nu,status:'Active',added:todayL()};(S.equipment=S.equipment||[]).push(q);ids.push(q.id)}
+    if(!ids.length){toast('Pick equipment to place','bad');return}const m=mitOf(e),area=$('#eqA').value.trim(),dt=$('#eqD').value||todayL();
+    ids.forEach(id=>m.equip.push({id:uid(),eqId:id,area,placed:dt,removed:'',by:meLabel()}));if(!e.mitJob)e.mitJob=true;
+    $('#dialog').innerHTML='';touch(e);save();render();toast(`${ids.length} piece${ids.length>1?'s':''} placed`)}}
+function dryPtDialog(e,p){const isNew=!p;p=p||{id:uid(),area:'',mat:'Drywall',loc:'',goal:''};const areas=[...new Set(e.rooms.map(r=>r.name).filter(Boolean))];
+  $('#dialog').innerHTML=`<div class="mback" style="z-index:80"><div class="modal" style="width:440px;height:auto"><div class="mh"><div><h3>${isNew?'New moisture point':'Moisture point'}</h3><p>${esc(estName(e))}</p></div><button class="ib" data-dc title="Close">${ICON.x}</button></div>
+   <div class="mbd grid g2"><label class="f span2">Area<input class="in" id="mpA" list="mpAreas" value="${esc(p.area)}" placeholder="e.g. Basement family room"><datalist id="mpAreas">${areas.map(a=>`<option value="${esc(a)}">`).join('')}</datalist></label>
+    <label class="f">Material<select class="in" id="mpM">${MATS.map(t=>`<option ${t===p.mat?'selected':''}>${t}</option>`).join('')}</select></label>
+    <label class="f">Dry goal (reading)<input class="in num" id="mpG" inputmode="decimal" value="${esc(String(p.goal??''))}" placeholder="e.g. 12"></label>
+    <label class="f span2">Where exactly<input class="in" id="mpL" value="${esc(p.loc||'')}" placeholder="e.g. North wall, 12 in. up, by the door"></label>
+    <p class="muted span2" style="margin:0;font-size:12.5px">Dry goal: take a reading on the same material in an unaffected area of the house — that's the goal to reach.</p></div>
+   <div class="mf">${isNew?'':`<button class="btn ghost danger" id="mpDel" style="margin-right:auto">${ICON.trash}Delete</button>`}<button class="btn" data-dc>Cancel</button><button class="btn pri" id="mpOk">Save</button></div></div></div>`;
+  $('#mpOk').onclick=()=>{p.area=$('#mpA').value.trim();if(!p.area){toast('Name the area','bad');return}p.mat=$('#mpM').value;p.loc=$('#mpL').value.trim();const g=num($('#mpG').value);p.goal=g==null?'':g;const m=mitOf(e);if(!m.points.includes(p))m.points.push(p);if(!e.mitJob)e.mitJob=true;$('#dialog').innerHTML='';touch(e);save();render()};
+  if($('#mpDel'))$('#mpDel').onclick=async()=>{$('#dialog').innerHTML='';if(!await ask({title:'Delete this moisture point?',msg:'Its readings in past dry checks are removed too.',ok:'Delete',danger:true}))return;const m=mitOf(e);m.points=m.points.filter(x=>x!==p);m.checks.forEach(c=>{if(c.reads)delete c.reads[p.id]});touch(e);save();render()}}
+function dryCheckDialog(e,c){const isNew=!c,m=mitOf(e);c=c||{id:uid(),date:todayL(),by:meLabel(),tin:'',rhin:'',tout:'',rhout:'',reads:{},notes:''};
+  const inp=(k,l,ph)=>`<label class="f">${l}<input class="in num" id="dc-${k}" inputmode="decimal" value="${esc(String(c[k]??''))}" placeholder="${ph||''}"></label>`;
+  $('#dialog').innerHTML=`<div class="mback" style="z-index:80"><div class="modal" style="width:540px;height:auto"><div class="mh"><div><h3>${isNew?'Dry check':'Dry check — '+fday(c.date)}</h3><p>${esc(estName(e))}${e.address?' · '+esc(e.address):''}</p></div><button class="ib" data-dc title="Close">${ICON.x}</button></div>
+   <div class="mbd stackf"><div class="grid g2"><label class="f">Date<input type="date" class="in" id="dc-date" value="${esc(c.date)}"></label><label class="f">Technician<input class="in" id="dc-by" value="${esc(c.by||'')}"></label></div>
+    <div class="dcsec">Atmosphere</div><div class="grid g4 dcg4">${inp('tin','Inside °F','72')}${inp('rhin','Inside RH %','45')}${inp('tout','Outside °F')}${inp('rhout','Outside RH %')}</div>
+    <div class="dcsec">Moisture readings</div>
+    ${m.points.length?`<div class="dcpts">${m.points.map(p=>{const lr=lastRead(e,p);return`<label class="dcpt"><span><b>${esc(p.area)}</b><small>${esc([p.mat,p.loc].filter(Boolean).join(' · '))}${p.goal!==''&&p.goal!=null?' · goal '+esc(String(p.goal)):''}${lr&&lr.date!==c.date?' · last '+lr.v+' ('+fshort(lr.date)+')':''}</small></span><input class="in num" inputmode="decimal" data-pt="${p.id}" value="${esc(String((c.reads||{})[p.id]??''))}"></label>`}).join('')}</div>`
+     :`<div class="muted" style="font-size:13px">No moisture points yet — add them on the Drying tab, then readings go here.</div>`}
+    <label class="f">Notes<textarea class="in" id="dc-notes" style="min-height:64px" placeholder="What you did — moved air movers, emptied dehu, removed baseboard, customer concerns">${esc(c.notes||'')}</textarea></label></div>
+   <div class="mf">${isNew?'':`<button class="btn ghost danger" id="dcDel" style="margin-right:auto">${ICON.trash}Delete</button>`}<button class="btn" data-dc>Cancel</button><button class="btn pri" id="dcOk">Save dry check</button></div></div></div>`;
+  $('#dcOk').onclick=()=>{c.date=$('#dc-date').value||todayL();c.by=$('#dc-by').value.trim();['tin','rhin','tout','rhout'].forEach(k=>{const v=num($('#dc-'+k).value);c[k]=v==null?'':v});c.notes=$('#dc-notes').value.trim();
+    c.reads={};document.querySelectorAll('.dcpts [data-pt]').forEach(i=>{const v=num(i.value);if(v!=null)c.reads[i.dataset.pt]=v});
+    if(!m.checks.includes(c))m.checks.push(c);if(!e.mitJob)e.mitJob=true;$('#dialog').innerHTML='';touch(e);save();render();const d=dryStat(e);toast(d.pts&&d.dry===d.pts?'Dry check saved — every point is at its dry goal':'Dry check saved')};
+  if($('#dcDel'))$('#dcDel').onclick=async()=>{$('#dialog').innerHTML='';if(!await ask({title:'Delete this dry check?',ok:'Delete',danger:true}))return;m.checks=m.checks.filter(x=>x!==c);touch(e);save();render()}}
+// printable drying log for the adjuster: equipment days, readings, atmosphere, notes
+function dryDoc(e){const m=mitOf(e),d=dryStat(e),checks=m.checks.slice().sort((a,b)=>a.date.localeCompare(b.date)),byType={};
+  m.equip.forEach(p=>{const t=((S.equipment||[]).find(q=>q.id===p.eqId)||{}).type||'Equipment';byType[t]=(byType[t]||0)+eqDays(p)});
+  return`<div class="doc"><div class="dh">${coHeader()}<div><div class="dtitle">DRYING LOG</div><table class="dmeta"><tr><td>Job</td><td><b>EST-${e.num}</b></td></tr>${e.claim?`<tr><td>Claim #</td><td>${esc(e.claim)}</td></tr>`:''}<tr><td>Started</td><td>${d.start?fdate(d.start):'—'}</td></tr><tr><td>Printed</td><td>${fdate(todayL())}</td></tr></table></div></div>
+  <div class="dparties"><div><div class="lb">Property owner</div><b>${esc(e.customer.name||'—')}</b></div><div><div class="lb">Property</div>${esc([e.address,[e.city,[e.st,e.zip].filter(Boolean).join(' ')].filter(Boolean).join(', ')].filter(Boolean).join(', ')||'—')}</div><div><div class="lb">Insurance</div>${esc(e.carrier||'—')}</div></div>
+  <div class="droom"><h4>Equipment<span>${d.eqDays} equipment-day${d.eqDays===1?'':'s'}</span></h4><table class="dt"><thead><tr><th>Equipment</th><th>Type</th><th>Area</th><th>Placed</th><th>Removed</th><th class="r">Days</th></tr></thead><tbody>
+   ${m.equip.slice().sort((a,b)=>a.placed.localeCompare(b.placed)).map(p=>{const q=(S.equipment||[]).find(x=>x.id===p.eqId)||{};return`<tr><td>${esc(eqName(p.eqId))}</td><td>${esc(q.type||'')}</td><td>${esc(p.area||'')}</td><td>${fdate(p.placed)}</td><td>${p.removed?fdate(p.removed):'On site'}</td><td class="r">${eqDays(p)}</td></tr>`}).join('')||'<tr><td colspan="6" class="muted">None</td></tr>'}</tbody></table>
+   ${Object.keys(byType).length?`<table class="dsum">${Object.entries(byType).map(([t,n])=>`<tr><td>${esc(t)}</td><td>${n} day${n>1?'s':''}</td></tr>`).join('')}</table>`:''}</div>
+  ${m.points.length?`<div class="droom"><h4>Moisture readings<span>${d.dry} of ${d.pts} at dry goal</span></h4><table class="dt"><thead><tr><th>Area / material</th><th class="r">Goal</th>${checks.map(c=>`<th class="r">${fshort(c.date)}</th>`).join('')}</tr></thead><tbody>
+   ${m.points.map(p=>`<tr><td><b>${esc(p.area)}</b> · ${esc(p.mat||'')}${p.loc?`<div class="nt">${esc(p.loc)}</div>`:''}</td><td class="r">${p.goal!==''&&p.goal!=null?esc(String(p.goal)):'—'}</td>${checks.map(c=>{const v=c.reads&&c.reads[p.id];return`<td class="r">${v!=null&&v!==''?esc(String(v)):'—'}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>`:''}
+  ${checks.length?`<div class="droom"><h4>Dry checks<span>${checks.length}</span></h4><table class="dt"><thead><tr><th>Date</th><th>Technician</th><th class="r">Inside</th><th class="r">Outside</th><th>Notes</th></tr></thead><tbody>
+   ${checks.map(c=>`<tr><td>${fdate(c.date)}</td><td>${esc(c.by||'')}</td><td class="r">${c.tin!==''&&c.tin!=null?c.tin+'°F':''}${c.rhin!==''&&c.rhin!=null?' / '+c.rhin+'%':''}</td><td class="r">${c.tout!==''&&c.tout!=null?c.tout+'°F':''}${c.rhout!==''&&c.rhout!=null?' / '+c.rhout+'%':''}</td><td>${esc(c.notes||'')}</td></tr>`).join('')}</tbody></table></div>`:''}</div>`}
+// Drying page: every mitigation job and where it stands
+function viewDryJobs(){const js=mitJobs(),act=js.filter(e=>dryStat(e).active||!dryStat(e).start),t0=todayL(),done=js.filter(e=>!act.includes(e));
+  const card=e=>{const d=dryStat(e);return`<div class="card proj" data-a="open" data-id="${e.id}" data-tab="mit"><div class="row">${d.active?`<span class="pill s-Sent">Day ${d.day}</span>`:d.start?'<span class="pill s-Approved">Dried</span>':'<span class="pill s-Draft">Not started</span>'}${d.due?`<span class="pill s-Declined">Dry check due</span>`:''}</div>
+    <h3>${esc(estName(e))}</h3><div class="addr">${esc([e.address,e.city].filter(Boolean).join(', ')||'No address')}</div>
+    <div class="row"><span>${d.on} piece${d.on===1?'':'s'} on site</span><span>${d.pts?`${d.dry}/${d.pts} points dry`:'no points yet'}</span></div>
+    <div class="row"><span>${d.last?'Last check '+fshort(d.last.date)+(d.last.by?' · '+esc(d.last.by):''):'No dry checks yet'}</span></div></div>`};
+  return`<div class="ph" style="flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px"><div><h1>Drying</h1>${PHONE()?'':'<p class="sub">Mitigation jobs — equipment on site, moisture readings and daily dry checks.</p>'}</div>${can('mitigation')?`<button class="btn" style="flex:none" data-a="nav" data-v="equipment">${ICON.box}Equipment</button>`:''}</div>
+   ${tip('dry','Drying jobs','Any job marked <b>Water mitigation</b> shows here. Open it to place equipment, add moisture points and log a dry check at every visit. The drying log prints everything for the adjuster.')}
+   ${act.length?`<div class="pgrid">${act.map(card).join('')}</div>`:`<div class="card"><div class="empty"><div class="ic">${ICON.drop}</div><h3>No active drying jobs</h3><p>${techMode()?'When the office marks a job as water mitigation, it shows up here.':'Tick <b>Water mitigation / drying job</b> on an estimate to track equipment and moisture readings here.'}</p></div></div>`}
+   ${done.length?`<div class="sec2">Equipment pulled <span>${done.length}</span></div><div class="pgrid">${done.slice(0,12).map(card).join('')}</div>`:''}`}
+// Equipment page: the inventory and where each piece is
+function viewEquipment(){const L=S.equipment||[],f=ui.eqF||'all',t0=todayL();
+  const rows=L.map(q=>({q,w:eqWhere(q.id)})).filter(({q,w})=>f==='all'||(f==='out'?!!w:f==='in'?!w&&q.status!=='In repair'&&q.status!=='Retired':q.status==='In repair'||q.status==='Retired')).sort((a,b)=>(a.q.type||'').localeCompare(b.q.type||'')||(a.q.num||'').localeCompare(b.q.num||'',undefined,{numeric:true}));
+  const out=L.filter(q=>eqWhere(q.id)).length;
+  return`<div class="ph" style="flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px"><div><h1>Equipment</h1>${PHONE()?'':'<p class="sub">Your drying equipment by name and number, and which job each piece is on.</p>'}</div><button class="btn pri" style="flex:none" data-a="eqNew">${ICON.plus}Add equipment</button></div>
+   <div class="ptabs">${[['all','All',L.length],['out','On jobs',out],['in','Available',L.length-out-L.filter(q=>!eqWhere(q.id)&&(q.status==='In repair'||q.status==='Retired')).length],['rep','Repair / retired',L.filter(q=>q.status==='In repair'||q.status==='Retired').length]].map(([k,l,n])=>`<button data-a="eqF" data-v="${k}" class="${f===k?'on':''}">${l}${n?` <span>${n}</span>`:''}</button>`).join('')}</div>
+   ${rows.length?`<div class="card">${rows.map(({q,w})=>`<div class="dryrow click" data-a="eqEdit" data-id="${q.id}"><div class="drym"><b>${esc(q.name||q.type)}${q.num?' <span class="mono">#'+esc(q.num)+'</span>':''}</b><small>${esc(q.type||'')}${q.serial?' · S/N '+esc(q.serial):''}</small></div>
+     ${w?`<span class="eqwhere"><span class="pill s-Sent">On job</span><small>${esc(estName(w.e))} · day ${eqDays(w.p)}</small></span>`:q.status==='In repair'?'<span class="pill s-Declined">In repair</span>':q.status==='Retired'?'<span class="pill s-Draft">Retired</span>':'<span class="pill s-Approved">Available</span>'}</div>`).join('')}</div>`
+   :`<div class="card"><div class="empty"><div class="ic">${ICON.box}</div><h3>${L.length?'Nothing here':'No equipment yet'}</h3><p>Add each dehumidifier, air mover and scrubber with its number so you always know where it is.</p>${L.length?'':`<button class="btn pri" data-a="eqNew">${ICON.plus}Add equipment</button>`}</div></div>`}`}
+function eqDialog(q){const isNew=!q;q=q||{id:uid(),type:EQTYPES[0],name:'',num:'',serial:'',status:'Active',notes:'',added:todayL()};const w=isNew?null:eqWhere(q.id);
+  $('#dialog').innerHTML=`<div class="mback" style="z-index:80"><div class="modal" style="width:460px;height:auto"><div class="mh"><div><h3>${isNew?'Add equipment':esc(q.name||q.type)}</h3><p>${w?`On ${esc(estName(w.e))} since ${fshort(w.p.placed)}`:isNew?'A piece of drying equipment':'Not on a job'}</p></div><button class="ib" data-dc title="Close">${ICON.x}</button></div>
+   <div class="mbd grid g2"><label class="f span2">Type<select class="in" id="eqT">${EQTYPES.map(t=>`<option ${t===q.type?'selected':''}>${t}</option>`).join('')}</select></label>
+    <label class="f">Name / model<input class="in" id="eqN" value="${esc(q.name||'')}" placeholder="e.g. Dri-Eaz LGR 3500i"></label><label class="f">Number / tag<input class="in" id="eqU" value="${esc(q.num||'')}" placeholder="e.g. D-07"></label>
+    <label class="f">Serial #<input class="in" id="eqS" value="${esc(q.serial||'')}"></label><label class="f">Status<select class="in" id="eqSt">${['Active','In repair','Retired'].map(s=>`<option ${s===q.status?'selected':''}>${s}</option>`).join('')}</select></label>
+    <label class="f span2">Notes<input class="in" id="eqNo" value="${esc(q.notes||'')}" placeholder="e.g. Needs new filter"></label></div>
+   <div class="mf">${isNew||w?'':`<button class="btn ghost danger" id="eqDel" style="margin-right:auto">${ICON.trash}Delete</button>`}<button class="btn" data-dc>Cancel</button><button class="btn pri" id="eqOk">Save</button></div></div></div>`;
+  $('#eqOk').onclick=()=>{q.type=$('#eqT').value;q.name=$('#eqN').value.trim();q.num=$('#eqU').value.trim();q.serial=$('#eqS').value.trim();q.status=$('#eqSt').value;q.notes=$('#eqNo').value.trim();
+    S.equipment=S.equipment||[];if(!S.equipment.includes(q))S.equipment.push(q);$('#dialog').innerHTML='';save();render();toast(isNew?'Equipment added':'Saved')};
+  if($('#eqDel'))$('#eqDel').onclick=async()=>{$('#dialog').innerHTML='';if(!await ask({title:'Delete this piece of equipment?',msg:'Past jobs keep their equipment days.',ok:'Delete',danger:true}))return;S.equipment=S.equipment.filter(x=>x!==q);save();render()}}
+// what a technician sees on a job: the work (no prices), drying, photos
+function viewTechJob(e){const tab=['scope','mit','photos'].includes(V.tab)?V.tab:'mit',ph=(e.customer.phone||'').replace(/[^\d+]/g,''),addr=[e.address,e.city,[e.st,e.zip].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+  const head=`<div class="mhd"><button class="ib mbk" data-a="nav" data-v="drying" aria-label="Back">${ICON.back}</button><div class="mt"><b>${esc(estName(e))}</b><span>${esc(addr||'No address')}</span></div></div>
+   <div class="techct">${e.customer.name?`<span>${esc(e.customer.name)}</span>`:''}${ph?`<a class="btn sm" href="tel:${esc(ph)}">Call</a>`:''}${addr?`<a class="btn sm" href="https://maps.google.com/?q=${encodeURIComponent(addr)}" target="_blank" rel="noopener">Directions</a>`:''}</div>
+   <div class="tabs ibar">${[['scope',ICON.list,'Scope'],['mit',ICON.drop,'Drying'],['photos',ICON.camera,'Photos']].map(([k,i,l])=>`<button data-a="tab" data-v="${k}" class="${tab===k?'on':''}">${i}${l}</button>`).join('')}</div>`;
+  if(tab==='photos')return head+`<div style="height:10px"></div>`+viewPhotos(e);
+  if(tab==='scope')return head+`<div class="mtabh"><b>Scope of work</b><span>${e.rooms.reduce((s,r)=>s+r.items.length,0)} items</span></div>${e.rooms.filter(r=>r.items.length).map(r=>`<div class="card" style="margin-bottom:10px"><div class="ch"><h3>${esc(r.name)}</h3></div>${r.items.map(li=>`<div class="dryrow"><div class="drym"><b>${esc(descFor(li))}</b>${li.note?`<small>${esc(li.note)}</small>`:''}</div><span class="mono">${fq(li.qty)} ${esc(li.unit)}</span></div>`).join('')}</div>`).join('')||'<div class="card"><div class="remnone" style="color:var(--ink2)">No scope written yet.</div></div>'}`;
+  return head+`<div style="height:10px"></div>`+viewDry(e)}
+/* ============================================================
    LEADS — prospects before there's an estimate: who called, where, what they need, and the next step
    ============================================================ */
 const LSTAT=['New','Contacted','Appointment set','Estimating','Won','Lost'];
@@ -3112,6 +3253,8 @@ function viewToday(){const t0=todayL(),me=meTeam(),hr=new Date().getHours(),allP
    <div class="sec2">On site today <span>${onsite.length}</span></div>
    ${onsite.length?`<div class="card">${onsite.map(({e,t})=>`<div class="agr"><i class="agc" style="background:${tradeColor(t.trade)}"></i><div class="agm" data-a="tkWin" data-id="${e.id}" data-v="${t.id}"><div class="remtop"><span class="pill ts-${cls(t.status)}" style="font-size:10.5px;padding:2px 8px">${t.status}</span><span class="agjob">${esc(estName(e))}</span></div><b>${esc(t.name)} · ${esc(subLabel(t.subId)||'No sub yet')}</b><small class="agsub">${fday(t.start)}${t.end&&t.end!==t.start?' – '+fday(t.end):''}${e.address?' · '+esc(e.address):''}</small></div><span class="agchev">${ICON.chevR}</span></div>`).join('')}</div>`
     :`<div class="card"><div class="remnone" style="color:var(--ink2)">No trades on site today</div></div>`}`:''}
+  ${(()=>{if(!can('mitigation'))return'';const js=mitJobs().map(e=>({e,d:dryStat(e)})).filter(x=>x.d.active||(techMode()&&!x.d.start));if(!js.length)return techMode()?`<div class="sec2">Drying jobs <span>0</span></div><div class="card"><div class="remnone" style="color:var(--ink2)">No active drying jobs right now</div></div>`:'';js.sort((a,b)=>(b.d.due-a.d.due));
+    return`<div class="sec2">Drying jobs <span>${js.length}</span><button class="linkbtn" data-a="nav" data-v="drying" style="margin-left:auto">All drying ›</button></div><div class="card">${js.map(({e,d})=>`<div class="agr"><i class="agc" style="background:${d.due?'var(--bad)':'#0284c7'}"></i><div class="agm" data-a="open" data-id="${e.id}" data-tab="mit"><div class="remtop"><span class="remtag ${d.due?'rk-late':'rk-pre'}">${d.due?'Dry check due':d.active?'Day '+d.day:'Not started'}</span><span class="agjob">${esc(e.address||'')}</span></div><b>${esc(estName(e))}</b><small class="agsub">${d.on} piece${d.on===1?'':'s'} on site${d.pts?` · ${d.dry}/${d.pts} points dry`:''}${d.last?' · last check '+fshort(d.last.date):''}</small></div><span class="agchev">${ICON.chevR}</span></div>`).join('')}</div>`})()}
   ${(()=>{if(!can('estimates'))return'';const ls=(S.leads||[]).map(L=>({L,n:leadNext(L)})).filter(x=>x.n&&x.n.due).sort((a,b)=>a.n.date.localeCompare(b.n.date));if(!ls.length)return'';
     return`<div class="sec2">Leads to follow up <span>${ls.length}</span><button class="linkbtn" data-a="nav" data-v="leads" style="margin-left:auto">All leads ›</button></div><div class="card">${ls.slice(0,6).map(({L,n})=>`<div class="agr"><i class="agc" style="background:#7c3aed"></i><div class="agm" data-a="ldEdit" data-id="${L.id}"><div class="remtop"><span class="remtag rk-pre">${esc(leadStat(L))}</span>${n.date<t0?'<em class="remdue over">Overdue</em>':''}<span class="agjob">${esc(L.source||'Lead')}</span></div><b>${esc(n.text)} — ${esc(L.name||L.phone||'Lead')}</b><small class="agsub">${esc([L.need,L.phone].filter(Boolean).join(' · '))}</small></div><span class="agchev">${ICON.chevR}</span></div>`).join('')}</div>`})()}
   ${insIssues.length?`<div class="sec2">Sub compliance <span>${insIssues.length}</span></div><div class="card">${insIssues.map(({s,i,jobs})=>`<div class="agr"><i class="agc" style="background:${i.st==='expired'?'var(--bad)':'#d97706'}"></i><div class="agm" data-a="subDocs" data-id="${s.id}"><div class="remtop"><span class="remtag ${i.st==='expired'?'rk-late':'rk-pay'}">Insurance</span><span class="agjob">${jobs} active job${jobs>1?'s':''}</span></div><b>${esc(s.company||s.name)} — ${esc(i.label.toLowerCase())}</b><small class="agsub">Ask for a new certificate, then upload it here</small></div><span class="agchev">${ICON.chevR}</span></div>`).join('')}</div>`:''}
@@ -4669,6 +4812,19 @@ const A={
    if(kind==='pay'){if(!can('billing')){denied();return}const s=e.sows.find(x=>x.id===id);if(s&&s.wo)subPayDialog(e,s);return}
    closeSheet();calEdit(e.id+'|'+id,key)},
  finGo:a=>{ui.billSeg=a.dataset.v||'cust';V={view:'est',id:a.dataset.id,tab:'bill',from:V.view==='est'?'list':V.view};ui.lastRun='bill';window.scrollTo(0,0);render()},
+ dryCheck:()=>{const e=curEst();if(e)dryCheckDialog(e)},
+ dryCheckEdit:a=>{const e=curEst(),c=e&&mitOf(e).checks.find(x=>x.id===a.dataset.id);if(c)dryCheckDialog(e,c)},
+ dryEqAdd:()=>{const e=curEst();if(e)dryEqDialog(e)},
+ dryEqOff:async a=>{const e=curEst(),p=e&&mitOf(e).equip.find(x=>x.id===a.dataset.id);if(!p)return;const d=await ask({title:`Pull ${eqName(p.eqId)}?`,msg:'It goes back to Available in your inventory. Enter the day it came off the job:',input:todayL(),ok:'Pull'});if(d==null)return;
+   p.removed=/^\d{4}-\d\d-\d\d$/.test(d.trim())&&d.trim()>=p.placed?d.trim():todayL();p.removedBy=meLabel();touch(e);save();render();toast(`${eqName(p.eqId)} pulled after ${eqDays(p)} day${eqDays(p)>1?'s':''}`)},
+ dryEqDel:async a=>{const e=curEst();if(!e||!await ask({title:'Remove this equipment from the job’s log?',msg:'Its days come off the drying log.',ok:'Remove',danger:true}))return;const m=mitOf(e);m.equip=m.equip.filter(x=>x.id!==a.dataset.id);touch(e);save();render()},
+ dryShowOff:()=>{ui.dryOff=!ui.dryOff;render()},
+ dryPt:()=>{const e=curEst();if(e)dryPtDialog(e)},
+ dryPtEdit:a=>{const e=curEst(),p=e&&mitOf(e).points.find(x=>x.id===a.dataset.id);if(p)dryPtDialog(e,p)},
+ dryLog:()=>{const e=curEst();if(e)preview(`Drying log ${estName(e)}`,dryDoc(e))},
+ eqNew:()=>eqDialog(),
+ eqEdit:a=>{const q=(S.equipment||[]).find(x=>x.id===a.dataset.id);if(q)eqDialog(q)},
+ eqF:a=>{ui.eqF=a.dataset.v;render()},
  ldNew:()=>{closeModal&&closeModal();closeSheet();leadDialog()},
  ldEdit:a=>{const L=(S.leads||[]).find(x=>x.id===a.dataset.id);if(L)leadDialog(L)},
  ldEst:a=>{const L=(S.leads||[]).find(x=>x.id===a.dataset.id);if(L)leadToEst(L)},
