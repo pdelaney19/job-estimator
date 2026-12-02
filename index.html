@@ -437,8 +437,20 @@ body.authscreen main{padding:0}
 .jbigs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.jbig{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;padding:14px;border-radius:14px;background:#fff;border:1px solid var(--line2);font-size:14.5px;font-weight:600;color:var(--ink);cursor:pointer;text-decoration:none;min-height:54px}.jbig svg{width:20px;height:20px;color:var(--acc);flex:none}.jbig:active{background:#f4f6fa}.jbig.off{opacity:.4;cursor:default}
 .thead{padding:4px 2px 0}.thead small{font-size:13px;color:var(--ink2);font-weight:500}.thead h1{margin:2px 0 0;font-size:24px}
 .jtiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}.jtile{all:unset;box-sizing:border-box;cursor:pointer;background:#fff;border:1px solid var(--line2);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:2px}.jtile b{font-size:22px}.jtile span{font-size:12.5px;color:var(--ink2)}
+.calbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px}.calnav2{display:flex;align-items:center;gap:6px}.calnav2 b{min-width:120px;text-align:center;font-size:14.5px}
+.calwho{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}.calchip{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 11px;font-size:12.5px;font-weight:600;color:var(--ink2)}
+.calchip i{width:9px;height:9px;border-radius:50%;background:var(--c);opacity:.35}.calchip.on{color:var(--ink);border-color:var(--c)}.calchip.on i{opacity:1}
+.wkgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}.wkday{background:#fff;border:1px solid var(--line2);border-radius:12px;padding:8px;min-height:150px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.wkday.we{background:#fafbfc}.wkday.today{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}.wkh{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink2);font-weight:600}.wkh b{font-size:17px;color:var(--ink)}.wkday.today .wkh b{color:var(--acc)}
+.wkadd{margin-left:auto;width:26px;height:26px;opacity:.55}.wkadd:hover{opacity:1}.wknone{color:var(--ink3);font-size:12px;padding:2px}
+.calit{all:unset;box-sizing:border-box;cursor:pointer;display:block;border-left:3px solid var(--c);background:color-mix(in srgb,var(--c) 9%,#fff);border-radius:0 8px 8px 0;padding:5px 7px;font-size:12px;min-width:0;position:relative}
+.calit b{display:block;font-size:12.5px;font-weight:650;color:var(--ink);overflow:hidden;text-overflow:ellipsis}.calit small{display:block;color:var(--ink2);font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.calt{display:block;font-size:11px;color:var(--ink2);font-weight:600}
+.calit.trade{background:#f6f7f9}.calit.pend{outline:1.5px dashed var(--c);outline-offset:-1px}.calit em{position:absolute;top:5px;right:6px;font-style:normal;font-size:10.5px;font-weight:700;color:#fff;background:var(--c);border-radius:99px;padding:1px 6px}
+.calshare{margin-top:14px;padding:12px 16px;display:flex;flex-direction:column;gap:4px}.evppl{display:flex;flex-wrap:wrap;gap:6px 16px}
+@media(max-width:1100px){.wkgrid{grid-template-columns:1fr}.wkday{min-height:0;flex-direction:row;flex-wrap:wrap;align-items:flex-start}.wkday .wkh{width:100%}.wkday .calit{flex:1 1 100%}.wknone{display:none}}
+@media(max-width:760px){.calwho{margin-left:0}.calnav2 b{min-width:0;flex:1}.calnav2{width:100%}}
 .arph{display:none;margin-top:4px}.arstats .stat{text-align:left}
-.lostsum .insrow{grid-template-columns:minmax(0,1.3fr) 1fr 28px!important}.lostsum .insrow span{line-height:1.3}
+.lostsum{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.lostsum span{font-size:12.5px;color:var(--ink2);background:#fff;border:1px solid var(--line2);border-radius:99px;padding:4px 10px}.lostsum b{color:var(--ink);margin-left:2px}
 @media(max-width:760px){.artbl th:nth-child(2),.artbl td:nth-child(2),.artbl th:nth-child(3),.artbl td:nth-child(3),.artbl th:nth-child(4),.artbl td:nth-child(4){display:none}.artbl .arph{display:block}.artbl th:nth-child(5),.artbl td:nth-child(5){width:96px!important}.artbl th:last-child,.artbl td:last-child{width:86px!important;display:table-cell!important}}
 .jfil{display:flex;gap:8px;margin:0 0 12px}.jfil select{flex:1;min-width:0}
 .jobtop{display:flex;align-items:center;gap:8px;margin:0 0 12px}.jobseg{display:flex;flex:1;margin:0}.jobseg button{flex:1;padding:9px 0;font-size:14px}.jobtop>.btn{flex:none;padding:0;width:42px;height:40px;justify-content:center}
@@ -555,7 +567,7 @@ html:has(#modal .mback) body,html:has(#dialog .mback) body,html:has(#msheet .msc
 .mktools{display:flex;gap:6px;flex-wrap:wrap;padding:0 16px 8px}.mktools button{display:flex;align-items:center;gap:5px;border:1px solid var(--line);background:#fff;border-radius:9px;padding:7px 11px;font:inherit;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer}.mktools svg{width:15px;height:15px}
 .mktools button.on{background:var(--acc);border-color:var(--acc);color:#fff}
 .mkeq,.mkhint{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:0 16px 8px;font-size:12.5px;color:var(--ink2)}.mkeq select{flex:1 1 200px;max-width:340px}
-.wetplan.mkdraw svg{touch-action:none;cursor:crosshair}.wetplan [data-mk]{cursor:pointer}
+.wetplan.mkdraw svg{touch-action:none;cursor:crosshair}.wetplan [data-mk]{cursor:grab;touch-action:none}
 #nav button[data-nk]{touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #nav.navdragging button{cursor:grabbing}#nav button.navdrag{background:rgba(255,255,255,.16)!important;box-shadow:0 6px 18px rgba(0,0,0,.35);transform:scale(1.03);position:relative;z-index:2}
 .signbar .wabtns{display:flex;gap:6px;flex:none;flex-wrap:wrap}
@@ -1440,7 +1452,7 @@ const REMOTE=SUPA||CLOUD;
 const PLAT={db:null,assets:null,dl:null,state:REMOTE?'loading':'local',slow:false,LAST:{},chain:Promise.resolve(),timer:null,sync:'saved'};
 let S=REMOTE?defaults():load();
 const stable=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.keys(x).sort().reduce((o,kk)=>(o[kk]=x[kk],o),{}):x);
-const mainDoc=()=>({settings:S.settings,edits:S.edits,custom:S.custom,customZips:S.customZips,subs:S.subs,expenses:S.expenses||[],leads:S.leads||[],equipment:S.equipment||[],cdocs:S.cdocs||[],customers:S.customers||[],templates:S.templates==null?null:S.templates});
+const mainDoc=()=>({settings:S.settings,edits:S.edits,custom:S.custom,customZips:S.customZips,subs:S.subs,expenses:S.expenses||[],leads:S.leads||[],equipment:S.equipment||[],cdocs:S.cdocs||[],customers:S.customers||[],events:S.events||[],templates:S.templates==null?null:S.templates});
 function setSync(s){PLAT.sync=s;if(s==='saved'&&PLAT.state==='ready')PLAT.lastSaved=new Date();document.querySelectorAll('.syncState').forEach(el=>el.innerHTML=syncLabel());offBar()}
 const pendN=()=>PLAT.pending.size+(PLAT.photoQ||0);
 function syncLabel(){if(PLAT.state==='local')return'<span class="dot" style="background:#94a3b8"></span>Saved on this device';
@@ -1511,7 +1523,7 @@ async function bootCloud(){
     if(S.settings.lastMonth!==CUR){const prev=S.settings.lastMonth;S.settings.lastMonth=CUR;save();toast(`New monthly price list active: ${monTag(CUR)} (was ${monTag(prev)})`)}}};
   const fail=err=>{clearTimeout(slow);if(PLAT.state==='loading'){PLAT.state='error';render()}else toast('Lost the connection to your saved data — reload the page','bad')};
   db.doc('app/main').onSnapshot(snap=>{const d=snap.exists?snap.data():null;const s=d?stable(d):null;
-    if(s&&s!==PLAT.LAST['app/main']){PLAT.LAST['app/main']=s;const c=JSON.parse(s),df=defaults();S.settings=Object.assign(df.settings,c.settings||{});S.edits=c.edits||{};S.custom=c.custom||[];S.customZips=c.customZips||{};S.subs=c.subs||[];S.expenses=c.expenses||[];S.leads=c.leads||[];S.equipment=c.equipment||[];S.cdocs=c.cdocs||[];S.customers=c.customers||[];S.templates=c.templates==null?null:c.templates;invalidate();if(PLAT.state==='ready')render()}
+    if(s&&s!==PLAT.LAST['app/main']){PLAT.LAST['app/main']=s;const c=JSON.parse(s),df=defaults();S.settings=Object.assign(df.settings,c.settings||{});S.edits=c.edits||{};S.custom=c.custom||[];S.customZips=c.customZips||{};S.subs=c.subs||[];S.expenses=c.expenses||[];S.leads=c.leads||[];S.equipment=c.equipment||[];S.cdocs=c.cdocs||[];S.customers=c.customers||[];S.events=c.events||[];S.templates=c.templates==null?null:c.templates;invalidate();if(PLAT.state==='ready')render()}
     if(!snap.metadata.fromCache){gotMain=true;settle()}},fail);
   db.collection('estimates').onSnapshot(qs=>{let changed=false;
     qs.docChanges().forEach(ch=>{const id=ch.doc.id,p='estimates/'+id;
@@ -1528,7 +1540,7 @@ let SB=null;
 const SUPA_LIB='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.0/dist/umd/supabase.min.js';
 function applyMain(c){const s=stable(c);PLAT.LAST['app/main']=s;c=JSON.parse(s);const df=defaults();
   const oldSup=c.settings&&c.settings.suppliers&&!c.settings.supplierDefaultsV;
-  S.settings=Object.assign(df.settings,c.settings||{});if(oldSup){S.settings.supplierDefaultsV=1;upgradeSuppliers(S.settings);PLAT.needSave=true}S.edits=c.edits||{};S.custom=c.custom||[];S.customZips=c.customZips||{};S.subs=c.subs||[];S.expenses=c.expenses||[];S.leads=c.leads||[];S.equipment=c.equipment||[];S.cdocs=c.cdocs||[];S.customers=c.customers||[];S.templates=c.templates==null?null:c.templates;invalidate()}
+  S.settings=Object.assign(df.settings,c.settings||{});if(oldSup){S.settings.supplierDefaultsV=1;upgradeSuppliers(S.settings);PLAT.needSave=true}S.edits=c.edits||{};S.custom=c.custom||[];S.customZips=c.customZips||{};S.subs=c.subs||[];S.expenses=c.expenses||[];S.leads=c.leads||[];S.equipment=c.equipment||[];S.cdocs=c.cdocs||[];S.customers=c.customers||[];S.events=c.events||[];S.templates=c.templates==null?null:c.templates;invalidate()}
 function initialsAvatar(txt){const t=(String(txt||'?').trim()[0]||'?').toUpperCase();
   return'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" rx="20" fill="#2457d6"/><text x="20" y="26" font-family="Segoe UI,Arial" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">${t.replace(/[<&>]/g,'')}</text></svg>`)}
 async function bootSupa(){
@@ -1846,7 +1858,7 @@ function render(){
   renderNav();
   const v=$('#view');
   const auth=PLAT.state==='login'||PLAT.state==='newpass'||PLAT.state==='pending';document.body.classList.toggle('authscreen',auth);
-  v.innerHTML=auth?viewLogin():PLAT.state==='loading'||PLAT.state==='error'?viewLoading():V.view==='est'&&curEst()?viewEst():V.view==='today'?(NEWPH()&&!finFocus()?viewTodayPhone():viewToday()):V.view==='projects'?viewProjects():V.view==='finance'?viewFinance():V.view==='leads'?viewLeads():V.view==='files'?viewFiles():V.view==='mitigation'||V.view==='drying'||V.view==='equipment'?viewMitigation():V.view==='prices'?viewPrices():V.view==='settings'?viewSettings():V.view==='profile'?viewProfile():V.view==='menu'?(NEWPH()?viewMenu():viewToday()):V.view==='customers'?viewCustomers():V.view==='customer'?viewCustomer():V.view==='subs'?viewSubs():viewList();
+  v.innerHTML=auth?viewLogin():PLAT.state==='loading'||PLAT.state==='error'?viewLoading():V.view==='est'&&curEst()?viewEst():V.view==='today'?(NEWPH()&&!finFocus()?viewTodayPhone():viewToday()):V.view==='projects'?viewProjects():V.view==='finance'?viewFinance():V.view==='leads'?viewLeads():V.view==='files'?viewFiles():V.view==='mitigation'||V.view==='drying'||V.view==='equipment'?viewMitigation():V.view==='prices'?viewPrices():V.view==='settings'?viewSettings():V.view==='profile'?viewProfile():V.view==='menu'?(NEWPH()?viewMenu():viewToday()):V.view==='calendar'?viewMyCal():V.view==='customers'?viewCustomers():V.view==='customer'?viewCustomer():V.view==='subs'?viewSubs():viewList();
   const ready=PLAT.state==='ready'||PLAT.state==='local';
   if(ready&&V.view==='est'&&V.tab==='plan'&&curEst())initPlan();
   if(ui.sheet)renderSheet();
@@ -1871,7 +1883,7 @@ ICON.user='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="c
 ICON.spark='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>';
 ICON.box='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>';
 // side menu: default order; each person can drag it into their own order (saved with the company data, per login)
-const NAVDEF=[['today','Today','sun'],['customers','Customers','user'],['leads','Leads','users'],['list','Estimates','list'],['projects','Projects','folder'],['mitigation','Mitigation','drop'],['finance','Finances','money'],['prices','Price list','tag'],['subs','Subcontractors','users'],['company','Company','gear']];
+const NAVDEF=[['today','Today','sun'],['calendar','My calendar','cal'],['customers','Customers','user'],['leads','Leads','users'],['list','Estimates','list'],['projects','Projects','folder'],['mitigation','Mitigation','drop'],['finance','Finances','money'],['prices','Price list','tag'],['subs','Subcontractors','users'],['company','Company','gear']];
 const COVIEWS=['settings','files','profile'];
 const navKey=()=>PLAT.uid||'local';
 function navOrdered(){const o=((S.settings.navOrder||{})[navKey()])||[],ix=k=>{const i=o.indexOf(k);return i<0?100+NAVDEF.findIndex(n=>n[0]===k):i};return NAVDEF.slice().sort((a,b)=>ix(a[0])-ix(b[0]))}
@@ -1898,12 +1910,13 @@ function renderNav(){
   let cv=V.view==='est'?(V.from||'list'):V.view;if(cv==='drying'||cv==='equipment')cv='mitigation';if(COVIEWS.includes(cv))cv='company';if(cv==='customer')cv='customers';
   let due=0;try{due=can('projects')?dueCount():0}catch(err){}const badge=due?`<em class="nbadge" title="${due} reminder${due>1?'s':''} due">${due}</em>`:'';
   const np=canTeam()&&PLAT.members?PLAT.members.filter(m=>m.role==='pending').length:0,sbadge=np?`<em class="nbadge" title="${np} waiting for approval">${np}</em>`:'';
-  if(!NAV_DRAG)$('#nav').innerHTML=it.filter(([k])=>!VPERM[k]||can(VPERM[k])).map(([k,l,i])=>`<button data-a="nav" data-v="${k}" data-nk="${k}" class="${cv===k?'on':''}" title="Drag to move it up or down the menu">${ICON[i]}${l}${k==='projects'?badge:k==='company'?sbadge:''}</button>`).join('');
+  const ni=(S.events||[]).filter(ev=>(ev.invitees||[]).includes(calMe())&&!(ev.rsvp||{})[calMe()]&&ev.date>=todayL()).length,cbadge=ni?`<em class="nbadge" title="${ni} invite${ni>1?'s':''} to answer">${ni}</em>`:'';
+  if(!NAV_DRAG)$('#nav').innerHTML=it.filter(([k])=>!VPERM[k]||can(VPERM[k])).map(([k,l,i])=>`<button data-a="nav" data-v="${k}" data-nk="${k}" class="${cv===k?'on':''}" title="Drag to move it up or down the menu">${ICON[i]}${l}${k==='projects'?badge:k==='company'?sbadge:k==='calendar'?cbadge:''}</button>`).join('');
   $('#brandName').innerHTML=`${esc(S.settings.company||'Estimator')}<small>Estimates &amp; scopes</small>`;
   $('#sideFoot').innerHTML=`${PLAT.me?`<button class="acct" data-a="nav" data-v="profile" title="Your profile"><img src="${esc(PLAT.me.avatarUrl)}" alt=""><span><b>${esc(PLAT.me.name||'Signed in')}</b><small>Claude account</small></span></button>`:''}<div class="syncState" id="syncState" style="margin-bottom:10px">${syncLabel()}</div>Price list active<b>${monTag(CUR)} · ${monLong(CUR)}</b>Next update ${new Date(new Date().getFullYear(),new Date().getMonth()+1,1).toLocaleDateString('en-US',{month:'short',day:'numeric'})}`;
   const more=['prices','subs','company'].includes(cv),ready=PLAT.state==='ready'||PLAT.state==='local';
   if(NEWPH()){const jv=ui.jobsV&&can(ui.jobsV==='list'?'estimates':'projects')?ui.jobsV:can('projects')?'projects':'list',ev=V.view==='est'&&V.from!=='customers'&&V.from!=='leads'&&V.from!=='mitigation'&&V.from!=='today',
-      onJobs=['projects','list'].includes(cv)||ev,onMenu=['menu','leads','mitigation','subs','prices','finance','company'].includes(cv),T=(v,ic,l,on,extra)=>`<button data-a="nav" data-v="${v}" class="${on?'on':''}" style="position:relative">${ICON[ic]}<span>${l}</span>${extra||''}</button>`;
+      onJobs=['projects','list'].includes(cv)||ev,onMenu=['menu','calendar','leads','mitigation','subs','prices','finance','company'].includes(cv),T=(v,ic,l,on,extra)=>`<button data-a="nav" data-v="${v}" class="${on?'on':''}" style="position:relative">${ICON[ic]}<span>${l}</span>${extra||''}</button>`;
     document.body.classList.add('ph2');
     $('#mnav').innerHTML=T('today','home','Today',cv==='today')
       +(techMode()?T('mitigation','drop','Mitigation',cv==='mitigation'):(can('projects')||can('estimates'))?T(jv,'briefcase','Jobs',onJobs&&!onMenu,badge):'')
@@ -2009,7 +2022,8 @@ function jobSubHead(e){const{name,sum}=tabInfo(e,e.status==='Approved',V.tab);
 const jobsSeg=cur=>NEWPH()&&(can('projects')&&can('estimates'))?`<div class="seg jobseg"><button data-a="nav" data-v="projects" class="${cur==='projects'?'on':''}">Projects</button><button data-a="nav" data-v="list" class="${cur==='list'?'on':''}">Estimates</button></div>`:'';
 function viewMenu(){const np=canTeam()&&PLAT.members?PLAT.members.filter(m=>m.role==='pending').length:0,cdw=(S.cdocs||[]).filter(d=>{const s=cdStat(d);return s&&s.k!=='ok'}).length;
   const row=(v,ic,l,sub,tone,attr)=>`<button class="jrow" ${attr||`data-a="nav" data-v="${v}"`}><span class="jri ${tone||''}">${ICON[ic]}</span><span class="jrm"><b>${l}</b><small>${sub}</small></span>${ICON.chevR}</button>`;
-  const work=[can('estimates')&&row('leads','users','Leads',(n=>n?n+' in the pipeline':'Callers before there’s an estimate')((S.leads||[]).filter(L=>['New','Contacted','Appointment set','Estimating'].includes(leadStat(L))).length),'tb'),
+  const inv=(S.events||[]).filter(ev=>(ev.invitees||[]).includes(calMe())&&!(ev.rsvp||{})[calMe()]&&ev.date>=todayL()).length;
+  const work=[row('calendar','cal','My calendar',inv?`${inv} invite${inv>1?'s':''} to answer`:'Your events, trades and appointments','tb'),can('estimates')&&row('leads','users','Leads',(n=>n?n+' in the pipeline':'Callers before there’s an estimate')((S.leads||[]).filter(L=>['New','Contacted','Appointment set','Estimating'].includes(leadStat(L))).length),'tb'),
     can('mitigation')&&row('mitigation','drop','Mitigation',(n=>n?n+' drying now · equipment':'Drying jobs and equipment')(mitJobs().filter(e=>dryStat(e).active).length),'tb'),
     can('subs')&&row('subs','clip','Subcontractors','Contacts, insurance, pay terms','tb'),can('prices')&&row('prices','tag','Price list',`${monTag(CUR)} · zip-code pricing`,'tb')].filter(Boolean);
   const money=[can('finance')&&row('finance','money','Finances','Invoices, bills, profit, receipts','tg')].filter(Boolean);
@@ -2027,6 +2041,8 @@ function viewTodayPhone(){const t0=todayL(),me=meTeam(),hr=new Date().getHours()
   if(can('estimates'))(S.leads||[]).forEach(Ld=>{const n=leadNext(Ld);if(n&&n.due)add('tr','phone',n.text.replace(/ · (overdue|today)$/,''),Ld.name||'Lead',`data-a="ldEdit" data-id="${Ld.id}"`,n.date)});
   if(can('projects'))act.forEach(e=>e.schedule.filter(t=>t.status!=='Done'&&t.start&&t.start<=t0&&((t.end||t.start)>=t0||t.status==='In progress')).forEach(t=>add('tb','cal',`${t.name} on site`,`${estName(e)} · ${subLabel(t.subId)||'no sub yet'}`,`data-a="tkWin" data-id="${e.id}" data-v="${t.id}"`)));
   if(can('estimates'))S.estimates.filter(e=>e.status==='Sent'&&(e.updated||e.created||'').slice(0,10)<=addDays(t0,-7)&&!(S.leads||[]).some(Ld=>Ld.estId===e.id)).slice(0,5).forEach(e=>add('tb','doc','Follow up on the estimate',estName(e)+' · sent '+fshort((e.updated||e.created).slice(0,10)),`data-a="open" data-id="${e.id}"`));
+  calItemsFor(calMe(),t0,t0).filter(x=>x.kind==='ev').forEach(x=>add(x.pending?'ta':'tb','cal',x.pending?`Invite: ${x.title}`:x.title,`${x.start?tm12(x.start)+(x.end?' – '+tm12(x.end):''):'All day'}${x.sub?' · '+x.sub:''}`,`data-a="evOpen" data-id="${x.ev.id}"`));
+  (S.events||[]).filter(ev=>ev.date>t0&&(ev.invitees||[]).includes(calMe())&&!(ev.rsvp||{})[calMe()]).forEach(ev=>add('ta','mail',`Invite: ${ev.title}`,`${fday(ev.date)} · from ${calName(ev.owner)}`,`data-a="evOpen" data-id="${ev.id}"`,ev.date));
   if(can('settings'))(S.cdocs||[]).forEach(d=>{const s=cdStat(d);if(s&&s.k!=='ok')add(s.k==='exp'?'tr':'ta','doc',`${d.name} — ${s.l.toLowerCase()}`,'Company document',`data-a="cdEdit" data-id="${d.id}"`)});
   L.sort((a,b)=>({tr:0,ta:1,tb:2}[a.tone]-{tr:0,ta:1,tb:2}[b.tone])||a.date.localeCompare(b.date));
   const name=(me&&me.name||PLAT.me&&PLAT.me.name||'').split(/[ @]/)[0],bill=can('billing');let owed=0;if(bill)S.estimates.filter(e=>e.status==='Approved').forEach(e=>(e.invoices||[]).forEach(i=>{const d=r2(i.amount-invPaid(i));if(d>0.005)owed+=d}));
@@ -3490,12 +3506,18 @@ function wetSvg(e,print){const m=mitOf(e),rooms=e.plan.items.filter(i=>isRoom(i)
 // drawing on the drying plan: water circles, arrows (press and drag), equipment badges and text (tap)
 let MK=null,MK_SUPPRESS=false;
 function mkPt(svg,ev){return new DOMPoint(ev.clientX,ev.clientY).matrixTransform(svg.getScreenCTM().inverse())}
-document.addEventListener('pointerdown',ev=>{const w=ev.target.closest('.wetplan.mkdraw');if(!w)return;const svg=w.querySelector('svg'),e=S.estimates.find(x=>x.id===w.dataset.est);if(!svg||!e)return;
-  if(ev.target.closest('[data-mk]'))return;ev.preventDefault();const p=mkPt(svg,ev),md=ui.mkMode;MK={e,svg,md,x:p.x,y:p.y,id:ev.pointerId,u:mkU(e)};
+document.addEventListener('pointerdown',ev=>{const w=ev.target.closest('.wetplan');if(!w)return;const svg=w.querySelector('svg'),e=S.estimates.find(x=>x.id===w.dataset.est);if(!svg||!e)return;
+  // press on a mark (any mode): drag it somewhere else; a tap without moving still offers to remove it
+  const hit=ev.target.closest('[data-mk]');if(hit){if(!can('mitigation'))return;const p=mkPt(svg,ev),k=(mitOf(e).marks||[]).find(x=>x.id===hit.dataset.mk);if(!k)return;ev.preventDefault();MK={move:true,e,svg,el:hit,k,x:p.x,y:p.y,id:ev.pointerId,u:mkU(e),dx:0,dy:0};try{hit.setPointerCapture(ev.pointerId)}catch(err){}return}
+  if(!w.classList.contains('mkdraw'))return;ev.preventDefault();const p=mkPt(svg,ev),md=ui.mkMode;MK={e,svg,md,x:p.x,y:p.y,id:ev.pointerId,u:mkU(e)};
   if(md==='water'||md==='arrow'){const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class','mktmp');svg.appendChild(g);MK.g=g}});
-document.addEventListener('pointermove',ev=>{if(!MK||!MK.g||ev.pointerId!==MK.id)return;ev.preventDefault();const p=mkPt(MK.svg,ev);MK.x2=p.x;MK.y2=p.y;
+document.addEventListener('pointermove',ev=>{if(MK&&MK.move&&ev.pointerId===MK.id){ev.preventDefault();const p=mkPt(MK.svg,ev);MK.dx=p.x-MK.x;MK.dy=p.y-MK.y;if(!MK.moved&&Math.hypot(MK.dx,MK.dy)>MK.u*.4)MK.moved=true;if(MK.moved)MK.el.setAttribute('transform',`translate(${MK.dx} ${MK.dy})`);return}
+  if(!MK||!MK.g||ev.pointerId!==MK.id)return;ev.preventDefault();const p=mkPt(MK.svg,ev);MK.x2=p.x;MK.y2=p.y;
   MK.g.innerHTML=mkShape(MK.e,MK.md==='water'?{type:'water',x:MK.x,y:MK.y,r:Math.max(MK.u*1.2,Math.hypot(p.x-MK.x,p.y-MK.y))}:{type:'arrow',x:MK.x,y:MK.y,x2:p.x,y2:p.y},MK.u,true)},{passive:false});
-document.addEventListener('pointerup',async ev=>{if(!MK||ev.pointerId!==MK.id)return;const k=MK;MK=null;if(k.g)k.g.remove();MK_SUPPRESS=true;setTimeout(()=>{MK_SUPPRESS=false},80);
+document.addEventListener('touchmove',ev=>{if(MK&&MK.move)ev.preventDefault()},{passive:false});
+document.addEventListener('pointerup',async ev=>{if(!MK||ev.pointerId!==MK.id)return;
+  if(MK.move){const d=MK;MK=null;if(!d.moved)return;MK_SUPPRESS=true;setTimeout(()=>{MK_SUPPRESS=false},120);const k=d.k;k.x=r2(k.x+d.dx);k.y=r2(k.y+d.dy);if(k.type==='arrow'){k.x2=r2(k.x2+d.dx);k.y2=r2(k.y2+d.dy)}touch(d.e);save();render();return}
+  const k=MK;MK=null;if(k.g)k.g.remove();MK_SUPPRESS=true;setTimeout(()=>{MK_SUPPRESS=false},80);
   const m=mitOf(k.e),add=o=>{(m.marks=m.marks||[]).push(Object.assign({id:uid(),by:meLabel(),at:new Date().toISOString()},o));touch(k.e);save();render()};
   const d=k.x2!=null?Math.hypot(k.x2-k.x,k.y2-k.y):0;
   if(k.md==='water')add({type:'water',x:r2(k.x),y:r2(k.y),r:r2(d>k.u*.8?d:k.u*2.5)});
@@ -3503,8 +3525,9 @@ document.addEventListener('pointerup',async ev=>{if(!MK||ev.pointerId!==MK.id)re
   else if(k.md==='eq'){const v=ui.mkEq||(($('#mkEqSel')||{}).value)||'c:air';add(v.startsWith('p:')?{type:'eq',x:r2(k.x),y:r2(k.y),pid:v.slice(2)}:{type:'eq',x:r2(k.x),y:r2(k.y),cat:v.slice(2)})}
   else if(k.md==='text'){const t=await ask({title:'Add a note to the plan',msg:'A few words, like “Wet behind vanity” or “Leak source”.',input:'',ok:'Add'});if(t&&t.trim())add({type:'text',x:r2(k.x),y:r2(k.y),text:t.trim().slice(0,60)})}});
 document.addEventListener('pointercancel',()=>{if(MK&&MK.g)MK.g.remove();MK=null});
-document.addEventListener('change',ev=>{if(ev.target.id==='mkEqSel')ui.mkEq=ev.target.value;if(ev.target.id==='pfSel'){ui.pf=ev.target.value;render()}});
-document.addEventListener('click',async ev=>{const t=ev.target.closest('.wetplan [data-mk]');if(!t)return;ev.stopPropagation();const w=t.closest('.wetplan'),e=S.estimates.find(x=>x.id===w.dataset.est);if(!e)return;
+document.addEventListener('change',ev=>{if(ev.target.id==='calShareMe'){S.settings.calShare=Object.assign({},S.settings.calShare||{},{[calMe()]:ev.target.checked});save();render();toast(ev.target.checked?'Your calendar is shared with teammates':'Your calendar is private')}
+  if(ev.target.id==='mkEqSel')ui.mkEq=ev.target.value;if(ev.target.id==='pfSel'){ui.pf=ev.target.value;render()}});
+document.addEventListener('click',async ev=>{const t=ev.target.closest('.wetplan [data-mk]');if(!t)return;ev.stopPropagation();if(MK_SUPPRESS)return;const w=t.closest('.wetplan'),e=S.estimates.find(x=>x.id===w.dataset.est);if(!e)return;
   const m=mitOf(e),k=(m.marks||[]).find(x=>x.id===t.dataset.mk);if(!k)return;
   if(await ask({title:'Remove this mark?',msg:k.type==='text'?'“'+k.text+'”':'',ok:'Remove',danger:true})){m.marks=m.marks.filter(x=>x!==k);touch(e);save();render()}},true);
 function wetAreaDialog(e,n){const m=mitOf(e),w=(m.wet||[]).includes(n),pts=m.points.filter(p=>p.area===n),eq=m.equip.filter(p=>!p.removed&&p.area===n);
@@ -3692,7 +3715,7 @@ function viewLeads(){const all=S.leads||[],lt=['pipe','won','lost'].includes(ui.
   return`<div class="ph" style="flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px"><div><h1>Leads</h1>${PHONE()?'':'<p class="sub">Everyone who calls, before there’s an estimate. Turn a lead into an estimate with one tap.</p>'}</div><button class="btn pri" style="flex:none" data-a="ldNew">${ICON.plus}New lead</button></div>
   ${tip('leads','Leads','Add the caller’s name, number, address and what they need. Set an appointment or a follow-up date and it shows on Today. When you go out to look at the job, tap <b>Create estimate</b> — everything carries over.')}
   ${tabs}
-  ${lt==='lost'&&list.length?(()=>{const c={};list.forEach(Ld=>{const k=Ld.lostReason||'No reason given';c[k]=(c[k]||0)+1});return`<div class="card lostsum"><div class="ch"><h3>Why leads were lost</h3></div><div class="cb">${Object.entries(c).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`<div class="insrow"><span>${esc(k)}</span><div class="insbars"><i class="ink-v" style="width:${Math.round(n/list.length*100)}%"></i></div><em>${n}</em></div>`).join('')}</div></div>`})():''}
+  ${lt==='lost'&&list.length?(()=>{const c={};list.forEach(Ld=>{const k=Ld.lostReason||'No reason given';c[k]=(c[k]||0)+1});return`<div class="lostsum">${Object.entries(c).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`<span>${esc(k)} <b>${n}</b></span>`).join('')}</div>`})():''}
   ${list.length?`<div class="card"><table class="tbl estlist ldtbl"><thead><tr><th>Lead</th><th>Property</th><th>${lt==='lost'?'Reason':'Next step'}</th><th>Last contact</th><th>Status</th><th class="r">Added</th></tr></thead><tbody>${list.map(L=>{const st=leadStat(L),nx=leadNext(L),e=leadEst(L),lc=leadLast(L);
     return`<tr class="click" data-a="ldEdit" data-id="${L.id}"><td><b>${esc(L.name||'No name')}</b><div class="enum">${esc(L.need||(e?'EST-'+e.num:'')||L.phone||'')}</div>${nx?`<div class="ldnx ${nx.due?'lddue':''}">${esc(nx.text)}</div>`:st==='Lost'?`<div class="ldnx">${esc(L.lostReason||'No reason given')}</div>`:''}</td><td class="muted">${esc([L.address,L.city].filter(Boolean).join(', ')||'—')}</td>
      <td>${nx?`<span class="${nx.due?'lddue':''}">${esc(nx.text)}</span>`:st==='Lost'?(L.lostReason?`<span>${esc(L.lostReason)}</span>${L.lostNote?`<div class="enum">${esc(L.lostNote)}</div>`:''}`:'<button class="linkbtn" data-a="ldEdit" data-id="'+L.id+'">Add a reason</button>'):'<span class="muted">—</span>'}</td><td class="muted">${lc?esc(lc.type)+' · '+fshort(lc.at.slice(0,10))+(lc.outcome?' · '+esc(lc.outcome.toLowerCase()):''):'None yet'}</td>
@@ -3795,6 +3818,77 @@ function custDialog(c){const isNew=!c;c=c||{id:uid(),name:'',phone:'',email:'',a
 // a new estimate for a returning customer, with their details filled in
 function custNewEst(c){if(!can('estimates')){denied();return}newEst();const e=curEst();if(!e)return;e.customer={name:c.name||'',phone:c.phone||'',email:c.email||''};e.address=c.address||'';e.city=c.city||'';if(c.st)e.st=c.st;if(c.zip){e.zip=c.zip;e.factor=lookupZip(c.zip);if(!c.st&&e.factor.state)e.st=e.factor.state}
   e.custId=c.id;V.from='customers';touch(e);save();render();toast(`New estimate for ${c.name||'this customer'} — their details are filled in`)}
+/* ============================================================
+   MY CALENDAR — each person's own events plus the trades and appointments tied to them;
+   teammates can share theirs so meetings and site visits don't overlap; events can invite teammates
+   ============================================================ */
+const CALCOL=['#2457d6','#0f766e','#b45309','#7c3aed','#be123c','#0369a1','#4d7c0f','#a21caf'];
+const calMe=()=>{const t=meTeam();return t?t.id:'u:'+((PLAT.me&&PLAT.me.email)||'local').toLowerCase()};
+const calPeople=()=>team().filter(m=>m.name||m.email).map(m=>({key:m.id,name:m.name||m.email}));
+const calName=k=>k===calMe()?'You':((calPeople().find(p=>p.key===k)||{}).name||'Teammate');
+const calCol=k=>{const ix=[calMe(),...calPeople().map(p=>p.key).filter(x=>x!==calMe())].indexOf(k);return CALCOL[(ix<0?0:ix)%CALCOL.length]};
+const calShares=k=>!!(S.settings.calShare||{})[k];
+const tm12=t=>{if(!t)return'';const[h,m]=t.split(':').map(Number);return`${(h%12)||12}${m?':'+String(m).padStart(2,'0'):''} ${h<12?'AM':'PM'}`};
+const calWeek=d=>{const D=pD(d);D.setDate(D.getDate()-((D.getDay()+6)%7));return isoD(D)};
+// everything on one person's calendar between two dates: their events, invites, trades on jobs they manage, lead appointments they set
+function calItemsFor(k,from,to,opts){const out=[],me=k===calMe(),pname=calName(k)==='You'?meLabel():calName(k);
+  (S.events||[]).forEach(ev=>{if(ev.date<from||ev.date>to)return;const own=ev.owner===k,inv=(ev.invitees||[]).includes(k);if(!own&&!inv)return;const rs=(ev.rsvp||{})[k];if(inv&&!own&&rs==='no')return;
+    const hide=!me&&ev.priv&&ev.owner!==calMe()&&!(ev.invitees||[]).includes(calMe());
+    out.push({kind:'ev',date:ev.date,start:ev.allDay?'':ev.start,end:ev.allDay?'':ev.end,title:hide?'Busy':ev.title,sub:hide?'':[ev.loc,own?(ev.invitees||[]).length?`with ${ev.invitees.map(calName).join(', ')}`:'':`from ${calName(ev.owner)}${rs?'':' · reply needed'}`].filter(Boolean).join(' · '),ev,k,pending:inv&&!own&&!rs})});
+  const all=opts&&opts.all;
+  S.estimates.filter(e=>e.status==='Approved'&&e.project&&e.project.status!=='Complete'&&(all||e.project.pm===k)).forEach(e=>e.schedule.forEach(t=>{if(!t.start||t.status==='Done')return;const s=t.start,en=t.end||t.start;if(en<from||s>to)return;
+    let d=s<from?from:s;const last=en>to?to:en;while(d<=last){if(!isWE(pD(d))||d===s)out.push({kind:'trade',date:d,title:`${t.name}${s!==en?` (${wdCount(s,d)} of ${t.days||wdCount(s,en)})`:''}`,sub:`${estName(e)} · ${subLabel(t.subId)||'no sub yet'}`,e,t,k});d=addDays(d,1)}}));
+  (S.leads||[]).forEach(L=>{if(!L.appt)return;const d=L.appt.slice(0,10);if(d<from||d>to)return;if(!(L.owner===k||(!L.owner&&L.by&&pname&&L.by===pname)))return;
+    out.push({kind:'appt',date:d,start:L.appt.length>10?L.appt.slice(11,16):'',end:'',title:`Appointment: ${L.name||'lead'}`,sub:[L.need,[L.address,L.city].filter(Boolean).join(', ')].filter(Boolean).join(' · '),L,k})});
+  return out}
+function viewMyCal(){const me=calMe(),ws=ui.calWk||calWeek(todayL()),we=addDays(ws,6),t0=todayL();ui.calWk=ws;
+  const shown=new Set([me,...(ui.calWith||[]).filter(k=>calShares(k))]),others=calPeople().filter(p=>p.key!==me&&calShares(p.key));
+  let items=[];shown.forEach(k=>{items=items.concat(calItemsFor(k,ws,we,{all:k===me&&ui.calAll&&can('all_projects')}))});
+  // the same event shows once even when several shown people are on it
+  const seen=new Set();items=items.filter(x=>{if(x.kind!=='ev')return true;const id=x.ev.id;if(seen.has(id))return false;seen.add(id);return true});
+  const pend=(S.events||[]).filter(ev=>(ev.invitees||[]).includes(me)&&!(ev.rsvp||{})[me]&&ev.date>=t0).length;
+  const days=[...Array(7)].map((_,i)=>addDays(ws,i));
+  const card=x=>{const c=x.kind==='trade'?tradeColor(x.t.trade):calCol(x.k),attr=x.kind==='ev'?`data-a="evOpen" data-id="${x.ev.id}"`:x.kind==='trade'?`data-a="tkWin" data-id="${x.e.id}" data-v="${x.t.id}"`:`data-a="ldEdit" data-id="${x.L.id}"`;
+    return`<button class="calit ${x.kind} ${x.pending?'pend':''}" ${attr} style="--c:${c}"><span class="calt">${x.start?tm12(x.start)+(x.end?' – '+tm12(x.end):''):x.kind==='trade'?'On site':'All day'}${shown.size>1&&x.kind!=='trade'?` · ${esc(calName(x.k))}`:''}</span><b>${esc(x.title)}</b>${x.sub?`<small>${esc(x.sub)}</small>`:''}${x.pending?'<em>Reply</em>':''}</button>`};
+  return`<div class="ph" style="flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px"><div><h1>My calendar</h1>${PHONE()?'':'<p class="sub">Your events and meetings, plus the trades on jobs you manage and appointments you set.</p>'}</div><button class="btn pri" style="flex:none" data-a="evNew">${ICON.plus}Event</button></div>
+   ${pend?`<div class="signbar sbad" style="margin-bottom:10px">${ICON.mail}<span><b>${pend} invite${pend>1?'s':''} waiting for your reply</b> · tap one marked Reply</span></div>`:''}
+   <div class="calbar"><div class="calnav2"><button class="ib" data-a="calWk" data-v="-7" aria-label="Previous week">${ICON.chevL}</button><b>${pD(ws).toLocaleDateString('en-US',{month:'short',day:'numeric'})} – ${pD(we).toLocaleDateString('en-US',{month:pD(we).getMonth()===pD(ws).getMonth()?undefined:'short',day:'numeric'})}</b><button class="ib" data-a="calWk" data-v="7" aria-label="Next week">${ICON.chevR}</button><button class="btn sm" data-a="calWk" data-v="0">Today</button></div>
+    <div class="calwho"><span class="calchip on" style="--c:${calCol(me)}"><i></i>You</span>${others.map(p=>`<button class="calchip ${shown.has(p.key)?'on':''}" data-a="calWith" data-v="${p.key}" style="--c:${calCol(p.key)}"><i></i>${esc(p.name)}</button>`).join('')}${can('all_projects')?`<button class="calchip ${ui.calAll?'on':''}" data-a="calAll" style="--c:#64748b"><i></i>All company trades</button>`:''}</div></div>
+   <div class="wkgrid">${days.map(d=>{const L=items.filter(x=>x.date===d).sort((a,b)=>(a.start?1:0)-(b.start?1:0)||(a.start||'').localeCompare(b.start||''));const D=pD(d);
+     return`<div class="wkday ${d===t0?'today':''} ${isWE(D)?'we':''}"><div class="wkh"><span>${D.toLocaleDateString('en-US',{weekday:'short'})}</span><b>${D.getDate()}</b><button class="ib wkadd" data-a="evNew" data-v="${d}" aria-label="Add an event on ${D.toLocaleDateString('en-US',{weekday:'long'})}">${ICON.plus}</button></div>${L.length?L.map(card).join(''):'<div class="wknone">—</div>'}</div>`}).join('')}</div>
+   <div class="card calshare"><label class="ck2" style="margin:0"><input type="checkbox" id="calShareMe" ${calShares(me)?'checked':''}> Share my calendar with teammates</label><span class="muted" style="font-size:12.5px">${calShares(me)?'Teammates can turn on your calendar to plan around you. Private events show to them as “Busy”.':'Only you see it. Events you invite people to still show on theirs.'}</span>${others.length?'':`<span class="muted" style="font-size:12.5px">${calPeople().length>1?'No teammate shares their calendar yet.':'Add teammates under Company → Settings → Team to share calendars and invite them.'}</span>`}</div>`}
+// who's busy around an event's time (only calendars you can see: your own, shared ones, and anyone already on the event)
+function calClash(ev){const out=[];[ev.owner,...(ev.invitees||[])].forEach(k=>{if(k!==calMe()&&!calShares(k))return;calItemsFor(k,ev.date,ev.date).forEach(x=>{if(x.kind==='ev'&&x.ev.id===ev.id)return;if(x.kind==='trade')return;
+  if(!ev.allDay&&x.start&&ev.start){const a1=ev.start,a2=ev.end||ev.start,b1=x.start,b2=x.end||x.start;if(a1>b2||b1>a2)return}out.push(`${calName(k)}: ${x.title}${x.start?' '+tm12(x.start)+(x.end?'–'+tm12(x.end):''):' (all day)'}`)})});return[...new Set(out)]}
+function evDialog(ev,date){const me=calMe(),isNew=!ev,own=!ev||ev.owner===me;ev=ev||{id:uid(),owner:me,title:'',date:date||todayL(),allDay:false,start:'09:00',end:'10:00',loc:'',notes:'',invitees:[],rsvp:{},priv:false,created:new Date().toISOString(),by:meLabel()};
+  const ppl=calPeople().filter(p=>p.key!==ev.owner),rs=(ev.rsvp||{})[me];
+  if(!own){$('#dialog').innerHTML=`<div class="mback" style="z-index:80"><div class="modal" style="width:460px;height:auto"><div class="mh"><div><h3>${esc(ev.title)}</h3><p>${fday(ev.date)}${ev.allDay?' · all day':' · '+tm12(ev.start)+(ev.end?' – '+tm12(ev.end):'')} · from ${esc(calName(ev.owner))}</p></div><button class="ib" data-dc title="Close">${ICON.x}</button></div>
+     <div class="mbd stackf">${ev.loc?`<div>${ICON.pin} ${esc(ev.loc)}</div>`:''}${ev.notes?`<p style="margin:0;white-space:pre-wrap">${esc(ev.notes)}</p>`:''}
+      <div class="muted" style="font-size:13px">Invited: ${(ev.invitees||[]).map(k=>`${esc(calName(k))}${(ev.rsvp||{})[k]?' ('+{yes:'going',maybe:'maybe',no:'can’t go'}[ev.rsvp[k]]+')':''}`).join(', ')}</div>
+      ${(ev.invitees||[]).includes(me)?`<div class="dcsec">Your answer</div><div class="seg">${[['yes','Going'],['maybe','Maybe'],['no','Can’t go']].map(([v,l])=>`<button data-v="${v}" class="evrs ${rs===v?'on':''}">${l}</button>`).join('')}</div>`:''}</div>
+     <div class="mf"><button class="btn" data-dc>Close</button></div></div></div>`;
+    document.querySelectorAll('.evrs').forEach(b=>b.onclick=()=>{ev.rsvp=Object.assign({},ev.rsvp||{},{[me]:b.dataset.v});save();$('#dialog').innerHTML='';render();toast(b.dataset.v==='yes'?'You’re going':b.dataset.v==='no'?'Declined — it’s off your calendar':'Marked maybe')});return}
+  $('#dialog').innerHTML=`<div class="mback" style="z-index:80"><div class="modal" style="width:520px;height:auto"><div class="mh"><div><h3>${isNew?'New event':'Edit event'}</h3><p>On your calendar${ppl.length?' — invite teammates to put it on theirs':''}</p></div><button class="ib" data-dc title="Close">${ICON.x}</button></div>
+   <div class="mbd grid g2"><label class="f span2">What<input class="in" id="evT" value="${esc(ev.title)}" placeholder="Walkthrough with adjuster, supplier meeting, day off"></label>
+    <label class="f">Date<input class="in" type="date" id="evD" value="${esc(ev.date)}"></label><label class="ck2" style="align-self:end;padding-bottom:9px"><input type="checkbox" id="evAll" ${ev.allDay?'checked':''}> All day</label>
+    <label class="f evtime">Starts<input class="in" type="time" id="evS" value="${esc(ev.start||'')}"></label><label class="f evtime">Ends<input class="in" type="time" id="evE" value="${esc(ev.end||'')}"></label>
+    <label class="f span2">Where<input class="in" id="evL" value="${esc(ev.loc||'')}" placeholder="Address or job"></label>
+    ${ppl.length?`<div class="span2"><div class="f" style="margin-bottom:6px">Invite</div><div class="evppl">${ppl.map(p=>`<label class="ck2"><input type="checkbox" data-inv="${p.key}" ${(ev.invitees||[]).includes(p.key)?'checked':''}> ${esc(p.name)}${(ev.rsvp||{})[p.key]?` <span class="muted">· ${{yes:'going',maybe:'maybe',no:'can’t go'}[ev.rsvp[p.key]]}</span>`:''}</label>`).join('')}</div></div>`:''}
+    <div class="span2" id="evClash"></div>
+    <label class="f span2">Notes<textarea class="in" id="evN" style="min-height:56px">${esc(ev.notes||'')}</textarea></label>
+    <label class="ck2 span2"><input type="checkbox" id="evP" ${ev.priv?'checked':''}> Private — teammates who see your calendar only see “Busy”</label></div>
+   <div class="mf">${isNew?'':`<button class="btn ghost danger" id="evDel" style="margin-right:auto">${ICON.trash}Delete</button>`}<button class="btn" data-dc>Cancel</button><button class="btn pri" id="evOk">Save</button></div></div></div>`;
+  const grab=()=>{const o=Object.assign({},ev,{title:$('#evT').value.trim(),date:$('#evD').value||todayL(),allDay:$('#evAll').checked,start:$('#evS').value,end:$('#evE').value,loc:$('#evL').value.trim(),notes:$('#evN').value.trim(),priv:$('#evP').checked,invitees:[...document.querySelectorAll('[data-inv]:checked')].map(c=>c.dataset.inv)});if(o.allDay){o.start='';o.end=''}return o};
+  const clash=()=>{const c=calClash(grab()),el=$('#evClash');if(!el)return;el.innerHTML=c.length?`<div class="remflag" style="margin:0">${ICON.flag}<span>Overlaps: ${c.map(esc).join(' · ')}</span></div>`:''};
+  const tm=()=>document.querySelectorAll('.evtime').forEach(x=>x.style.display=$('#evAll').checked?'none':'');tm();clash();
+  ['#evD','#evS','#evE','#evAll'].forEach(s=>$(s).addEventListener('change',()=>{tm();clash()}));document.querySelectorAll('[data-inv]').forEach(c=>c.onchange=clash);
+  $('#evOk').onclick=()=>{const o=grab();if(!o.title){toast('Name the event','bad');$('#evT').focus();return}if(!o.allDay&&o.start&&o.end&&o.end<o.start){toast('The end time is before the start','bad');return}
+    const added=o.invitees.filter(k=>!(ev.invitees||[]).includes(k));o.rsvp=Object.fromEntries(Object.entries(ev.rsvp||{}).filter(([k])=>o.invitees.includes(k)));
+    if(!isNew&&(o.date!==ev.date||o.start!==ev.start))o.rsvp={};
+    S.events=S.events||[];const ix=S.events.findIndex(x=>x.id===ev.id);if(ix>=0)S.events[ix]=o;else S.events.push(o);$('#dialog').innerHTML='';save();render();
+    toast(added.length?`Saved — ${added.map(calName).join(', ')} invited`:'Saved')};
+  if($('#evDel'))$('#evDel').onclick=async()=>{$('#dialog').innerHTML='';if(!await ask({title:`Delete “${ev.title}”?`,msg:(ev.invitees||[]).length?'It comes off everyone’s calendar.':'',ok:'Delete',danger:true}))return;S.events=(S.events||[]).filter(x=>x.id!==ev.id);save();render()};
+  setTimeout(()=>{const el=$('#evT');el&&!el.value&&el.focus()},40)}
 /* ---------- first-time tips (remembered on this device) ---------- */
 const TIPKEY='estimator-tips-v1';
 function tipState(){try{return JSON.parse(localStorage.getItem(TIPKEY)||'{}')}catch(e){return{}}}
@@ -5573,6 +5667,11 @@ const A={
  ldEdit:a=>{const L=(S.leads||[]).find(x=>x.id===a.dataset.id);if(L)leadDialog(L)},
  ldEst:a=>{const L=(S.leads||[]).find(x=>x.id===a.dataset.id);if(L)leadToEst(L)},
  ldT:a=>{ui.ldT=a.dataset.v;render()},
+ evNew:a=>{closeSheet();evDialog(null,a&&a.dataset&&a.dataset.v)},
+ evOpen:a=>{const ev=(S.events||[]).find(x=>x.id===a.dataset.id);if(ev)evDialog(ev)},
+ calWk:a=>{const n=+a.dataset.v;ui.calWk=n?addDays(ui.calWk||calWeek(todayL()),n):calWeek(todayL());render()},
+ calWith:a=>{const k=a.dataset.v,s=new Set(ui.calWith||[]);s.has(k)?s.delete(k):s.add(k);ui.calWith=[...s];render()},
+ calAll:()=>{ui.calAll=!ui.calAll;render()},
  finAR:()=>{if(!can('finance')){denied();return}ui.finT='ar';ui.arF='all';V={view:'finance',id:null,tab:'items',from:'finance'};closeSheet();window.scrollTo(0,0);render()},
  arF:a=>{ui.arF=a.dataset.v;render()},
  arOpen:(a,ev)=>{if(ev&&ev.target.closest('[data-a="arRemind"],[data-a="arJob"]'))return;const e=S.estimates.find(x=>x.id===a.dataset.id),i=e&&(e.invoices||[]).find(x=>x.id===a.dataset.v);if(i)openInvoice(e,i)},
