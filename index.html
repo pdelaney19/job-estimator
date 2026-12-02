@@ -426,6 +426,15 @@ body.authscreen main{padding:0}
 .cbar:not(.cs){border-top-left-radius:0;border-bottom-left-radius:0}.cbar:not(.ce){border-top-right-radius:0;border-bottom-right-radius:0}
 .cbar:active{cursor:grabbing}.cbar .rz{position:absolute;right:0;top:0;bottom:0;width:12px;cursor:ew-resize;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45))}
 .ctray{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:13px}.ctrayl{display:flex;flex-wrap:wrap;gap:6px;width:100%}
+.thcust{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-top:14px;padding-top:12px;border-top:1px solid var(--line2)}.thpick{display:flex;gap:6px;align-items:center}.thpick input[type=color]{width:44px;height:36px;border:1px solid var(--line);border-radius:8px;padding:2px;background:#fff;cursor:pointer}.thpick .in{width:96px}
+.wachip{color:var(--ok)!important;border-color:#bfe3cc!important;background:var(--okbg)!important}
+.cuhead{display:flex;align-items:center;gap:12px;margin:0 0 12px}.cuhead .subav{width:52px;height:52px;font-size:19px;flex:none}.cut h1{margin:0;font-size:24px}.cut p{margin:2px 0 0;color:var(--ink2);font-size:13.5px}
+.cuacts{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}.custats{margin-bottom:14px}.schsend{margin:0 0 10px}
+@media(max-width:760px){.cutbl th:nth-child(n+2):not(:last-child),.cutbl td:nth-child(n+2):not(:last-child){display:none}.cuacts .btn{flex:1 1 auto}.cut h1{font-size:20px}}
+.cbar.cdim{opacity:.22;filter:grayscale(.6)}
+.ctray2{border:1px solid #f6d0cc;background:#fffaf9;border-radius:12px;margin:0 0 10px;overflow:hidden}.ctrh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 12px;font-size:13px}.ctrh b{display:flex;align-items:center;gap:6px;color:var(--bad)}.ctrh b svg{width:15px;height:15px}.ctrh span{color:var(--ink2)}
+.ctrg{border-top:1px solid #f6e1de}.ctrj{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:8px;padding:9px 12px;cursor:pointer;font-size:13.5px}.ctrj:hover{background:#fff1ef}.ctrj svg{width:14px;height:14px;color:var(--ink2)}.ctrj span{margin-left:auto;color:var(--ink2);font-size:12.5px}
+.ctrg.open .ctrj{background:#fff1ef}.ctrl{padding:4px 12px 10px;display:flex;flex-direction:column;gap:8px}.ctra{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px}
 .cchip{border:1.5px dashed #9db0d8;border-radius:8px;padding:5px 10px;font-size:12.5px;font-weight:600;cursor:grab;touch-action:none;user-select:none;background:#fff}.cchip small{color:var(--ink3)}
 .clegend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--ink2)}.clg{display:inline-flex;align-items:center;gap:5px}.clg i{width:12px;height:12px;border-radius:3px;display:inline-block}
 @media (max-width:760px){.modal.calm{height:100%}.calhd{padding:10px 12px}.calnav b{min-width:0;flex:1}.calbody{padding:8px}.cday{padding:2px 3px;font-size:10.5px}.cbar{height:21px;line-height:21px;font-size:10px;padding:0 4px}.cbar .rz{width:16px}}
@@ -462,7 +471,7 @@ body.signpage{background:#f3f5f9}body.signpage .app{display:block}body.signpage 
 .sghead{display:flex;align-items:center;gap:10px}.sghead b{font-size:17px;display:block}.sghead small{color:var(--ink2);font-size:12.5px}
 .sgtop{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}.sgtop h1{margin:0;font-size:22px}.sgtop p{margin:3px 0 0;color:var(--ink2)}
 .sgtot{text-align:right}.sgtot small{display:block;color:var(--ink2);font-size:12px}.sgtot b{font-size:24px}
-.sgdoc{padding:4px;overflow:hidden}.sgdoc iframe{display:block;width:100%;height:70vh;border:0;background:#fff}
+.sgdoc{padding:4px;overflow:hidden}.sgdoc iframe{display:block;width:100%;height:70vh;border:0;background:#fff;pointer-events:none}
 .sgpanel{padding:18px;display:flex;flex-direction:column;gap:12px}.sgpanel h3{margin:0}.sgmsg{padding:28px 22px;text-align:center}.sgmsg h2{margin:0 0 8px}.sgmsg p{margin:0;color:var(--ink2);line-height:1.5}
 /* while a window or the calendar is open, the page behind it stays put */
 @media screen{html:has(#modal .mback),html:has(#dialog .mback),html:has(#msheet .mscrim),html:has(#preview:not(:empty)){overflow:hidden}
@@ -1409,7 +1418,7 @@ const REMOTE=SUPA||CLOUD;
 const PLAT={db:null,assets:null,dl:null,state:REMOTE?'loading':'local',slow:false,LAST:{},chain:Promise.resolve(),timer:null,sync:'saved'};
 let S=REMOTE?defaults():load();
 const stable=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.keys(x).sort().reduce((o,kk)=>(o[kk]=x[kk],o),{}):x);
-const mainDoc=()=>({settings:S.settings,edits:S.edits,custom:S.custom,customZips:S.customZips,subs:S.subs,expenses:S.expenses||[],leads:S.leads||[],equipment:S.equipment||[],cdocs:S.cdocs||[],templates:S.templates==null?null:S.templates});
+const mainDoc=()=>({settings:S.settings,edits:S.edits,custom:S.custom,customZips:S.customZips,subs:S.subs,expenses:S.expenses||[],leads:S.leads||[],equipment:S.equipment||[],cdocs:S.cdocs||[],customers:S.customers||[],templates:S.templates==null?null:S.templates});
 function setSync(s){PLAT.sync=s;if(s==='saved'&&PLAT.state==='ready')PLAT.lastSaved=new Date();document.querySelectorAll('.syncState').forEach(el=>el.innerHTML=syncLabel());offBar()}
 const pendN=()=>PLAT.pending.size+(PLAT.photoQ||0);
 function syncLabel(){if(PLAT.state==='local')return'<span class="dot" style="background:#94a3b8"></span>Saved on this device';
@@ -1480,7 +1489,7 @@ async function bootCloud(){
     if(S.settings.lastMonth!==CUR){const prev=S.settings.lastMonth;S.settings.lastMonth=CUR;save();toast(`New monthly price list active: ${monTag(CUR)} (was ${monTag(prev)})`)}}};
   const fail=err=>{clearTimeout(slow);if(PLAT.state==='loading'){PLAT.state='error';render()}else toast('Lost the connection to your saved data — reload the page','bad')};
   db.doc('app/main').onSnapshot(snap=>{const d=snap.exists?snap.data():null;const s=d?stable(d):null;
-    if(s&&s!==PLAT.LAST['app/main']){PLAT.LAST['app/main']=s;const c=JSON.parse(s),df=defaults();S.settings=Object.assign(df.settings,c.settings||{});S.edits=c.edits||{};S.custom=c.custom||[];S.customZips=c.customZips||{};S.subs=c.subs||[];S.expenses=c.expenses||[];S.leads=c.leads||[];S.equipment=c.equipment||[];S.cdocs=c.cdocs||[];S.templates=c.templates==null?null:c.templates;invalidate();if(PLAT.state==='ready')render()}
+    if(s&&s!==PLAT.LAST['app/main']){PLAT.LAST['app/main']=s;const c=JSON.parse(s),df=defaults();S.settings=Object.assign(df.settings,c.settings||{});S.edits=c.edits||{};S.custom=c.custom||[];S.customZips=c.customZips||{};S.subs=c.subs||[];S.expenses=c.expenses||[];S.leads=c.leads||[];S.equipment=c.equipment||[];S.cdocs=c.cdocs||[];S.customers=c.customers||[];S.templates=c.templates==null?null:c.templates;invalidate();if(PLAT.state==='ready')render()}
     if(!snap.metadata.fromCache){gotMain=true;settle()}},fail);
   db.collection('estimates').onSnapshot(qs=>{let changed=false;
     qs.docChanges().forEach(ch=>{const id=ch.doc.id,p='estimates/'+id;
@@ -1497,7 +1506,7 @@ let SB=null;
 const SUPA_LIB='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.0/dist/umd/supabase.min.js';
 function applyMain(c){const s=stable(c);PLAT.LAST['app/main']=s;c=JSON.parse(s);const df=defaults();
   const oldSup=c.settings&&c.settings.suppliers&&!c.settings.supplierDefaultsV;
-  S.settings=Object.assign(df.settings,c.settings||{});if(oldSup){S.settings.supplierDefaultsV=1;upgradeSuppliers(S.settings);PLAT.needSave=true}S.edits=c.edits||{};S.custom=c.custom||[];S.customZips=c.customZips||{};S.subs=c.subs||[];S.expenses=c.expenses||[];S.leads=c.leads||[];S.equipment=c.equipment||[];S.cdocs=c.cdocs||[];S.templates=c.templates==null?null:c.templates;invalidate()}
+  S.settings=Object.assign(df.settings,c.settings||{});if(oldSup){S.settings.supplierDefaultsV=1;upgradeSuppliers(S.settings);PLAT.needSave=true}S.edits=c.edits||{};S.custom=c.custom||[];S.customZips=c.customZips||{};S.subs=c.subs||[];S.expenses=c.expenses||[];S.leads=c.leads||[];S.equipment=c.equipment||[];S.cdocs=c.cdocs||[];S.customers=c.customers||[];S.templates=c.templates==null?null:c.templates;invalidate()}
 function initialsAvatar(txt){const t=(String(txt||'?').trim()[0]||'?').toUpperCase();
   return'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" rx="20" fill="#2457d6"/><text x="20" y="26" font-family="Segoe UI,Arial" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">${t.replace(/[<&>]/g,'')}</text></svg>`)}
 async function bootSupa(){
@@ -1783,8 +1792,24 @@ const THEMES={blue:{name:'Classic blue',acc:'#2457d6',acc2:'#1b45b0',accbg:'#eef
   brick:{name:'Brick red',acc:'#b42318',acc2:'#912018',accbg:'#fdf0ef',side:'#1d1111'},
   orange:{name:'Safety orange',acc:'#c2410c',acc2:'#9a3412',accbg:'#fff2ea',side:'#1b130e'},
   teal:{name:'Teal',acc:'#0f766e',acc2:'#115e59',accbg:'#e8f7f5',side:'#0a1a19'},
-  purple:{name:'Royal purple',acc:'#6d28d9',acc2:'#5b21b6',accbg:'#f3eeff',side:'#140e22'}};
-function applyTheme(){const t=THEMES[(S.settings&&S.settings.theme)||'blue']||THEMES.blue,r=document.documentElement.style;if(r.getPropertyValue('--acc')===t.acc)return;
+  purple:{name:'Royal purple',acc:'#6d28d9',acc2:'#5b21b6',accbg:'#f3eeff',side:'#140e22'},
+  navy:{name:'Navy',acc:'#1e3a8a',acc2:'#172554',accbg:'#eef2fb',side:'#0a1230'},
+  sky:{name:'Sky blue',acc:'#0369a1',acc2:'#075985',accbg:'#e9f5fc',side:'#0b1b27'},
+  indigo:{name:'Indigo',acc:'#4338ca',acc2:'#3730a3',accbg:'#efeefe',side:'#121030'},
+  emerald:{name:'Emerald',acc:'#047857',acc2:'#065f46',accbg:'#e8f8f1',side:'#07201a'},
+  olive:{name:'Olive',acc:'#4d7c0f',acc2:'#3f6212',accbg:'#f1f8e6',side:'#141c08'},
+  gold:{name:'Gold',acc:'#a16207',acc2:'#854d0e',accbg:'#fdf6e3',side:'#1c1608'},
+  copper:{name:'Copper',acc:'#9a3412',acc2:'#7c2d12',accbg:'#fbefe8',side:'#1e120c'},
+  crimson:{name:'Crimson',acc:'#be123c',acc2:'#9f1239',accbg:'#fdeef2',side:'#1f0b12'},
+  magenta:{name:'Magenta',acc:'#a21caf',acc2:'#86198f',accbg:'#fbeefc',side:'#1d0b20'},
+  steel:{name:'Steel',acc:'#475569',acc2:'#334155',accbg:'#f0f3f7',side:'#1e293b'},
+  black:{name:'Black & white',acc:'#111827',acc2:'#000000',accbg:'#f1f2f4',side:'#000000'}};
+// custom colors: pick a main color and a menu color; the darker and light shades are worked out from them
+const hexMix=(a,b,t)=>{const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const x=p(a),y=p(b);return'#'+x.map((v,i)=>Math.round(v+(y[i]-v)*t).toString(16).padStart(2,'0')).join('')};
+const okHex=h=>/^#[0-9a-f]{6}$/i.test(h||'');
+function customTheme(){const c=(S.settings&&S.settings.themeCustom)||{},acc=okHex(c.acc)?c.acc:'#2457d6',side=okHex(c.side)?c.side:'#0e1525';return{name:'Your colors',acc,acc2:hexMix(acc,'#000000',.2),accbg:hexMix(acc,'#ffffff',.92),side}}
+const curTheme=()=>{const k=(S.settings&&S.settings.theme)||'blue';return k==='custom'?customTheme():THEMES[k]||THEMES.blue};
+function applyTheme(){const t=curTheme(),r=document.documentElement.style;if(r.getPropertyValue('--acc')===t.acc&&r.getPropertyValue('--side')===t.side)return;
   r.setProperty('--acc',t.acc);r.setProperty('--acc2',t.acc2);r.setProperty('--accbg',t.accbg);r.setProperty('--side',t.side);const m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',t.side)}
 function render(){
   if(PLAT.state==='sign')return;
@@ -1799,7 +1824,7 @@ function render(){
   renderNav();
   const v=$('#view');
   const auth=PLAT.state==='login'||PLAT.state==='newpass'||PLAT.state==='pending';document.body.classList.toggle('authscreen',auth);
-  v.innerHTML=auth?viewLogin():PLAT.state==='loading'||PLAT.state==='error'?viewLoading():V.view==='est'&&curEst()?viewEst():V.view==='today'?viewToday():V.view==='projects'?viewProjects():V.view==='finance'?viewFinance():V.view==='leads'?viewLeads():V.view==='files'?viewFiles():V.view==='mitigation'||V.view==='drying'||V.view==='equipment'?viewMitigation():V.view==='prices'?viewPrices():V.view==='settings'?viewSettings():V.view==='profile'?viewProfile():V.view==='subs'?viewSubs():viewList();
+  v.innerHTML=auth?viewLogin():PLAT.state==='loading'||PLAT.state==='error'?viewLoading():V.view==='est'&&curEst()?viewEst():V.view==='today'?viewToday():V.view==='projects'?viewProjects():V.view==='finance'?viewFinance():V.view==='leads'?viewLeads():V.view==='files'?viewFiles():V.view==='mitigation'||V.view==='drying'||V.view==='equipment'?viewMitigation():V.view==='prices'?viewPrices():V.view==='settings'?viewSettings():V.view==='profile'?viewProfile():V.view==='customers'?viewCustomers():V.view==='customer'?viewCustomer():V.view==='subs'?viewSubs():viewList();
   const ready=PLAT.state==='ready'||PLAT.state==='local';
   if(ready&&V.view==='est'&&V.tab==='plan'&&curEst())initPlan();
   if(ui.sheet)renderSheet();
@@ -1815,10 +1840,11 @@ function render(){
 ICON.drop='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.7C12 2.7 5 10 5 14.5a7 7 0 0 0 14 0C19 10 12 2.7 12 2.7z"/></svg>';
 ICON.phone='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8.1 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>';
 ICON.mail='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 6l-10 7L2 6"/></svg>';
+ICON.user='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>';
 ICON.spark='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>';
 ICON.box='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>';
 // side menu: default order; each person can drag it into their own order (saved with the company data, per login)
-const NAVDEF=[['today','Today','sun'],['leads','Leads','users'],['list','Estimates','list'],['projects','Projects','folder'],['mitigation','Mitigation','drop'],['finance','Finances','money'],['prices','Price list','tag'],['subs','Subcontractors','users'],['company','Company','gear']];
+const NAVDEF=[['today','Today','sun'],['customers','Customers','user'],['leads','Leads','users'],['list','Estimates','list'],['projects','Projects','folder'],['mitigation','Mitigation','drop'],['finance','Finances','money'],['prices','Price list','tag'],['subs','Subcontractors','users'],['company','Company','gear']];
 const COVIEWS=['settings','files','profile'];
 const navKey=()=>PLAT.uid||'local';
 function navOrdered(){const o=((S.settings.navOrder||{})[navKey()])||[],ix=k=>{const i=o.indexOf(k);return i<0?100+NAVDEF.findIndex(n=>n[0]===k):i};return NAVDEF.slice().sort((a,b)=>ix(a[0])-ix(b[0]))}
@@ -1842,7 +1868,7 @@ let NAV_DRAG=null,NAV_SUPPRESS=false;
   nav.addEventListener('contextmenu',ev=>{if(ev.target.closest('button[data-nk]')&&ev.pointerType!=='mouse')ev.preventDefault()})})();
 function renderNav(){
   const it=navOrdered();
-  let cv=V.view==='est'?(V.from||'list'):V.view;if(cv==='drying'||cv==='equipment')cv='mitigation';if(COVIEWS.includes(cv))cv='company';
+  let cv=V.view==='est'?(V.from||'list'):V.view;if(cv==='drying'||cv==='equipment')cv='mitigation';if(COVIEWS.includes(cv))cv='company';if(cv==='customer')cv='customers';
   let due=0;try{due=can('projects')?dueCount():0}catch(err){}const badge=due?`<em class="nbadge" title="${due} reminder${due>1?'s':''} due">${due}</em>`:'';
   const np=canTeam()&&PLAT.members?PLAT.members.filter(m=>m.role==='pending').length:0,sbadge=np?`<em class="nbadge" title="${np} waiting for approval">${np}</em>`:'';
   if(!NAV_DRAG)$('#nav').innerHTML=it.filter(([k])=>!VPERM[k]||can(VPERM[k])).map(([k,l,i])=>`<button data-a="nav" data-v="${k}" data-nk="${k}" class="${cv===k?'on':''}" title="Drag to move it up or down the menu">${ICON[i]}${l}${k==='projects'?badge:k==='company'?sbadge:''}</button>`).join('');
@@ -1957,7 +1983,7 @@ function viewEst(){
   if(V.tab==='wo'&&approved)return head+viewWOs(e);
   if(V.tab==='claim'&&isIns(e))return head+viewClaim(e);
   if(V.tab==='mit'&&isMit(e)&&can('mitigation'))return head+viewDry(e);
-  const custH=`<div class="card custcard"><div class="ch"><h3>${ICON.users}Customer &amp; property</h3><span class="muted" style="font-size:12.5px">Created ${fdate(e.created)}</span></div><div class="cb grid g4">
+  const custH=`<div class="card custcard"><div class="ch"><h3>${ICON.users}Customer &amp; property</h3><span class="muted" style="font-size:12.5px">${e.customer.name||e.customer.phone||e.customer.email?`<button class="linkbtn" data-a="custOfEst" style="margin-right:8px">Customer profile ›</button>`:''}Created ${fdate(e.created)}</span></div><div class="cb grid g4">
     ${f('customer.name','Customer name','span2')}${f('customer.phone','Phone')}${f('customer.email','Email')}
     ${f('address','Property address','span2')}${f('city','City')}
     <div class="grid g2">${f('st','State','','TX')}${f('zip','Zip code','','Prices by zip')}</div>
@@ -2097,7 +2123,7 @@ function renderSheet(){
       ${mAct('delTask','trash','Remove task','',`data-id="${tk.id}" data-mc="1"`,'bad')}</div>`}
   else if(s.kind==='more'){title='More';
     const np=canTeam()&&PLAT.members?PLAT.members.filter(m=>m.role==='pending').length:0;
-    body=`<div class="macts">${can('mitigation')&&!techMode()?mAct('nav','drop','Mitigation',(n=>n?n+' drying now · equipment':'Drying jobs and equipment')(mitJobs().filter(e=>dryStat(e).active).length),'data-v="mitigation" data-mc="1"'):''}${can('estimates')?mAct('nav','users','Leads',(n=>n?n+' open':'Callers before there’s an estimate')((S.leads||[]).filter(L=>['New','Contacted','Appointment set'].includes(leadStat(L))).length),'data-v="leads" data-mc="1"'):''}${can('finance')?mAct('nav','money','Finances','Profit, expenses, receipts','data-v="finance" data-mc="1"'):''}${can('prices')?mAct('nav','tag','Price list',`${monTag(CUR)} · zip pricing`,'data-v="prices" data-mc="1"'):''}${can('subs')?mAct('nav','users','Subcontractors','','data-v="subs" data-mc="1"'):''}${mAct('nav','gear','Company',np?`${np} waiting for approval`:(n=>n?n+' document'+(n>1?'s':'')+' expiring or expired':can('settings')?'Settings, company files, your profile':'Your profile')((S.cdocs||[]).filter(d=>{const s=cdStat(d);return s&&s.k!=='ok'}).length),'data-v="company" data-mc="1"')}</div>
+    body=`<div class="macts">${can('mitigation')&&!techMode()?mAct('nav','drop','Mitigation',(n=>n?n+' drying now · equipment':'Drying jobs and equipment')(mitJobs().filter(e=>dryStat(e).active).length),'data-v="mitigation" data-mc="1"'):''}${can('estimates')?mAct('nav','user','Customers','Profiles, past jobs, documents, warranties','data-v="customers" data-mc="1"'):''}${can('estimates')?mAct('nav','users','Leads',(n=>n?n+' open':'Callers before there’s an estimate')((S.leads||[]).filter(L=>['New','Contacted','Appointment set'].includes(leadStat(L))).length),'data-v="leads" data-mc="1"'):''}${can('finance')?mAct('nav','money','Finances','Profit, expenses, receipts','data-v="finance" data-mc="1"'):''}${can('prices')?mAct('nav','tag','Price list',`${monTag(CUR)} · zip pricing`,'data-v="prices" data-mc="1"'):''}${can('subs')?mAct('nav','users','Subcontractors','','data-v="subs" data-mc="1"'):''}${mAct('nav','gear','Company',np?`${np} waiting for approval`:(n=>n?n+' document'+(n>1?'s':'')+' expiring or expired':can('settings')?'Settings, company files, your profile':'Your profile')((S.cdocs||[]).filter(d=>{const s=cdStat(d);return s&&s.k!=='ok'}).length),'data-v="company" data-mc="1"')}</div>
      <div class="muted" style="font-size:12.5px;padding:4px 4px 0">${syncLabel()}</div>`}
   const sc=el.querySelector('.msb'),top=sc?sc.scrollTop:0;
   el.innerHTML=`<div class="mscrim" data-a="mClose"></div><div class="msh ${s.fresh?'in':''}" role="dialog" aria-label="${title}"><div class="mgrab"></div><div class="mshd"><h3>${title}</h3><button class="ib" data-a="mClose" aria-label="Close">${ICON.x}</button></div><div class="msb">${body}</div></div>`;
@@ -2588,7 +2614,8 @@ function viewSettingsCo(s,f,k){return`
   ${can0('settings')&&(PLAT.role==='owner'||!SUPA||PLAT.legacy||PLAT.role==='admin')?`<div class="card"><div class="ch"><h3>Plan &amp; add-ons</h3><span class="muted" style="font-size:12.5px">Base license: estimates, projects, billing, subs and finances</span></div><div class="cb stackf">
    ${ADDONS.map(([k,l,d])=>`<label class="addon ${addonOn(k)?'on':''}"><input type="checkbox" data-a="addonT" data-v="${k}" ${addonOn(k)?'checked':''}><span><b>${l} add-on</b><small>${d}</small></span><em>${addonOn(k)?'On':'Off'}</em></label>`).join('')}
    <p class="muted" style="margin:0;font-size:12.5px">Turning an add-on off hides it for everyone; nothing is deleted, and turning it back on brings everything back.</p></div></div>`:''}
-  ${can('settings')?`<div class="card"><div class="ch"><h3>Colors</h3><span class="muted" style="font-size:12.5px">Buttons, highlights and the side menu — for everyone in the company</span></div><div class="cb"><div class="thgrid">${Object.entries(THEMES).map(([k,t])=>`<button class="thopt ${(s.theme||'blue')===k?'on':''}" data-a="themeSet" data-v="${k}" aria-label="${t.name} color scheme"><span class="thprev" style="background:${t.side}"><i style="background:${t.acc}"></i><i style="background:${t.accbg}"></i></span><b>${t.name}</b></button>`).join('')}</div></div></div>`:''}
+  ${can('settings')?`<div class="card"><div class="ch"><h3>Colors</h3><span class="muted" style="font-size:12.5px">Buttons, highlights and the side menu — for everyone in the company</span></div><div class="cb"><div class="thgrid">${Object.entries(THEMES).map(([k,t])=>`<button class="thopt ${(s.theme||'blue')===k?'on':''}" data-a="themeSet" data-v="${k}" aria-label="${t.name} color scheme"><span class="thprev" style="background:${t.side}"><i style="background:${t.acc}"></i><i style="background:${t.accbg}"></i></span><b>${t.name}</b></button>`).join('')}${(t=>`<button class="thopt ${s.theme==='custom'?'on':''}" data-a="themeSet" data-v="custom" aria-label="Your own colors"><span class="thprev" style="background:${t.side}"><i style="background:${t.acc}"></i><i style="background:${t.accbg}"></i></span><b>Your colors</b></button>`)(customTheme())}</div>
+   ${s.theme==='custom'?`<div class="thcust"><label class="f">Main color<span class="thpick"><input type="color" id="thAcc" value="${customTheme().acc}"><input class="in mono" id="thAccT" value="${customTheme().acc}" maxlength="7"></span></label><label class="f">Side menu<span class="thpick"><input type="color" id="thSide" value="${customTheme().side}"><input class="in mono" id="thSideT" value="${customTheme().side}" maxlength="7"></span></label><span class="muted" style="font-size:12.5px;flex:1 1 220px">Pick your logo color for the main color. Darker colors read best — white text sits on top of it.</span></div>`:''}</div></div>`:''}
   <div class="card"><div class="ch"><h3>Billing &amp; invoices</h3></div><div class="cb grid g4">${f('depositPct','Default deposit %','','50')}${f('dueDays','Invoices due in (days)','','7')}
    <label class="f span4">How to pay (prints on every invoice)<textarea class="in" id="st-payInstr" data-c="set" data-k="payInstr">${esc(s.payInstr||'')}</textarea></label>
    ${f('invoiceNote','Thank-you note on invoices','span4')}</div></div>
@@ -2874,7 +2901,7 @@ const APERM={techWa:'mitigation',techWaSign:'mitigation',techWaSend:'mitigation'
  insPay:'estimates',insPayDel:'estimates',insSup:'estimates',woDoc:'billing',woDocDel:'billing',subDocs:'subs',puAdd:'projects',warrDocV:'projects',warrAttach:'projects',warrReset:'settings',lwGen:'projects',puNew:'projects',puGo:'projects',puTog:'projects',puEdit:'projects',cloSign:'projects',cloComplete:'projects',cloUnsign:'projects',cloClr:'projects',cloEditSign:'projects',cloReopen:'projects',tplSave:'estimates',tplDel:'estimates',tplUse:'estimates',coNew:'estimates',coAdd:'estimates',coCustom:'estimates',coDelLine:'estimates',coApprove:'estimates',coDecline:'estimates',coUndo:'estimates',coDelete:'estimates',lpDup:'estimates',lpUnapprove:'estimates',lpDel:'delete',expAdd:'finance',expEdit:'finance',expCsv:'finance',payLink:'billing',pvPay:'billing',payCancel:'billing',payOnT:'settings',payPing:'settings',qboGoSet:'finance',qboRefresh:'finance',qboSync:'finance',qboConnect:'settings',qboOff:'settings',pvSign:'estimates',waReset:'settings',waView:'estimates',waSend:'estimates',waInPerson:'estimates',waUnsign:'estimates',signSend:'estimates',coSign:'estimates',signCancel:'estimates',qbOpen:'finance',finCalGo:'finance',finGo:'billing',qbDl:'finance',matCycle:'estimates',matAdd:'estimates',matDel:'estimates',matBuild:'estimates',importCSV:'prices',newItem:'prices',saveItem:'prices',resetItem:'prices',delItem:'prices',addZip:'prices',delZip:'prices',addSub:'subs',delSub:'subs',
  supAdd:'settings',supDel:'settings',logoDel:'settings',teamAdd:'settings',teamDel:'settings',restore:'settings'};
 const HPERM={pays:'estimates',ins:'estimates',clo:'projects',co:'estimates',coln:'estimates',est:'estimates',room:'estimates',item:'estimates',set:'settings',sup:'settings',team:'settings',pl:'prices',zip:'prices',sub:'subs',pm:'projects',proj:'projects',task:'projects',mat:'estimates',photo:'estimates'};
-const VPERM={files:'estimates',mitigation:'mitigation',drying:'mitigation',equipment:'mitigation',leads:'estimates',list:'estimates',projects:'projects',finance:'finance',prices:'prices',subs:'subs'};
+const VPERM={customers:'estimates',customer:'estimates',files:'estimates',mitigation:'mitigation',drying:'mitigation',equipment:'mitigation',leads:'estimates',list:'estimates',projects:'projects',finance:'finance',prices:'prices',subs:'subs'};
 function denied(){toast("Your role doesn't allow that — ask the owner or an admin",'bad')}
 async function loadMembers(){if(!SB||PLAT.legacy||!canTeam())return;const r=await SB.from('members').select('user_id,email,name,role,created_at').order('created_at');
   if(!r.error){PLAT.members=r.data||[];PLAT.membersAt=Date.now();renderNav();if(V.view==='settings')render()}}
@@ -3124,12 +3151,30 @@ function schedV2(e){const p=e.project,end=projEnd(e),pct=projPct(e),t0=todayL(),
      <div class="muted" style="font-size:12.5px">${subGroupLine(e,x)}${x.sow&&x.sow.wo?` · work order <b style="color:var(--ink)">${money(x.sow.wo.pay)}</b>`:''}</div></div>
      <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">${subGroupActs(e,x,false)}</div></div>`).join('')}</div>`
     :`<div class="card"><div class="remnone" style="color:var(--ink2)">No subs picked yet. Open a trade and choose its sub, or use View scope by trade to assign several at once.</div></div>`}`;
-  else body=tip('sched','Run the job from here','Tap a trade to pick the sub, set dates, add notes and photos or mark it done. Use <b>Timeline</b> to drag trades around, and <b>Subs &amp; scopes</b> to send each sub their scope and work order.')+`<div class="schbar"><button class="btn sm pri" data-a="addTask">${ICON.plus}Add trade</button><span style="flex:1"></span><button class="btn sm" data-a="autoSched" title="Line up trades back-to-back from the start date"><span class="dskonly">Auto-schedule</span><span class="phonly">Auto</span></button><button class="btn sm" data-a="openCal" data-v="${e.id}">${ICON.cal}Calendar</button></div>
+  else body=tip('sched','Run the job from here','Tap a trade to pick the sub, set dates, add notes and photos or mark it done. Use <b>Timeline</b> to drag trades around, and <b>Subs &amp; scopes</b> to send each sub their scope and work order.')+(()=>{const s=schedSentInfo(e);return s.n?`<div class="signbar ${s.changed?'':'sok'} schsend">${s.changed?ICON.flag:ICON.mail}<span>${s.last?(s.changed?`<b>Schedule changed</b> since you sent it to the homeowner ${fshort(locD(s.last.at))}`:`<b>Homeowner has the schedule</b> · sent ${fshort(locD(s.last.at))} ${s.last.via==='copy'?'(copied)':'by '+esc(s.last.via)}`):`<b>Let the homeowner know</b> · ${s.n} trade${s.n>1?'s are':' is'} scheduled`}</span><button class="btn sm ${s.changed||!s.last?'pri':'ghost'}" data-a="schedSend">${s.last?(s.changed?'Send update':'Send again'):'Send schedule'}</button></div>`:''})()+`<div class="schbar"><button class="btn sm pri" data-a="addTask">${ICON.plus}Add trade</button><span style="flex:1"></span><button class="btn sm" data-a="autoSched" title="Line up trades back-to-back from the start date"><span class="dskonly">Auto-schedule</span><span class="phonly">Auto</span></button><button class="btn sm" data-a="openCal" data-v="${e.id}">${ICON.cal}Calendar</button></div>
     ${L.length?weekMini(e)+sec('In progress',prog)+sec('Up next',next)+sec('Not scheduled',uns,'agwarn')
       +(done.length?`<button class="schdone" data-a="showDone">${ui.showDone?'Hide':'Show'} ${done.length} done trade${done.length>1?'s':''} ${ui.showDone?ICON.chev:ICON.chevR}</button>${ui.showDone?sec('Done',done,'agok'):''}`:'')
       +(tradesIn(e).some(c=>!L.some(t=>t.trade===c))?`<button class="schdone" data-a="syncTrades">${ICON.plus}Add trades from the estimate that aren't scheduled</button>`:'')
     :`<div class="card"><div class="empty"><p>No trades yet.</p><button class="btn pri" data-a="syncTrades">${ICON.plus}Add the trades from the estimate</button></div></div>`}`;
   return`<div class="schwrap">${sum}${tabs}${body}</div>`}
+// tell the homeowner when each trade is coming: a text/email they can keep, with a note when dates change after sending
+const schedUp=e=>e.schedule.filter(t=>t.start&&t.status!=='Done'&&(t.status==='In progress'||(t.end||t.start)>=todayL())).sort((a,b)=>a.start.localeCompare(b.start));
+const schedHash=e=>strHash(schedUp(e).map(t=>t.id+t.start+(t.end||'')).join('|'));
+function schedSentInfo(e){const L=(e.project&&e.project.schedSent)||[],last=L[L.length-1]||null,n=schedUp(e).length;return{n,last,changed:!!last&&last.h!==schedHash(e)}}
+function schedMsg(e,subs){const first=(e.customer.name||'').trim().split(/\s+/)[0],co=S.settings.company||'us',L=schedUp(e),rng=t=>{const a=pD(t.start).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});return t.end&&t.end!==t.start?a+' – '+pD(t.end).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}):a};
+  return`Hi${first?' '+first:''}, here's the work schedule for ${estName(e)}${e.address?' at '+e.address:''}:\n\n${L.map(t=>`• ${t.name}: ${rng(t)}${subs&&t.subId?' ('+subLabel(t.subId)+')':''}`).join('\n')}\n\nDates can shift with weather, inspections or materials — we'll let you know if anything changes. Questions? Just reply here.${S.settings.company?`\n— ${S.settings.company}${S.settings.phone?' · '+S.settings.phone:''}`:''}`}
+function schedSendDialog(e){const ph=(e.customer.phone||'').replace(/[^\d+]/g,''),em=e.customer.email||'',s=schedSentInfo(e);
+  $('#dialog').innerHTML=`<div class="mback" style="z-index:80"><div class="modal" style="width:520px;height:auto"><div class="mh"><div><h3>Send the schedule</h3><p>${esc(e.customer.name||'Homeowner')} · ${s.n} trade${s.n===1?'':'s'} scheduled${s.last?' · last sent '+fshort(locD(s.last.at)):''}</p></div><button class="ib" data-dc title="Close">${ICON.x}</button></div>
+   <div class="mbd stackf"><label class="ck2"><input type="checkbox" id="ssSubs" ${ui.ssSubs?'checked':''}> Include each subcontractor's company name</label>
+    <label class="f">Message — edit anything before sending<textarea class="in" id="ssMsg" style="min-height:230px;font-size:14px">${esc(schedMsg(e,ui.ssSubs))}</textarea></label>
+    <div class="signsend">${ph?`<a class="btn pri" id="ssText" href="#">Text ${esc(e.customer.phone)}</a>`:''}${em?`<a class="btn ${ph?'':'pri'}" id="ssMail" href="#">Email ${esc(em)}</a>`:''}<button class="btn" id="ssCopy" type="button">${ICON.copy}Copy</button></div>
+    ${!ph&&!em?`<p class="muted" style="margin:0;font-size:12.5px">No phone or email on this job — add one on the Estimate tab, or copy the message.</p>`:''}</div>
+   <div class="mf"><button class="btn" data-dc>Done</button></div></div></div>`;
+  const msg=()=>$('#ssMsg').value,mark=via=>{const p=e.project;p.schedSent=p.schedSent||[];p.schedSent.push({at:new Date().toISOString(),via,h:schedHash(e),by:meLabel()});touch(e);save()};
+  $('#ssSubs').onchange=ev=>{ui.ssSubs=ev.target.checked;$('#ssMsg').value=schedMsg(e,ui.ssSubs)};
+  if($('#ssText'))$('#ssText').onclick=ev=>{ev.preventDefault();mark('text');location.href=`sms:${ph}?&body=${encodeURIComponent(msg())}`;setTimeout(render,400)};
+  if($('#ssMail'))$('#ssMail').onclick=ev=>{ev.preventDefault();mark('email');location.href=`mailto:${encodeURIComponent(em)}?subject=${encodeURIComponent('Your project schedule — '+estName(e))}&body=${encodeURIComponent(msg())}`;setTimeout(render,400)};
+  $('#ssCopy').onclick=async()=>{try{await navigator.clipboard.writeText(msg());mark('copy');toast('Copied — paste it into a text or email');render()}catch(err){$('#ssMsg').select();toast('Select all and copy','bad')}}}
 // Schedule → Progress photos: every trade's photos in one place; new ones are filed under the trade you pick
 function progPhotosH(e){const L=e.schedule,ph=(e.photos||[]).filter(p=>p.task),def=ui.ppTask&&L.some(t=>t.id===ui.ppTask)?ui.ppTask:((L.find(t=>t.status==='In progress')||L.find(t=>t.status!=='Done')||L[0]||{}).id||'');
   if(!L.length)return`<div class="card"><div class="remnone" style="color:var(--ink2)">Add trades to the schedule first — progress photos are filed by trade.</div></div>`;
@@ -3206,11 +3251,10 @@ function viewProjects(){
      <div class="row"><span>${p.pm?'PM <b style="color:var(--ink)">'+esc(teamName(p.pm))+'</b>':'<span class="muted">No project manager</span>'}</span>${(n=>n?`<span class="pill s-Sent">${n} reminder${n>1?'s':''}</span>`:'')(remindersFor(e).filter(r=>r.over||r.today).length)}</div></div>`}).join('')}</div>`
   :`<div class="card"><div class="empty"><div class="ic">${ICON.folder}</div><h3>${all.length?'Nothing here':'No projects yet'}</h3><p>When you mark an estimate <b>Approved</b>, it shows up here as a project.</p></div></div>`;
   {const pt=ui.pTab||'list',ff=finFocus(),fins=ff?finItems().filter(r=>r.kind!=='subexp'&&(r.over||r.date<=addDays(t0,14))):[],nDue=ff?fins.filter(r=>r.over||r.today).length:rems.filter(r=>r.over||r.today).length;
-    const tabs=`<div class="ptabs"><button data-a="pTab" data-v="list" class="${pt==='list'?'on':''}">Projects <span>${list.length}</span></button><button data-a="pTab" data-v="rem" class="${pt==='rem'?'on':''}">${ff?'Money':'Reminders'} ${nDue?`<span class="red">${nDue}</span>`:(ff?fins:rems).length?`<span>${(ff?fins:rems).length}</span>`:''}</button><button data-a="pTab" data-v="up" class="${pt==='up'?'on':''}">Upcoming ${up.length?`<span>${up.length}</span>`:''}</button><button data-a="pTab" data-v="war" class="${pt==='war'?'on':''}">Warranties ${(n=>n?`<span>${n}</span>`:'')(S.estimates.filter(e=>{const s=warrStat(e);return s&&(s.k==='ok'||s.k==='soon')}).length)}</button></div>`;
+    const tabs=`<div class="ptabs"><button data-a="pTab" data-v="list" class="${pt==='list'?'on':''}">Projects <span>${list.length}</span></button><button data-a="pTab" data-v="rem" class="${pt==='rem'?'on':''}">${ff?'Money':'Reminders'} ${nDue?`<span class="red">${nDue}</span>`:(ff?fins:rems).length?`<span>${(ff?fins:rems).length}</span>`:''}</button><button data-a="pTab" data-v="up" class="${pt==='up'?'on':''}">Upcoming ${up.length?`<span>${up.length}</span>`:''}</button></div>`;
     const top=`<div class="ph" style="flex-direction:row;align-items:center;justify-content:space-between"><div><h1>Projects</h1></div><button class="btn pri" style="flex:none" data-a="openCal" data-v="*" ${active.length?'':'disabled'}>${ICON.cal}Calendar</button></div>${tabs}`;
     if(pt==='rem')return ff?top+`<p class="sub" style="margin:-4px 0 12px">Invoices to send and collect, subs to pay, and receipts to add — next 14 days. Items clear themselves once they're done.</p>`+finAgendaH(fins):top+pmBar+agendaH(rems);
     if(pt==='up')return top+pmBar+upAgendaH(up);
-    if(pt==='war')return top+viewWarranties();
     const flt=`<div class="ptools"><div class="seg pseg">${['Active','Complete','All'].map(s=>`<button data-a="pflt" data-s="${s}" class="${ui.pf===s?'on':''}">${s}</button>`).join('')}</div>${pmBar}</div>`;
     return top+tip('proj','Projects','Approved estimates land here. <b>Reminders</b> shows what to check today and <b>Upcoming</b> shows who’s on site this week, across every job.')+flt+listH+(PHONE()?'':`<div style="margin-top:16px">${statsH}</div>`)}
 }
@@ -3464,7 +3508,7 @@ function eqDialog(q){const isNew=!q;q=q||{id:uid(),type:EQTYPES[0],name:'',num:'
   if($('#eqDel'))$('#eqDel').onclick=async()=>{$('#dialog').innerHTML='';if(!await ask({title:'Delete this piece of equipment?',msg:'Past jobs keep their equipment days.',ok:'Delete',danger:true}))return;S.equipment=S.equipment.filter(x=>x!==q);save();render()}}
 // proof on site: the signed work authorization, always at the top of a tech's job
 function techWaBar(e){const s=e.wa&&e.wa.signed;
-  return s?`<div class="signbar sok techwa">${ICON.check}<span><b>Work authorization signed</b> · ${esc(s.name)} · ${fdate(locD(s.at))}${s.via==='e-signature'?' · e-signed':''}</span><button class="btn sm" data-a="techWa">${ICON.doc}Show it</button></div>`
+  return s?''
    :(()=>{const L=activeLink(e,'wa',null),sent=L&&L.status!=='declined';
      return`<div class="signbar sbad techwa">${ICON.flag}<span>${sent?`<b>Signing link sent</b> · waiting on the owner (sent ${fshort(locD(L.created))}). Or have them sign on your phone.`:`<b>No signed work authorization on file</b> · get it signed before you start`}</span><span class="wabtns"><button class="btn sm pri" data-a="techWaSign">${ICON.note}Sign here</button><button class="btn sm" data-a="techWaSend">${ICON.link}${sent?'Resend link':'Send link'}</button></span></div>`})()}
 // a tech's photos: take or upload, view, and remove only their own
@@ -3476,7 +3520,7 @@ function techPhotosH(e){const me=meLabel(),L=(e.photos||[]).slice().sort((a,b)=>
 // what a technician sees on a job: the work (no prices), drying, photos
 function viewTechJob(e){const tab=['scope','mit','plan','photos'].includes(V.tab)?V.tab:'mit',ph=(e.customer.phone||'').replace(/[^\d+]/g,''),addr=[e.address,e.city,[e.st,e.zip].filter(Boolean).join(' ')].filter(Boolean).join(', ');
   const head=`<div class="mhd techhd"><button class="ib mbk" data-a="nav" data-v="mitigation" aria-label="Back">${ICON.back}</button><div class="mt"><b>${esc(estName(e))}</b><span>${esc(addr||'No address')}</span></div></div>
-   <div class="techct">${e.customer.name?`<span>${esc(e.customer.name)}</span>`:''}${ph?`<a class="btn sm" href="tel:${esc(ph)}">Call</a>`:''}${addr?`<a class="btn sm" href="https://maps.google.com/?q=${encodeURIComponent(addr)}" target="_blank" rel="noopener">Directions</a>`:''}</div>
+   <div class="techct">${e.customer.name?`<span>${esc(e.customer.name)}</span>`:''}${ph?`<a class="btn sm" href="tel:${esc(ph)}">Call</a>`:''}${addr?`<a class="btn sm" href="https://maps.google.com/?q=${encodeURIComponent(addr)}" target="_blank" rel="noopener">Directions</a>`:''}${e.wa&&e.wa.signed?`<button class="btn sm wachip" data-a="techWa" title="Signed by ${esc(e.wa.signed.name)} · ${fshort(locD(e.wa.signed.at))}">${ICON.check}Work auth signed</button>`:''}</div>
    ${techWaBar(e)}
    <div class="tabs ibar">${[['scope',ICON.list,'Scope'],['mit',ICON.drop,'Drying'],['plan',ICON.plan,'Floor plan'],['photos',ICON.camera,'Photos']].map(([k,i,l])=>`<button data-a="tab" data-v="${k}" class="${tab===k?'on':''}">${i}${l}</button>`).join('')}</div>`;
   if(tab==='photos')return head+techPhotosH(e);
@@ -3507,7 +3551,13 @@ function leadNext(L){const t0=todayL(),st=leadStat(L);
   const sp=leadStep(L),fu=L.follow&&leadOpen(L)?L.follow:'';
   if(fu&&(!sp||fu<=sp.date))return{date:fu,text:`Follow up ${fday(fu)}`,due:fu<=t0};
   if(sp)return{date:sp.date,text:`${sp.type} — ${sp.label.toLowerCase()} · ${sp.date<=t0?(sp.date<t0?'overdue':'today'):fday(sp.date)}`,due:sp.date<=t0};
+  const e=leadEst(L);
+  if(st==='Estimating'&&e){if(e.status==='Draft'){const d=(e.updated||e.created||t0).slice(0,10);return{date:d,text:'Finish and send the estimate',due:d<=addDays(t0,-2)}}
+    if(e.status==='Sent'){const s=((e.esign||[]).filter(x=>x.kind==='estimate').slice(-1)[0]||{}).created,d=(s||e.updated||t0).slice(0,10),fu=addDays(d,5);return{date:fu,text:fu<=t0?'Follow up on the estimate':'Estimate sent · follow up '+fday(fu),due:fu<=t0}}}
+  if(st==='Won'&&e&&e.project&&!e.schedule.some(t=>t.start))return{date:t0,text:'Won — schedule the trades',due:false};
   return null}
+// "won": approve the lead's estimate, which turns it into a project ready for scheduling
+function leadWin(L){const e=leadEst(L);if(!e)return;e.status='Approved';initProject(e);touch(e);save();toast('Won — it’s a project now. Schedule the trades on its Schedule tab.');V={view:'est',id:e.id,tab:'sched',from:'leads'};render()}
 function leadLogDialog(L,after){const now=new Date(),loc=new Date(now-now.getTimezoneOffset()*6e4).toISOString().slice(0,16),sp=leadStep(L);
   $('#dialog').innerHTML=`<div class="mback" style="z-index:85"><div class="modal" style="width:440px;height:auto"><div class="mh"><div><h3>Log a contact</h3><p>${esc(L.name||'Lead')}${sp?' · next step: '+esc(sp.type.toLowerCase()):''}</p></div><button class="ib" data-dc title="Close">${ICON.x}</button></div>
    <div class="mbd stackf"><div class="dcsec">How</div><div class="eqchips" id="llT">${LTYPES.map(t=>`<button type="button" class="${t===(sp?sp.type:'Call')?'on':''}" data-v="${t}">${t}</button>`).join('')}</div>
@@ -3527,10 +3577,12 @@ function leadTrackH(L){const t0=todayL(),open=leadOpen(L),log=(L.log||[]).slice(
   return`${open?`<div class="dcsec" style="margin-top:4px">Follow-up schedule</div><div class="ldplan">${leadPlan(L).slice().sort((a,b)=>a.date.localeCompare(b.date)).map(p=>`<label class="ldstep ${p.done?'done':p.date<t0?'over':p.date===t0?'today':''}"><input type="checkbox" data-ps="${p.id}" ${p.done?'checked':''}><span><b>${esc(p.type)}</b> · ${esc(p.label)}</span><em>${p.done?'Done '+fshort(p.done):p.date<t0?'Overdue · '+fshort(p.date):p.date===t0?'Today':fday(p.date)}</em></label>`).join('')}</div>`:''}
    <div class="dcsec" style="margin-top:6px;display:flex;align-items:center">Contact log <span class="muted" style="font-weight:500;margin-left:6px">${log.length}</span><button type="button" class="btn sm pri" id="ldLogB" style="margin-left:auto;text-transform:none;letter-spacing:0">${ICON.plus}Log a contact</button></div>
    ${log.length?`<div class="ldlog">${log.map(c=>`<div class="ldlg"><b>${esc(c.type)}</b><span class="pill ${c.outcome==='Reached them'||c.outcome==='Set appointment'?'s-Approved':c.outcome==='Not interested'?'s-Declined':'s-Draft'}">${esc(c.outcome||'')}</span><small>${new Date(c.at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}${c.by?' · '+esc(c.by):''}</small>${c.notes?`<p>${esc(c.notes)}</p>`:''}</div>`).join('')}</div>`:'<div class="muted" style="font-size:13px">No calls, texts or emails logged yet.</div>'}`}
-function viewLeads(){const all=S.leads||[],lt=ui.ldT||'open',t0=todayL();
-  const grp={open:all.filter(L=>['New','Contacted','Appointment set'].includes(leadStat(L))),est:all.filter(L=>leadStat(L)==='Estimating'),won:all.filter(L=>leadStat(L)==='Won'),lost:all.filter(L=>leadStat(L)==='Lost')};
-  const list=(grp[lt]||grp.open).slice().sort((a,b)=>{const na=leadNext(a),nb=leadNext(b);return((na&&na.date)||'9').localeCompare((nb&&nb.date)||'9')||(b.created||'').localeCompare(a.created||'')});
-  const tabs=`<div class="ptabs">${[['open','Open',grp.open.length],['est','Estimating',grp.est.length],['won','Won',grp.won.length],['lost','Lost',grp.lost.length]].map(([k,l,n])=>`<button data-a="ldT" data-v="${k}" class="${lt===k?'on':''}">${l}${n?` <span>${n}</span>`:''}</button>`).join('')}</div>`;
+function viewLeads(){const all=S.leads||[],lt=['pipe','won','lost'].includes(ui.ldT)?ui.ldT:'pipe',t0=todayL();
+  // one pipeline: new → contacted → appointment → estimating stay together; won and lost move to their own lists
+  const grp={pipe:all.filter(L=>['New','Contacted','Appointment set','Estimating'].includes(leadStat(L))),won:all.filter(L=>leadStat(L)==='Won'),lost:all.filter(L=>leadStat(L)==='Lost')};
+  const SO={'New':0,'Contacted':1,'Appointment set':2,'Estimating':3};
+  const list=grp[lt].slice().sort((a,b)=>{const na=leadNext(a),nb=leadNext(b);return((na&&na.date)||'9').localeCompare((nb&&nb.date)||'9')||(SO[leadStat(a)]-SO[leadStat(b)])||(b.created||'').localeCompare(a.created||'')});
+  const tabs=`<div class="ptabs">${[['pipe','Pipeline',grp.pipe.length],['won','Won',grp.won.length],['lost','Lost',grp.lost.length]].map(([k,l,n])=>`<button data-a="ldT" data-v="${k}" class="${lt===k?'on':''}">${l}${n?` <span>${n}</span>`:''}</button>`).join('')}</div>`;
   const conv=all.length?Math.round(grp.won.length/Math.max(1,grp.won.length+grp.lost.length)*100):0;
   return`<div class="ph" style="flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px"><div><h1>Leads</h1>${PHONE()?'':'<p class="sub">Everyone who calls, before there’s an estimate. Turn a lead into an estimate with one tap.</p>'}</div><button class="btn pri" style="flex:none" data-a="ldNew">${ICON.plus}New lead</button></div>
   ${tip('leads','Leads','Add the caller’s name, number, address and what they need. Set an appointment or a follow-up date and it shows on Today. When you go out to look at the job, tap <b>Create estimate</b> — everything carries over.')}
@@ -3538,10 +3590,10 @@ function viewLeads(){const all=S.leads||[],lt=ui.ldT||'open',t0=todayL();
   ${list.length?`<div class="card"><table class="tbl estlist ldtbl"><thead><tr><th>Lead</th><th>Property</th><th>Next step</th><th>Last contact</th><th>Status</th><th class="r">Added</th></tr></thead><tbody>${list.map(L=>{const st=leadStat(L),nx=leadNext(L),e=leadEst(L),lc=leadLast(L);
     return`<tr class="click" data-a="ldEdit" data-id="${L.id}"><td><b>${esc(L.name||'No name')}</b><div class="enum">${esc(L.need||(e?'EST-'+e.num:'')||L.phone||'')}</div>${nx?`<div class="ldnx ${nx.due?'lddue':''}">${esc(nx.text)}</div>`:''}</td><td class="muted">${esc([L.address,L.city].filter(Boolean).join(', ')||'—')}</td>
      <td>${nx?`<span class="${nx.due?'lddue':''}">${esc(nx.text)}</span>`:'<span class="muted">—</span>'}</td><td class="muted">${lc?esc(lc.type)+' · '+fshort(lc.at.slice(0,10))+(lc.outcome?' · '+esc(lc.outcome.toLowerCase()):''):'None yet'}</td>
-     <td><span class="pill ${LCLS[st]}">${st}</span></td><td class="r muted">${fshort((L.created||t0).slice(0,10))}</td></tr>`}).join('')}</tbody></table></div>`
-  :`<div class="card"><div class="empty"><div class="ic">${ICON.users}</div><h3>${all.length?'Nothing here':'No leads yet'}</h3><p>${lt==='open'?'When someone calls about a job, add them here so nobody slips through the cracks.':'Leads move here as they turn into estimates and jobs.'}</p>${lt==='open'?`<button class="btn pri" data-a="ldNew">${ICON.plus}New lead</button>`:''}</div></div>`}
+     <td><span class="pill ${LCLS[st]}">${st}</span>${e&&st==='Estimating'?`<div class="enum">EST-${e.num} · ${e.status==='Sent'?'sent':e.status.toLowerCase()}</div>`:e&&st==='Won'?`<div class="enum">${money0(totals(e).total)}</div>`:''}</td><td class="r muted">${fshort((L.created||t0).slice(0,10))}</td></tr>`}).join('')}</tbody></table></div>`
+  :`<div class="card"><div class="empty"><div class="ic">${ICON.users}</div><h3>${all.length?'Nothing here':'No leads yet'}</h3><p>${lt==='pipe'?'When someone calls about a job, add them here so nobody slips through the cracks. They stay in the pipeline through estimating until they’re won or lost.':lt==='won'?'Leads land here when their estimate is approved and becomes a project.':'Leads you’ve marked lost, or whose estimate was declined.'}</p>${lt==='pipe'?`<button class="btn pri" data-a="ldNew">${ICON.plus}New lead</button>`:''}</div></div>`}
   ${grp.won.length+grp.lost.length?`<p class="muted" style="font-size:12.5px;margin-top:12px">${conv}% of decided leads became jobs (${grp.won.length} won, ${grp.lost.length} lost).</p>`:''}`}
-function leadDialog(L){const isNew=!L;L=L||{id:uid(),name:'',phone:'',email:'',address:'',city:'',st:'',zip:'',need:'',source:'',ins:false,notes:'',status:'New',appt:'',follow:'',created:new Date().toISOString(),by:meLabel()};
+function leadDialog(L){const isNew=!L||!!L._new;if(L)delete L._new;L=L||{id:uid(),name:'',phone:'',email:'',address:'',city:'',st:'',zip:'',need:'',source:'',ins:false,notes:'',status:'New',appt:'',follow:'',created:new Date().toISOString(),by:meLabel()};
   const st=leadStat(L),locked=!!leadEst(L),f=(k,l,cls,type,ph)=>`<label class="f ${cls||''}">${l}<input class="in" id="ld-${k}" type="${type||'text'}" value="${esc(L[k]||'')}" ${ph?`placeholder="${ph}"`:''} ${k==='address'?'autocomplete="off"':''}></label>`;
   $('#dialog').innerHTML=`<div class="mback" style="z-index:80"><div class="modal" style="width:560px;height:auto"><div class="mh"><div><h3>${isNew?'New lead':esc(L.name||'Lead')}</h3><p>${isNew?'Who called and what they need':'Added '+fdate((L.created||'').slice(0,10))+(L.by?' by '+esc(L.by):'')}</p></div><button class="ib" data-dc title="Close">${ICON.x}</button></div>
    <div class="mbd grid g2">${f('name','Name','span2','text','Customer name')}${f('phone','Phone','','tel')}${f('email','Email','','email')}
@@ -3553,7 +3605,7 @@ function leadDialog(L){const isNew=!L;L=L||{id:uid(),name:'',phone:'',email:'',a
     <label class="f">Follow up on<input class="in" id="ld-follow" type="date" value="${esc(L.follow||'')}"></label>
     <label class="ck2 span2"><input type="checkbox" id="ld-ins" ${L.ins?'checked':''}> Insurance claim</label>
     <label class="f span2">Notes<textarea class="in" id="ld-notes" style="min-height:70px" placeholder="Anything from the call — best time to reach them, gate code, damage details">${esc(L.notes||'')}</textarea></label>
-    ${isNew?'':`<div class="span2 ldquick">${(p=>p?`<a class="btn sm" href="tel:${esc(p)}">${ICON.phone}Call</a><a class="btn sm" href="sms:${esc(p)}">Text</a>`:'')((L.phone||'').replace(/[^\d+]/g,''))}${L.email?`<a class="btn sm" href="mailto:${esc(L.email)}">${ICON.mail}Email</a>`:''}${leadEst(L)?`<button type="button" class="btn sm" id="ldOpenE">${ICON.doc}Open estimate EST-${leadEst(L).num}</button>`:''}</div>
+    ${isNew?'':`<div class="span2 ldquick">${(p=>p?`<a class="btn sm" href="tel:${esc(p)}">${ICON.phone}Call</a><a class="btn sm" href="sms:${esc(p)}">Text</a>`:'')((L.phone||'').replace(/[^\d+]/g,''))}${L.email?`<a class="btn sm" href="mailto:${esc(L.email)}">${ICON.mail}Email</a>`:''}${leadEst(L)?`<button type="button" class="btn sm" id="ldOpenE">${ICON.doc}Open ${leadEst(L).status==='Approved'?'project':'estimate'} EST-${leadEst(L).num}</button>${leadStat(L)==='Estimating'?`<button type="button" class="btn sm pri" id="ldWin">${ICON.check}Won — start project</button>`:''}`:''}</div>
     <div class="span2 stackf" id="ldTrack">${leadTrackH(L)}</div>`}</div>
    <div class="mf">${isNew?'':`<button class="btn ghost danger" id="ldDel" style="margin-right:auto">${ICON.trash}Delete</button>`}<button class="btn" data-dc>Cancel</button>${leadEst(L)?'':`<button class="btn" id="ldEstB">${ICON.plus}Save &amp; create estimate</button>`}<button class="btn pri" id="ldOk">Save</button></div></div></div>`;
   const grab=()=>{const n=$('#ld-name').value.trim(),ph=$('#ld-phone').value.trim();if(!n&&!ph){toast('Add a name or phone number','bad');return false}
@@ -3562,6 +3614,7 @@ function leadDialog(L){const isNew=!L;L=L||{id:uid(),name:'',phone:'',email:'',a
     S.leads=S.leads||[];if(!S.leads.includes(L))S.leads.push(L);return true};
   $('#ldOk').onclick=()=>{if(!grab())return;$('#dialog').innerHTML='';save();render();toast(isNew?'Lead added':'Lead saved')};
   if($('#ldEstB'))$('#ldEstB').onclick=()=>{if(!grab())return;$('#dialog').innerHTML='';save();leadToEst(L)};
+  if($('#ldWin'))$('#ldWin').onclick=async()=>{if(!grab())return;save();$('#dialog').innerHTML='';if(await ask({title:`Mark ${L.name||'this lead'} as won?`,msg:`EST-${leadEst(L).num} becomes an approved project at ${money(totals(leadEst(L)).total)}, ready to schedule.`,ok:'Won — start project'}))leadWin(L);else leadDialog(L)};
   if($('#ldOpenE'))$('#ldOpenE').onclick=()=>{if(!grab())return;$('#dialog').innerHTML='';save();A.open({dataset:{id:leadEst(L).id}})};
   const wire=()=>{const tr=$('#ldTrack');if(!tr)return;
     tr.querySelectorAll('[data-ps]').forEach(cb=>cb.onchange=()=>{const p=leadPlan(L).find(x=>x.id===cb.dataset.ps);if(!p)return;p.done=cb.checked?todayL():'';save();tr.innerHTML=leadTrackH(L);wire()});
@@ -3571,6 +3624,65 @@ function leadDialog(L){const isNew=!L;L=L||{id:uid(),name:'',phone:'',email:'',a
 function leadToEst(L){if(!can('estimates')){denied();return}newEst();const e=curEst();if(!e)return;
   e.customer={name:L.name||'',phone:L.phone||'',email:L.email||''};e.address=L.address||'';e.city=L.city||'';if(L.st)e.st=L.st;if(L.zip){e.zip=L.zip;e.factor=lookupZip(L.zip);if(!L.st&&e.factor.state)e.st=e.factor.state}
   e.title=L.need||'';if(L.ins)e.insJob=true;e.leadId=L.id;L.estId=e.id;L.status='Estimating';touch(e);save();render();toast('Estimate started from the lead — customer and address filled in')}
+/* ============================================================
+   CUSTOMERS — one profile per customer that outlives any one job: every estimate, project, lead,
+   signed document and warranty, so a repeat call starts from their history
+   ============================================================ */
+const custKeys=(n,p,m)=>{const d=(p||'').replace(/\D/g,'').slice(-10),em=(m||'').trim().toLowerCase(),nm=(n||'').trim().toLowerCase().replace(/\s+/g,' ');return[d.length===10?'p'+d:'',em?'m'+em:'',!d&&!em&&nm?'n'+nm:''].filter(Boolean)};
+// link every estimate and lead to a customer (matched by phone, then email, then name); creates profiles as needed
+function custSync(){S.customers=S.customers||[];const by={},put=c=>[...custKeys('',c.phone,c.email),'n'+(c.name||'').trim().toLowerCase().replace(/\s+/g,' ')].forEach(k=>{if(k.length>1&&!by[k])by[k]=c});S.customers.forEach(put);let ch=false;
+  const link=(o,n,p,m,a)=>{if(o.custId&&S.customers.some(c=>c.id===o.custId))return;if(!(n||'').trim()&&!(p||'').trim()&&!(m||'').trim())return;
+    const ks=custKeys(n,p,m);let c=ks.map(k=>by[k]).find(Boolean);
+    // has a phone/email nobody else has: reuse a name-only profile with the same name, if there is one
+    if(!c&&(n||'').trim()){const cn=by['n'+n.trim().toLowerCase().replace(/\s+/g,' ')];if(cn&&!cn.phone&&!cn.email)c=cn}
+    if(!c){c={id:uid(),name:(n||'').trim(),phone:(p||'').trim(),email:(m||'').trim(),address:a.address||'',city:a.city||'',st:a.st||'',zip:a.zip||'',notes:'',created:new Date().toISOString()};S.customers.push(c)}
+    else{if(!c.name&&n)c.name=n.trim();if(!c.phone&&p)c.phone=p.trim();if(!c.email&&m)c.email=m.trim();if(!c.address&&a.address){c.address=a.address;c.city=a.city||'';c.st=a.st||'';c.zip=a.zip||''}}
+    put(c);o.custId=c.id;ch=true};
+  S.estimates.slice().sort((x,y)=>(x.created||'').localeCompare(y.created||'')).forEach(e=>link(e,e.customer.name,e.customer.phone,e.customer.email,e));
+  (S.leads||[]).forEach(L=>link(L,L.name,L.phone,L.email,L));if(ch)save();return ch}
+const custById=id=>(S.customers||[]).find(c=>c.id===id);
+const custEsts=c=>S.estimates.filter(e=>e.custId===c.id).sort((a,b)=>(b.created||'').localeCompare(a.created||''));
+const custLeads=c=>(S.leads||[]).filter(L=>L.custId===c.id);
+const custAddr=c=>[c.address,c.city,[c.st,c.zip].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+// everything signed or issued for this customer, newest first
+function custDocs(c){const out=[];custEsts(c).forEach(e=>{const j=`EST-${e.num} · ${estName(e)}`;
+  if(e.signed)out.push({at:e.signed.at,t:'Signed estimate',j,by:e.signed.name,via:e.signed.via,eid:e.id,k:'est'});
+  if(e.wa&&e.wa.signed)out.push({at:e.wa.signed.at,t:'Work authorization',j,by:e.wa.signed.name,via:e.wa.signed.via,eid:e.id,k:'wa'});
+  (e.changeOrders||[]).forEach(co=>{if(co.signed)out.push({at:co.signed.at,t:'Change order '+co.num,j,by:co.signed.name,via:co.signed.via,eid:e.id,k:'co',r:co.id})});
+  if(e.closeout&&e.closeout.signedAt)out.push({at:e.closeout.signedAt,t:'Closeout & punch list sign-off',j,by:e.closeout.name||'',eid:e.id,k:'close'});
+  if(e.warranty&&e.warranty.active)out.push({at:e.warranty.activatedAt||e.warranty.start,t:`${e.warranty.years}-year workmanship warranty`,j,eid:e.id,k:'warr'})});
+  return out.sort((a,b)=>(b.at||'').localeCompare(a.at||''))}
+function viewCustomers(){custSync();const q=(ui.cuQ||'').trim().toLowerCase(),d=q.replace(/\D/g,'');
+  const L=(S.customers||[]).filter(c=>!q||[c.name,c.phone,c.email,custAddr(c)].join(' ').toLowerCase().includes(q)||(d.length>=4&&(c.phone||'').replace(/\D/g,'').includes(d))).map(c=>{const es=custEsts(c),won=es.filter(e=>e.status==='Approved');return{c,es,won,last:es[0]}}).sort((a,b)=>((b.last&&b.last.updated)||b.c.created||'').localeCompare((a.last&&a.last.updated)||a.c.created||''));
+  return`<div class="ph" style="flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px"><div><h1>Customers</h1>${PHONE()?'':'<p class="sub">Everyone you’ve worked for or estimated. Their jobs, documents and warranties stay on their profile for good.</p>'}</div><button class="btn pri" style="flex:none" data-a="custNew">${ICON.plus}New customer</button></div>
+   <div class="card"><div class="toolbar"><div class="search">${ICON.search}<input class="in" id="cuQ" placeholder="Search name, phone, email or address" value="${esc(ui.cuQ||'')}" autocomplete="off"></div></div>
+   ${L.length?`<table class="tbl estlist cutbl"><thead><tr><th>Customer</th><th>Phone</th><th>Address</th><th>Jobs</th><th>Last job</th><th class="r">Won work</th></tr></thead><tbody>${L.map(({c,es,won,last})=>`<tr class="click" data-a="custOpen" data-id="${c.id}"><td><b>${esc(c.name||c.phone||c.email||'No name')}</b><div class="enum">${esc(c.email||'')}</div></td><td class="muted">${esc(c.phone||'—')}</td><td class="muted">${esc(custAddr(c)||'—')}</td><td>${es.length?`${es.length} estimate${es.length>1?'s':''}${won.length?` · ${won.length} job${won.length>1?'s':''}`:''}`:'<span class="muted">None yet</span>'}</td><td class="muted">${last?esc(estName(last))+' · '+fshort((last.created||'').slice(0,10)):'—'}</td><td class="r"><b>${won.length?money0(won.reduce((s,e)=>s+totals(e).total,0)):'—'}</b></td></tr>`).join('')}</tbody></table>`
+   :`<div class="empty"><div class="ic">${ICON.users}</div><h3>${(S.customers||[]).length?'No one matches that search':'No customers yet'}</h3><p>Customers are added automatically from your estimates and leads, or add one here.</p></div>`}</div>`}
+function viewCustomer(){custSync();const c=custById(V.id);if(!c){V={view:'customers',id:null,tab:'items',from:'customers'};return viewCustomers()}
+  const es=custEsts(c),ls=custLeads(c).filter(L=>!L.estId),docs=custDocs(c),wr=es.filter(e=>e.warranty&&e.warranty.active),ph=(c.phone||'').replace(/[^\d+]/g,''),addr=custAddr(c);
+  const won=es.filter(e=>e.status==='Approved');
+  return`<div class="cuhead"><button class="ib mbk" data-a="nav" data-v="customers" aria-label="Back">${ICON.back}</button><span class="subav" style="background:${subCol(c)}">${esc(subInit({company:c.name||'?'}))}</span><div class="cut"><h1>${esc(c.name||'No name')}</h1><p>${esc([c.phone,c.email].filter(Boolean).join(' · ')||'No contact info')}${addr?'<br>'+esc(addr):''}</p></div></div>
+   <div class="cuacts">${ph?`<a class="btn" href="tel:${esc(ph)}">${ICON.phone}Call</a><a class="btn" href="sms:${esc(ph)}">Text</a>`:''}${c.email?`<a class="btn" href="mailto:${esc(c.email)}">${ICON.mail}Email</a>`:''}${addr?`<a class="btn" href="https://maps.google.com/?q=${encodeURIComponent(addr)}" target="_blank" rel="noopener">Directions</a>`:''}<button class="btn" data-a="custEdit" data-id="${c.id}">Edit</button><span style="flex:1"></span>${can('estimates')?`<button class="btn" data-a="custLead" data-id="${c.id}">${ICON.plus}Lead</button><button class="btn pri" data-a="custEst" data-id="${c.id}">${ICON.plus}New estimate</button>`:''}</div>
+   <div class="stats custats"><div class="card stat"><div class="k">Estimates</div><div class="v">${es.length}</div><div class="h">${es.filter(e=>e.status==='Sent').length} waiting on them</div></div><div class="card stat"><div class="k">Jobs</div><div class="v">${won.length}</div><div class="h">${won.filter(e=>e.project&&e.project.status==='Complete').length} complete</div></div><div class="card stat"><div class="k">Won work</div><div class="v">${money0(won.reduce((s,e)=>s+totals(e).total,0))}</div><div class="h">lifetime</div></div>${can('billing')?`<div class="card stat"><div class="k">Owed now</div><div class="v">${money0(won.reduce((s,e)=>s+Math.max(0,billSum(e).owed||0),0))}</div><div class="h">open invoices</div></div>`:''}</div>
+   <div class="card"><div class="ch"><h3>${ICON.list}Jobs &amp; estimates <span class="muted" style="font-weight:500">· ${es.length}</span></h3></div>
+    ${es.length?`<table class="tbl estlist"><thead><tr><th>Job</th><th>Property</th><th>Status</th><th>Date</th><th class="r">Total</th></tr></thead><tbody>${es.map(e=>`<tr class="click" data-a="open" data-id="${e.id}"><td><b>${esc(estName(e))}</b><div class="enum">EST-${e.num}</div></td><td class="muted">${esc([e.address,e.city].filter(Boolean).join(', ')||'—')}</td><td>${e.status==='Approved'&&e.project?`<span class="pill ps-${cls(e.project.status)}">${e.project.status}</span>`:`<span class="pill s-${e.status}">${e.status}</span>`}</td><td class="muted">${fshort((e.created||'').slice(0,10))}</td><td class="r"><b>${money0(totals(e).total)}</b></td></tr>`).join('')}</tbody></table>`:'<div class="remnone" style="color:var(--ink2)">No estimates yet. Tap <b>New estimate</b> to start one with their details filled in.</div>'}</div>
+   ${ls.length?`<div class="card"><div class="ch"><h3>${ICON.users}Open leads</h3></div>${ls.map(L=>{const nx=leadNext(L);return`<div class="dryrow click" data-a="ldEdit" data-id="${L.id}"><div class="drym"><b>${esc(L.need||'Lead')}</b><small>${esc(leadStat(L))}${nx?' · '+esc(nx.text):''}</small></div><span class="agchev">${ICON.chevR}</span></div>`}).join('')}</div>`:''}
+   <div class="card"><div class="ch"><h3>${ICON.doc}Documents <span class="muted" style="font-weight:500">· ${docs.length}</span></h3></div>
+    ${docs.length?docs.map(d=>`<div class="dryrow"><span class="cdic">${d.k==='warr'?ICON.shield:ICON.doc}</span><div class="drym"><b>${esc(d.t)}</b><small>${esc(d.j)} · ${d.at?fdate(locD(d.at)):''}${d.by?' · signed by '+esc(d.by):''}${d.via?' ('+(d.via==='e-signature'?'e-signed':'in person')+')':''}</small></div><button class="btn sm" data-a="custDoc" data-id="${d.eid}" data-v="${d.k}" data-r="${d.r||''}">View</button></div>`).join(''):'<div class="remnone" style="color:var(--ink2)">Signed estimates, work authorizations, change orders, closeouts and warranties land here.</div>'}</div>
+   ${wr.length?`<div class="card"><div class="ch"><h3>${ICON.shield}Warranties</h3></div>${wr.map(e=>{const w=e.warranty,open=(w.calls||[]).filter(x=>x.status==='Open'||x.status==='Scheduled').length;return`<div class="dryrow"><div class="drym"><b>${esc(estName(e))} ${warrPill(e)}</b><small>${w.years} yr · ${fshort(w.start)} – ${fdate(w.end)}${(w.calls||[]).length?` · ${w.calls.length} callback${w.calls.length>1?'s':''}${open?` (${open} open)`:''}`:''}</small></div><button class="btn sm" data-a="warrView" data-id="${e.id}">${ICON.shield}View</button><button class="btn sm ghost" data-a="warrCall" data-id="${e.id}">Callback</button></div>`}).join('')}</div>`:''}
+   <div class="card"><div class="ch"><h3>Notes</h3></div><div class="cb"><textarea class="in" id="cuNotes" data-id="${c.id}" style="min-height:70px" placeholder="Gate code, pets, preferred contact times, anything to remember next time">${esc(c.notes||'')}</textarea></div></div>`}
+function custDialog(c){const isNew=!c;c=c||{id:uid(),name:'',phone:'',email:'',address:'',city:'',st:'',zip:'',notes:'',created:new Date().toISOString()};
+  const f=(k,l,cls,type,ph)=>`<label class="f ${cls||''}">${l}<input class="in" id="ld-${k}" type="${type||'text'}" value="${esc(c[k]||'')}" ${ph?`placeholder="${ph}"`:''} ${k==='address'?'autocomplete="off"':''}></label>`;
+  $('#dialog').innerHTML=`<div class="mback" style="z-index:80"><div class="modal" style="width:520px;height:auto"><div class="mh"><div><h3>${isNew?'New customer':esc(c.name||'Customer')}</h3><p>${isNew?'Contact info and their property':'Changes here don’t alter estimates already sent'}</p></div><button class="ib" data-dc title="Close">${ICON.x}</button></div>
+   <div class="mbd grid g2">${f('name','Name','span2','text','Customer name')}${f('phone','Phone','','tel')}${f('email','Email','','email')}${f('address','Address','span2','text','Start typing — suggestions appear')}<div class="grid g3 span2" style="gap:10px">${f('city','City')}${f('st','State')}${f('zip','Zip')}</div></div>
+   <div class="mf">${isNew||custEsts(c).length?'':`<button class="btn ghost danger" id="cuDel" style="margin-right:auto">${ICON.trash}Delete</button>`}<button class="btn" data-dc>Cancel</button><button class="btn pri" id="cuOk">Save</button></div></div></div>`;
+  $('#cuOk').onclick=()=>{['name','phone','email','address','city','st','zip'].forEach(k=>c[k]=$('#ld-'+k).value.trim());if(!c.name&&!c.phone&&!c.email){toast('Add a name, phone or email','bad');return}
+    S.customers=S.customers||[];if(isNew)S.customers.push(c);$('#dialog').innerHTML='';save();if(isNew)V={view:'customer',id:c.id,tab:'items',from:'customers'};render();toast(isNew?'Customer added':'Saved')};
+  if($('#cuDel'))$('#cuDel').onclick=async()=>{$('#dialog').innerHTML='';if(!await ask({title:`Delete ${c.name||'this customer'}?`,msg:'Only the profile is removed.',ok:'Delete',danger:true}))return;S.customers=S.customers.filter(x=>x!==c);(S.leads||[]).forEach(L=>{if(L.custId===c.id)delete L.custId});save();V={view:'customers',id:null,tab:'items',from:'customers'};render()};
+  setTimeout(()=>{const el=$('#ld-name');el&&el.focus()},40)}
+// a new estimate for a returning customer, with their details filled in
+function custNewEst(c){if(!can('estimates')){denied();return}newEst();const e=curEst();if(!e)return;e.customer={name:c.name||'',phone:c.phone||'',email:c.email||''};e.address=c.address||'';e.city=c.city||'';if(c.st)e.st=c.st;if(c.zip){e.zip=c.zip;e.factor=lookupZip(c.zip);if(!c.st&&e.factor.state)e.st=e.factor.state}
+  e.custId=c.id;V.from='customers';touch(e);save();render();toast(`New estimate for ${c.name||'this customer'} — their details are filled in`)}
 /* ---------- first-time tips (remembered on this device) ---------- */
 const TIPKEY='estimator-tips-v1';
 function tipState(){try{return JSON.parse(localStorage.getItem(TIPKEY)||'{}')}catch(e){return{}}}
@@ -3663,9 +3775,16 @@ function renderCal(){
     const bars=segs.map(sg=>{const{e,t,pi}=sg.x,a=Math.round((pD(sg.s)-pD(wsI))/864e5),n=Math.round((pD(sg.en)-pD(sg.s))/864e5)+1,isEnd=sg.en===t.end,isStart=sg.s===t.start;
       const label=(CAL.scope==='*'?estName(e)+' · ':'')+t.name+(t.subId&&!small?' — '+subLabel(t.subId):'');
       const inner=wv?`<b>${t.status==='Done'?'✓ ':''}${esc((CAL.scope==='*'?estName(e)+' · ':'')+t.name)}</b><small>${esc(subLabel(t.subId)||'No sub yet')}${isStart&&n>1&&!small?' · '+t.days+'d':''}</small>`:`${t.status==='Done'?'✓ ':''}${esc(label)}`;
-      return`<div class="cbar ${wv?'cbig':''} ${t.status==='Done'?'cdone':t.status==='In progress'?'cprog':''} ${isStart?'cs':''} ${isEnd?'ce':''}" data-cal="${e.id}|${t.id}" style="left:calc(${a*100/7}% + 2px);width:calc(${n*100/7}% - 4px);top:${top+sg.l*lh}px;background:${tradeColor(t.trade)}" title="${esc(label)} · ${t.status} · ${fshort(t.start)} – ${fshort(t.end)} (${t.days} workday${t.days==1?'':'s'})">${inner}${isEnd?'<i class="rz" data-rz="1"></i>':''}</div>`}).join('');
+      return`<div class="cbar ${wv?'cbig':''} ${CAL.focus&&CAL.focus!==e.id?'cdim':''} ${t.status==='Done'?'cdone':t.status==='In progress'?'cprog':''} ${isStart?'cs':''} ${isEnd?'ce':''}" data-cal="${e.id}|${t.id}" style="left:calc(${a*100/7}% + 2px);width:calc(${n*100/7}% - 4px);top:${top+sg.l*lh}px;background:${tradeColor(t.trade)}" title="${esc(label)} · ${t.status} · ${fshort(t.start)} – ${fshort(t.end)} (${t.days} workday${t.days==1?'':'s'})">${inner}${isEnd?'<i class="rz" data-rz="1"></i>':''}</div>`}).join('');
     weeks+=`<div class="cweek" style="height:${h}px">${cells}${bars}</div>`}
   const uns=items.filter(x=>!x.t.start&&x.t.status!=='Done');
+  // trades without dates, grouped by job and folded away until you open a job — that job's bars stay bright, the rest fade
+  const grpU=[];uns.forEach(x=>{let g=grpU.find(y=>y.e===x.e);if(!g)grpU.push(g={e:x.e,L:[]});g.L.push(x)});
+  CAL.open=CAL.open||{};const one=CAL.scope!=='*';if(CAL.focus&&!grpU.some(g=>g.e.id===CAL.focus)&&!one)CAL.focus=null;
+  const trayH=uns.length?`<div class="ctray2"><div class="ctrh"><b>${ICON.flag}${uns.length} trade${uns.length>1?'s':''} need${uns.length>1?'':'s'} dates</b>${one?'':`<span>on ${grpU.length} job${grpU.length>1?'s':''} · open a job to place its trades</span>`}</div>
+    ${grpU.map(({e,L})=>{const op=one||CAL.open[e.id];return`<div class="ctrg ${op?'open':''}">${one?'':`<button class="ctrj" data-a="calTray" data-id="${e.id}">${op?ICON.chev:ICON.chevR}<b>${esc(estName(e))}</b><span>${L.length} trade${L.length>1?'s':''}</span></button>`}
+      ${op?`<div class="ctrl"><div class="ctrayl">${L.map(({t})=>`<span class="cchip" data-cal="${e.id}|${t.id}" style="border-color:${tradeColor(t.trade)};border-left-width:4px">${esc(t.name)} <small>${t.days}d</small></span>`).join('')}</div>
+        <div class="ctra"><span class="muted">Drag a trade onto a day, tap it to pick dates, or</span><button class="btn sm" data-a="calLine" data-id="${e.id}">${ICON.cal}Line them up</button></div></div>`:''}</div>`}).join('')}</div>`:'';
   const title=CAL.scope==='*'?'All active projects':estName(ests[0]);
   const legend=[...new Set(items.map(x=>x.t.trade))].map(c=>`<span class="clg"><i style="background:${tradeColor(c)}"></i>${esc(CATS[c]||c)}</span>`).join('')+`<span class="clg clgs"><i class="clgprog"></i>In progress</span><span class="clg clgs"><i class="clgdone"></i>✓ Done</span>`;
   const we=addDays(isoD(gs),13),rng=wv?`${pD(isoD(gs)).toLocaleDateString('en-US',{month:'short',day:'numeric'})} – ${pD(we).toLocaleDateString('en-US',{month:pD(we).getMonth()===gs.getMonth()?undefined:'short',day:'numeric'})}`:first.toLocaleDateString('en-US',{month:'long',year:'numeric'});
@@ -3674,8 +3793,7 @@ function renderCal(){
     <div class="calnav"><div class="seg calv"><button data-a="calView" data-v="2w" class="${wv?'on':''}">2 weeks</button><button data-a="calView" data-v="month" class="${wv?'':'on'}">Month</button></div>
      <button class="ib" data-a="calNav" data-v="-1" title="Previous">${ICON.chevL}</button><b>${rng}</b><button class="ib" data-a="calNav" data-v="1" title="Next">${ICON.chevR}</button>
      <button class="btn sm" data-a="calToday">Today</button><label class="ck2"><input type="checkbox" id="calPush" ${CAL.push?'checked':''}> Push later trades</label>${CAL.inline?'':`<button class="ib" data-a="closeModal" title="Close">${ICON.x}</button>`}</div></div>
-   <div class="calbody"><div class="cdow">${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d=>`<span>${small?d[0]:d}</span>`).join('')}</div><div class="cgrid" id="calGrid">${weeks}</div>
-    ${uns.length?`<div class="ctray"><b>Not scheduled</b><span class="muted">drag onto a day, or tap to set dates</span><div class="ctrayl">${uns.map(({e,t,pi})=>`<span class="cchip" data-cal="${e.id}|${t.id}" style="border-color:${tradeColor(t.trade)};border-left-width:4px">${esc((CAL.scope==='*'?estName(e)+' · ':'')+t.name)} <small>${t.days}d</small></span>`).join('')}</div></div>`:''}
+   <div class="calbody">${trayH}<div class="cdow">${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d=>`<span>${small?d[0]:d}</span>`).join('')}</div><div class="cgrid" id="calGrid">${weeks}</div>
     <div class="clegend">${legend}</div></div>`;
   const host=CAL.inline&&$('#calInline');
   if(host)host.innerHTML=inner;else $('#modal').innerHTML=`<div class="mback" data-a="bg"><div class="modal calm">${inner}</div></div>`;
@@ -4546,7 +4664,7 @@ function signShareDialog(e,L,kind,co){const url=signUrl(L.token),first=(e.custom
     <p class="muted" style="font-size:12.5px;margin:0">The link works for 60 days. If you change the ${kind==='co'?'change order':'estimate'}, send it again — the old link stops working.</p></div>
    <div class="mf"><button class="btn" data-dc>Done</button></div></div></div>`}
 function signBar(e){if(!SUPA)return'';const L=activeLink(e,'estimate');if(!L)return'';const d=x=>x?fshort(locD(x)):'';
-  if(L.status==='signed')return`<div class="signbar sok">${ICON.check}<span><b>Signed by ${esc(L.name||'the customer')}</b> · ${d(L.signedAt)} by e-signature</span><button class="btn sm ghost" data-a="printEst">View</button></div>`;
+  if(L.status==='signed')return''; // signed copies live in the customer's profile → Documents
   if(L.status==='declined')return`<div class="signbar sbad">${ICON.flag}<span><b>Customer declined</b> · ${d(L.declinedAt)}${L.note?' — “'+esc(L.note)+'”':''}</span><button class="btn sm ghost" data-a="signSend">Send again</button></div>`;
   return`<div class="signbar">${ICON.link}<span><b>Waiting for signature</b> · sent ${d(L.created)}${L.viewedAt?' · opened '+d(L.viewedAt):' · not opened yet'}</span><button class="btn sm ghost" data-a="signSend">Link</button><button class="btn sm ghost" data-a="signCancel">Cancel</button></div>`}
 // pick up answers from customers: on start, when the app comes back to the front, and every minute while open
@@ -4585,7 +4703,7 @@ function waDoc(e,noPrice){const t=totals(e),has=!noPrice&&e.rooms.some(r=>r.item
   ${wa.signed&&wa.signed.sig?signedSigsH(wa.signed,'Property owner / authorized agent'):'<div class="sigs"><div class="sig">Property owner / authorized agent — signature</div><div class="sig">Date</div></div>'}
   <div class="sigs" style="margin-top:28px"><div class="sig">${esc(S.settings.company||'Contractor')} — representative</div><div class="sig">Date</div></div></div>`}
 function waBar(e){if(!can('estimates'))return'';const wa=e.wa||{},L=SUPA?activeLink(e,'wa'):null,d=x=>x?fshort(locD(x)):'';
-  if(wa.signed)return`<div class="signbar sok wabar">${ICON.check}<span><b>Work authorization signed</b> · ${esc(wa.signed.name)} · ${d(wa.signed.at)}</span><button class="btn sm ghost" data-a="waView">View</button></div>`;
+  if(wa.signed)return'';
   const st=L?(L.status==='declined'?`<b>Work authorization declined</b> · ${d(L.declinedAt)}`:`<b>Work authorization sent</b> · ${d(L.created)}${L.viewedAt?' · opened '+d(L.viewedAt):''}`):'<b>Work authorization</b> · not signed yet';
   return`<div class="signbar wabar ${L&&L.status==='declined'?'sbad':''}">${ICON.doc}<span>${st}</span><button class="btn sm ghost" data-a="waView">${L?'View':'Preview'}</button>${SUPA?`<button class="btn sm ghost" data-a="waSend">${L&&L.status!=='declined'?'Link':'Send'}</button>`:''}<button class="btn sm ${L?'ghost':''}" data-a="waInPerson">Sign here</button></div>`}
 // any document signed on this phone or tablet: name + finger signature
@@ -5094,6 +5212,23 @@ const A={
  nav:a=>{if(NAV_SUPPRESS)return;let v=a.dataset.v;if(v==='company'){const ok=coTabsList().map(t=>t[0]);v=ok.includes(ui.coT)?ui.coT:ok[0]}if(COVIEWS.includes(v))ui.coT=v;if(v==='projects')ui.pTab='list';if(v==='list')ui.lTab='list';V={view:v,id:null,tab:'items',from:v};closeModal();closeSheet();window.scrollTo(0,0);render()},
  newEst:()=>{closeSheet();tplChooser()},
  newAny:()=>{closeSheet();tplChooser(true)},
+ calTray:a=>{const id=a.dataset.id;CAL.open=CAL.open||{};const was=!!CAL.open[id];CAL.open={};if(!was)CAL.open[id]=true;CAL.focus=was?null:id;renderCal()},
+ // schedule a job's undated trades back-to-back after its last scheduled trade — dated trades stay put
+ calLine:a=>{const e=S.estimates.find(x=>x.id===a.dataset.id);if(!e)return;const L=e.schedule.filter(t=>!t.start&&t.status!=='Done');if(!L.length)return;
+   const ends=e.schedule.filter(t=>t.start&&t.status!=='Done').map(t=>t.end||t.start).sort(),p=e.project;let cur=ends.length?addWD(ends[ends.length-1],1):nextWD(p.start&&p.start>todayL()?p.start:todayL());
+   if(!p.start)p.start=cur;L.forEach(t=>{t.start=cur;t.end=addWD(cur,Math.max(1,t.days)-1);cur=addWD(t.end,1);if(t.status==='Pending')t.status='Scheduled'});
+   touch(e);save();if(CAL.open)delete CAL.open[e.id];render();if(!CAL.inline)renderCal();toast(`${L.length} trade${L.length>1?'s':''} lined up for ${estName(e)} — drag any to adjust`)},
+ schedSend:()=>{const e=curEst();if(e)schedSendDialog(e)},
+ custNew:()=>custDialog(),
+ custOpen:a=>{V={view:'customer',id:a.dataset.id,tab:'items',from:'customers'};window.scrollTo(0,0);render()},
+ custEdit:a=>{const c=custById(a.dataset.id);if(c)custDialog(c)},
+ custEst:a=>{const c=custById(a.dataset.id);if(c)custNewEst(c)},
+ custLead:a=>{const c=custById(a.dataset.id);if(!c)return;leadDialog({id:uid(),name:c.name||'',phone:c.phone||'',email:c.email||'',address:c.address||'',city:c.city||'',st:c.st||'',zip:c.zip||'',need:'',source:'Repeat customer',ins:false,notes:'',status:'New',appt:'',follow:'',created:new Date().toISOString(),by:meLabel(),custId:c.id,_new:true})},
+ custOfEst:()=>{const e=curEst();if(!e)return;custSync();if(e.custId){V={view:'customer',id:e.custId,tab:'items',from:'customers'};window.scrollTo(0,0);render()}},
+ custDoc:a=>{const e=S.estimates.find(x=>x.id===a.dataset.id);if(!e)return;const k=a.dataset.v,nm=e.customer.name||estName(e);
+   if(k==='est')preview(`Estimate ${nm}`,estDoc(e));else if(k==='wa')preview(`Work authorization ${nm}`,waDoc(e));
+   else if(k==='co'){const co=(e.changeOrders||[]).find(x=>x.id===a.dataset.r);if(co)preview(`${co.num} ${nm}`,coDoc(e,co))}
+   else if(k==='close')preview(`Closeout ${nm}`,closeDoc(e));else if(k==='warr')A.warrView(a)},
  aiNew:()=>{closeModal();closeSheet();aiDialog(null)},
  aiAdd:()=>{closeSheet();const e=curEst();if(e)aiDialog(e)},
  navReset:()=>{const o=Object.assign({},S.settings.navOrder||{});delete o[navKey()];S.settings.navOrder=o;save();render();toast('Menu is back in the original order')},
@@ -5279,7 +5414,7 @@ const A={
    if(on&&!await ask({title:`Turn off the ${l} add-on?`,msg:'It disappears from the menu and jobs for everyone, and technicians lose access. Nothing is deleted.',ok:'Turn off',danger:true})){render();return}
    S.settings.addons=Object.assign({},S.settings.addons||{},{[k]:!on});save();render();toast(`${l} add-on ${on?'off':'on'}`)},
  mitT:a=>{ui.mitT=a.dataset.v;V={view:'mitigation',id:null,tab:'items',from:'mitigation'};render()},
- themeSet:a=>{S.settings.theme=a.dataset.v;save();render();toast(`${THEMES[a.dataset.v].name} colors on — everyone in the company sees them`)},
+ themeSet:a=>{const k=a.dataset.v;S.settings.theme=k;if(k==='custom'&&!S.settings.themeCustom){const b=THEMES.blue;S.settings.themeCustom={acc:b.acc,side:b.side}}save();render();toast(k==='custom'?'Pick your colors below — everyone in the company sees them':`${THEMES[k].name} colors on — everyone in the company sees them`)},
  dryCheck:()=>{const e=curEst();if(e)dryCheckDialog(e)},
  dryCheckEdit:a=>{const e=curEst(),c=e&&mitOf(e).checks.find(x=>x.id===a.dataset.id);if(c)dryCheckDialog(e,c)},
  dryEqAdd:()=>{const e=curEst();if(e)dryEqDialog(e)},
@@ -5634,6 +5769,11 @@ document.addEventListener('input',ev=>{const t=ev.target;if(t.id==='tsMg')tsRefr
   if(t.id==='subQ'){ui.subQ=t.value;$('#subList').innerHTML=subCards()}
   if(t.id==='cdQ'){ui.cdQ=t.value;const k=t.selectionStart;render();const n=$('#cdQ');if(n){n.focus();try{n.setSelectionRange(k,k)}catch(e){}}}
   if(t.id==='warQ'){ui.warQ=t.value;$('#warList').innerHTML=warrRows()}
+  if(['thAcc','thSide','thAccT','thSideT'].includes(t.id)){const k=t.id.startsWith('thAcc')?'acc':'side',v=t.value.trim().toLowerCase();if(!okHex(v))return;
+    S.settings.themeCustom=Object.assign({},S.settings.themeCustom||{},{[k]:v});const tw=$(t.id.endsWith('T')?'#'+t.id.slice(0,-1):'#'+t.id+'T');if(tw)tw.value=v;applyTheme();
+    const pv=document.querySelector('.thopt[data-v="custom"] .thprev');if(pv){const c=customTheme();pv.style.background=c.side;pv.children[0].style.background=c.acc;pv.children[1].style.background=c.accbg}clearTimeout(ui.thT);ui.thT=setTimeout(save,500)}
+  if(t.id==='cuQ'){ui.cuQ=t.value;const k=t.selectionStart;render();const n=$('#cuQ');if(n){n.focus();try{n.setSelectionRange(k,k)}catch(e){}}}
+  if(t.id==='cuNotes'){const c=custById(t.dataset.id);if(c){c.notes=t.value;clearTimeout(ui.cuT);ui.cuT=setTimeout(save,600)}}
   if(t.id==='pickQ'){ui.pickQ=t.value;$('#pickList').innerHTML=pickList()}
   if(t.id==='coQ'){ui.coQ=t.value;clearTimeout(ui.coT);ui.coT=setTimeout(renderCO,120)}
   if(t.id==='plQ'){ui.plQ=t.value;$('#plBody').innerHTML=plRows()}
