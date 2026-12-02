@@ -426,6 +426,25 @@ body.authscreen main{padding:0}
 .cbar:not(.cs){border-top-left-radius:0;border-bottom-left-radius:0}.cbar:not(.ce){border-top-right-radius:0;border-bottom-right-radius:0}
 .cbar:active{cursor:grabbing}.cbar .rz{position:absolute;right:0;top:0;bottom:0;width:12px;cursor:ew-resize;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45))}
 .ctray{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:13px}.ctrayl{display:flex;flex-wrap:wrap;gap:6px;width:100%}
+.jsec{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--ink2);text-transform:uppercase;letter-spacing:.04em;padding:16px 4px 7px}.jsec span{background:var(--line2);color:var(--ink2);border-radius:99px;padding:1px 7px;font-size:11px;letter-spacing:0}
+.jlist{display:flex;flex-direction:column;background:#fff;border:1px solid var(--line2);border-radius:14px;overflow:hidden}
+.jrow{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:12px 14px;min-height:58px;cursor:pointer;border-top:1px solid var(--line2);width:100%}.jlist>.jrow:first-child{border-top:0}.jrow:active{background:#f4f6fa}
+.jrow>svg{width:16px;height:16px;color:#a5afbf;flex:none}.jrm{flex:1;min-width:0}.jrm b{display:block;font-size:15px;font-weight:600;color:var(--ink);line-height:1.3}.jrm small{display:block;font-size:12.5px;color:var(--ink2);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jri{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none;background:var(--accbg);color:var(--acc)}.jri svg{width:18px;height:18px}
+.jri.tr{background:#fdecec;color:var(--bad)}.jri.ta{background:#fff5e0;color:#b45309}.jri.tb{background:var(--accbg);color:var(--acc)}.jri.tg{background:var(--okbg);color:var(--ok)}.jri.tn{background:#eef0f4;color:var(--ink2)}
+.jdot{width:8px;height:8px;border-radius:50%;background:var(--bad);flex:none}.jnone{cursor:default}.jcust{margin-top:10px;border:1px solid var(--line2)!important;border-radius:14px;background:#fff}
+.jhome .jsum{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;margin:2px 2px 4px}.jwho{font-size:13px;color:var(--ink2);margin:0 2px 12px}
+.jbigs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.jbig{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;padding:14px;border-radius:14px;background:#fff;border:1px solid var(--line2);font-size:14.5px;font-weight:600;color:var(--ink);cursor:pointer;text-decoration:none;min-height:54px}.jbig svg{width:20px;height:20px;color:var(--acc);flex:none}.jbig:active{background:#f4f6fa}.jbig.off{opacity:.4;cursor:default}
+.thead{padding:4px 2px 0}.thead small{font-size:13px;color:var(--ink2);font-weight:500}.thead h1{margin:2px 0 0;font-size:24px}
+.jtiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}.jtile{all:unset;box-sizing:border-box;cursor:pointer;background:#fff;border:1px solid var(--line2);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:2px}.jtile b{font-size:22px}.jtile span{font-size:12.5px;color:var(--ink2)}
+.jfil{display:flex;gap:8px;margin:0 0 12px}.jfil select{flex:1;min-width:0}
+.jobtop{display:flex;align-items:center;gap:8px;margin:0 0 12px}.jobseg{display:flex;flex:1;margin:0}.jobseg button{flex:1;padding:9px 0;font-size:14px}.jobtop>.btn{flex:none;padding:0;width:42px;height:40px;justify-content:center}
+@media(max-width:760px){
+ body.ph2 .mnav{background:#fff;border-top:1px solid var(--line);box-shadow:0 -4px 16px rgba(15,23,42,.06)}
+ body.ph2 .mnav button{color:#7b8698;font-size:11px;min-width:0;flex:1;padding:6px 2px}body.ph2 .mnav button svg{width:22px;height:22px}body.ph2 .mnav button.on{color:var(--acc);background:none}
+ body.ph2 .mnav .mnew i{width:46px;height:46px;border-radius:50%;margin-top:-14px;box-shadow:0 4px 12px rgba(15,23,42,.18)}body.ph2 .mnav .mnew i svg{width:22px;height:22px}body.ph2 .mnav .mnew span{margin-top:-2px}
+ body.ph2 .mnav .nbadge{position:absolute;top:2px;left:calc(50% + 6px)}
+ body.ph2 .mhd .mt b{font-size:17px}body.ph2 main{padding-bottom:96px}}
 .thcust{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-top:14px;padding-top:12px;border-top:1px solid var(--line2)}.thpick{display:flex;gap:6px;align-items:center}.thpick input[type=color]{width:44px;height:36px;border:1px solid var(--line);border-radius:8px;padding:2px;background:#fff;cursor:pointer}.thpick .in{width:96px}
 .wachip{color:var(--ok)!important;border-color:#bfe3cc!important;background:var(--okbg)!important}
 .cuhead{display:flex;align-items:center;gap:12px;margin:0 0 12px}.cuhead .subav{width:52px;height:52px;font-size:19px;flex:none}.cut h1{margin:0;font-size:24px}.cut p{margin:2px 0 0;color:var(--ink2);font-size:13.5px}
@@ -1824,7 +1843,7 @@ function render(){
   renderNav();
   const v=$('#view');
   const auth=PLAT.state==='login'||PLAT.state==='newpass'||PLAT.state==='pending';document.body.classList.toggle('authscreen',auth);
-  v.innerHTML=auth?viewLogin():PLAT.state==='loading'||PLAT.state==='error'?viewLoading():V.view==='est'&&curEst()?viewEst():V.view==='today'?viewToday():V.view==='projects'?viewProjects():V.view==='finance'?viewFinance():V.view==='leads'?viewLeads():V.view==='files'?viewFiles():V.view==='mitigation'||V.view==='drying'||V.view==='equipment'?viewMitigation():V.view==='prices'?viewPrices():V.view==='settings'?viewSettings():V.view==='profile'?viewProfile():V.view==='customers'?viewCustomers():V.view==='customer'?viewCustomer():V.view==='subs'?viewSubs():viewList();
+  v.innerHTML=auth?viewLogin():PLAT.state==='loading'||PLAT.state==='error'?viewLoading():V.view==='est'&&curEst()?viewEst():V.view==='today'?(NEWPH()&&!finFocus()?viewTodayPhone():viewToday()):V.view==='projects'?viewProjects():V.view==='finance'?viewFinance():V.view==='leads'?viewLeads():V.view==='files'?viewFiles():V.view==='mitigation'||V.view==='drying'||V.view==='equipment'?viewMitigation():V.view==='prices'?viewPrices():V.view==='settings'?viewSettings():V.view==='profile'?viewProfile():V.view==='menu'?(NEWPH()?viewMenu():viewToday()):V.view==='customers'?viewCustomers():V.view==='customer'?viewCustomer():V.view==='subs'?viewSubs():viewList();
   const ready=PLAT.state==='ready'||PLAT.state==='local';
   if(ready&&V.view==='est'&&V.tab==='plan'&&curEst())initPlan();
   if(ui.sheet)renderSheet();
@@ -1840,6 +1859,11 @@ function render(){
 ICON.drop='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.7C12 2.7 5 10 5 14.5a7 7 0 0 0 14 0C19 10 12 2.7 12 2.7z"/></svg>';
 ICON.phone='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8.1 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>';
 ICON.mail='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 6l-10 7L2 6"/></svg>';
+ICON.pin='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
+ICON.send='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg>';
+ICON.briefcase='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg>';
+ICON.home='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>';
+ICON.menu='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';
 ICON.user='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>';
 ICON.spark='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>';
 ICON.box='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>';
@@ -1875,6 +1899,16 @@ function renderNav(){
   $('#brandName').innerHTML=`${esc(S.settings.company||'Estimator')}<small>Estimates &amp; scopes</small>`;
   $('#sideFoot').innerHTML=`${PLAT.me?`<button class="acct" data-a="nav" data-v="profile" title="Your profile"><img src="${esc(PLAT.me.avatarUrl)}" alt=""><span><b>${esc(PLAT.me.name||'Signed in')}</b><small>Claude account</small></span></button>`:''}<div class="syncState" id="syncState" style="margin-bottom:10px">${syncLabel()}</div>Price list active<b>${monTag(CUR)} · ${monLong(CUR)}</b>Next update ${new Date(new Date().getFullYear(),new Date().getMonth()+1,1).toLocaleDateString('en-US',{month:'short',day:'numeric'})}`;
   const more=['prices','subs','company'].includes(cv),ready=PLAT.state==='ready'||PLAT.state==='local';
+  if(NEWPH()){const jv=ui.jobsV&&can(ui.jobsV==='list'?'estimates':'projects')?ui.jobsV:can('projects')?'projects':'list',ev=V.view==='est'&&V.from!=='customers'&&V.from!=='leads'&&V.from!=='mitigation'&&V.from!=='today',
+      onJobs=['projects','list'].includes(cv)||ev,onMenu=['menu','leads','mitigation','subs','prices','finance','company'].includes(cv),T=(v,ic,l,on,extra)=>`<button data-a="nav" data-v="${v}" class="${on?'on':''}" style="position:relative">${ICON[ic]}<span>${l}</span>${extra||''}</button>`;
+    document.body.classList.add('ph2');
+    $('#mnav').innerHTML=T('today','home','Today',cv==='today')
+      +(techMode()?T('mitigation','drop','Mitigation',cv==='mitigation'):(can('projects')||can('estimates'))?T(jv,'briefcase','Jobs',onJobs&&!onMenu,badge):'')
+      +(can('estimates')||can('mitigation')?`<button class="mnew" data-a="newAny" ${ready?'':'disabled'} aria-label="Start something new"><i>${ICON.plus}</i><span>New</span></button>`:'')
+      +(can('estimates')?T('customers','user','Customers',cv==='customers'):'')
+      +T('menu','menu','Menu',onMenu&&!(techMode()&&cv==='mitigation'),sbadge);
+    return}
+  document.body.classList.remove('ph2');
   $('#mnav').innerHTML=`<button data-a="nav" data-v="today" class="${cv==='today'?'on':''}">${ICON.sun}<span>Today</span></button>${can('estimates')?`<button data-a="nav" data-v="list" class="${cv==='list'?'on':''}">${ICON.list}<span>Estimates</span></button>`:''}${can('projects')?`<button data-a="nav" data-v="projects" class="${cv==='projects'?'on':''}" style="position:relative">${ICON.folder}<span>Projects</span>${badge}</button>`:''}
    ${techMode()?`<button data-a="nav" data-v="mitigation" class="${cv==='mitigation'?'on':''}">${ICON.drop}<span>Mitigation</span></button>`:''}
    ${can('estimates')?`<button class="mnew" data-a="newEst" ${ready?'':'disabled'}><i>${ICON.plus}</i><span>New</span></button>`:''}<button data-a="mSheet" data-v="more" class="${more?'on':''}" style="position:relative">${ICON.grid}<span>More</span>${sbadge}</button>`;
@@ -1893,8 +1927,8 @@ function viewList(){
   const decided=T.filter(([e])=>e.status==='Approved'||e.status==='Declined').length;
   const sum=a=>a.reduce((s,[,t])=>s+t,0);
   const lt=ui.lTab||'list';
-  const head=`<div class="ph" style="flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px"><div><h1>Estimates</h1>${PHONE()?'':'<p class="sub">Build, price and send estimates. Approved jobs can generate a subcontractor scope of work.</p>'}</div>
-  <button class="btn pri" style="flex:none" data-a="newEst">${ICON.plus}New estimate</button></div>
+  const head=(NEWPH()&&jobsSeg('list')?`<div class="jobtop">${jobsSeg('list')}</div>`:`<div class="ph" style="flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px"><div><h1>Estimates</h1>${PHONE()?'':'<p class="sub">Build, price and send estimates. Approved jobs can generate a subcontractor scope of work.</p>'}</div>
+  <button class="btn pri" style="flex:none" data-a="newEst">${ICON.plus}New estimate</button></div>`)+`
   <div class="ptabs"><button data-a="lTab" data-v="list" class="${lt==='list'?'on':''}">Estimates <span>${es.length}</span></button><button data-a="lTab" data-v="ins" class="${lt==='ins'?'on':''}">Insights</button></div>`;
   if(lt==='ins'){const t0=todayL(),mon=Array.from({length:6},(_,i)=>{const d=new Date(+t0.slice(0,4),+t0.slice(5,7)-1-(5-i),1);return isoD(d).slice(0,7)});
     const byMon=mon.map(m=>{const made=T.filter(([e])=>(e.created||'').slice(0,7)===m),won=T.filter(([e])=>e.status==='Approved'&&((e.project&&e.project.approved)||e.created||'').slice(0,7)===m);return{m,n:made.length,v:sum(made),w:sum(won),wn:won.length}});
@@ -1930,7 +1964,8 @@ function listRows(){
 // tabs under Workflow (everything else on an approved job is under Job details) — one list, used everywhere
 const RUNTABS=['sched','rem','wo','punch','bill'];
 // phone: the section name and a one-line status under the icon bar
-function tabSumH(e,approved){const t=V.tab,pl=(n,w)=>`${n} ${w}${n===1?'':'s'}`;let name='',sum='';
+function tabSumH(e,approved){const{name,sum}=tabInfo(e,approved,V.tab);return name?`<div class="mtabh"><b>${name}</b>${sum?`<span>${esc(sum)}</span>`:''}</div>`:''}
+function tabInfo(e,approved,t){const pl=(n,w)=>`${n} ${w}${n===1?'':'s'}`;let name='',sum='';
   if(t==='items'){name='Estimate';const n=e.rooms.reduce((s,r)=>s+r.items.length,0);sum=n?`${pl(n,'item')} · ${money(totals(e).total)}`:'No line items yet'}
   else if(t==='claim'){name='Insurance claim'}
   else if(t==='mit'&&isMit(e)){name='Drying';const d=dryStat(e);sum=d.active?`Day ${d.day} · ${d.on} on site${d.pts?` · ${d.dry}/${d.pts} points dry`:''}`:d.start?'Equipment pulled':'Not started'}
@@ -1942,7 +1977,64 @@ function tabSumH(e,approved){const t=V.tab,pl=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
   else if(approved&&t==='wo'){name='Work orders';const n=activeWOs(e).length;sum=n?pl(n,'work order'):''}
   else if(approved&&t==='punch'){name='Closeout';const P=e.punch||[],open=P.filter(x=>!x.done).length;sum=e.closeout&&e.closeout.signedAt?'Signed off':P.length?`${open} punch item${open===1?'':'s'} open`:''}
   else if(approved&&t==='bill'){name='Billing';const b=billSum(e);sum=`${money0(b.paid)} paid · ${money0(Math.max(0,b.bal))} left`}
-  return name?`<div class="mtabh"><b>${name}</b>${sum?`<span>${esc(sum)}</span>`:''}</div>`:''}
+  return{name,sum}}
+/* ---------- phone app layout (new): tab bar, Menu page, job overview with big buttons and a plain section list ---------- */
+const PHKEY='estimator-phone-ui';
+const phoneUI=()=>{try{return localStorage.getItem(PHKEY)||'new'}catch(e){return'new'}};
+const NEWPH=()=>PHONE()&&phoneUI()!=='classic';
+function setPhoneUI(v){try{localStorage.setItem(PHKEY,v)}catch(e){}if(v==='classic'&&V.view==='menu')V={view:'today',id:null,tab:'items',from:'today'};if(V.view==='est'&&V.tab==='home'&&v==='classic')V.tab='items';render();toast(v==='classic'?'Classic phone layout on':'New phone layout on')}
+// the sections of a job, in the order they're used
+function jobSecs(e){const approved=e.status==='Approved',P=can('projects');
+  return[['items','list','Estimate',true],['claim','shield','Insurance claim',isIns(e)],['plan','plan','Floor plan',true],['photos','camera','Photos',true],['mat','tag','Materials',true],['mit','drop','Drying',isMit(e)&&can('mitigation')],
+    ['sched','cal','Schedule',approved&&P],['rem','bell','Reminders',approved&&P],['wo','clip','Work orders',approved&&P],['punch','check','Closeout',approved&&P],['bill','doc','Billing',approved&&can('billing')]].filter(s=>s[3])}
+function jobHome(e){const approved=e.status==='Approved',ph=(e.customer.phone||'').replace(/[^\d+]/g,''),addr=[e.address,e.city,[e.st,e.zip].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+  const p=e.project,pct=approved&&p?projPct(e):0,secs=jobSecs(e),run=secs.filter(s=>RUNTABS.includes(s[0])),job=secs.filter(s=>!RUNTABS.includes(s[0]));
+  const big=(on,attrs,icon,label)=>on?`<${attrs.startsWith('href')?'a':'button'} class="jbig" ${attrs}>${ICON[icon]}<span>${label}</span></${attrs.startsWith('href')?'a':'button'}>`:`<span class="jbig off">${ICON[icon]}<span>${label}</span></span>`;
+  const row=([k,ic,l])=>{const{sum}=tabInfo(e,approved,k),hot=(k==='rem'&&remindersFor(e).some(r=>r.over||r.today))||(k==='mit'&&dryStat(e).due);
+    return`<button class="jrow" data-a="tab" data-v="${k}"><span class="jri">${ICON[ic]}</span><span class="jrm"><b>${l}</b>${sum?`<small>${esc(sum)}</small>`:''}</span>${hot?'<span class="jdot"></span>':''}${ICON.chevR}</button>`};
+  return`<div class="jhome">
+   <div class="jsum">${approved&&p?`<span class="pill ps-${cls(p.status)}">${p.status}</span>`:`<span class="pill s-${e.status}">${e.status}</span>`}<span>${money(totals(e).total)}${approved&&p&&e.schedule.length?` · ${pct}% done`:''}</span></div>
+   ${e.customer.name||addr?`<div class="jwho">${esc([e.customer.name,addr].filter(Boolean).join(' · '))}</div>`:''}
+   <div class="jbigs">${big(!!ph,`href="tel:${esc(ph)}"`,'phone','Call')}${big(!!addr,`href="https://maps.google.com/?q=${encodeURIComponent(addr)}" target="_blank" rel="noopener"`,'pin','Directions')}${big(true,'data-a="tab" data-v="photos"','camera','Photos')}
+    ${approved&&can('projects')?big(true,'data-a="jobSendSched"','send','Send schedule'):big(can('estimates'),'data-a="signSend"','send','Send to sign')}</div>
+   ${approved&&run.length?`<div class="jsec">Running the job</div><div class="jlist">${run.map(row).join('')}</div><div class="jsec">Job details</div>`:''}
+   <div class="jlist">${job.map(row).join('')}</div>
+   ${e.custId||e.customer.name?`<button class="jrow jcust" data-a="custOfEst"><span class="jri">${ICON.user}</span><span class="jrm"><b>Customer profile</b><small>Past jobs, documents, warranties</small></span>${ICON.chevR}</button>`:''}</div>`}
+function jobSubHead(e){const{name,sum}=tabInfo(e,e.status==='Approved',V.tab);
+  return`<div class="mhd"><button class="ib mbk" data-a="tab" data-v="home" aria-label="Back to the job">${ICON.back}</button><div class="mt"><b>${esc(name||'Job')}</b><span>${esc(estName(e))}${sum?' · '+esc(sum):''}</span></div><button class="ib mdots" data-a="mSheet" data-v="menu" aria-label="More actions">${ICON.dots}</button></div>`}
+// Jobs tab: projects and estimates side by side
+const jobsSeg=cur=>NEWPH()&&(can('projects')&&can('estimates'))?`<div class="seg jobseg"><button data-a="nav" data-v="projects" class="${cur==='projects'?'on':''}">Projects</button><button data-a="nav" data-v="list" class="${cur==='list'?'on':''}">Estimates</button></div>`:'';
+function viewMenu(){const np=canTeam()&&PLAT.members?PLAT.members.filter(m=>m.role==='pending').length:0,cdw=(S.cdocs||[]).filter(d=>{const s=cdStat(d);return s&&s.k!=='ok'}).length;
+  const row=(v,ic,l,sub,tone,attr)=>`<button class="jrow" ${attr||`data-a="nav" data-v="${v}"`}><span class="jri ${tone||''}">${ICON[ic]}</span><span class="jrm"><b>${l}</b><small>${sub}</small></span>${ICON.chevR}</button>`;
+  const work=[can('estimates')&&row('leads','users','Leads',(n=>n?n+' in the pipeline':'Callers before there’s an estimate')((S.leads||[]).filter(L=>['New','Contacted','Appointment set','Estimating'].includes(leadStat(L))).length),'tb'),
+    can('mitigation')&&row('mitigation','drop','Mitigation',(n=>n?n+' drying now · equipment':'Drying jobs and equipment')(mitJobs().filter(e=>dryStat(e).active).length),'tb'),
+    can('subs')&&row('subs','clip','Subcontractors','Contacts, insurance, pay terms','tb'),can('prices')&&row('prices','tag','Price list',`${monTag(CUR)} · zip-code pricing`,'tb')].filter(Boolean);
+  const money=[can('finance')&&row('finance','money','Finances','Invoices, bills, profit, receipts','tg')].filter(Boolean);
+  return`<div class="ph"><div><h1>Menu</h1></div></div>
+   ${work.length?`<div class="jsec">Work</div><div class="jlist">${work.join('')}</div>`:''}${money.length?`<div class="jsec">Money</div><div class="jlist">${money.join('')}</div>`:''}
+   <div class="jsec">Setup</div><div class="jlist">${row('company','gear','Company',np?`${np} waiting for approval`:cdw?`${cdw} document${cdw>1?'s':''} expiring`:can('settings')?'Settings, company files, your profile':'Your profile','tn')}
+    ${row('','grid','Phone layout','New layout — tap to switch back to classic','tn','data-a="phoneUI" data-v="classic"')}</div>
+   <div class="muted" style="font-size:12.5px;padding:14px 4px 0">${syncLabel()}</div>`}
+// phone Today: one list of what needs you, then a couple of numbers
+function viewTodayPhone(){const t0=todayL(),me=meTeam(),hr=new Date().getHours(),allP=can('all_projects'),mine=e=>allP||!!(me&&e.project.pm===me.id);
+  const act=S.estimates.filter(e=>e.status==='Approved'&&e.project&&e.project.status!=='Complete'&&mine(e));const L=[];
+  const add=(tone,ic,b,s,attr,date)=>L.push({tone,ic,b,s,attr,date:date||t0});
+  if(can('projects'))act.flatMap(remindersFor).filter(r=>r.date<=t0||Object.keys(r.e.project.remFlag||{}).includes(r.key)).forEach(r=>add(r.date<t0?'tr':'ta',r.kind==='pay'?'money':r.kind==='warr'?'shield':'bell',remShort(r),estName(r.e)+(r.date<t0?' · overdue':''),`data-a="remOpen" data-id="${r.e.id}" data-v="${esc(r.key)}"`,r.date));
+  if(can('mitigation'))mitJobs().forEach(e=>{const d=dryStat(e);if(d.due||(techMode()&&!d.start))add('ta','drop',d.start?'Dry check due':'Start drying',estName(e)+(d.active?' · day '+d.day:''),`data-a="open" data-id="${e.id}" data-tab="mit"`)});
+  if(can('estimates'))(S.leads||[]).forEach(Ld=>{const n=leadNext(Ld);if(n&&n.due)add('tr','phone',n.text.replace(/ · (overdue|today)$/,''),Ld.name||'Lead',`data-a="ldEdit" data-id="${Ld.id}"`,n.date)});
+  if(can('projects'))act.forEach(e=>e.schedule.filter(t=>t.status!=='Done'&&t.start&&t.start<=t0&&((t.end||t.start)>=t0||t.status==='In progress')).forEach(t=>add('tb','cal',`${t.name} on site`,`${estName(e)} · ${subLabel(t.subId)||'no sub yet'}`,`data-a="tkWin" data-id="${e.id}" data-v="${t.id}"`)));
+  if(can('estimates'))S.estimates.filter(e=>e.status==='Sent'&&(e.updated||e.created||'').slice(0,10)<=addDays(t0,-7)&&!(S.leads||[]).some(Ld=>Ld.estId===e.id)).slice(0,5).forEach(e=>add('tb','doc','Follow up on the estimate',estName(e)+' · sent '+fshort((e.updated||e.created).slice(0,10)),`data-a="open" data-id="${e.id}"`));
+  if(can('settings'))(S.cdocs||[]).forEach(d=>{const s=cdStat(d);if(s&&s.k!=='ok')add(s.k==='exp'?'tr':'ta','doc',`${d.name} — ${s.l.toLowerCase()}`,'Company document',`data-a="cdEdit" data-id="${d.id}"`)});
+  L.sort((a,b)=>({tr:0,ta:1,tb:2}[a.tone]-{tr:0,ta:1,tb:2}[b.tone])||a.date.localeCompare(b.date));
+  const name=(me&&me.name||PLAT.me&&PLAT.me.name||'').split(/[ @]/)[0],bill=can('billing');let owed=0;if(bill)S.estimates.filter(e=>e.status==='Approved').forEach(e=>(e.invoices||[]).forEach(i=>{const d=r2(i.amount-invPaid(i));if(d>0.005)owed+=d}));
+  const tiles=[can('projects')&&`<button class="jtile" data-a="nav" data-v="projects"><b>${act.length}</b><span>active job${act.length===1?'':'s'}</span></button>`,bill&&`<button class="jtile" data-a="nav" data-v="finance"><b>${money0(owed)}</b><span>owed to you</span></button>`,
+    can('estimates')&&`<button class="jtile" data-a="nav" data-v="leads"><b>${(S.leads||[]).filter(Ld=>['New','Contacted','Appointment set','Estimating'].includes(leadStat(Ld))).length}</b><span>leads in the pipeline</span></button>`,
+    can('mitigation')&&techMode()&&`<button class="jtile" data-a="nav" data-v="mitigation"><b>${mitJobs().filter(e=>dryStat(e).active).length}</b><span>drying now</span></button>`].filter(Boolean).slice(0,2);
+  return`<div class="thead"><small>${new Date().toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'})}</small><h1>${hr<12?'Good morning':hr<17?'Good afternoon':'Good evening'}${name?', '+esc(name):''}</h1></div>
+   <div class="jsec">Needs you today <span>${L.length}</span></div>
+   ${L.length?`<div class="jlist">${L.slice(0,12).map(x=>`<button class="jrow" ${x.attr}><span class="jri ${x.tone}">${ICON[x.ic]}</span><span class="jrm"><b>${esc(x.b)}</b><small>${esc(x.s)}</small></span>${ICON.chevR}</button>`).join('')}</div>${L.length>12?`<div class="muted" style="font-size:12.5px;padding:6px 4px">${L.length-12} more — see Reminders on the Jobs tab</div>`:''}`
+    :`<div class="jlist"><div class="jrow jnone"><span class="jri tg">${ICON.check}</span><span class="jrm"><b>You’re all caught up</b><small>Nothing due today</small></span></div></div>`}
+   ${tiles.length?`<div class="jsec">At a glance</div><div class="jtiles">${tiles.join('')}</div>`:''}`}
 function viewEst(){
   if(techMode())return viewTechJob(curEst());
   const e=curEst(),t=totals(e);const approved=e.status==='Approved';
@@ -1972,7 +2064,10 @@ function viewEst(){
    ${approved&&can('projects')?(()=>{const w=activeWOs(e),need=w.filter(s=>woPaid(s)>0&&r2((+s.wo.pay||0)-woPaid(s))>0.005&&!hasFinalWaiver(s)).length;return`<button data-a="tab" data-v="wo" class="${V.tab==='wo'?'on':''}">${ICON.clip}Work orders${w.length?`<span class="cnt">${w.length}</span>`:''}</button>`})():''}
    ${approved&&can('projects')?(()=>{const P=e.punch||[],open=P.filter(x=>!x.done).length,signed=e.closeout&&e.closeout.signedAt;return`<button data-a="tab" data-v="punch" class="${V.tab==='punch'?'on':''}">${ICON.check}Closeout${signed?'<span class="cnt" style="background:var(--okbg);color:var(--ok)">Signed</span>':P.length?`<span class="cnt">${P.length-open}/${P.length}</span>`:''}</button>`})():''}
    <button data-a="tab" data-v="bill" style="${can('billing')?'':'display:none'}" class="${V.tab==='bill'?'on':''}" ${approved?'':'disabled title="Available once the estimate is approved"'}>${ICON.doc}Billing${approved&&e.invoices.length?`<span class="cnt">${money0(billSum(e).paid)} paid</span>`:''}</button></div></div>`;
-  const head=(PHONE()?mHead(e):headTop)+(can('estimates')?signBar(e)+(V.tab==='items'||V.tab==='claim'?waBar(e):''):'')+tabsH+tabSumH(e,approved);
+  const np=NEWPH();if(V.tab==='home'&&!np)V.tab='items';
+  if(np&&V.tab==='home')return mHead(e)+(can('estimates')?signBar(e):'')+jobHome(e);
+  const head=np?jobSubHead(e)+(can('estimates')&&(V.tab==='items'||V.tab==='claim')?signBar(e)+waBar(e):'')
+    :(PHONE()?mHead(e):headTop)+(can('estimates')?signBar(e)+(V.tab==='items'||V.tab==='claim'?waBar(e):''):'')+tabsH+tabSumH(e,approved);
   if(V.tab==='plan')return head+viewPlan(e);
   if(V.tab==='photos')return head+viewPhotos(e);
   if(V.tab==='mat')return head+viewMaterials(e);
@@ -2589,6 +2684,8 @@ function viewProfile(){const me=PLAT.me,nPh=S.estimates.reduce((n,e)=>n+(e.photo
   </div></div>
   <div class="card"><div class="ch"><h3>${ICON.bulb}Tips</h3></div><div class="cb" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
    <label class="ck2" style="margin:0"><input type="checkbox" id="tipsOn" data-a="tipsOn" ${tipState().off?'':'checked'}> Show tips for new users on this device</label><span style="flex:1"></span><button class="btn sm" data-a="tipsReset">Show all tips again</button></div></div>
+  <div class="card"><div class="ch"><h3>${ICON.grid}Phone layout</h3></div><div class="cb" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><span class="muted" style="flex:1 1 240px;font-size:13.5px">How the app looks on a phone, on this device. <b>New</b> is the app-style layout with Today, Jobs, Customers and Menu tabs; <b>Classic</b> is the earlier layout.</span>
+   <div class="seg">${[['new','New'],['classic','Classic']].map(([k,l])=>`<button data-a="phoneUI" data-v="${k}" class="${phoneUI()===k?'on':''}">${l}</button>`).join('')}</div></div></div>
   ${PHONE()?'':`<div class="card"><div class="ch"><h3>${ICON.list}Side menu</h3></div><div class="cb" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><span class="muted" style="flex:1 1 260px;font-size:13.5px">Drag any item in the menu on the left up or down to put it where you want it. Your order is saved to your login.</span><button class="btn sm" data-a="navReset">Put it back in the original order</button></div></div>`}</div>`}
 function viewSettingsCo(s,f,k){return`
   <div class="card"><div class="ch"><h3>Company</h3></div><div class="cb grid g3">
@@ -3242,7 +3339,7 @@ function viewProjects(){
    <div class="card stat"><div class="k">Completed</div><div class="v">${all.length-active.length}</div><div class="h">projects finished</div></div></div>`;
   const upH=up.length?`<div class="card" style="margin-bottom:16px"><div class="ch"><h3>Coming up — next 14 days</h3></div>${up.map(({e,t})=>`<div class="up" data-a="open" data-id="${e.id}" data-tab="sched"><span class="mono">${fshort(t.start)}${t.end!==t.start?' – '+fshort(t.end):''}</span><b>${esc(t.name)}</b><span class="muted">${esc(subLabel(t.subId)||'Unassigned')}</span><span>${esc(estName(e))}</span><span class="pill ts-${cls(t.status)}">${t.status}</span></div>`).join('')}</div>`:'';
   const listH=list.length?`<div class="pgrid">${list.map(e=>{const p=e.project,pct=projPct(e),nx=e.schedule.find(t=>t.status!=='Done'),end=projEnd(e),dn=e.schedule.filter(t=>t.status==='Done').length;
-    return`<div class="card proj" data-a="open" data-id="${e.id}" data-tab="sched" data-lp="proj"><div class="row"><span class="pill ps-${cls(p.status)}">${p.status}</span><b style="color:var(--ink)">${money0(totals(e).total)}</b></div>
+    return`<div class="card proj" data-a="open" data-id="${e.id}" data-tab="${NEWPH()?'home':'sched'}" data-lp="proj"><div class="row"><span class="pill ps-${cls(p.status)}">${p.status}</span><b style="color:var(--ink)">${money0(totals(e).total)}</b></div>
      <h3>${esc(estName(e))}</h3><div class="addr">${esc([e.address,e.city].filter(Boolean).join(', ')||'No address')}</div>
      <div class="bar"><i style="width:${pct}%"></i></div><div class="row"><span>${dn} of ${e.schedule.length} trades done</span><span>${pct}%</span></div>
      <div class="row"><span>${nx?`Next: <b style="color:var(--ink)">${esc(nx.name)}</b>${nx.start?' · '+fshort(nx.start):' · not scheduled'}`:e.schedule.length?'All trades complete':'No trades scheduled'}</span></div>
@@ -3251,11 +3348,13 @@ function viewProjects(){
      <div class="row"><span>${p.pm?'PM <b style="color:var(--ink)">'+esc(teamName(p.pm))+'</b>':'<span class="muted">No project manager</span>'}</span>${(n=>n?`<span class="pill s-Sent">${n} reminder${n>1?'s':''}</span>`:'')(remindersFor(e).filter(r=>r.over||r.today).length)}</div></div>`}).join('')}</div>`
   :`<div class="card"><div class="empty"><div class="ic">${ICON.folder}</div><h3>${all.length?'Nothing here':'No projects yet'}</h3><p>When you mark an estimate <b>Approved</b>, it shows up here as a project.</p></div></div>`;
   {const pt=ui.pTab||'list',ff=finFocus(),fins=ff?finItems().filter(r=>r.kind!=='subexp'&&(r.over||r.date<=addDays(t0,14))):[],nDue=ff?fins.filter(r=>r.over||r.today).length:rems.filter(r=>r.over||r.today).length;
-    const tabs=`<div class="ptabs"><button data-a="pTab" data-v="list" class="${pt==='list'?'on':''}">Projects <span>${list.length}</span></button><button data-a="pTab" data-v="rem" class="${pt==='rem'?'on':''}">${ff?'Money':'Reminders'} ${nDue?`<span class="red">${nDue}</span>`:(ff?fins:rems).length?`<span>${(ff?fins:rems).length}</span>`:''}</button><button data-a="pTab" data-v="up" class="${pt==='up'?'on':''}">Upcoming ${up.length?`<span>${up.length}</span>`:''}</button></div>`;
-    const top=`<div class="ph" style="flex-direction:row;align-items:center;justify-content:space-between"><div><h1>Projects</h1></div><button class="btn pri" style="flex:none" data-a="openCal" data-v="*" ${active.length?'':'disabled'}>${ICON.cal}Calendar</button></div>${tabs}`;
+    const tabs=`<div class="ptabs"><button data-a="pTab" data-v="list" class="${pt==='list'?'on':''}">${NEWPH()?'List':'Projects'} <span>${list.length}</span></button><button data-a="pTab" data-v="rem" class="${pt==='rem'?'on':''}">${ff?'Money':'Reminders'} ${nDue?`<span class="red">${nDue}</span>`:(ff?fins:rems).length?`<span>${(ff?fins:rems).length}</span>`:''}</button><button data-a="pTab" data-v="up" class="${pt==='up'?'on':''}">Upcoming ${up.length?`<span>${up.length}</span>`:''}</button></div>`;
+    const top=(NEWPH()?`<div class="jobtop">${jobsSeg('projects')||'<h1 style="flex:1;margin:0">Projects</h1>'}<button class="btn" data-a="openCal" data-v="*" ${active.length?'':'disabled'} aria-label="Calendar">${ICON.cal}</button></div>`
+      :`<div class="ph" style="flex-direction:row;align-items:center;justify-content:space-between"><div><h1>Projects</h1></div><button class="btn pri" style="flex:none" data-a="openCal" data-v="*" ${active.length?'':'disabled'}>${ICON.cal}Calendar</button></div>`)+tabs;
     if(pt==='rem')return ff?top+`<p class="sub" style="margin:-4px 0 12px">Invoices to send and collect, subs to pay, and receipts to add — next 14 days. Items clear themselves once they're done.</p>`+finAgendaH(fins):top+pmBar+agendaH(rems);
     if(pt==='up')return top+pmBar+upAgendaH(up);
     const flt=`<div class="ptools"><div class="seg pseg">${['Active','Complete','All'].map(s=>`<button data-a="pflt" data-s="${s}" class="${ui.pf===s?'on':''}">${s}</button>`).join('')}</div>${pmBar}</div>`;
+    if(NEWPH())return top+`<div class="jfil"><select class="in" id="pfSel" aria-label="Which projects">${[['Active','Active projects'],['Complete','Completed'],['All','All projects']].map(([v,l])=>`<option value="${v}" ${ui.pf===v?'selected':''}>${l}</option>`).join('')}</select>${pms.length?`<select class="in" id="pmFilter" aria-label="Project manager">${[['','Every PM'],...pms.map(m=>[m.id,m.name||m.email])].map(([v,l])=>`<option value="${v}" ${v===ui.pmF?'selected':''}>${esc(l)}</option>`).join('')}</select>`:''}</div>`+listH;
     return top+tip('proj','Projects','Approved estimates land here. <b>Reminders</b> shows what to check today and <b>Upcoming</b> shows who’s on site this week, across every job.')+flt+listH+(PHONE()?'':`<div style="margin-top:16px">${statsH}</div>`)}
 }
 /* ============================================================
@@ -3401,7 +3500,7 @@ document.addEventListener('pointerup',async ev=>{if(!MK||ev.pointerId!==MK.id)re
   else if(k.md==='eq'){const v=ui.mkEq||(($('#mkEqSel')||{}).value)||'c:air';add(v.startsWith('p:')?{type:'eq',x:r2(k.x),y:r2(k.y),pid:v.slice(2)}:{type:'eq',x:r2(k.x),y:r2(k.y),cat:v.slice(2)})}
   else if(k.md==='text'){const t=await ask({title:'Add a note to the plan',msg:'A few words, like “Wet behind vanity” or “Leak source”.',input:'',ok:'Add'});if(t&&t.trim())add({type:'text',x:r2(k.x),y:r2(k.y),text:t.trim().slice(0,60)})}});
 document.addEventListener('pointercancel',()=>{if(MK&&MK.g)MK.g.remove();MK=null});
-document.addEventListener('change',ev=>{if(ev.target.id==='mkEqSel')ui.mkEq=ev.target.value});
+document.addEventListener('change',ev=>{if(ev.target.id==='mkEqSel')ui.mkEq=ev.target.value;if(ev.target.id==='pfSel'){ui.pf=ev.target.value;render()}});
 document.addEventListener('click',async ev=>{const t=ev.target.closest('.wetplan [data-mk]');if(!t)return;ev.stopPropagation();const w=t.closest('.wetplan'),e=S.estimates.find(x=>x.id===w.dataset.est);if(!e)return;
   const m=mitOf(e),k=(m.marks||[]).find(x=>x.id===t.dataset.mk);if(!k)return;
   if(await ask({title:'Remove this mark?',msg:k.type==='text'?'“'+k.text+'”':'',ok:'Remove',danger:true})){m.marks=m.marks.filter(x=>x!==k);touch(e);save();render()}},true);
@@ -5209,7 +5308,7 @@ const A={
  mCust:()=>{ui.mCust=!ui.mCust;render()},
  mArea:a=>{const id=a.dataset.room;ui.mOpen[id]=ui.mOpen[id]===false;render()},
  mStatus:a=>H.est({dataset:{k:'status'}},a.dataset.v),
- nav:a=>{if(NAV_SUPPRESS)return;let v=a.dataset.v;if(v==='company'){const ok=coTabsList().map(t=>t[0]);v=ok.includes(ui.coT)?ui.coT:ok[0]}if(COVIEWS.includes(v))ui.coT=v;if(v==='projects')ui.pTab='list';if(v==='list')ui.lTab='list';V={view:v,id:null,tab:'items',from:v};closeModal();closeSheet();window.scrollTo(0,0);render()},
+ nav:a=>{if(NAV_SUPPRESS)return;let v=a.dataset.v;if(v==='company'){const ok=coTabsList().map(t=>t[0]);v=ok.includes(ui.coT)?ui.coT:ok[0]}if(COVIEWS.includes(v))ui.coT=v;if(v==='projects'||v==='list')ui.jobsV=v;if(v==='projects')ui.pTab='list';if(v==='list')ui.lTab='list';V={view:v,id:null,tab:'items',from:v};closeModal();closeSheet();window.scrollTo(0,0);render()},
  newEst:()=>{closeSheet();tplChooser()},
  newAny:()=>{closeSheet();tplChooser(true)},
  calTray:a=>{const id=a.dataset.id;CAL.open=CAL.open||{};const was=!!CAL.open[id];CAL.open={};if(!was)CAL.open[id]=true;CAL.focus=was?null:id;renderCal()},
@@ -5246,7 +5345,7 @@ const A={
  tplSave:async a=>{const e=(a&&a.dataset&&a.dataset.id&&S.estimates.find(x=>x.id===a.dataset.id))||curEst();if(!e)return;
    const n=await ask({title:'Save as a job template',msg:'Its areas, sizes and line items are saved (not the customer). Start new estimates from it with New estimate.',input:e.title||estName(e),ok:'Save template'});if(n==null||n===false)return;const name=String(n).trim();if(!name)return;
    tplOwn().push(tplFromEst(e,name));save();toast(`Saved “${name}” — pick it under New estimate`)},
- open:a=>{TABSCROLL=null;closeSheet();ui.mCust=false;V={view:'est',id:a.dataset.id,tab:a.dataset.tab||'items',from:V.view==='projects'?'projects':V.view==='today'?'today':'list'};window.scrollTo(0,0);render()},
+ open:a=>{TABSCROLL=null;closeSheet();ui.mCust=false;V={view:'est',id:a.dataset.id,tab:a.dataset.tab||(NEWPH()?'home':'items'),from:V.view==='projects'?'projects':V.view==='today'?'today':'list'};window.scrollTo(0,0);render()},
  flt:a=>{ui.status=a.dataset.s;render()},
  addRoom:a=>{const e=curEst();const t=a.dataset.t;const n=e.rooms.filter(r=>r.type===t).length+1;e.rooms.push(newRoom(t,t==='int'?'Room '+n:t==='roof'?(n>1?'Roof '+n:'Roof'):(n>1?'General '+n:'General'))) ;touch(e);save();render();const last=e.rooms[e.rooms.length-1];if(PHONE()){ui.sheet={kind:'area',room:last.id,fresh:true};renderSheet()}setTimeout(()=>{const el=$('#r-'+last.id+'-name');if(el){el.focus();el.select()}},20)},
  delRoom:async a=>{const e=curEst();const r=e.rooms.find(x=>x.id===a.dataset.room);if(r.items.length&&!await ask({title:`Delete ${r.name}?`,msg:`Its ${r.items.length} line item${r.items.length>1?'s':''} will be removed too.`,ok:'Delete area',danger:true}))return;e.rooms=e.rooms.filter(x=>x!==r);e.plan.items.forEach(p=>{if(p.areaId===r.id)delete p.areaId});touch(e);save();render()},
@@ -5296,7 +5395,9 @@ const A={
  phReport:()=>{const e=curEst(),f=ui.photoRoom||'',list=f?photoList(e).filter(p=>p.inReport!==false):reportPhotos(e);if(!list.length){toast('No photos are checked for reports','bad');return}const rn=f&&f!=='general'?(e.rooms.find(r=>r.id===f)||{}).name:f==='general'?'General':'';preview(`Photo report ${estName(e)}${rn?' '+rn:''}`,photoDoc(e,list,rn?rn+' photos':''))},
  logoDel:async()=>{if(!await ask({title:'Remove your logo?',ok:'Remove',danger:true}))return;S.settings.logo='';save();render()},
  sowModal:()=>sowModal(),
- tab:a=>{if(a.disabled)return;V.tab=a.dataset.v;if(RUNTABS.includes(V.tab))ui.lastRun=V.tab;else ui.lastJob=V.tab;PL.sel=null;render()},
+ tab:a=>{if(a.disabled)return;V.tab=a.dataset.v;if(RUNTABS.includes(V.tab))ui.lastRun=V.tab;else if(V.tab!=='home')ui.lastJob=V.tab;PL.sel=null;if(NEWPH())window.scrollTo(0,0);render()},
+ phoneUI:a=>setPhoneUI(a.dataset.v),
+ jobSendSched:()=>{const e=curEst();if(!e)return;if(!schedUp(e).length){V.tab='sched';ui.schedV='trades';render();toast('Schedule the trades first, then send them to the homeowner','bad');return}schedSendDialog(e)},
  // floor plan
  ptool:a=>{PL.tool=a.dataset.v;PL.temp=null;PL.scaleA=null;PL.cursor=null;if(PL.tool!=='select')PL.sel=null;if(PL.tool==='scale'&&!curEst().plan.bg)toast('Tip: Set scale is for an imported plan — use Import plan first');render()},
  pbgdel:async()=>{const e=curEst();if(!await ask({title:'Remove the plan image?',msg:'Your traced rooms stay. Only the background picture is removed.',ok:'Remove image',danger:true}))return;const bg=e.plan.bg;delete e.plan.bg;if(bg&&bg.asset&&PLAT.assets)PLAT.assets.delete(bg.asset).catch(()=>{});PL.tool='select';planCommit()},
