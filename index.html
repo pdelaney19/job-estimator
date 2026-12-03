@@ -455,6 +455,14 @@ body.authscreen main{padding:0}
 .jsi{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;cursor:pointer;width:100%}.jsi:hover{background:#f4f6fa}.jsi.on{background:var(--accbg)}.jsi.on .jsm b{color:var(--acc)}
 .jsic{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:#f1f3f6;color:var(--ink2);flex:none}.jsi.on .jsic{background:#fff;color:var(--acc)}.jsic svg{width:16px;height:16px}
 .jsm{flex:1;min-width:0}.jsm b{display:block;font-size:13.5px;font-weight:600;color:var(--ink)}.jsm small{display:block;font-size:11.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.jsc{margin-top:6px;border-top:1px solid var(--line2);border-radius:0 0 10px 10px;padding-top:10px}
+.plancur{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:16px 18px;margin-bottom:16px}.pcl,.pcr{display:flex;flex-direction:column;gap:3px}.pcl{flex:1 1 220px}.pcr{text-align:right}
+.plancur small{font-size:12.5px;color:var(--ink2)}.pcl b{font-size:24px}.pcl .pill{align-self:flex-start}.pcr b{font-size:26px}.pcr b span{font-size:14px;color:var(--ink2);font-weight:500}
+.plbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:4px 0 10px}
+.plgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}.plopt{padding:16px;display:flex;flex-direction:column;gap:6px;position:relative}.plopt.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
+.plopt h3{margin:0;font-size:16px}.plp{font-size:26px;font-weight:700}.plp span{font-size:14px;color:var(--ink2);font-weight:500}.plopt ul{list-style:none;margin:6px 0 10px;padding:0;display:flex;flex-direction:column;gap:6px;flex:1}
+.plopt li{display:flex;gap:7px;font-size:13px;align-items:flex-start}.plopt li svg{width:14px;height:14px;color:var(--ok);flex:none;margin-top:2px}.plpop{position:absolute;top:12px;right:12px;font-size:11px;font-weight:700;color:var(--acc);background:var(--accbg);border-radius:99px;padding:2px 8px}
+.payrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.payrow b{display:block;font-size:14.5px}.payrow small{display:block;font-size:12.5px;color:var(--ink2)}.linkbtn.danger{color:var(--bad)}
+@media(max-width:900px){.plgrid{grid-template-columns:1fr}.pcr{text-align:left}}
 .errl{display:flex;flex-direction:column;gap:6px}.errr{border:1px solid var(--line2);border-radius:10px;padding:8px 10px}.errr b{display:block;font-size:13px;font-weight:600;word-break:break-word}.errr small{display:block;font-size:12px;color:var(--ink2)}
 .setsecs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
 .calvw{flex:none}.mogrid{background:#fff;border:1px solid var(--line2);border-radius:12px;overflow:hidden}.modow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));font-size:11.5px;font-weight:700;color:var(--ink2);text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid var(--line2)}.modow span{padding:7px 8px}
@@ -1876,7 +1884,7 @@ function render(){
   renderNav();
   const v=$('#view');
   const auth=PLAT.state==='login'||PLAT.state==='newpass'||PLAT.state==='pending';document.body.classList.toggle('authscreen',auth);
-  v.innerHTML=auth?viewLogin():PLAT.state==='loading'||PLAT.state==='error'?viewLoading():V.view==='est'&&curEst()?viewEst():V.view==='today'?(NEWPH()&&!finFocus()?viewTodayPhone():viewToday()):V.view==='projects'?viewProjects():V.view==='finance'?viewFinance():V.view==='leads'?viewLeads():V.view==='files'?viewFiles():V.view==='mitigation'||V.view==='drying'||V.view==='equipment'?viewMitigation():V.view==='prices'?viewPrices():V.view==='settings'?viewSettings():V.view==='profile'?viewProfile():V.view==='menu'?(NEWPH()?viewMenu():viewToday()):V.view==='calendar'?viewMyCal():V.view==='customers'?viewCustomers():V.view==='customer'?viewCustomer():V.view==='subs'?viewSubs():viewList();
+  v.innerHTML=auth?viewLogin():PLAT.state==='loading'||PLAT.state==='error'?viewLoading():V.view==='est'&&curEst()?viewEst():V.view==='today'?(NEWPH()&&!finFocus()?viewTodayPhone():viewToday()):V.view==='projects'?viewProjects():V.view==='finance'?viewFinance():V.view==='leads'?viewLeads():V.view==='files'?viewFiles():V.view==='mitigation'||V.view==='drying'||V.view==='equipment'?viewMitigation():V.view==='prices'?viewPrices():V.view==='settings'?viewSettings():V.view==='profile'?viewProfile():V.view==='menu'?(NEWPH()?viewMenu():viewToday()):V.view==='calendar'?viewMyCal():V.view==='plan'?viewPlanBilling():V.view==='customers'?viewCustomers():V.view==='customer'?viewCustomer():V.view==='subs'?viewSubs():viewList();
   const ready=PLAT.state==='ready'||PLAT.state==='local';
   if(ready&&V.view==='est'&&V.tab==='plan'&&curEst())initPlan();
   if(ui.sheet)renderSheet();
@@ -1903,7 +1911,7 @@ ICON.spark='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="
 ICON.box='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>';
 // side menu: default order; each person can drag it into their own order (saved with the company data, per login)
 const NAVDEF=[['today','Today','sun'],['calendar','Calendar','cal'],['customers','Customers','user'],['leads','Leads','users'],['list','Estimates','list'],['projects','Projects','folder'],['mitigation','Mitigation','drop'],['finance','Finances','money'],['prices','Price list','tag'],['subs','Subcontractors','users'],['company','Company','gear']];
-const COVIEWS=['settings','files','profile'];
+const COVIEWS=['settings','plan','files','profile'];
 const navKey=()=>PLAT.uid||'local';
 function navOrdered(){const o=((S.settings.navOrder||{})[navKey()])||[],ix=k=>{const i=o.indexOf(k);return i<0?100+NAVDEF.findIndex(n=>n[0]===k):i};return NAVDEF.slice().sort((a,b)=>ix(a[0])-ix(b[0]))}
 // drag the side menu into your own order: mouse — press and drag; touch — press and hold, then drag
@@ -2152,7 +2160,7 @@ function viewEst0(){
       return`<label class="ck2 span4"><input type="checkbox" id="e-mitJob" data-c="est" data-k="mitJob" ${on?'checked':''}> Water mitigation / drying job${auto?' <span class="muted">(on automatically — this estimate has Water Mitigation line items)</span>':''}${on?(ap?' — it’s in <b>Mitigation</b>: techs can see the scope and log equipment and dry checks on the <b>Drying</b> tab':' — goes to <b>Mitigation</b> for the techs once the estimate is approved'):' — once approved, it goes to Mitigation for equipment, moisture readings and dry checks'}</label>`})():''}
     <label class="ck2 span4"><input type="checkbox" id="e-insJob" data-c="est" data-k="insJob" ${isIns(e)?'checked':''} ${e.carrier||e.claim?'disabled':''}> Insurance job${isIns(e)?' — claim details and money are on the <b>Claim</b> tab':' — adds a Claim tab for the adjuster, RCV/ACV, depreciation and supplements'}</label>
    </div></div>`;
-  const addH=`<div class="addarea"><button class="btn" data-a="addRoom" data-t="int">${ICON.plus}Interior room</button><button class="btn" data-a="addRoom" data-t="roof">${ICON.plus}Roof / exterior</button><button class="btn" data-a="addRoom" data-t="gen">${ICON.plus}General / other area</button><button class="btn aibtn" data-a="aiAdd">${ICON.spark}Add with AI</button>${e.rooms.some(r=>r.items.length>1)?`<span style="flex:1"></span><button class="btn ghost" style="border-style:solid;border-color:transparent" data-a="sortAll">${ICON.sort}Organize all areas</button>`:''}</div>`;
+  const addH=`<div class="addarea"><button class="btn" data-a="addRoom" data-t="int">${ICON.plus}Interior room</button><button class="btn" data-a="addRoom" data-t="roof">${ICON.plus}Roof / exterior</button><button class="btn" data-a="addRoom" data-t="gen">${ICON.plus}General / other area</button>${addonOn('ai')?`<button class="btn aibtn" data-a="aiAdd">${ICON.spark}Add with AI</button>`:''}${e.rooms.some(r=>r.items.length>1)?`<span style="flex:1"></span><button class="btn ghost" style="border-style:solid;border-color:transparent" data-a="sortAll">${ICON.sort}Organize all areas</button>`:''}</div>`;
   const notesH=paySchedCardH(e,t)+`<div class="card"><div class="ch"><h3>Notes &amp; terms</h3><span class="muted" style="font-size:12.5px">Shown on the printed estimate</span></div><div class="cb grid">
     <label class="f">Notes to customer<textarea class="in" id="e-notes" data-c="est" data-k="notes" placeholder="Scope summary, exclusions, allowances...">${esc(e.notes)}</textarea></label>
     <label class="f">Terms &amp; conditions<textarea class="in" id="e-terms" data-c="est" data-k="terms">${esc(e.terms)}</textarea></label></div></div>`;
@@ -2252,7 +2260,7 @@ function renderSheet(){
   else if(s.kind==='add'){title='Add';
     body=`<div class="macts">${e.rooms.map(r=>mAct('pick','list','Line items → '+esc(r.name),'',`data-room="${r.id}" data-mc="1"`)).join('')}
      ${PLAT.assets?`<label class="mact" for="phCam"><span class="mic">${ICON.camera}</span><span>Take photo<small>Saved as a General photo</small></span></label><input type="file" id="phCam" accept="image/*" capture="environment" hidden>`:''}
-     ${mAct('addRoom','plus','Interior room','','data-t="int" data-mc="1"')}${mAct('addRoom','plus','Roof / exterior','','data-t="roof" data-mc="1"')}${mAct('addRoom','plus','General / other area','','data-t="gen" data-mc="1"')}${mAct('aiAdd','spark','Add with AI','Describe the rooms and the work — get a draft to check','data-mc="1"')}</div>`}
+     ${mAct('addRoom','plus','Interior room','','data-t="int" data-mc="1"')}${mAct('addRoom','plus','Roof / exterior','','data-t="roof" data-mc="1"')}${mAct('addRoom','plus','General / other area','','data-t="gen" data-mc="1"')}${addonOn('ai')?mAct('aiAdd','spark','Add with AI','Describe the rooms and the work — get a draft to check','data-mc="1"'):''}</div>`}
   else if(s.kind==='sugg'){const r=e.rooms.find(x=>x.id===s.room);if(!r){closeSheet();return}title='Related items · '+esc(r.name);
     body=`<div class="muted" style="font-size:13px;margin-top:-6px">Check what this job needs. Quantities fill in from the area's measurements.</div>${suggBody(e,r)}
      ${relatedFor(r).length?`<div class="mrow"><button class="btn" data-a="mClose">Not now</button><button class="btn pri" data-a="sgAdd" data-room="${r.id}">${ICON.plus}Add checked</button></div>`:''}`}
@@ -2736,7 +2744,28 @@ const SETSECS=[['co','Company',['Company','Colors','Plan']],['est','Estimates & 
 const setSecOf=h=>{for(const[k,,L]of SETSECS)if(L.some(p=>h.startsWith(p)))return k;return'co'};
 function setSecApply(){const cur=ui.setSec||'co';document.querySelectorAll('#view .setgrid > .card').forEach(c=>{const h=((c.querySelector('h3')||{}).textContent||'').trim();c.style.display=setSecOf(h)===cur?'':'none'})}
 // Company: one menu item with three tabs — Settings, Company files, Profile
-const coTabsList=()=>[['settings','Settings',can('settings')||canTeam()],['files','Company files',can('estimates')],['profile','Profile',true]].filter(t=>t[2]);
+const coTabsList=()=>[['settings','Settings',can('settings')||canTeam()],['plan',PHONE()?'Plan':'Plan & billing',canTeam()],['files',PHONE()?'Files':'Company files',can('estimates')],['profile','Profile',true]].filter(t=>t[2]);
+// Company → Plan & billing: the plan, the add-ons, how you pay and past invoices (owner and admins)
+function viewPlanBilling(){if(!canTeam())return coHead('plan','')+`<div class="card"><div class="remnone">Only the owner and admins can see the plan and billing.</div></div>`;
+  const sub=subOf(),cur=PLANS.find(p=>p[0]===sub.plan)||PLANS[1],yr=sub.cycle==='year',price=p=>yr?Math.round(p*10):p,per=yr?'/yr':'/mo';
+  const addTot=ADDONS.filter(a=>addonOn(a[0])).reduce((s,a)=>s+a[3],0),total=price(cur[2])+price(addTot);
+  const stLabel={founder:'Founding company — no charge',trial:'Free trial',active:'Active',past_due:'Payment failed',canceled:'Canceled'}[sub.status]||sub.status;
+  return`${coHead('plan','Your subscription, add-ons and how you pay.')}
+   ${BILLING_LIVE?'':`<div class="signbar" style="margin-bottom:12px">${ICON.flag}<span><b>Billing isn’t turned on yet — nothing is charged.</b> Plans and prices here are drafts. Payment will go through Stripe’s secure checkout; card numbers never touch this app.</span></div>`}
+   <div class="card plancur"><div class="pcl"><small>Your plan</small><b>${cur[1]}</b><span class="pill ${sub.status==='past_due'?'s-Declined':sub.status==='canceled'?'s-Draft':'s-Approved'}">${esc(stLabel)}</span></div>
+    <div class="pcr"><small>${sub.status==='founder'?'Would be':'You pay'}</small><b>$${total}<span>${per}</span></b><small>${cur[3]}${addTot?` · ${ADDONS.filter(a=>addonOn(a[0])).length} add-on${ADDONS.filter(a=>addonOn(a[0])).length>1?'s':''}`:''}${sub.renews?` · renews ${fdate(sub.renews)}`:''}</small></div></div>
+   <div class="plbar"><div class="jsec" style="padding:0">Compare plans</div><div class="seg">${[['month','Monthly'],['year','Yearly · 2 months free']].map(([k,l])=>`<button data-a="planCycle" data-v="${k}" class="${(yr?'year':'month')===k?'on':''}">${l}</button>`).join('')}</div></div>
+   <div class="plgrid">${PLANS.map(([k,l,p,u,f])=>{const on=k===cur[0],up=PLANS.findIndex(x=>x[0]===k)>PLANS.findIndex(x=>x[0]===cur[0]);
+     return`<div class="card plopt ${on?'on':''}">${k==='pro'?'<span class="plpop">Most popular</span>':''}<h3>${l}</h3><div class="plp">$${price(p)}<span>${per}</span></div><div class="muted" style="font-size:12.5px">${u}</div>
+      <ul>${f.map(x=>`<li>${ICON.check}${esc(x)}</li>`).join('')}</ul>${on?`<button class="btn" disabled>Current plan</button>`:`<button class="btn ${up?'pri':''}" data-a="planSet" data-v="${k}">${up?'Upgrade':'Switch'} to ${l}</button>`}</div>`}).join('')}</div>
+   <div class="card"><div class="ch"><h3>Add-ons</h3><span class="muted" style="font-size:12.5px">Turn on what you use — added to your plan</span></div><div class="cb stackf">
+    ${ADDONS.map(([k,l,d,p])=>`<label class="addon ${addonOn(k)?'on':''}"><input type="checkbox" data-a="addonT" data-v="${k}" ${addonOn(k)?'checked':''}><span><b>${l}</b><small>${d}</small></span><em>$${price(p)}${per}</em></label>`).join('')}
+    <p class="muted" style="margin:0;font-size:12.5px">Turning an add-on off hides it for everyone; nothing is deleted, and turning it back on brings everything back.</p></div></div>
+   <div class="card"><div class="ch"><h3>Payment</h3></div><div class="cb stackf">
+    <div class="payrow"><span class="jri tn">${ICON.money}</span><div style="flex:1"><b>${sub.card?esc(sub.card):'No payment method on file'}</b><small>${sub.card?'Charged automatically each '+(yr?'year':'month'):'Added through Stripe’s secure page when billing starts'}</small></div><button class="btn" data-a="planPay">${sub.card?'Update':'Add payment method'}</button></div>
+    <div class="grid g2"><label class="f">Billing email<input class="in" id="planEmail" value="${esc(sub.email||S.settings.email||'')}" placeholder="Where receipts and billing notices go"></label><label class="f">Name on invoices<input class="in" id="planName" value="${esc(sub.name||S.settings.company||'')}" placeholder="Company name"></label></div></div></div>
+   <div class="card"><div class="ch"><h3>Billing history</h3></div>${(sub.invoices||[]).length?`<table class="tbl"><thead><tr><th>Date</th><th>Description</th><th class="r">Amount</th><th>Status</th><th></th></tr></thead><tbody>${sub.invoices.map(i=>`<tr><td>${fdate(i.date)}</td><td>${esc(i.desc)}</td><td class="r">${money(i.amount)}</td><td><span class="pill ${i.paid?'s-Approved':'s-Sent'}">${i.paid?'Paid':'Due'}</span></td><td>${i.url&&/^https:\/\//.test(i.url)?`<a class="btn sm ghost" href="${esc(i.url)}" target="_blank" rel="noopener">Receipt</a>`:''}</td></tr>`).join('')}</tbody></table>`:'<div class="remnone" style="color:var(--ink2)">No invoices yet. Monthly receipts will show here once billing starts.</div>'}</div>
+   ${sub.status!=='founder'&&sub.status!=='canceled'?`<p style="margin:14px 2px 0"><button class="linkbtn danger" data-a="planCancel">Cancel subscription</button></p>`:''}`}
 function coHead(cur,sub){const np=canTeam()&&PLAT.members?PLAT.members.filter(m=>m.role==='pending').length:0;
   return`<div class="ph"><div><h1>Company</h1>${sub&&!PHONE()?`<p class="sub">${sub}</p>`:''}</div><div class="syncState savepill">${syncLabel()}</div></div>
   <div class="ptabs">${coTabsList().map(([k,l])=>`<button data-a="nav" data-v="${k}" class="${cur===k?'on':''}">${l}${k==='settings'&&np?` <span class="red">${np}</span>`:''}</button>`).join('')}</div>`}
@@ -2778,9 +2807,6 @@ function viewSettingsCo(s,f,k){return`
    ${f('subMargin','Your profit margin %','','30')}
    <div class="span3 muted" style="font-size:12.5px;align-self:end;padding-bottom:8px">When you create a work order, the sub's pay is the customer price for their work (including its share of overhead &amp; profit) minus this margin. For labor-only jobs the material cost comes out first. You can change the margin or the final amount on each work order.</div>
    <label class="f span4">Work order — payment terms<textarea class="in" id="st-woTerms" data-c="set" data-k="woTerms">${esc(s.woTerms)}</textarea></label></div></div>
-  ${can0('settings')&&(PLAT.role==='owner'||!SUPA||PLAT.legacy||PLAT.role==='admin')?`<div class="card"><div class="ch"><h3>Plan &amp; add-ons</h3><span class="muted" style="font-size:12.5px">Base license: estimates, projects, billing, subs and finances</span></div><div class="cb stackf">
-   ${ADDONS.map(([k,l,d])=>`<label class="addon ${addonOn(k)?'on':''}"><input type="checkbox" data-a="addonT" data-v="${k}" ${addonOn(k)?'checked':''}><span><b>${l} add-on</b><small>${d}</small></span><em>${addonOn(k)?'On':'Off'}</em></label>`).join('')}
-   <p class="muted" style="margin:0;font-size:12.5px">Turning an add-on off hides it for everyone; nothing is deleted, and turning it back on brings everything back.</p></div></div>`:''}
   ${can('settings')?`<div class="card"><div class="ch"><h3>Colors</h3><span class="muted" style="font-size:12.5px">Buttons, highlights and the side menu — for everyone in the company</span></div><div class="cb"><div class="thgrid">${Object.entries(THEMES).map(([k,t])=>`<button class="thopt ${(s.theme||'blue')===k?'on':''}" data-a="themeSet" data-v="${k}" aria-label="${t.name} color scheme"><span class="thprev" style="background:${t.side}"><i style="background:${t.acc}"></i><i style="background:${t.accbg}"></i></span><b>${t.name}</b></button>`).join('')}${(t=>`<button class="thopt ${s.theme==='custom'?'on':''}" data-a="themeSet" data-v="custom" aria-label="Your own colors"><span class="thprev" style="background:${t.side}"><i style="background:${t.acc}"></i><i style="background:${t.accbg}"></i></span><b>Your colors</b></button>`)(customTheme())}</div>
    ${s.theme==='custom'?`<div class="thcust"><label class="f">Main color<span class="thpick"><input type="color" id="thAcc" value="${customTheme().acc}"><input class="in mono" id="thAccT" value="${customTheme().acc}" maxlength="7"></span></label><label class="f">Side menu<span class="thpick"><input type="color" id="thSide" value="${customTheme().side}"><input class="in mono" id="thSideT" value="${customTheme().side}" maxlength="7"></span></label><span class="muted" style="font-size:12.5px;flex:1 1 220px">Pick your logo color for the main color. Darker colors read best — white text sits on top of it.</span></div>`:''}</div></div>`:''}
   <div class="card"><div class="ch"><h3>Billing &amp; invoices</h3></div><div class="cb grid g4">${f('depositPct','Default deposit %','','50')}${f('dueDays','Invoices due in (days)','','7')}
@@ -3070,7 +3096,14 @@ const roleLabel=r=>({owner:'Owner',admin:'Admin',accounting:'Accounting',pm:'Pro
 // technicians: mitigation jobs only — scope without prices, drying, photos
 const techMode=()=>!can('estimates')&&!can('projects')&&can('mitigation');
 // add-ons on top of the base license: a feature that's off is hidden for everyone, owner included
-const ADDONS=[['mitigation','Mitigation','Water mitigation jobs: drying tab, moisture readings, dry checks, equipment inventory, drying logs, and technician logins']];
+const ADDONS=[['mitigation','Mitigation','Water mitigation jobs: drying tab, moisture readings, dry checks, equipment inventory, drying logs, and technician logins',99],
+  ['ai','AI estimate builder','Describe a job by typing or talking and get a draft estimate from your price list',29]];
+// subscription plans (draft prices until billing launches) — per company, by tier
+const PLANS=[['starter','Starter',79,'Up to 3 users',['Estimates priced by zip code','Leads and customer profiles','E-signatures and work authorizations','Invoices and online payments','Phone app']],
+  ['pro','Pro',179,'Up to 10 users',['Everything in Starter','Projects and trade scheduling','Subcontractors, scopes and work orders','Team calendar, sharing and invites','Materials, finances and QuickBooks']],
+  ['business','Business',349,'Unlimited users',['Everything in Pro','Roles and permissions for every login','Customer portal (coming soon)','Automatic texts and emails (coming soon)','Priority support']]];
+const subOf=()=>Object.assign({plan:'pro',status:'founder',cycle:'month'},S.settings.sub||{});
+const BILLING_LIVE=false; // turns on with phase 4 (Stripe subscriptions)
 const addonOn=k=>{const a=S.settings&&S.settings.addons;return!a||a[k]!==false};
 function can(p){if(p==='mitigation'&&!addonOn('mitigation'))return false;return can0(p)}
 function can0(p){const r=PLAT.testRole||PLAT.role;if(!PLAT.testRole&&(!SUPA||PLAT.legacy||!r||r==='owner'))return true;if(r==='owner')return true;
@@ -3589,7 +3622,8 @@ document.addEventListener('pointerup',async ev=>{if(!MK||ev.pointerId!==MK.id)re
   else if(k.md==='eq'){const v=ui.mkEq||(($('#mkEqSel')||{}).value)||'c:air';add(v.startsWith('p:')?{type:'eq',x:r2(k.x),y:r2(k.y),pid:v.slice(2)}:{type:'eq',x:r2(k.x),y:r2(k.y),cat:v.slice(2)})}
   else if(k.md==='text'){const t=await ask({title:'Add a note to the plan',msg:'A few words, like “Wet behind vanity” or “Leak source”.',input:'',ok:'Add'});if(t&&t.trim())add({type:'text',x:r2(k.x),y:r2(k.y),text:t.trim().slice(0,60)})}});
 document.addEventListener('pointercancel',()=>{if(MK&&MK.g)MK.g.remove();MK=null});
-document.addEventListener('change',ev=>{if(ev.target.id==='calShareMe'){S.settings.calShare=Object.assign({},S.settings.calShare||{},{[calMe()]:ev.target.checked});save();render();toast(ev.target.checked?'Your calendar is shared with teammates':'Your calendar is private')}
+document.addEventListener('change',ev=>{if(ev.target.id==='planEmail'||ev.target.id==='planName'){S.settings.sub=Object.assign(subOf(),{[ev.target.id==='planEmail'?'email':'name']:ev.target.value.trim()});save();toast('Saved')}
+  if(ev.target.id==='calShareMe'){S.settings.calShare=Object.assign({},S.settings.calShare||{},{[calMe()]:ev.target.checked});save();render();toast(ev.target.checked?'Your calendar is shared with teammates':'Your calendar is private')}
   if(ev.target.id==='mkEqSel')ui.mkEq=ev.target.value;if(ev.target.id==='pfSel'){ui.pf=ev.target.value;render()}});
 document.addEventListener('click',async ev=>{const t=ev.target.closest('.wetplan [data-mk]');if(!t)return;ev.stopPropagation();if(MK_SUPPRESS)return;const w=t.closest('.wetplan'),e=S.estimates.find(x=>x.id===w.dataset.est);if(!e)return;
   const m=mitOf(e),k=(m.marks||[]).find(x=>x.id===t.dataset.mk);if(!k)return;
@@ -5516,7 +5550,7 @@ function tplChooser(start){const est=can('estimates'),dry=can('mitigation'),L=es
   $('#modal').innerHTML=`<div class="mback" data-a="bg"><div class="modal" style="width:560px"><div class="mh"><div><h3>${start?'New':'New estimate'}</h3><p>${start?'What do you want to start?':'Start blank or from one of your job templates.'}</p></div><button class="ib" data-a="closeModal">${ICON.x}</button></div>
    <div class="mbd"><div class="tpllist">
     ${est?`<button class="tplrow" data-a="tplUse" data-id="blank"><span class="tplic" style="background:var(--ink)">${ICON.plus}</span><span class="tplm"><b>${start?'New estimate':'Blank estimate'}</b><small>${start?'Blank — one empty room, priced for your home zip':'One empty room · priced for your home zip'}</small></span></button>`:''}
-    ${est?`<button class="tplrow" data-a="aiNew"><span class="tplic" style="background:linear-gradient(135deg,#7c3aed,#2457d6)">${ICON.spark}</span><span class="tplm"><b>Build an estimate with AI</b><small>Type or talk through the rooms, sizes and work — get a draft to check and finish</small></span></button>`:''}
+    ${est&&addonOn('ai')?`<button class="tplrow" data-a="aiNew"><span class="tplic" style="background:linear-gradient(135deg,#7c3aed,#2457d6)">${ICON.spark}</span><span class="tplm"><b>Build an estimate with AI</b><small>Type or talk through the rooms, sizes and work — get a draft to check and finish</small></span></button>`:''}
     ${start&&est?lead:''}${start&&dry?dryRow:''}${start&&L.length?`<div class="dcsec" style="margin:10px 2px 2px">Or start an estimate from a template</div>`:''}${L.map(t=>{const ni=(t.rooms||[]).reduce((n,r)=>n+(r.items||[]).length,0);return`<div class="tplrow" data-a="tplUse" data-id="${t.id}"><span class="tplic" style="background:${t.color||'#2457d6'}">${esc((t.name||'?').split(/\s+/).map(w=>w[0]).join('').slice(0,3).toUpperCase())}</span><span class="tplm"><b>${esc(t.name)}</b><small>${esc(t.desc||'')}${t.desc?' · ':''}${(t.rooms||[]).length} area${(t.rooms||[]).length===1?'':'s'} · ${ni} items</small></span><button class="ib del" data-a="tplDel" data-id="${t.id}" title="Remove this template">${ICON.trash}</button></div>`}).join('')}</div>
     ${start?'':lead}
     ${est?`<div class="tplhint">`:'<div class="tplhint" style="display:none">'}${ICON.bulb}<span>Save any estimate as a template from its menu. Measured lines (floor, walls, ceiling, roof) re-figure themselves when you change the room sizes.</span></div></div></div></div>`}
@@ -5732,7 +5766,7 @@ const A={
  warrCallEdit:a=>{const e=curEst(),c=e&&e.warranty&&(e.warranty.calls||[]).find(x=>x.id===a.dataset.id);if(c)warrCallDialog(e,c)},
  warF:a=>{ui.warF=a.dataset.v;render()},
  addonT:async a=>{const k=a.dataset.v,on=addonOn(k),l=(ADDONS.find(x=>x[0]===k)||[])[1];
-   if(on&&!await ask({title:`Turn off the ${l} add-on?`,msg:'It disappears from the menu and jobs for everyone, and technicians lose access. Nothing is deleted.',ok:'Turn off',danger:true})){render();return}
+   if(on&&!await ask({title:`Turn off the ${l} add-on?`,msg:k==='mitigation'?'It disappears from the menu and jobs for everyone, and technicians lose access. Nothing is deleted.':'It disappears for everyone. Nothing is deleted.',ok:'Turn off',danger:true})){render();return}
    S.settings.addons=Object.assign({},S.settings.addons||{},{[k]:!on});save();render();toast(`${l} add-on ${on?'off':'on'}`)},
  mitT:a=>{ui.mitT=a.dataset.v;V={view:'mitigation',id:null,tab:'items',from:'mitigation'};render()},
  themeSet:a=>{const k=a.dataset.v;S.settings.theme=k;if(k==='custom'&&!S.settings.themeCustom){const b=THEMES.blue;S.settings.themeCustom={acc:b.acc,side:b.side}}save();render();toast(k==='custom'?'Pick your colors below — everyone in the company sees them':`${THEMES[k].name} colors on — everyone in the company sees them`)},
@@ -5758,6 +5792,12 @@ const A={
  calWk:a=>{const n=+a.dataset.v;ui.calWk=n?addDays(ui.calWk||calWeek(todayL()),n):calWeek(todayL());render()},
  calWith:a=>{const k=a.dataset.v,s=new Set(ui.calWith||[]);s.has(k)?s.delete(k):s.add(k);ui.calWith=[...s];render()},
  calAll:()=>{ui.calAll=!ui.calAll;render()},
+ planCycle:a=>{S.settings.sub=Object.assign(subOf(),{cycle:a.dataset.v});save();render()},
+ planSet:async a=>{if(!canTeam()){denied();return}const p=PLANS.find(x=>x[0]===a.dataset.v),sub=subOf();if(!p)return;
+   if(!await ask({title:`Switch to ${p[1]}?`,msg:BILLING_LIVE?`Your card is charged the difference right away; your next bill is $${sub.cycle==='year'?p[2]*10:p[2]} a ${sub.cycle}.`:'Billing isn’t on yet, so nothing is charged. This just records your choice.',ok:`Switch to ${p[1]}`}))return;
+   S.settings.sub=Object.assign(sub,{plan:p[0],changed:new Date().toISOString(),by:meLabel()});save();render();toast(`You’re on ${p[1]}`)},
+ planPay:()=>ask({title:'Payment method',msg:BILLING_LIVE?'Opening Stripe’s secure page…':'Billing isn’t turned on yet. When it is, this opens Stripe’s secure page to add or change your card or bank account — card numbers are never typed into or stored in this app.',ok:'OK',cancel:'Close'}),
+ planCancel:async()=>{if(!await ask({title:'Cancel your subscription?',msg:'You keep full access until the end of what you’ve paid for, then the app becomes read-only. Nothing is deleted, and you can download a backup any time.',ok:'Cancel subscription',cancel:'Keep it',danger:true}))return;S.settings.sub=Object.assign(subOf(),{status:'canceled',canceledAt:new Date().toISOString()});save();render()},
  setSec:a=>{ui.setSec=a.dataset.v;render();window.scrollTo(0,0)},
  setGo:a=>{ui.setSec=a.dataset.v;ui.coT='settings';V={view:'settings',id:null,tab:'items',from:'settings'};window.scrollTo(0,0);render()},
  setupHide:()=>{S.settings.setupHide=true;save();render();toast('Hidden — the steps are still in Company → Settings')},
