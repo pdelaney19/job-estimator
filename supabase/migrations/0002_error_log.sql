@@ -4,6 +4,13 @@
 -- The owner and admins can read their company's errors in Company → Settings → Data & backup.
 -- Safe to run more than once.
 
+-- this change builds on 0001_baseline — stop with a clear message if this database doesn't have it
+do $$ begin
+  if to_regprocedure('public.my_company()') is null then
+    raise exception 'This database is missing the baseline. Run this in the project that has your data (Delkos Home Services), or run 0001_baseline.sql first.';
+  end if;
+end $$;
+
 create table if not exists public.client_errors (
   id         bigserial primary key,
   company    uuid default public.my_company(),
