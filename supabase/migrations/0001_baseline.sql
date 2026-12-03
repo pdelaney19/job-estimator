@@ -1,6 +1,15 @@
--- Job Estimator — Supabase setup
--- Paste this whole file into Supabase → SQL Editor → New query, then click Run.
--- Safe to run more than once.
+-- Job Estimator — database change 0001: the baseline (everything that was in schema.sql)
+-- Database changes now live in supabase/migrations, numbered in the order they run.
+-- Run each new file once, in order: Supabase → SQL Editor → New query → paste → Run.
+-- Every file is safe to run more than once, and records itself in public.schema_migrations
+-- so you can check what has been run:  select * from public.schema_migrations order by version;
+
+create table if not exists public.schema_migrations (
+  version    text primary key,
+  applied_at timestamptz not null default now()
+);
+alter table public.schema_migrations enable row level security;
+revoke all on public.schema_migrations from anon, authenticated;
 --
 -- One company account: the owner's data is shared with team members the owner (or an admin) approves.
 -- People sign up on the app's sign-in page, then wait as "pending" until approved with a role:
@@ -326,3 +335,6 @@ drop policy if exists "company photos delete" on storage.objects;
 create policy "company photos delete" on storage.objects
   for delete to authenticated
   using (bucket_id = 'photos' and (storage.foldername(name))[1] = (select public.my_company())::text);
+
+-- record that this change has been run
+insert into public.schema_migrations (version) values ('0001_baseline') on conflict (version) do nothing;

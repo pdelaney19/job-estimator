@@ -10,13 +10,18 @@ One file runs the whole app: `index.html`. It picks where to keep data:
 | empty | Only in the browser you open it in |
 
 ## Supabase setup (one time)
-1. Supabase → **SQL Editor** → New query → paste `supabase/schema.sql` → **Run**.
+1. Supabase → **SQL Editor** → New query → paste each file in `supabase/migrations`, in number order → **Run** each one.
 2. **Authentication → Users → Add user**: your email and a password, tick *Auto confirm*.
 3. **Authentication → Sign In / Providers**: leave "Allow new users to sign up" **on** so team members can create a login. New logins see nothing until the owner or an admin approves them in Settings → Logins & access.
 4. **Authentication → URL Configuration**: set *Site URL* to the GitHub Pages address.
 5. Put the Project URL and the **publishable / anon** key in `config.js`. Never the secret or service_role key.
 
-Re-run `supabase/schema.sql` whenever it changes (it's safe to run more than once). It also turns on customer e-signature links and online payment links.
+## Database changes
+Every database change is a numbered file in `supabase/migrations` (`0001_baseline.sql`, `0002_error_log.sql`, …). When a new one appears, run just that file in the SQL Editor; each is safe to run more than once and records itself. To see which have been run: `select * from public.schema_migrations order by version;`. Always run a change on the test project first, then the real one.
+
+## Backups and keeping the free plan awake
+- The free Supabase plan keeps no backups. The app reminds whoever runs the account each week on Today; **Company → Settings → Data & backup → Download backup**. Store the file somewhere private — it contains customer information. Photos and files aren't included.
+- A free project pauses after about a week with no activity. `.github/workflows/keep-awake.yml` makes a tiny read every 3 days so it stays awake. It uses only the public URL and publishable key from `config.js`.
 
 ## Online payments (Stripe, optional)
 1. Create a Stripe account and finish its business and bank details.

@@ -455,6 +455,7 @@ body.authscreen main{padding:0}
 .jsi{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;cursor:pointer;width:100%}.jsi:hover{background:#f4f6fa}.jsi.on{background:var(--accbg)}.jsi.on .jsm b{color:var(--acc)}
 .jsic{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:#f1f3f6;color:var(--ink2);flex:none}.jsi.on .jsic{background:#fff;color:var(--acc)}.jsic svg{width:16px;height:16px}
 .jsm{flex:1;min-width:0}.jsm b{display:block;font-size:13.5px;font-weight:600;color:var(--ink)}.jsm small{display:block;font-size:11.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.jsc{margin-top:6px;border-top:1px solid var(--line2);border-radius:0 0 10px 10px;padding-top:10px}
+.errl{display:flex;flex-direction:column;gap:6px}.errr{border:1px solid var(--line2);border-radius:10px;padding:8px 10px}.errr b{display:block;font-size:13px;font-weight:600;word-break:break-word}.errr small{display:block;font-size:12px;color:var(--ink2)}
 .setsecs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
 .calvw{flex:none}.mogrid{background:#fff;border:1px solid var(--line2);border-radius:12px;overflow:hidden}.modow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));font-size:11.5px;font-weight:700;color:var(--ink2);text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid var(--line2)}.modow span{padding:7px 8px}
 .mocells{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}.mocell{min-height:104px;padding:5px 6px;border-right:1px solid var(--line2);border-bottom:1px solid var(--line2);cursor:pointer;min-width:0;display:flex;flex-direction:column;gap:3px}.mocell:nth-child(7n){border-right:0}
@@ -1604,7 +1605,7 @@ async function startSupa(user,resume){
   const me=acc.owner;PLAT.owner=me;setupDb(me);
   let a,b;try{[a,b]=await Promise.all([SB.from('app_state').select('data').eq('user_id',me).maybeSingle(),SB.from('estimates').select('id,data').eq('user_id',me)]);
     if(a.error||b.error)throw(a.error||b.error)}
-  catch(e){if(isNetErr(e))return offline("Couldn't load your saved data. Check your connection and reload.");PLAT.state='error';PLAT.starting=false;PLAT.err=/relation|does not exist|schema/i.test(e.message||'')?'The database tables are missing. Run supabase/schema.sql in the Supabase SQL Editor, then reload.':"Couldn't load your saved data. Check your connection and reload.";render();return}
+  catch(e){if(isNetErr(e))return offline("Couldn't load your saved data. Check your connection and reload.");PLAT.state='error';PLAT.starting=false;PLAT.err=/relation|does not exist|schema/i.test(e.message||'')?'The database tables are missing. Run the files in supabase/migrations in the Supabase SQL Editor, then reload.':"Couldn't load your saved data. Check your connection and reload.";render();return}
   // the online copy, then on top of it anything changed on this device that hadn't been sent yet
   const snap=await offLoad(user.id),pend=snap&&snap.owner===me?(snap.pending||[]):[];
   PLAT.LAST={};if(a.data&&a.data.data)applyMain(a.data.data);else PLAT.LAST['app/main']=undefined;
@@ -2065,6 +2066,8 @@ function todayItems(){const t0=todayL(),me=meTeam(),allP=can('all_projects'),min
   calItemsFor(calMe(),t0,t0).filter(x=>x.kind==='ev').forEach(x=>add(x.pending?'ta':'tb','cal',x.pending?`Invite: ${x.title}`:x.title,`${x.start?tm12(x.start)+(x.end?' – '+tm12(x.end):''):'All day'}${x.sub?' · '+x.sub:''}`,`data-a="evOpen" data-id="${x.ev.id}"`));
   (S.events||[]).filter(ev=>ev.date>t0&&(ev.invitees||[]).includes(calMe())&&!(ev.rsvp||{})[calMe()]).forEach(ev=>add('ta','mail',`Invite: ${ev.title}`,`${fday(ev.date)} · from ${calName(ev.owner)}`,`data-a="evOpen" data-id="${ev.id}"`,ev.date));
   if(can('settings'))(S.cdocs||[]).forEach(d=>{const s=cdStat(d);if(s&&s.k!=='ok')add(s.k==='exp'?'tr':'ta','doc',`${d.name} — ${s.l.toLowerCase()}`,'Company document',`data-a="cdEdit" data-id="${d.id}"`)});
+  // weekly backup nudge for whoever runs the account (the free database plan keeps no backups of its own)
+  if(can('settings')&&(S.estimates.length||(S.leads||[]).length)){const lb=S.settings.lastBackup;if(!lb||lb.slice(0,10)<=addDays(t0,-7))add('ta','doc','Download this week’s backup',lb?`Last one ${fshort(lb.slice(0,10))} — keep it somewhere safe`:'No backup yet — keep it somewhere safe','data-a="backup"')}
   if(can('subs'))[...new Set(act.flatMap(e=>e.schedule.filter(t=>t.status!=='Done'&&t.subId).map(t=>t.subId)))].map(id=>S.subs.find(s=>s.id===id)).filter(Boolean).forEach(s=>{const i=subIns(s);if(i.st==='soon'||i.st==='expired')add(i.st==='expired'?'tr':'ta','shield',`${s.company||s.name} — insurance ${i.label.toLowerCase()}`,'Sub on an active job · get a new certificate',`data-a="subDocs" data-id="${s.id}"`)});
   if(can('estimates')){S.estimates.forEach(e=>((e.ins&&e.ins.sups)||[]).filter(s=>s.status==='Submitted'&&s.date<=addDays(t0,-10)).forEach(s=>add('tb','doc',`Follow up on supplement ${s.num}`,`${estName(e)} · ${e.carrier||'insurance'} · ${Math.round((pD(t0)-pD(s.date))/864e5)} days, no answer`,`data-a="open" data-id="${e.id}" data-tab="claim"`)));
     S.estimates.forEach(e=>(e.changeOrders||[]).filter(c=>c.status==='Sent').forEach(c=>add('tb','doc',`${c.num} waiting for approval`,`${estName(e)} · ${(t=>(t>=0?'+':'')+money(t))(coTotals(e,c).total)}`,`data-a="open" data-id="${e.id}"`)))}
@@ -2729,7 +2732,7 @@ function viewSettings(){
   ${membersCard()}${permsCard()}
   ${can('settings')?viewSettingsCo(s,f,k):''}</div>`}
 // Settings split into sections: each card belongs to one, by its heading; anything new lands under Company
-const SETSECS=[['co','Company',['Company','Colors','Plan']],['est','Estimates & pricing',['Estimate defaults','Material suppliers','Monthly pricing','Zip code']],['team','Team & access',['Team','Logins','Permissions']],['bill','Billing & documents',['Billing','Subcontractor pay','Workmanship warranty','Work authorization','QuickBooks','Online payments']],['data','Data & backup',['Data']]];
+const SETSECS=[['co','Company',['Company','Colors','Plan']],['est','Estimates & pricing',['Estimate defaults','Material suppliers','Monthly pricing','Zip code']],['team','Team & access',['Team','Logins','Permissions']],['bill','Billing & documents',['Billing','Subcontractor pay','Workmanship warranty','Work authorization','QuickBooks','Online payments']],['data','Data & backup',['Data','App problems']]];
 const setSecOf=h=>{for(const[k,,L]of SETSECS)if(L.some(p=>h.startsWith(p)))return k;return'co'};
 function setSecApply(){const cur=ui.setSec||'co';document.querySelectorAll('#view .setgrid > .card').forEach(c=>{const h=((c.querySelector('h3')||{}).textContent||'').trim();c.style.display=setSecOf(h)===cur?'':'none'})}
 // Company: one menu item with three tabs — Settings, Company files, Profile
@@ -2805,8 +2808,22 @@ function viewSettingsCo(s,f,k){return`
    ${Object.keys(S.customZips).length?`<table class="tbl mcards"><thead><tr><th>Zip prefix</th><th>Area name</th><th>Labor ×</th><th>Material ×</th><th>Built-in</th><th></th></tr></thead><tbody>${Object.entries(S.customZips).map(([p,z])=>{const b=METRO[p]||STATES[(ZR.find(r=>+p>=r[0]&&+p<=r[1])||[])[2]];return`<tr><td class="mono"><b>${p}</b>xx</td><td class="full" data-label="Area name"><input class="in" id="z-${p}-label" data-c="zip" data-p="${p}" data-k="label" value="${esc(z.label)}"></td><td data-label="Labor ×"><input class="in" style="width:80px" id="z-${p}-l" data-c="zip" data-p="${p}" data-k="l" value="${z.l}"></td><td data-label="Material ×"><input class="in" style="width:80px" id="z-${p}-m" data-c="zip" data-p="${p}" data-k="m" value="${z.m}"></td><td class="muted full" data-label="Built-in">${b?`${b[0]} · L×${b[1]} M×${b[2]}`:'—'}</td><td class="ra"><button class="ib del" data-a="delZip" data-p="${p}">${ICON.trash}</button></td></tr>`}).join('')}</tbody></table>`:'<div class="muted">No custom zip factors.</div>'}
   </div></div>
   <div class="card"><div class="ch"><h3>Data &amp; backup</h3></div><div class="cb" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-   <button class="btn" data-a="backup">Download backup</button><button class="btn" data-a="restore">Restore from backup</button><span class="muted" style="font-size:12.5px">Everything is saved in this browser on this computer. Download a backup regularly.</span></div></div>`;
+   <button class="btn pri" data-a="backup">Download backup</button><button class="btn" data-a="restore">Restore from backup</button><span class="muted" style="font-size:12.5px;flex:1 1 260px">${s.lastBackup?`Last backup ${fdate(s.lastBackup.slice(0,10))}${s.lastBackupBy?' by '+esc(s.lastBackupBy):''}.`:'No backup downloaded yet.'} ${SUPA?'Your data is saved online, but the free database plan has no automatic backups — download one every week and keep it somewhere safe (it has customer information).':'Everything is saved in this browser on this computer. Download a backup regularly.'} Photos and files aren’t in the backup.</span></div></div>
+  ${SUPA&&canTeam()?errCardH():''}`;
 }
+// app problems: errors people ran into, recorded so they can be fixed (owner and admins)
+function errCardH(){if(ui.errs===undefined){ui.errs=null;errLoad()}const L=ui.errs;
+  return`<div class="card"><div class="ch"><h3>App problems</h3>${L&&L.length?`<button class="btn sm ghost" data-a="errClear">Clear</button>`:''}</div><div class="cb">
+   ${L===null?'<span class="muted" style="font-size:13px">Loading…</span>':L==='off'?'<span class="muted" style="font-size:13px">Turn this on by running database change 0002 (supabase/migrations/0002_error_log.sql) in Supabase.</span>'
+    :L.length?`<div class="errl">${L.map(x=>`<div class="errr"><b>${esc(x.message)}</b><small>${new Date(x.at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})} · ${esc(x.screen||'')}${x.browser?' · '+esc(x.browser.slice(0,60)):''}</small></div>`).join('')}</div><p class="muted" style="font-size:12.5px;margin:8px 0 0">These are sent automatically when something breaks. Share them with whoever maintains the app.</p>`
+    :'<span class="muted" style="font-size:13px">No problems reported in the last 30 days.</span>'}</div></div>`}
+async function errLoad(){if(!SB)return;try{const r=await SB.from('client_errors').select('at,message,screen,browser').gte('at',new Date(Date.now()-30*864e5).toISOString()).order('at',{ascending:false}).limit(25);ui.errs=r.error?'off':r.data||[]}catch(e){ui.errs='off'}if(V.view==='settings')render()}
+// report errors (signed in only, a few per visit, no customer data — just the message, the screen and the browser)
+const APPV='2026.12.03',ERRS={n:0,seen:new Set()};
+function errReport(msg,detail){try{msg=String(msg||'Error').slice(0,500);if(!SB||PLAT.state!=='ready'||PLAT.legacy||!navigator.onLine||ERRS.n>=8||ERRS.seen.has(msg)||/ResizeObserver|Script error\.?$|NetworkError|Failed to fetch|Load failed/i.test(msg))return;
+  ERRS.seen.add(msg);ERRS.n++;SB.from('client_errors').insert({message:msg,detail:String(detail||'').slice(0,4000),screen:(V.view+(V.view==='est'?'/'+V.tab:'')+(PHONE()?' (phone)':'')).slice(0,200),browser:navigator.userAgent.slice(0,300),version:APPV}).then(()=>{},()=>{})}catch(e){}}
+window.addEventListener('error',ev=>errReport(ev.message,ev.error&&ev.error.stack||`${ev.filename||''}:${ev.lineno||''}`));
+window.addEventListener('unhandledrejection',ev=>{const r=ev.reason;errReport(r&&r.message||String(r),r&&r.stack)});
 
 /* ============================================================
    FLOOR PLAN
@@ -4627,14 +4644,14 @@ function qboRowH(){const q=ui.qbo;if(q&&q.loading)return`<div class="qbrow qbliv
     ${res?`<small class="${res.bad?'bad':'okc'}">${esc(res.text)}</small>${(res.errors||[]).length?`<small class="bad">${res.errors.slice(0,5).map(x=>esc(x.what+': '+x.msg)).join('<br>')}</small>`:''}`:''}</span>
    <button class="btn sm pri" data-a="qboSync" ${ui.qboBusy?'disabled':''}>${ui.qboBusy?'Syncing…':'Sync now'}</button></div>`}
 function qboCardH(){const q=ui.qbo,adm=PLAT.role==='owner'||PLAT.role==='admin'||PLAT.legacy;
-  const st=!q?(PLAT.legacy?'Run the database update (supabase/schema.sql) first':'Not connected'):q.loading?'Checking…':q.connected?`Connected to <b>${esc(q.company||'QuickBooks')}</b>${q.env==='sandbox'?' (sandbox / test company)':''}${q.last_sync?' · last synced '+fshort(locD(q.last_sync)):''}`:q.error&&q.error!=='not_deployed'&&q.error!=='not_configured'?esc(qboErr(q.error)):'Not connected';
+  const st=!q?(PLAT.legacy?'Run the database update (supabase/migrations) first':'Not connected'):q.loading?'Checking…':q.connected?`Connected to <b>${esc(q.company||'QuickBooks')}</b>${q.env==='sandbox'?' (sandbox / test company)':''}${q.last_sync?' · last synced '+fshort(locD(q.last_sync)):''}`:q.error&&q.error!=='not_deployed'&&q.error!=='not_configured'?esc(qboErr(q.error)):'Not connected';
   return`<div class="card"><div class="ch"><h3>${ICON.money}QuickBooks (live sync)</h3>${q&&q.connected?'<span class="pill s-Approved">Connected</span>':''}</div><div class="cb stackf">
    <div style="font-size:14px">${st}</div>
    ${ui.qboRes?`<div style="font-size:13px" class="${ui.qboRes.bad?'bad':'okc'}">${esc(ui.qboRes.text)}${(ui.qboRes.errors||[]).slice(0,5).map(x=>'<br>'+esc(x.what+': '+x.msg)).join('')}</div>`:''}
    <div style="display:flex;gap:8px;flex-wrap:wrap">${q&&q.connected?`<button class="btn sm pri" data-a="qboSync">Sync now</button>${adm?'<button class="btn sm ghost danger" data-a="qboOff">Disconnect</button>':''}`:adm?'<button class="btn sm pri" data-a="qboConnect">Connect QuickBooks</button>':''}<button class="btn sm ghost" data-a="qboRefresh">Refresh</button></div>
    <p class="muted" style="margin:0;font-size:12.5px">Sends customers, invoices and customer payments to QuickBooks Online — each only once, and invoices are updated if you change them here. Expenses and sub payments stay in the CSV export. If QuickBooks adds sales tax automatically, check the first few invoices.</p>
    <details class="paysetup"${q&&q.connected?'':' open'}><summary>One-time setup</summary><ol>
-    <li>Run the latest <span class="mono">supabase/schema.sql</span> in Supabase → SQL Editor.</li>
+    <li>Run the latest <span class="mono">the files in supabase/migrations</span> in Supabase → SQL Editor.</li>
     <li>At <b>developer.intuit.com</b>, sign in with your Intuit login and create an app (QuickBooks Online and Payments → Accounting scope).</li>
     <li>In the app's settings, add this <b>Redirect URI</b>: <span class="mono" style="word-break:break-all">${esc(qboFnUrl())}</span></li>
     <li>In Supabase → <b>Edge Functions</b>, deploy a function named <span class="mono">qbo</span> with <span class="mono">supabase/functions/qbo/index.ts</span>, and turn <b>off</b> “Enforce JWT verification” for it.</li>
@@ -4901,7 +4918,7 @@ function coApply(e,co){let coRoom=null;
 function coUnapply(e,co){e.rooms.forEach(r=>{r.items=r.items.filter(li=>li.co!==co.num)});e.rooms=e.rooms.filter(r=>!(r.coArea&&!r.items.length));co.applied=false}
 /* ============================================================
    E-SIGNATURE BY LINK — the customer opens a link, reviews a copy of the estimate or change order and signs on their phone.
-   The copy lives in sign_links (supabase/schema.sql); customers reach it only through sign_get / sign_submit with the link's code.
+   The copy lives in sign_links (supabase/migrations); customers reach it only through sign_get / sign_submit with the link's code.
    ============================================================ */
 const SIGNTOK=(()=>{try{return new URLSearchParams(location.search).get('sign')||''}catch(e){return''}})();
 const canESign=()=>SUPA&&!!SB&&!PLAT.legacy&&PLAT.state==='ready'&&!PLAT.offBoot&&can('estimates');
@@ -4912,7 +4929,7 @@ function strHash(s){let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCode
 function activeLink(e,kind,ref){return(e.esign||[]).filter(x=>x.kind===kind&&(kind==='estimate'||x.ref===ref)&&!x.revoked).slice(-1)[0]||null}
 async function sendSign(e,kind,co){
   if(!SUPA){toast('E-signature works with your online account','bad');return}
-  if(PLAT.legacy){toast('Turn on e-signature by running the database update (supabase/schema.sql) in Supabase','bad');return}
+  if(PLAT.legacy){toast('Turn on e-signature by running the database update (supabase/migrations) in Supabase','bad');return}
   if(!canESign()||!navigator.onLine){toast('Connect to the internet to create a signing link','bad');return}
   const old=activeLink(e,kind,co&&co.id);
   if(old&&old.status==='signed'){toast('This was already signed','bad');return}
@@ -4922,7 +4939,7 @@ async function sendSign(e,kind,co){
   const st=S.settings,doc={html,kind,title:kind==='co'?`Change order ${co.num}`:kind==='wa'?'Work authorization':`Estimate EST-${e.num}`,project:estName(e),company:st.company||'',phone:st.phone||'',email:st.email||'',
     customer:e.customer.name||'',total:kind==='wa'&&(techMode()||!e.rooms.some(r=>r.items.length))?0:total,accept:kind==='co'?'I approve this change order and the new contract total.':kind==='wa'?'I have read and agree to this work authorization.':'I accept this estimate and authorize the work.'};
   const token=newToken(),r=await SB.from('sign_links').insert({token,owner_id:PLAT.owner,est_id:e.id,kind,ref_id:co?co.id:null,doc});
-  if(r.error){toast(/sign_links|relation|schema|does not exist/i.test(r.error.message)?'Turn on e-signature by running the database update (supabase/schema.sql) in Supabase':"Couldn't create the link — "+r.error.message,'bad');return}
+  if(r.error){toast(/sign_links|relation|schema|does not exist/i.test(r.error.message)?'Turn on e-signature by running the database update (supabase/migrations) in Supabase':"Couldn't create the link — "+r.error.message,'bad');return}
   if(old){old.revoked=true;SB.from('sign_links').update({revoked:true}).eq('token',old.token).then(()=>{},()=>{})}
   const L={token,kind,ref:co?co.id:null,h,created:new Date().toISOString(),by:meLabel(),status:'sent'};(e.esign=e.esign||[]).push(L);
   if(kind==='estimate'&&e.status==='Draft')e.status='Sent';if(co&&co.status==='Draft'){co.status='Sent';co.sentAt=new Date().toISOString()}
@@ -5058,7 +5075,7 @@ function signRender(){const v=$('#view'),d=SG.d&&SG.d.doc||{},co=esc(d.company||
       if(r.error){bt.disabled=false;$('#sgErr').textContent='Couldn\'t send — check your connection and try again.';return}SG.st=r.data==='declined'?'declinedNow':r.data==='done'?'signed':r.data;signRender()}}}
 /* ============================================================
    ONLINE PAYMENTS (Stripe) — a pay link per invoice; the customer pays by card or bank on Stripe's page and the payment is recorded here.
-   Server side: pay_links (supabase/schema.sql) + the "pay" Edge Function (supabase/functions/pay), which holds the Stripe key.
+   Server side: pay_links (supabase/migrations) + the "pay" Edge Function (supabase/functions/pay), which holds the Stripe key.
    ============================================================ */
 const PAYTOK=(()=>{try{return new URLSearchParams(location.search).get('pay')||''}catch(e){return''}})();
 const payOn=()=>SUPA&&!!S.settings.payOn;
@@ -5069,7 +5086,7 @@ async function payFn(body){let r;try{r=await fetch(payFnUrl(),{method:'POST',hea
 function activePay(e,inv){return(e.payLinks||[]).filter(x=>x.inv===inv.id&&!x.revoked&&x.status!=='paid').slice(-1)[0]||null}
 async function sendPay(e,inv){
   if(!payOn()){toast('Turn on online payments in Settings first','bad');return}
-  if(PLAT.legacy){toast('Run the database update (supabase/schema.sql) in Supabase first','bad');return}
+  if(PLAT.legacy){toast('Run the database update (supabase/migrations) in Supabase first','bad');return}
   if(!SB||PLAT.state!=='ready'||PLAT.offBoot||!navigator.onLine){toast('Connect to the internet to create a payment link','bad');return}
   const due=r2(inv.amount-invPaid(inv));if(due<=0){toast(`${inv.num} is already paid`);return}
   const old=activePay(e,inv);
@@ -5077,7 +5094,7 @@ async function sendPay(e,inv){
   if(old&&old.status==='open'&&Math.abs(old.amount-due)<.005){payShareDialog(e,inv,old);return}
   const st=S.settings,doc={html:invDoc(e,inv),company:st.company||'',phone:st.phone||'',email:st.email||'',inv_num:inv.num,desc:inv.desc||inv.type,project:estName(e),customer:e.customer.name||'',cust_email:e.customer.email||'',due_date:inv.due||''};
   const token=newToken(),r=await SB.from('pay_links').insert({token,owner_id:PLAT.owner,est_id:e.id,inv_id:inv.id,amount:due,doc});
-  if(r.error){toast(/pay_links|relation|schema|does not exist/i.test(r.error.message)?'Run the database update (supabase/schema.sql) in Supabase to turn on payment links':"Couldn't create the link — "+r.error.message,'bad');return}
+  if(r.error){toast(/pay_links|relation|schema|does not exist/i.test(r.error.message)?'Run the database update (supabase/migrations) in Supabase to turn on payment links':"Couldn't create the link — "+r.error.message,'bad');return}
   if(old){old.revoked=true;SB.from('pay_links').update({revoked:true}).eq('token',old.token).then(()=>{},()=>{})}
   const L={token,inv:inv.id,amount:due,created:new Date().toISOString(),by:meLabel(),status:'open'};(e.payLinks=e.payLinks||[]).push(L);
   if(!inv.sentAt)inv.sentAt=today();touch(e);save();render();payShareDialog(e,inv,L)}
@@ -5123,7 +5140,7 @@ function payCardH(){const s=S.settings,res=ui.payPing;
    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn sm" data-a="payPing">Test connection</button>${res?`<span class="${res.ok?'':'bad'}" style="font-size:13px">${esc(res.text)}</span>`:''}</div>
    <details class="paysetup"${s.payOn?'':' open'}><summary>One-time setup (about 15 minutes)</summary><ol>
     <li>Create a <b>Stripe</b> account at stripe.com and finish its business and bank details. Stripe charges its own fees per payment; bank (ACH) payments cost less than cards.</li>
-    <li>Run the latest <span class="mono">supabase/schema.sql</span> in Supabase → SQL Editor (it adds payment links).</li>
+    <li>Run the latest <span class="mono">the files in supabase/migrations</span> in Supabase → SQL Editor (it adds payment links).</li>
     <li>In Supabase → <b>Edge Functions</b> → Deploy a new function named <span class="mono">pay</span>, paste in <span class="mono">supabase/functions/pay/index.ts</span>, and turn <b>off</b> “Enforce JWT verification” for it.</li>
     <li>In Supabase → Edge Functions → <b>Secrets</b>, add <span class="mono">STRIPE_SECRET_KEY</span> with your Stripe secret key (start with the test key, <span class="mono">sk_test_…</span>). Never paste it anywhere else.</li>
     <li>In Stripe → Developers → <b>Webhooks</b>, add the endpoint <span class="mono" style="word-break:break-all">${esc(payFnUrl())}</span> with the events <span class="mono">checkout.session.completed</span>, <span class="mono">checkout.session.async_payment_succeeded</span> and <span class="mono">checkout.session.async_payment_failed</span>. Copy its signing secret into a Supabase secret named <span class="mono">STRIPE_WEBHOOK_SECRET</span>.</li>
@@ -5940,7 +5957,8 @@ const A={
  addZip:async()=>{const p=((await ask({title:'Add a zip code area',msg:'Enter the first 3 digits of the zip code (for example 432 for Columbus).',input:'',ok:'Add'}))||'').trim();if(!/^\d{3}$/.test(p)){if(p)toast('Enter exactly 3 digits','bad');return}
    const b=lookupZip(p+'00');S.customZips[p]={label:b.src==='national'?'':b.label.replace(' (statewide)',''),l:b.l,m:b.m};save();render()},
  delZip:a=>{delete S.customZips[a.dataset.p];save();render()},
- backup:()=>download(`estimator-backup-${today()}.json`,JSON.stringify(S,null,1),'application/json'),
+ backup:()=>{S.settings.lastBackup=new Date().toISOString();S.settings.lastBackupBy=meLabel();save();download(`estimator-backup-${today()}.json`,JSON.stringify(S,null,1),'application/json');render()},
+ errClear:async()=>{if(!SB)return;await SB.from('client_errors').delete().gte('id',0);ui.errs=undefined;render()},
  restore:()=>pickFile('.json',async txt=>{let d;try{d=JSON.parse(txt);if(!d.settings||!Array.isArray(d.estimates))throw 0}catch(e){toast('That file is not a valid backup','bad');return}
    if(!await ask({title:'Restore this backup?',msg:`All current data will be replaced with the backup (${d.estimates.length} estimate${d.estimates.length===1?'':'s'}).`,ok:'Replace and restore',danger:true}))return;
    S=Object.assign(defaults(),d,{settings:Object.assign(defaults().settings,d.settings)});S.estimates.forEach(normEst);invalidate();save();V={view:'list'};render();toast('Backup restored')})
