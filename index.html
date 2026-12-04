@@ -466,7 +466,7 @@ body.authscreen main{padding:0}
 .addpop.show{opacity:1;transform:none}.addpop svg{width:16px;height:16px;color:#4ade80;flex:none}.addpop span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.addpop em{font-style:normal;color:#cbd5e1}
 .psortsel{width:auto;min-width:0}.ptools{flex-wrap:wrap}
 .wkndtag{margin:8px 16px 12px;font-size:12.5px;color:var(--acc);background:var(--accbg);border-radius:8px;padding:6px 10px;display:inline-block}
-.puhb{display:flex;gap:6px;flex-wrap:wrap}.pushrow{flex-wrap:wrap}.pushb{display:flex;gap:6px;flex-wrap:wrap}.tmst{align-self:end;margin-bottom:2px}
+.puhb{display:flex;gap:6px;flex-wrap:wrap}.pushrow{flex-wrap:wrap}.pushb{display:flex;gap:6px;flex-wrap:wrap}.teamrow .tmst{align-self:end;justify-content:center;white-space:nowrap;height:36px;box-sizing:border-box;margin:0}.teamrow .pill.tmst{display:inline-flex;align-items:center;padding:0 10px;font-size:12px}.teamrow .ib.del{align-self:end;margin-bottom:4px}
 .ldtags{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;align-items:center}.ldtag{font-size:12px;color:var(--ink2);background:#fff;border:1px solid var(--line2);border-radius:99px;padding:2px 9px}
 .ldcols{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:18px;align-items:start}.ldcols>div>.jsec:first-child{padding-top:2px}
 .ldp .ldchk{font-size:12px;font-weight:600;color:var(--acc);flex:none}.ldp.done .jrm b{text-decoration:line-through;color:var(--ink2)}.ldp.done .ldchk{color:var(--ink3)}
@@ -936,7 +936,7 @@ html:has(#modal .mback) body,html:has(#dialog .mback) body,html:has(#msheet .msc
 .remok{background:var(--okbg);border-color:#b7e4cd;color:var(--ok)}.remok:hover{background:#d5f3e4;border-color:#8fd3b1}
 .remiss{color:var(--bad)}.remiss:hover{background:var(--badbg);border-color:#f3c0c0}
 .teamlist{display:flex;flex-direction:column;gap:10px}
-.teamrow{display:grid;grid-template-columns:1.3fr 1fr 1fr 1.4fr 30px;gap:8px;align-items:end;padding-bottom:10px;border-bottom:1px solid var(--line2)}.teamrow:last-child{border-bottom:0}
+.teamrow{display:grid;grid-template-columns:1.3fr 1fr 1fr 1.4fr minmax(128px,auto) 30px;gap:8px;align-items:end;padding-bottom:10px;border-bottom:1px solid var(--line2)}.teamrow:last-child{border-bottom:0}
 .celog{border-top:1px solid var(--line2);padding-top:12px;display:flex;flex-direction:column;gap:10px}
 .celh{display:flex;align-items:center;justify-content:space-between;gap:8px}.celh span{display:flex;gap:6px}
 .cephotos{display:flex;gap:6px;flex-wrap:wrap}.cephotos:empty{display:none}
@@ -945,7 +945,7 @@ html:has(#modal .mback) body,html:has(#dialog .mback) body,html:has(#msheet .msc
 .cenote{display:flex;gap:8px;align-items:flex-end}.cenote textarea{min-height:44px;flex:1}
 .cen{padding:8px 10px;background:#f8fafc;border-radius:9px;margin-bottom:6px;font-size:13.5px;white-space:pre-wrap}
 .cen small{display:flex;gap:8px;color:var(--ink3);font-size:11.5px;margin-top:3px}.cen small button{all:unset;cursor:pointer;margin-left:auto;color:var(--bad)}
-@media (max-width:760px){.teamrow{grid-template-columns:1fr 1fr;}.teamrow .ib{grid-column:2;justify-self:end}.remrow{padding:12px 14px;flex-direction:column;align-items:stretch;gap:10px}.rembtns .btn{flex:1;justify-content:center;padding:9px 10px}.pmbar select{flex:1;min-width:0}
+@media (max-width:760px){.teamrow{grid-template-columns:1fr 1fr;}.teamrow .tmst{grid-column:1;justify-self:start}.teamrow .ib{grid-column:2;justify-self:end}.remrow{padding:12px 14px;flex-direction:column;align-items:stretch;gap:10px}.rembtns .btn{flex:1;justify-content:center;padding:9px 10px}.pmbar select{flex:1;min-width:0}
   #dialog .modal .mbd{max-height:70vh;overflow:auto}.cenote{flex-direction:column;align-items:stretch}}
 .tsassign{display:flex;gap:8px;align-items:flex-end;margin-top:12px}.tsassign .f{flex:1;min-width:0}.tsassign .btn{flex:none}
 /* work order estimate on the trade checklist */
@@ -2844,7 +2844,7 @@ function viewSettingsCo(s,f,k){return`
      <label class="f">Role<select class="in" ${b('role')}>${ROLES.map(r=>`<option ${r===m.role?'selected':''}>${r}</option>`).join('')}</select></label>
      <label class="f">Phone<input class="in" ${b('phone')} value="${esc(m.phone||'')}"></label>
      <label class="f">Email<input class="in" ${b('email')} value="${esc(m.email||'')}" inputmode="email"></label>
-     ${SUPA?(()=>{const has=(PLAT.members||[]).find(x=>x.email&&m.email&&x.email.toLowerCase()===m.email.toLowerCase());return has?`<span class="pill ${has.role==='pending'?'s-Sent':has.role==='declined'?'s-Draft':'s-Approved'} tmst">${has.role==='pending'?'Waiting for approval':has.role==='declined'?'No access':'Has login'}</span>`:`<button class="btn sm tmst" data-a="teamInv" data-id="${m.id}">${ICON.send}${m.invited?'Invite again':'Send invite'}</button>`})():''}
+     ${SUPA?(()=>{const has=(PLAT.members||[]).find(x=>x.email&&m.email&&x.email.toLowerCase()===m.email.toLowerCase());return has?`<span class="pill ${has.role==='pending'?'s-Sent':has.role==='declined'?'s-Draft':'s-Approved'} tmst">${has.role==='pending'?'Waiting for approval':has.role==='declined'?'No access':'Has login'}</span>`:`<button class="btn sm tmst" data-a="teamInv" data-id="${m.id}" title="${m.email?'Email them a link to make their own login':'Add their email first'}">${ICON.send}${m.invited?'Invite again':'Send invite'}</button>`})():'<span></span>'}
      <button class="ib del" data-a="teamDel" data-id="${m.id}" title="Remove">${ICON.trash}</button></div>`}).join('')}</div>`:`<div class="muted" style="font-size:13px">No one added yet. Tap <b>Add person</b>.</div>`}
    <div class="grid g4" style="margin-top:12px">${f('remLead','Remind before a trade starts (workdays)','','1')}</div></div></div>
   <div class="card"><div class="ch"><h3>Subcontractor pay</h3></div><div class="cb grid g4">
@@ -2908,7 +2908,7 @@ function parseFt(s){s=String(s).trim().toLowerCase().replace(/feet|foot|ft/g,"'"
   const n=fv+iv/12;return isFinite(n)&&n>0?Math.round(n*1200)/1200:null}
 const ft=v=>{v=Math.abs(v);const f=Math.floor(v+1e-9),i=Math.round((v-f)*12);return i===12?`${f+1}'`:i?`${f}' ${i}"`:`${f}'`};
 const PTOOLS=[['select','Select',ICON.cursor],['room','Room',ICON.room],['shape','Trace room',ICON.shape],['block','Block',ICON.block],['wall','Wall',ICON.wall],['door','Door',ICON.door],['window','Window',ICON.window],['label','Text',ICON.text]];
-const PHINT={shape:'Tap each corner of the room in order — tap the first corner (or press Enter) to finish · Backspace removes the last corner · Esc cancels',scale:'Tap both ends of a dimension printed on the plan, then type its length',select:'Click to select · drag to move · drag empty space to pan · scroll to zoom · Delete removes',room:'Drag to draw a room — snaps to 6"',block:'Drag a block over a tub, cabinets or anything that covers floor — its area comes off the room’s floor',wall:'Drag to draw a wall — snaps straight when close to level',door:'Click on a wall or room edge to place a door · R rotates · F flips swing',window:'Click on a wall or room edge to place a window · R rotates',label:'Click where the text should go'};
+const PHINT={shape:'Tap each corner of the room in order — tap the first corner (or press Enter) to finish · Backspace removes the last corner · Esc cancels',scale:'Tap both ends of a dimension printed on the plan, then type its length',select:'Click to select · drag to move · drag empty space to pan · scroll to zoom · Delete removes',room:'Drag to draw a room — snaps to 6"',block:'Drag a block over a tub, cabinets or anything that covers floor — its area comes off the room’s floor',wall:'Drag to draw a wall — start each wall where the last one ended · close the shape and the walls become a room',door:'Click on a wall or room edge to place a door · R rotates · F flips swing',window:'Click on a wall or room edge to place a window · R rotates',label:'Click where the text should go'};
 function planBBox(items){let x0=1/0,y0=1/0,x1=-1/0,y1=-1/0;const add=(x,y)=>{x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)};
   items.forEach(i=>{if(i.type==='poly'){i.pts.forEach(p=>add(p[0],p[1]))}else if(i.type==='room'||i.type==='block'){add(i.x,i.y);add(i.x+i.w,i.y+i.h)}else if(i.type==='wall'){add(i.x1,i.y1);add(i.x2,i.y2)}else{const w=i.w||3;add(i.x-w,i.y-w);add(i.x+w,i.y+w)}});
   return x0===1/0?null:{x:x0,y:y0,w:x1-x0,h:y1-y0}}
@@ -3002,6 +3002,20 @@ function shapeClick(e,p,svg){const st=planStep(e);let x=snapTo(p.x,st),y=snapTo(
   if(pts.length>=3){const f=pts[0],px=Math.hypot(p.x-f[0],p.y-f[1])*svg.getScreenCTM().a;if(px<16){finishShape(e);return}}
   if(pts.length){const l=pts[pts.length-1],dx=x-l[0],dy=y-l[1];if(Math.abs(dy)<Math.abs(dx)*.1)y=l[1];else if(Math.abs(dx)<Math.abs(dy)*.1)x=l[0]} // keep walls square
   pts.push([+x.toFixed(4),+y.toFixed(4)]);drawPlan()}
+// walls: snap a wall's end onto a nearby wall end so they join exactly
+function wallEndNear(e,x,y,tol,skip){let best=null;e.plan.items.forEach(i=>{if(i.type!=='wall'||i.id===skip)return;[[i.x1,i.y1],[i.x2,i.y2]].forEach(([a,b])=>{const d=Math.hypot(x-a,y-b);if(d<=tol&&(!best||d<best.d))best={d,x:a,y:b}})});return best}
+// when a new wall closes a loop of walls, those walls become a room
+function wallLoop(e,t){const k=(x,y)=>(+x).toFixed(2)+','+(+y).toFixed(2),adj={};
+  e.plan.items.forEach(w=>{if(w.type!=='wall'||w.id===t.id)return;const a=k(w.x1,w.y1),b=k(w.x2,w.y2);if(a===b)return;(adj[a]=adj[a]||[]).push({w,to:b,p:[w.x2,w.y2]});(adj[b]=adj[b]||[]).push({w,to:a,p:[w.x1,w.y1]})});
+  const S0=k(t.x1,t.y1),E0=k(t.x2,t.y2);if(S0===E0||!adj[E0]||!adj[S0])return null;
+  const prev={[E0]:null},q=[E0];while(q.length){const c=q.shift();if(c===S0)break;(adj[c]||[]).forEach(n=>{if(!(n.to in prev)){prev[n.to]={from:c,w:n.w,p:n.p};q.push(n.to)}})}
+  if(!(S0 in prev))return null;const walls=[t],mid=[];let c=S0;while(prev[c]){walls.push(prev[c].w);c=prev[c].from;if(c!==E0)mid.unshift(c.split(',').map(Number))}
+  let pts=[[t.x1,t.y1],[t.x2,t.y2],...mid];
+  pts=pts.filter((p,i)=>{const a=pts[(i-1+pts.length)%pts.length],b=pts[(i+1)%pts.length];return Math.abs((p[0]-a[0])*(b[1]-a[1])-(p[1]-a[1])*(b[0]-a[0]))>1e-6}); // drop corners that aren't corners
+  return pts.length>=3&&polyArea(pts)>=1?{pts,walls}:null}
+function wallsToRoom(e,t){const L=wallLoop(e,t);if(!L)return false;const ids=new Set(L.walls.map(w=>w.id)),H=Math.max(...L.walls.map(w=>+w.H||8));
+  e.plan.items=e.plan.items.filter(i=>!ids.has(i.id));const n=e.plan.items.filter(isRoom).length+1,it={id:uid(),type:'poly',pts:L.pts.map(p=>[+p[0].toFixed(4),+p[1].toFixed(4)]),name:'Room '+n,H};
+  e.plan.items.push(it);PL.sel=it.id;PL.tool='select';planCommit();toast(`Walls connected — ${it.name} created: ${fq(polyArea(it.pts))} SF. Name it and add it to the estimate`);return true}
 function finishShape(e){const t=PL.temp;PL.temp=null;PL.cursor=null;if(!t||t.pts.length<3||polyArea(t.pts)<1){drawPlan();return}
   const n=e.plan.items.filter(isRoom).length+1,it={id:uid(),type:'poly',pts:t.pts,name:'Room '+n,H:8};e.plan.items.push(it);PL.sel=it.id;PL.tool='select';planCommit();
   toast(`${it.name}: ${fq(polyArea(it.pts))} SF traced — name it and add it to the estimate`)}
@@ -3052,14 +3066,14 @@ function initPlan(){
     if(PL.tool==='scale'){scaleClick(e,p);return}
     const s={x:snap(p.x),y:snap(p.y)};
     if(PL.tool==='room'||PL.tool==='block'){PL.drag={type:'room',s};PL.temp={id:'tmp',type:PL.tool,x:s.x,y:s.y,w:0,h:0,name:''};return}
-    if(PL.tool==='wall'){PL.drag={type:'wall',s};PL.temp={id:'tmp',type:'wall',x1:s.x,y1:s.y,x2:s.x,y2:s.y};return}
+    if(PL.tool==='wall'){const je=wallEndNear(e,p.x,p.y,16/svg.getScreenCTM().a);if(je){s.x=je.x;s.y=je.y}PL.drag={type:'wall',s,tol:16/svg.getScreenCTM().a};PL.temp={id:'tmp',type:'wall',x1:s.x,y1:s.y,x2:s.x,y2:s.y};return}
     if(PL.tool==='door'||PL.tool==='window'){const sn=edgeSnap(e,p.x,p.y);const it={id:uid(),type:PL.tool,x:sn?sn.x:s.x,y:sn?sn.y:s.y,w:3,rot:sn?sn.rot:0};items.push(it);PL.sel=it.id;PL.tool='select';planCommit();return}
     if(PL.tool==='label'){PL.tool='select';ask({title:'Add text to the floor plan',input:'',ok:'Add text'}).then(t=>{if(t&&t.trim()){const it={id:uid(),type:'label',x:s.x,y:s.y,text:t.trim(),size:.8};items.push(it);PL.sel=it.id}planCommit()})}
   });
   svg.addEventListener('pointermove',ev=>{const d=PL.drag;if(!d){if((PL.tool==='shape'&&PL.temp)||(PL.tool==='scale'&&PL.scaleA)){PL.cursor=svgPt(ev);drawPlan()}return}const p=svgPt(ev);
     if(d.type==='pan'){const vb=PL.vb[e.id];vb.x=d.vb.x-(ev.clientX-d.sx)/d.k;vb.y=d.vb.y-(ev.clientY-d.sy)/d.k;svg.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);return}
     if(d.type==='room'){const x=snap(p.x),y=snap(p.y);Object.assign(PL.temp,{x:Math.min(d.s.x,x),y:Math.min(d.s.y,y),w:Math.abs(x-d.s.x),h:Math.abs(y-d.s.y)})}
-    else if(d.type==='wall'){let x=snap(p.x),y=snap(p.y);const dx=x-d.s.x,dy=y-d.s.y;if(Math.abs(dy)<Math.abs(dx)*.18)y=d.s.y;else if(Math.abs(dx)<Math.abs(dy)*.18)x=d.s.x;Object.assign(PL.temp,{x2:x,y2:y})}
+    else if(d.type==='wall'){let x=snap(p.x),y=snap(p.y);const dx=x-d.s.x,dy=y-d.s.y;if(Math.abs(dy)<Math.abs(dx)*.18)y=d.s.y;else if(Math.abs(dx)<Math.abs(dy)*.18)x=d.s.x;const je=wallEndNear(e,p.x,p.y,d.tol);if(je&&(je.x!==d.s.x||je.y!==d.s.y)){x=je.x;y=je.y}Object.assign(PL.temp,{x2:x,y2:y})}
     else if(d.type==='move'){const it=e.plan.items.find(i=>i.id===d.id),o=d.o,dx=snap(p.x-d.p0.x),dy=snap(p.y-d.p0.y);if(dx||dy)d.moved=true;
       if(it.type==='wall')Object.assign(it,{x1:o.x1+dx,y1:o.y1+dy,x2:o.x2+dx,y2:o.y2+dy});
       else if(it.type==='door'||it.type==='window'){const sn=edgeSnap(e,o.x+(p.x-d.p0.x),o.y+(p.y-d.p0.y),it.id);if(sn){it.x=sn.x;it.y=sn.y;it.rot=sn.rot}else{it.x=o.x+dx;it.y=o.y+dy}}
@@ -3070,7 +3084,7 @@ function initPlan(){
     drawPlan()});
   const end=()=>{const d=PL.drag;if(!d)return;PL.drag=null;
     if(d.type==='room'){const t=PL.temp;PL.temp=null;if(t.w>=1&&t.h>=1){const n=e.plan.items.filter(i=>i.type===t.type).length+1;const it=Object.assign({},t,{id:uid()},t.type==='block'?{name:'Block '+n,kind:'other'}:{name:'Room '+n,H:8});e.plan.items.push(it);PL.sel=it.id;PL.tool='select';planCommit()}else drawPlan();return}
-    if(d.type==='wall'){const t=PL.temp;PL.temp=null;if(Math.hypot(t.x2-t.x1,t.y2-t.y1)>=.5){t.id=uid();e.plan.items.push(t);PL.sel=t.id;planCommit()}else drawPlan();return}
+    if(d.type==='wall'){const t=PL.temp;PL.temp=null;if(Math.hypot(t.x2-t.x1,t.y2-t.y1)>=.5){t.id=uid();e.plan.items.push(t);PL.sel=t.id;if(!wallsToRoom(e,t))planCommit()}else drawPlan();return}
     if((d.type==='move'||d.type==='resize'||d.type==='vtx')&&d.moved)planCommit()};
   svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
 }
@@ -4918,7 +4932,7 @@ function viewPunch(e){const P=e.punch,co=e.closeout,open=P.filter(x=>!x.done),do
     <div class="schinfo"><div class="schl1">${signed?'<span class="pill s-Approved">Signed off</span>':`<span class="pill ${open.length?'s-Sent':'s-Approved'}">${P.length?open.length?open.length+' open':'All done':'No items yet'}</span>`}<b>Punch list ${done.length} of ${P.length}</b></div>
      <div class="schl2">${signed?`Signed by <b>${esc(co.signedBy||'customer')}</b> on ${fday(co.signedAt.slice(0,10))}`:'Walk the job with the customer, list anything left, then get their sign-off.'}</div>
      <div class="schl3">${signed?`Warranty ${co.wy||1} year${(+co.wy||1)>1?'s':''} · ends ${fday(warrEnd(co))}`:`Walkthrough <input type="date" class="in pudate" id="pu-walk" data-c="clo" data-k="walk" value="${co.walk||''}">${co.walk?`<button class="ib clrx" data-a="cloClr" data-v="walk" title="Clear the walkthrough date">${ICON.x}</button>`:''}`}</div></div></div></div>
-   <div class="card pucard" id="punchCard"><div class="ch"><h3>${ICON.check}Punch list${P.length?` <span class="muted" style="font-weight:500">· ${open.length} open of ${P.length}</span>`:''}</h3><div class="puhb">${open.length&&can('workorders')?`<button class="btn sm" data-a="puSheet">${ICON.doc}Punch sheets for subs</button>`:''}${signed?'':`<button class="btn sm pri" data-a="puNew">${ICON.plus}Add punch item</button>`}</div></div>
+   <div class="card pucard" id="punchCard"><div class="ch"><h3>${ICON.check}Punch list${P.length?` <span class="muted" style="font-weight:500">· ${open.length} open of ${P.length}</span>`:''}</h3><div class="puhb">${P.length?`<button class="btn sm" data-a="puGo">${ICON.doc}Full punch list</button>`:''}${open.length&&can('workorders')?`<button class="btn sm" data-a="puSheet">${ICON.doc}Punch sheets for subs</button>`:''}${signed?'':`<button class="btn sm pri" data-a="puNew">${ICON.plus}Add punch item</button>`}</div></div>
     ${open.length?`<div class="puh">To do</div>${open.map(x=>punchRow(e,x)).join('')}`:P.length?'':`<div class="remnone" style="color:var(--ink2)">No punch items yet. Walk the job with the customer and add anything that needs fixing before the job is finished.</div>`}
     ${done.length?`<button class="schdone" data-a="puShowDone">${ui.puDone?'Hide':'Show'} ${done.length} done item${done.length>1?'s':''} ${ui.puDone?ICON.chev:ICON.chevR}</button>${ui.puDone?done.map(x=>punchRow(e,x)).join(''):''}`:''}</div>
    <div class="agday"><div class="agh">Closeout</div><div class="card">
@@ -4973,6 +4987,16 @@ function punchDoc(e,subId){const L=e.punch.filter(x=>!x.done&&(x.subId||'')===su
     ${L.map((x,i)=>`<tr><td>${i+1}. ☐</td><td><b>${esc(x.text)}</b></td><td>${esc(rn(x.room))}</td><td>${esc(x.note||'')}${(e.photos||[]).some(p=>p.punch===x.id)?' · photos in the app':''}</td></tr>`).join('')}</tbody></table></div>
    <div class="dnotes box"><div class="lb">Please</div><p>Finish each item, check it off, and let us know when everything is done so we can walk it with the homeowner. Call with any questions.</p></div>
    <div class="sigs" style="margin-top:28px"><div class="sig">Completed by</div><div class="sig">Date</div></div></div>`}
+// the whole punch list on one sheet, broken down by who fixes each item
+function punchAllDoc(e){const P=e.punch,rn=id=>(e.rooms.find(r=>r.id===id)||{}).name||'',open=P.filter(x=>!x.done).length;
+  const ids=[...new Set(P.map(x=>x.subId||''))].sort((a,b)=>(a?0:1)-(b?0:1)||(a?subLabel(a):'').localeCompare(b?subLabel(b):''));
+  const grp=id=>{const L=P.filter(x=>(x.subId||'')===id).sort((a,b)=>(a.done?1:0)-(b.done?1:0)),s=S.subs.find(y=>y.id===id),o=L.filter(x=>!x.done).length;
+    return`<div class="droom"><h4><em style="font-style:normal">${esc(s?subLabel(s.id):'Not assigned / our crew')}${s&&(s.trade||s.phone)?` <small style="font-weight:400;color:#666">· ${esc([s.trade,s.phone].filter(Boolean).join(' · '))}</small>`:''}</em><span>${o} open of ${L.length}</span></h4><table class="dt"><thead><tr><th style="width:48px"></th><th>Item</th><th>Area</th><th>Notes</th><th style="width:90px">Done</th></tr></thead><tbody>
+     ${L.map((x,i)=>`<tr${x.done?' style="color:#888"':''}><td style="white-space:nowrap">${i+1}. ${x.done?'☑':'☐'}</td><td>${x.done?`<s>${esc(x.text)}</s>`:`<b>${esc(x.text)}</b>`}</td><td>${esc(rn(x.room))}</td><td>${esc(x.note||'')}</td><td>${x.done&&x.doneAt?fshort(String(x.doneAt).slice(0,10)):''}</td></tr>`).join('')}</tbody></table></div>`};
+  return`<div class="doc"><div class="dh">${coHeader()}<div><div class="dtitle">PUNCH LIST</div><table class="dmeta"><tr><td>Job</td><td><b>EST-${e.num}</b></td></tr><tr><td>Date</td><td>${fdate(today())}</td></tr>${e.closeout&&e.closeout.walk?`<tr><td>Walkthrough</td><td>${fdate(e.closeout.walk)}</td></tr>`:''}<tr><td>Items</td><td><b>${open} open</b> of ${P.length}</td></tr></table></div></div>
+   <div class="dparties"><div><div class="lb">Customer</div><b>${esc((e.customer&&e.customer.name)||'—')}</b></div><div><div class="lb">Property</div>${esc([e.address,[e.city,[e.st,e.zip].filter(Boolean).join(' ')].filter(Boolean).join(', ')].filter(Boolean).join(', ')||'—')}</div><div><div class="lb">Project</div><b>${esc(estName(e))}</b></div></div>
+   ${P.length?ids.map(grp).join(''):'<p>No punch items yet.</p>'}
+   <div class="sigs" style="margin-top:28px"><div class="sig">Walked by</div><div class="sig">Date</div></div></div>`}
 function punchSheetDialog(e){const open=e.punch.filter(x=>!x.done),groups=[...new Set(open.map(x=>x.subId||''))].map(id=>({id,s:S.subs.find(y=>y.id===id),n:open.filter(x=>(x.subId||'')===id).length}));
   const msg=(g)=>{const L=open.filter(x=>(x.subId||'')===g.id),first=g.s?(g.s.name||g.s.company||'').split(/\s+/)[0]:'';return`Hi${first?' '+first:''}, here's the punch list for ${estName(e)}${e.address?' at '+e.address:''}:\n\n${L.map((x,i)=>`${i+1}. ${x.text}${x.room?' ('+((e.rooms.find(r=>r.id===x.room)||{}).name||'')+')':''}${x.note?' — '+x.note:''}`).join('\n')}\n\nPlease let me know when it's all done.${S.settings.company?'\n— '+S.settings.company:''}`};
   $('#dialog').innerHTML=`<div class="mback" style="z-index:80"><div class="modal" style="width:520px;height:auto"><div class="mh"><div><h3>Punch sheets</h3><p>${esc(estName(e))} · ${open.length} open item${open.length===1?'':'s'}, grouped by who fixes them</p></div><button class="ib" data-dc title="Close">${ICON.x}</button></div>
@@ -5871,7 +5895,7 @@ const A={
  inAdd:()=>{const e=curEst(),t=($('#inT')||{}).value;if(!e||!t||!t.trim()){toast('Write the note first','bad');return}(e.inotes=e.inotes||[]).push({id:uid(),at:new Date().toISOString(),by:meLabel(),text:t.trim().slice(0,2000)});touch(e);save();render();toast('Note saved')},
  inDel:async a=>{const e=curEst();if(!e||!await ask({title:'Delete this note?',ok:'Delete',danger:true}))return;e.inotes=(e.inotes||[]).filter(n=>n.id!==a.dataset.id);touch(e);save();render()},
  puSheet:()=>{const e=curEst();if(e)punchSheetDialog(e)},
- puGo:()=>{const c=$('#punchCard');if(c){c.scrollIntoView({behavior:'smooth',block:'start'});const q=$('#puQ');if(q)setTimeout(()=>q.focus({preventScroll:true}),400)}},
+ puGo:()=>{const e=curEst();if(!e)return;if(!e.punch.length){const c=$('#punchCard');if(c)c.scrollIntoView({behavior:'smooth',block:'start'});toast('No punch items yet — add them in the Punch list above');return}preview(`Punch list ${estName(e)}`,punchAllDoc(e))},
  puAdd:()=>{const e=curEst(),q=$('#puQ');if(!e||!q)return;const t=q.value.trim();if(!t){q.focus();return}e.punch.push({id:uid(),text:t,room:$('#puRoom').value||'',subId:'',note:'',done:false,added:today(),by:meLabel()});ui.puRoom=$('#puRoom').value;touch(e);save();render();setTimeout(()=>{const el=$('#puQ');el&&el.focus()},20)},
  puTog:a=>{const e=curEst(),x=e.punch.find(y=>y.id===a.dataset.id);if(!x)return;x.done=!x.done;if(x.done){x.doneAt=today();x.doneBy=meLabel()}else delete x.doneAt;touch(e);save();render();const left=e.punch.filter(y=>!y.done).length;if(x.done&&!left)toast('Punch list complete — ready for customer sign-off')},
  puEdit:a=>{const e=curEst(),x=e.punch.find(y=>y.id===a.dataset.id);if(x)puDialog(e,x)},
