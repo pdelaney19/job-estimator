@@ -1265,9 +1265,8 @@ body.kpfull main{position:fixed;inset:0;display:flex;flex-direction:column;paddi
 body.kpfull .kpwrap{flex:1;min-height:0;height:auto;border:0;border-radius:0}
 body.kpfull #view>.card{margin:24px}
 @media(max-width:760px){.kpbar{flex-wrap:wrap;gap:2px 10px;padding:6px 10px;min-height:0}.kpbt{display:none}.kpsumbar,.kpsumbar .kpsum{display:contents}
- .kpsumbar .kpsum .btn{order:2;margin-left:auto;width:auto;min-height:38px;padding:6px 12px;font-size:14px}.kpsumbar .kpsum>div{order:3;flex:1 1 100%;text-align:left}.kpsumbar .kpsum b{font-size:14px;display:inline}.kpsumbar .kpsum small{display:inline;font-size:13px;margin-left:6px}}
-.jtladd{border-style:dashed!important;background:transparent!important}.jtladd b{color:var(--acc)}
-.jsi.jsadd{opacity:.85}.jsi.jsadd b{color:var(--acc);font-weight:650}
+ .kpsumbar .kpsum .btn{width:auto;min-height:38px;padding:6px 12px;font-size:14px}.kpsumbar .kpsum>div{order:3;flex:1 1 100%;text-align:left}.kpsumbar .kpsum>.kpbtns{order:2;flex:0 1 auto;margin-left:auto;text-align:right}.kpsumbar .kpbtns [data-a="open"]{display:none}.kpsumbar .kpsum b{font-size:14px;display:inline}.kpsumbar .kpsum small{display:inline;font-size:13px;margin-left:6px}}
+.kpbtns{display:flex;gap:8px;flex:none}
 /* kitchen designer add-on */
 .kpsum{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 18px;margin-bottom:12px}
 .kpsum b{display:block;font-size:17px}.kpsum small{display:block;color:var(--ink2);font-size:14.5px;margin-top:2px}
@@ -2055,7 +2054,7 @@ function applyTheme(){const t=curTheme(),r=document.documentElement.style;if(r.g
 function render(){
   if(PLAT.state==='sign')return;
   if(kpHold())return;
-  document.body.classList.toggle('kpfull',V.view==='est'&&V.tab==='kitchen'&&!!curEst()&&can('estimates'));
+  document.body.classList.toggle('kpfull',V.view==='kitchen'&&!!kdCust()&&addonOn('kitchen')&&can('estimates')&&KP.ok===true);
   applyTheme();
   if(mouseIsDown){pendingRender=true;return}
   pendingRender=false;
@@ -2067,7 +2066,7 @@ function render(){
   renderNav();
   const v=$('#view');
   const auth=PLAT.state==='login'||PLAT.state==='newpass'||PLAT.state==='pending';document.body.classList.toggle('authscreen',auth);
-  v.innerHTML=auth?viewLogin():PLAT.state==='loading'||PLAT.state==='error'?viewLoading():V.view==='est'&&curEst()?viewEst():V.view==='today'?(finFocus()?viewToday():viewHome()):V.view==='projects'?viewProjects():V.view==='finance'?viewFinance():V.view==='leads'?viewLeads():V.view==='files'?viewFiles():V.view==='mitigation'||V.view==='drying'||V.view==='equipment'?viewMitigation():V.view==='prices'?viewPrices():V.view==='company'?viewSetHome():V.view==='settings'?viewSettings():V.view==='profile'?viewProfile():V.view==='menu'?(NEWPH()?viewMenu():viewToday()):V.view==='calendar'?viewMyCal():V.view==='lead'?viewLead():V.view==='help'?viewHelp():V.view==='plan'?viewPlanBilling():V.view==='customers'?viewCustomers():V.view==='customer'?viewCustomer():V.view==='subs'?viewSubs():viewList();
+  v.innerHTML=auth?viewLogin():PLAT.state==='loading'||PLAT.state==='error'?viewLoading():V.view==='est'&&curEst()?viewEst():V.view==='today'?(finFocus()?viewToday():viewHome()):V.view==='projects'?viewProjects():V.view==='finance'?viewFinance():V.view==='leads'?viewLeads():V.view==='files'?viewFiles():V.view==='mitigation'||V.view==='drying'||V.view==='equipment'?viewMitigation():V.view==='prices'?viewPrices():V.view==='company'?viewSetHome():V.view==='settings'?viewSettings():V.view==='profile'?viewProfile():V.view==='menu'?(NEWPH()?viewMenu():viewToday()):V.view==='calendar'?viewMyCal():V.view==='lead'?viewLead():V.view==='help'?viewHelp():V.view==='kitchen'?viewKitchenDesigner():V.view==='plan'?viewPlanBilling():V.view==='customers'?viewCustomers():V.view==='customer'?viewCustomer():V.view==='subs'?viewSubs():viewList();
   const ready=PLAT.state==='ready'||PLAT.state==='local';
   if(ready&&V.view==='est'&&V.tab==='plan'&&curEst())initPlan();
   if(ui.sheet)renderSheet();
@@ -2093,7 +2092,7 @@ ICON.user='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="c
 ICON.spark='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>';
 ICON.box='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>';
 // side menu: default order; each person can drag it into their own order (saved with the company data, per login)
-const NAVDEF=[['today','Home','home'],['calendar','Calendar','cal'],['leads','Leads','phone'],['list','Estimates','list'],['projects','Jobs','briefcase'],['mitigation','Drying jobs','drop'],['customers','Customers','user'],['subs','Subs','users'],['finance','Money','money']];
+const NAVDEF=[['today','Home','home'],['calendar','Calendar','cal'],['leads','Leads','phone'],['list','Estimates','list'],['projects','Jobs','briefcase'],['mitigation','Drying jobs','drop'],['kitchen','Kitchen designer','box'],['customers','Customers','user'],['subs','Subs','users'],['finance','Money','money']];
 // pinned to the bottom of the side menu, not part of the drag order
 const NAVPIN=[['company','Settings','gear'],['help','Help','bulb']];
 // group headings in the side menu (only while the menu is in its normal order)
@@ -2126,13 +2125,13 @@ function renderNav(){
   const np=canTeam()&&PLAT.members?PLAT.members.filter(m=>m.role==='pending').length:0,sbadge=np?`<em class="nbadge" title="${np} waiting for approval">${np}</em>`:'';
   const ni=(S.events||[]).filter(ev=>(ev.invitees||[]).includes(calMe())&&!(ev.rsvp||{})[calMe()]&&ev.date>=todayL()).length,cbadge=ni?`<em class="nbadge" title="${ni} invite${ni>1?'s':''} to answer">${ni}</em>`:'';
   const custom=(((S.settings.navOrder||{})[navKey()])||[]).length>0,ready0=PLAT.state==='ready'||PLAT.state==='local';
-  if(!NAV_DRAG)$('#nav').innerHTML=(can('estimates')||can('mitigation')?`<button class="navnew" data-a="newAny" ${ready0?'':'disabled'}>${ICON.plus}New</button>`:'')+it.filter(([k])=>!VPERM[k]||can(VPERM[k])).map(([k,l,i])=>`${!custom&&NAVGRP[k]?`<div class="navh">${NAVGRP[k]}</div>`:''}<button data-a="nav" data-v="${k}" data-nk="${k}" class="${cv===k?'on':''}" title="Drag to move it up or down the menu">${ICON[i]}<span>${l}</span>${k==='projects'?badge:k==='calendar'?cbadge:''}</button>`).join('')
+  if(!NAV_DRAG)$('#nav').innerHTML=(can('estimates')||can('mitigation')?`<button class="navnew" data-a="newAny" ${ready0?'':'disabled'}>${ICON.plus}New</button>`:'')+it.filter(([k])=>(!VPERM[k]||can(VPERM[k]))&&(k!=='kitchen'||addonOn('kitchen'))).map(([k,l,i])=>`${!custom&&NAVGRP[k]?`<div class="navh">${NAVGRP[k]}</div>`:''}<button data-a="nav" data-v="${k}" data-nk="${k}" class="${cv===k?'on':''}" title="Drag to move it up or down the menu">${ICON[i]}<span>${l}</span>${k==='projects'?badge:k==='calendar'?cbadge:''}</button>`).join('')
     +`<div class="navpin">${NAVPIN.map(([k,l,i])=>`<button data-a="nav" data-v="${k}" class="${cv===k?'on':''}">${ICON[i]}<span>${l}</span>${k==='company'?sbadge:''}</button>`).join('')}</div>`;
   $('#brandName').innerHTML=`${esc(S.settings.company||'Estimator')}<small>Estimates &amp; jobs</small>`;
   $('#sideFoot').innerHTML=`${PLAT.me?`<button class="acct" data-a="nav" data-v="profile" title="Your profile"><img src="${esc(PLAT.me.avatarUrl)}" alt=""><span><b>${esc(PLAT.me.name||'Signed in')}</b><small>Claude account</small></span></button>`:''}<div class="syncState" id="syncState">${syncLabel()}</div><div class="fpl">Price list active<b>${monTag(CUR)} · ${monLong(CUR)}</b>Next update ${new Date(new Date().getFullYear(),new Date().getMonth()+1,1).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</div>`;
   const more=['prices','subs','company'].includes(cv),ready=PLAT.state==='ready'||PLAT.state==='local';
   if(NEWPH()){const jv=ui.jobsV&&can(ui.jobsV==='list'?'estimates':'projects')?ui.jobsV:can('projects')?'projects':'list',ev=V.view==='est'&&V.from!=='customers'&&V.from!=='leads'&&V.from!=='mitigation'&&V.from!=='today',
-      onJobs=['projects','list'].includes(cv)||ev,onMenu=['menu','help','leads','lead','mitigation','subs','prices','finance','company','customers','customer'].includes(cv),T=(v,ic,l,on,extra)=>`<button data-a="nav" data-v="${v}" class="${on?'on':''}" style="position:relative">${ICON[ic]}<span>${l}</span>${extra||''}</button>`;
+      onJobs=['projects','list'].includes(cv)||ev,onMenu=['menu','help','leads','lead','mitigation','kitchen','subs','prices','finance','company','customers','customer'].includes(cv),T=(v,ic,l,on,extra)=>`<button data-a="nav" data-v="${v}" class="${on?'on':''}" style="position:relative">${ICON[ic]}<span>${l}</span>${extra||''}</button>`;
     document.body.classList.add('ph2');
     $('#mnav').innerHTML=T('today','home','Home',cv==='today')
       +(techMode()?T('mitigation','drop','Drying',cv==='mitigation'):(can('projects')||can('estimates'))?T(jv,'briefcase','Jobs',onJobs&&!onMenu,badge):'')
@@ -2201,7 +2200,6 @@ function tabInfo(e,approved,t){const pl=(n,w)=>`${n} ${w}${n===1?'':'s'}`;let na
   if(t==='items'){name='Estimate';const n=e.rooms.reduce((s,r)=>s+r.items.length,0);sum=n?`${pl(n,'item')} · ${money(totals(e).total)}`:'No line items yet'}
   else if(t==='claim'){name='Insurance claim'}
   else if(t==='mit'&&isMit(e)){name='Drying';const d=dryStat(e);sum=d.active?`Day ${d.day} · ${d.on} on site${d.pts?` · ${d.dry}/${d.pts} points dry`:''}`:d.start?'Equipment pulled':'Not started'}
-  else if(t==='kitchen'){name='Kitchen design';const k=e.kitchen;sum=k&&k.lines?`${k.lines.length} items · ${money0((k.totals&&k.totals.subtotal)||0)}`:'Not started'}
   else if(t==='plan'){name='Floor plan';const n=e.plan.items.filter(i=>i.type==='room').length;sum=n?pl(n,'room'):''}
   else if(t==='photos'){name='Photos';sum=e.photos.length?pl(e.photos.length,'photo'):''}
   else if(t==='mat'){name='Materials';sum=e.materials.length?`${e.materials.filter(m=>m.status==='Picked up').length} of ${e.materials.length} picked up`:''}
@@ -2218,7 +2216,7 @@ const NEWPH=()=>PHONE()&&phoneUI()!=='classic';
 function setPhoneUI(v){try{localStorage.setItem(PHKEY,v)}catch(e){}if(v==='classic'&&V.view==='menu')V={view:'today',id:null,tab:'items',from:'today'};if(V.view==='est'&&V.tab==='home'&&v==='classic')V.tab='items';render();toast(v==='classic'?'Classic phone layout on':'New phone layout on')}
 // the sections of a job, in the order they're used
 function jobSecs(e){const approved=e.status==='Approved',P=can('projects');
-  return[['items','list','Estimate',true],['claim','shield','Insurance claim',isIns(e)],['plan','plan','Floor plan',true],['kitchen','box','Kitchen design',kpShow(e)],['photos','camera','Photos',true],['mat','tag','Materials',true],['mit','drop','Drying',isMit(e)&&can('mitigation')],
+  return[['items','list','Estimate',true],['claim','shield','Insurance claim',isIns(e)],['plan','plan','Floor plan',true],['photos','camera','Photos',true],['mat','tag','Materials',true],['mit','drop','Drying',isMit(e)&&can('mitigation')],
     ['sched','cal','Schedule',approved&&P],['rem','bell','Reminders',approved&&P],['wo','clip','Work orders',approved&&P],['punch','check','Closeout',approved&&P],['bill','doc','Billing',approved&&can('billing')]].filter(s=>s[3])}
 function jobHome(e){const approved=e.status==='Approved',ph=(e.customer.phone||'').replace(/[^\d+]/g,''),addr=[e.address,e.city,[e.st,e.zip].filter(Boolean).join(' ')].filter(Boolean).join(', ');
   const p=e.project,pct=approved&&p?projPct(e):0,secs=jobSecs(e),run=secs.filter(s=>RUNTABS.includes(s[0])),job=secs.filter(s=>!RUNTABS.includes(s[0]));
@@ -2270,9 +2268,7 @@ function jobOverview(e){const approved=e.status==='Approved',secs=jobSecs(e),st=
     <div class="jqas">${q(!!ph,`href="tel:${esc(ph)}"`,'phone','Call')}${q(!!ph,`href="sms:${esc(ph)}"`,'mail','Text')}${q(!!addr,`href="https://maps.google.com/?q=${encodeURIComponent(addr)}" target="_blank" rel="noopener"`,'pin','Directions')}${q(true,'data-a="tab" data-v="photos"','camera','Photos')}</div></div>
    <section class="jovcard">${track}
     <div class="jnext"><em>${ci<st.length&&e.status!=='Declined'?'NEXT STEP':'WHERE IT STANDS'}</em><h3>${esc(nt)}</h3><p>${esc(np)}</p>${nb?`<div class="hmbtns">${nb}</div>`:''}</div></section>
-   <h2 class="hmh2">Everything for this job</h2><div class="jtls">${secs.map(tile).join('')}
-    ${kpCanAdd(e)?`<button class="jtl jtladd" data-a="kpAdd"><span class="jtli">${ICON.plus}</span><b>Add a kitchen design</b><small>Lay out cabinets, appliances and countertops</small></button>`:''}
-    ${e.custId||e.customer.name?`<button class="jtl" data-a="custOfEst"><span class="jtli">${ICON.user}</span><b>Customer</b><small>Past jobs, documents</small></button>`:''}</div>
+   <h2 class="hmh2">Everything for this job</h2><div class="jtls">${secs.map(tile).join('')}    ${e.custId||e.customer.name?`<button class="jtl" data-a="custOfEst"><span class="jtli">${ICON.user}</span><b>Customer</b><small>Past jobs, documents</small></button>`:''}</div>
    ${hist.length?`<h2 class="hmh2">What’s happened</h2><ol class="jhist">${hist.map(([d,t])=>`<li><span>${fshort(d)}</span><b>${esc(t)}</b></li>`).join('')}</ol>`:''}
    <div style="height:28px"></div></div>`}
 function jobSubHead(e){const{name,sum}=tabInfo(e,e.status==='Approved',V.tab);
@@ -2285,6 +2281,7 @@ function viewMenu(){const np=canTeam()&&PLAT.members?PLAT.members.filter(m=>m.ro
   const work=[can('estimates')&&row('leads','phone','Leads',(n=>n?n+' waiting to hear back':'People who called, before there’s an estimate')((S.leads||[]).filter(L=>['New','Contacted','Appointment set','Estimating'].includes(leadStat(L))).length),'ta'),
     can('estimates')&&row('customers','user','Customers','Everyone you’ve worked for, with their jobs','tb'),
     can('mitigation')&&row('mitigation','drop','Drying jobs',(n=>n?n+' drying now · equipment':'Water jobs, equipment and readings')(mitJobs().filter(e=>dryStat(e).active).length),'tb'),
+    can('estimates')&&addonOn('kitchen')&&row('kitchen','box','Kitchen designer','Lay out a kitchen for a customer','tb'),
     can('subs')&&row('subs','users','Subs','Phone numbers, insurance, pay terms','tb')].filter(Boolean);
   const money=[can('finance')&&row('finance','money','Money','Who owes you, what you owe, what’s left','tg')].filter(Boolean);
   return`<div class="ph"><div><h1>More</h1></div></div>
@@ -2392,7 +2389,7 @@ function viewEst(){const h=viewEst0();if(!h.includes('<!--JSPLIT-->'))return h;c
   const item=([k,ic,l])=>{const{sum}=tabInfo(e,approved,k),hot=(k==='rem'&&remindersFor(e).some(r=>r.over||r.today))||(k==='mit'&&dryStat(e).due);
     return`<button class="jsi ${V.tab===k?'on':''}" data-a="tab" data-v="${k}"><span class="jsic">${ICON[ic]}</span><span class="jsm"><b>${l}</b>${sum?`<small>${esc(sum)}</small>`:''}</span>${hot?'<span class="jdot"></span>':''}</button>`};
   const run=secs.filter(s=>RUNTABS.includes(s[0])),job=secs.filter(s=>!RUNTABS.includes(s[0]));
-  return top+`<div class="jlay"><aside class="jside"><button class="jsi ${V.tab==='home'?'on':''}" data-a="tab" data-v="home"><span class="jsic">${ICON.grid}</span><span class="jsm"><b>Overview</b><small>Where it is · next step</small></span></button>${approved&&run.length?`<div class="jsh">Job details</div>`:''}${job.map(item).join('')}${kpCanAdd(e)?`<button class="jsi jsadd" data-a="kpAdd"><span class="jsic">${ICON.plus}</span><span class="jsm"><b>Add a kitchen design</b></span></button>`:''}${approved&&run.length?`<div class="jsh">Running the job</div>${run.map(item).join('')}`:''}
+  return top+`<div class="jlay"><aside class="jside"><button class="jsi ${V.tab==='home'?'on':''}" data-a="tab" data-v="home"><span class="jsic">${ICON.grid}</span><span class="jsm"><b>Overview</b><small>Where it is · next step</small></span></button>${approved&&run.length?`<div class="jsh">Job details</div>`:''}${job.map(item).join('')}${approved&&run.length?`<div class="jsh">Running the job</div>${run.map(item).join('')}`:''}
     ${e.customer.name||e.custId?`<button class="jsi jsc" data-a="custOfEst"><span class="jsic">${ICON.user}</span><span class="jsm"><b>Customer profile</b><small>Past jobs, documents</small></span></button>`:''}</aside><div class="jmain">${body}</div></div>`}
 function viewEst0(){
   if(techMode())return viewTechJob(curEst());
@@ -2413,9 +2410,7 @@ function viewEst0(){
   const grpH=grp?`<div class="ptabs jrtabs"><button data-a="jrGrp" data-v="job" class="${grp==='job'?'on':''}">${ICON.list}Job details</button><button data-a="jrGrp" data-v="run" class="${grp==='run'?'on':''}">${ICON.cal}Workflow${rDue?` <span class="red">${rDue}</span>`:''}</button></div>`:'';
   const tabsH=`<div class="jnav ${grp?'hasgrp':''}">`+grpH+`<div class="tabs ibar ${grp?'grp-'+grp:''}"><button data-a="tab" data-v="home" class="${V.tab==='home'?'on':''}">${ICON.grid}Overview</button><button data-a="tab" data-v="items" class="${V.tab==='items'?'on':''}">${ICON.list}Estimate<span class="cnt">${nItems}</span></button>
    ${isIns(e)?`<button data-a="tab" data-v="claim" class="${V.tab==='claim'?'on':''}">${ICON.shield}Claim${(e.ins&&e.ins.sups||[]).some(x=>x.status==='Submitted')?'<span class="cnt">Supplement</span>':''}</button>`:''}
-   <button data-a="tab" data-v="plan" class="${V.tab==='plan'?'on':''}">${ICON.plan}Floor plan${nPlan?`<span class="cnt">${e.plan.items.filter(i=>i.type==='room').length} rooms</span>`:''}</button>
-   ${kpShow(e)?`<button data-a="tab" data-v="kitchen" class="${V.tab==='kitchen'?'on':''}">${ICON.box}Kitchen</button>`:''}
-   <button data-a="tab" data-v="photos" class="${V.tab==='photos'?'on':''}">${ICON.camera}Photos${e.photos.length?`<span class="cnt">${e.photos.length}</span>`:''}</button>
+   <button data-a="tab" data-v="plan" class="${V.tab==='plan'?'on':''}">${ICON.plan}Floor plan${nPlan?`<span class="cnt">${e.plan.items.filter(i=>i.type==='room').length} rooms</span>`:''}</button>   <button data-a="tab" data-v="photos" class="${V.tab==='photos'?'on':''}">${ICON.camera}Photos${e.photos.length?`<span class="cnt">${e.photos.length}</span>`:''}</button>
    <button data-a="tab" data-v="mat" class="${V.tab==='mat'?'on':''}">${ICON.tag}Materials${e.materials.length?`<span class="cnt">${e.materials.filter(m=>m.status==='Picked up').length}/${e.materials.length}</span>`:''}</button>
    ${isMit(e)&&can('mitigation')?`<button data-a="tab" data-v="mit" class="${V.tab==='mit'?'on':''}">${ICON.drop}Drying${dryStat(e).due?'<span class="cnt cntred">!</span>':''}</button>`:''}
    <button data-a="tab" data-v="sched" style="${can('projects')?'':'display:none'}" class="${V.tab==='sched'?'on':''}" ${approved?'':'disabled title="Available once the estimate is approved"'}>${ICON.cal}Schedule${approved&&e.schedule.length?`<span class="cnt">${e.schedule.filter(x=>x.status==='Done').length}/${e.schedule.length}</span>`:''}</button>
@@ -2439,7 +2434,6 @@ function viewEst0(){
   if(V.tab==='wo'&&approved)return head+viewWOs(e);
   if(V.tab==='claim'&&isIns(e))return head+viewClaim(e);
   if(V.tab==='mit'&&isMit(e)&&can('mitigation'))return head+viewDry(e);
-  if(V.tab==='kitchen'&&can('estimates'))return viewKitchenPage(e);
   const custH=estCustBar(e),custOld=`<div class="card custcard"><div class="ch"><h3>${ICON.users}Customer &amp; property</h3><span class="muted" style="font-size:13.5px">${e.customer.name||e.customer.phone||e.customer.email?`<button class="linkbtn" data-a="custOfEst" style="margin-right:8px">Customer profile ›</button>`:''}Created ${fdate(e.created)}</span></div><div class="cb grid g4">
     ${f('customer.name','Customer name','span2')}${f('customer.phone','Phone')}${f('customer.email','Email')}
     ${f('address','Property address','span2')}${f('city','City')}
@@ -2496,7 +2490,7 @@ function viewEst0(){
 const hasMitOn=e=>e.mitJob===true||(e.mitJob!==false&&hasMitItems(e));
 function estCustBar(e){const c=e.customer||{},addr=[e.address,e.city,[e.st,e.zip].filter(Boolean).join(' ')].filter(Boolean).join(', '),has=!!(c.name||c.phone||c.email);
   const ini=(c.name||'').split(/\s+/).filter(Boolean).map(w=>w[0]).slice(0,2).join('').toUpperCase();
-  const tags=[isIns(e)&&'Insurance job',can('mitigation')&&hasMitOn(e)&&'Water / drying job',kpShow(e)&&'Kitchen job'].filter(Boolean);
+  const tags=[isIns(e)&&'Insurance job',can('mitigation')&&hasMitOn(e)&&'Water / drying job'].filter(Boolean);
   const extra=[e.title,e.claim&&'Claim #'+e.claim,e.carrier,e.date&&'Dated '+fdate(e.date)].filter(Boolean);
   const ok=has&&addr,ed=can('estimates');
   return`<div class="ecb"><span class="ecav">${ini?esc(ini):ICON.user}</span>
@@ -2504,7 +2498,7 @@ function estCustBar(e){const c=e.customer||{},addr=[e.address,e.city,[e.st,e.zip
     <span>${[c.phone,c.email].filter(Boolean).map(esc).join(' · ')||'No phone or email yet'}</span>
     <span class="ecad">${ICON.pin}${esc(addr||'No job address yet')}${e.zip?`<span class="ecdot">·</span><em>prices for zip ${esc(e.zip)}</em>`:''}</span>
     ${extra.length||tags.length?`<span class="ecx">${tags.map(t=>`<i>${t}</i>`).join('')}${esc(extra.join(' · '))}</span>`:''}</div>
-   <div class="eca">${has&&ed?`<button class="btn sm" data-a="custOfEst">${ICON.user}Customer profile</button>`:''}${ed?`<button class="btn sm ${ok?'':'pri'}" data-a="jobDet">${ok?'Edit job details':ICON.plus+(has?'Add the job address':'Add customer &amp; address')}</button>`:''}</div></div>`}
+   <div class="eca">${ed&&e.custId&&e.kitchen&&addonOn('kitchen')?`<button class="btn sm" data-a="kdOpenEst">${ICON.box}Kitchen design</button>`:''}${has&&ed?`<button class="btn sm" data-a="custOfEst">${ICON.user}Customer profile</button>`:''}${ed?`<button class="btn sm ${ok?'':'pri'}" data-a="jobDet">${ok?'Edit job details':ICON.plus+(has?'Add the job address':'Add customer &amp; address')}</button>`:''}</div></div>`}
 // the only place to change the job's address, zip, claim and description; customer contact info changes in their profile
 function jobDetDialog(e){custSync();const cu=e.custId&&custById(e.custId),c=e.customer||{},mitOn=hasMitOn(e),insLock=!!(e.carrier||e.claim);
   const f=(k,l,v,cls,ph,type)=>`<label class="f ${cls||''}">${l}<input class="in" id="jd-${k}" type="${type||'text'}" value="${esc(v||'')}" ${ph?`placeholder="${ph}"`:''} ${k==='address'?'autocomplete="off"':''}></label>`;
@@ -2520,8 +2514,7 @@ function jobDetDialog(e){custSync();const cu=e.custId&&custById(e.custId),c=e.cu
     ${f('date','Estimate date',e.date)}
     <div class="span2" style="display:flex;flex-direction:column;gap:8px">
      ${can('mitigation')?`<label class="ck2"><input type="checkbox" id="jd-mit" ${mitOn?'checked':''}> Water mitigation / drying job</label>`:''}
-     <label class="ck2"><input type="checkbox" id="jd-ins" ${isIns(e)?'checked':''} ${insLock?'disabled':''}> Insurance job${insLock?' <span class="muted">(on because there’s a claim # or carrier)</span>':''}</label>
-     ${addonOn('kitchen')?`<label class="ck2"><input type="checkbox" id="jd-kit" ${e.kitchenJob===true||kpStarted(e)?'checked':''} ${kpStarted(e)?'disabled':''}> Kitchen job — adds Kitchen design to this job${kpStarted(e)?' <span class="muted">(stays on: a design has been started)</span>':''}</label>`:''}</div></div>
+     <label class="ck2"><input type="checkbox" id="jd-ins" ${isIns(e)?'checked':''} ${insLock?'disabled':''}> Insurance job${insLock?' <span class="muted">(on because there’s a claim # or carrier)</span>':''}</label></div></div>
    <div class="mf"><button class="btn" data-dc>Cancel</button><button class="btn pri" id="jdOk">Save</button></div></div></div>`;
   if($('#jdProf'))$('#jdProf').onclick=()=>{$('#dialog').innerHTML='';V={view:'customer',id:cu.id,tab:'items',from:'customers'};window.scrollTo(0,0);render()};
   $('#jdOk').onclick=()=>{const g=k=>{const el=$('#jd-'+k);return el?el.value.trim():null};const oldZip=e.zip||'';
@@ -2530,9 +2523,7 @@ function jobDetDialog(e){custSync();const cu=e.custId&&custById(e.custId),c=e.cu
     ['address','city','st','zip','title','claim','carrier','date'].forEach(k=>e[k]=g(k));
     let msg='Job details saved';if((e.zip||'')!==oldZip&&e.zip){const z=lookupZip(e.zip);e.factor=z;if(z.state&&!e.st)e.st=z.state;reprice(e);msg+=` — prices set for ${z.label}`}
     const m=$('#jd-mit');if(m&&m.checked!==mitOn)e.mitJob=m.checked;
-    const ins=$('#jd-ins');if(ins&&!ins.disabled&&ins.checked!==isIns(e))e.insJob=ins.checked;
-    const kit=$('#jd-kit');if(kit&&!kit.disabled&&kit.checked!==(e.kitchenJob===true)){e.kitchenJob=kit.checked;if(kit.checked)msg+=' — Kitchen design is now on this job'}
-    $('#dialog').innerHTML='';custSync();touch(e);save();render();toast(msg)};
+    const ins=$('#jd-ins');if(ins&&!ins.disabled&&ins.checked!==isIns(e))e.insJob=ins.checked;    $('#dialog').innerHTML='';custSync();touch(e);save();render();toast(msg)};
   setTimeout(()=>{const el=$('#jd-cname')||$('#jd-address');el&&el.focus()},40)}
 function mHead(e){return`<div class="mhd"><button class="ib mbk" data-a="nav" data-v="${V.from||'list'}" aria-label="Back">${ICON.back}</button>
   <div class="mt"><b>${esc(estName(e))}</b><span>EST-${e.num}</span></div>
@@ -3283,57 +3274,84 @@ function viewPlan(e){
    <span class="sp"></span><label class="tool" for="planFile" title="Upload a Houzz scan PDF or a floor plan image to trace over">${ICON.doc}Import plan</label><input type="file" id="planFile" accept="application/pdf,image/*" hidden><button class="ib" data-a="pzoom" data-v="0.8" title="Zoom in">${ICON.zin}</button><button class="ib" data-a="pzoom" data-v="1.25" title="Zoom out">${ICON.zout}</button><button class="ib" data-a="pfit" title="Fit to drawing">${ICON.fit}</button></div>
    <div class="plbody"><div class="plcanvas"><svg id="planSvg" xmlns="http://www.w3.org/2000/svg"></svg><div class="plhint">${PHINT[PL.tool]}</div></div><aside class="plside" id="planSide"></aside></div></div>`;
 }
-/* ---------- Kitchen designer add-on: the Kitchen Planner (a separate single-file app) runs inside the job.
-   Talks over postMessage (kp:* messages). The job is sent in as the "lead"; the planner's quote comes back and is kept on the job,
-   along with its project so it reopens the same on any computer. Its lines can be added to the estimate as their own area. ---------- */
+/* ---------- Kitchen designer add-on: its own page in the main menu.
+   Pick a customer → design in the Kitchen Planner (a separate single-file app; we talk over postMessage, kp:* messages)
+   → add the design to one of that customer's estimates, or a new one. From then on the design (project + the catalog lines it
+   uses) is kept on that estimate, so it reopens the same on any computer. Its lines go on the estimate as their own area. ---------- */
 const KURL='kitchen/kitchen-planner.html';
 const KP={ok:null,projAt:{}};
-// the Kitchen design section only shows on jobs marked as kitchen jobs, or once a design has been started
-const kpStarted=e=>!!(e&&e.kitchen&&(e.kitchen.lines||e.kitchen.project));
-const kpShow=e=>addonOn('kitchen')&&can('estimates')&&!!e&&(e.kitchenJob===true||kpStarted(e));
-const kpCanAdd=e=>addonOn('kitchen')&&can('estimates')&&!!e&&!kpShow(e);
+const KD={custId:null,estId:null,quote:null,projWait:null};
 const kpOrigin=()=>new URL(KURL,location.href).origin;
 const KPCAT={'Cabinets':'CAB','Accessories & trim':'CAB','Hardware':'CAB','Assembly':'CAB','Appliances':'APP','Countertops & backsplash':'CNT','Flooring & wall finishes':'CUS','Other':'CUS'};
 const KPLABOR=['Assembly'];
-function kpLead(e){const c=e.customer||{},cu=e.custId&&custById(e.custId)||{},me=meTeam();
-  return{id:e.id,name:c.name||'',phone:c.phone||'',email:c.email||'',address:cu.address||e.address||'',city:cu.city||e.city||'',state:cu.st||e.st||'',zip:cu.zip||e.zip||'',
-    jobAddress:e.address||'',jobCity:e.city||'',jobState:e.st||'',jobZip:e.zip||'',salesperson:(me&&me.name)||(PLAT.me&&PLAT.me.name)||'',projectName:estName(e),company:S.settings.company||'',...kpRoomSize(e)}}
-// the kitchen's size from the floor plan (a room named "kitchen"), in inches — used only when the planner starts a new design
-function kpRoomSize(e){const r=(e.plan&&e.plan.items||[]).filter(isRoom).find(i=>/kitchen|kit\b/i.test(i.name||''));if(!r)return{};
+const kdCust=()=>KD.custId?custById(KD.custId):null;
+const kdEst=()=>KD.estId?S.estimates.find(x=>x.id===KD.estId)||null:null;
+// the estimate already holding this customer's kitchen design (the most recent one)
+const kdEstOf=c=>custEsts(c).filter(e=>e.kitchen&&(e.kitchen.project||e.kitchen.lines)).sort((a,b)=>(b.kitchen.updated||'').localeCompare(a.kitchen.updated||''))[0]||null;
+// the kitchen's size from a floor plan room named "kitchen", in inches — used only when the planner starts a new design
+function kpRoomSize(e){const r=(e&&e.plan&&e.plan.items||[]).filter(isRoom).find(i=>/kitchen|kit\b/i.test(i.name||''));if(!r)return{};
   const bb=r.type==='poly'?planBBox([r]):{w:r.w,h:r.h},inch=v=>Math.round(v*12);return{roomW:inch(bb.w),roomD:inch(bb.h),ceiling:inch(+r.H||8)}}
-function kpSumH(e){const k=e.kitchen;
-  if(!k||!k.lines)return`<div class="kpsum"><div><b>No kitchen design yet</b><small>Lay out the cabinets below. The price list comes back here by itself as you work.</small></div></div>`;
-  const area=e.rooms.find(r=>r.kp),n=k.lines.length,unp=k.lines.filter(l=>l.each==null).length;
-  return`<div class="kpsum"><div><b>${esc(k.projectName||'Kitchen design')}${k.quoteNo?' · Quote '+esc(k.quoteNo):''}</b>
-    <small>${n} item${n===1?'':'s'}${unp?` (${unp} by owner)`:''} · ${money((k.totals&&k.totals.subtotal)||0)} before tax · updated ${new Date(k.updated).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}</small></div>
-    <button class="btn pri" data-a="kpImport">${ICON.plus}${area?'Update the estimate lines':'Add to the estimate'}</button></div>`}
-function viewKitchen(e){
-  if(!addonOn('kitchen'))return`<div class="card"><div class="empty"><div class="ic">${ICON.box}</div><h3>Kitchen designer is an add-on</h3><p>Lay out cabinets, appliances and countertops for the customer, and turn the design into estimate lines. Turn it on under Settings → Plan &amp; billing.</p>${canTeam()?`<button class="btn pri" data-a="nav" data-v="plan">Plan &amp; billing</button>`:''}</div></div>`;
-  if(KP.ok===false)return`<div class="card"><div class="empty"><div class="ic">${ICON.box}</div><h3>The kitchen planner isn’t installed yet</h3><p>The Kitchen designer add-on is on, but the planner program hasn’t been put on this site yet.</p></div></div>`;
-  if(KP.ok==null){fetch(KURL,{method:'HEAD',cache:'no-store'}).then(r=>{KP.ok=r.ok}).catch(()=>{KP.ok=false}).then(()=>{if(V.view==='est'&&V.tab==='kitchen')render()});return`<div class="card"><div class="remnone">Opening the kitchen planner…</div></div>`}
-  return`<div class="kpwrap"><iframe id="kpFrame" data-est="${e.id}" src="${KURL}" title="Kitchen planner" allow="clipboard-write"></iframe></div>`}
-// Kitchen design opens as its own full-screen page: a slim bar on top (back, the job, the latest quote, Add to the estimate), the planner below
-function viewKitchenPage(e){return`<div class="kpbar"><button class="setback" data-a="tab" data-v="home">${ICON.back}Back to the job</button>
-  <div class="kpbt"><b>Kitchen design</b><small>${esc(estName(e))}</small></div><div id="kpSum" class="kpsumbar">${kpSumH(e)}</div></div>${viewKitchen(e)}`}
+function kpLead(c){const me=meTeam(),est=kdEst()||custEsts(c)[0];
+  return{id:'cust-'+c.id,name:c.name||'',phone:c.phone||'',email:c.email||'',address:c.address||'',city:c.city||'',state:c.st||'',zip:c.zip||'',
+    jobAddress:(est&&est.address)||c.address||'',jobCity:(est&&est.city)||c.city||'',jobState:(est&&est.st)||c.st||'',jobZip:(est&&est.zip)||c.zip||'',
+    salesperson:(me&&me.name)||(PLAT.me&&PLAT.me.name)||'',projectName:(c.name||'Customer')+' — kitchen',company:S.settings.company||'',...kpRoomSize(est)}}
+const kdQuote=()=>{const e=kdEst();return KD.quote||(e&&e.kitchen&&e.kitchen.lines?e.kitchen:null)};
+function kpSumH(){const k=kdQuote(),e=kdEst(),onEst=!!(e&&e.rooms.some(r=>r.kp)),ok=!!(k&&k.lines&&k.lines.length);
+  const btns=`${e?`<button class="btn" data-a="open" data-id="${e.id}">Open EST-${e.num}</button>`:''}<button class="btn pri" data-a="kdToEst" ${ok?'':'disabled'}>${ICON.plus}${onEst?'Update the estimate':e?'Add to the estimate':'Add to an estimate'}</button>`;
+  if(!k||!k.lines)return`<div class="kpsum"><div><b>No design yet</b><small>The price list shows up here as you work</small></div><div class="kpbtns">${btns}</div></div>`;
+  const n=k.lines.length,unp=k.lines.filter(l=>l.each==null).length;
+  return`<div class="kpsum"><div><b>${k.quoteNo?'Quote '+esc(k.quoteNo)+' · ':''}${money((k.totals&&k.totals.subtotal)||0)} before tax</b>
+    <small>${n} item${n===1?'':'s'}${unp?` (${unp} by owner)`:''}${e?` · on EST-${e.num}${onEst?'':' (not added yet)'}`:' · not on an estimate yet'}</small></div><div class="kpbtns">${btns}</div></div>`}
+const kpAddonCard=()=>`<div class="card"><div class="empty"><div class="ic">${ICON.box}</div><h3>Kitchen designer is an add-on</h3><p>Lay out cabinets, appliances and countertops for a customer, and turn the design into estimate lines. Turn it on under Settings → Plan &amp; billing.</p>${canTeam()?`<button class="btn pri" data-a="nav" data-v="plan">Plan &amp; billing</button>`:''}</div></div>`;
+// the Kitchen designer page: first pick the customer, then the planner fills the screen
+function viewKitchenDesigner(){
+  if(!addonOn('kitchen')||!can('estimates'))return`<div class="ph"><div><h1>Kitchen designer</h1></div></div>`+kpAddonCard();
+  if(KP.ok===false)return`<div class="ph"><div><h1>Kitchen designer</h1></div></div><div class="card"><div class="empty"><div class="ic">${ICON.box}</div><h3>The kitchen planner isn’t installed yet</h3><p>The add-on is on, but the planner program hasn’t been put on this site yet.</p></div></div>`;
+  if(KP.ok==null){fetch(KURL,{method:'HEAD',cache:'no-store'}).then(r=>{KP.ok=r.ok}).catch(()=>{KP.ok=false}).then(()=>{if(V.view==='kitchen')render()});return`<div class="card" style="margin-top:20px"><div class="remnone">Opening the kitchen designer…</div></div>`}
+  const c=kdCust();
+  if(c)return`<div class="kpbar"><button class="setback" data-a="kdClose">${ICON.back}Customers</button><div class="kpbt"><b>Kitchen designer</b><small>${esc(c.name||c.phone||'Customer')}</small></div><div id="kpSum" class="kpsumbar">${kpSumH()}</div></div>
+    <div class="kpwrap"><iframe id="kpFrame" data-cust="${c.id}" src="${KURL}" title="Kitchen planner" allow="clipboard-write"></iframe></div>`;
+  // customer picker
+  const q=(ui.kdQ||'').trim().toLowerCase(),d=q.replace(/\D/g,''),all=(S.customers||[]).filter(x=>x.name||x.phone||x.email);
+  const hit=x=>!q||[x.name,x.email,custAddr(x)].join(' ').toLowerCase().includes(q)||(d.length>=4&&(x.phone||'').replace(/\D/g,'').includes(d));
+  const recent=[...new Map(S.estimates.filter(e=>e.custId&&e.kitchen&&(e.kitchen.lines||e.kitchen.project)).sort((a,b)=>(b.kitchen.updated||'').localeCompare(a.kitchen.updated||'')).map(e=>[e.custId,e])).values()].map(e=>({c:custById(e.custId),e})).filter(x=>x.c&&hit(x.c)).slice(0,6);
+  const row=(x,sub)=>`<button class="jrow" data-a="kdPick" data-id="${x.id}"><span class="jri tb">${ICON.user}</span><span class="jrm"><b>${esc(x.name||x.phone||'Customer')}</b><small>${esc(sub)}</small></span>${ICON.chevR}</button>`;
+  const list=all.filter(hit).sort((a,b)=>(a.name||'').localeCompare(b.name||'')).slice(0,60);
+  return`<div class="ph"><div><h1>Kitchen designer</h1><p class="sub">Pick the customer this kitchen is for. When the design is ready, add it to one of their estimates or start a new one.</p></div><button class="btn pri" style="flex:none" data-a="kdNewCust">${ICON.plus}New customer</button></div>
+   <div class="hmsearch" style="max-width:720px"><label>${ICON.search}<input id="kdQ" type="search" autocomplete="off" placeholder="Find a customer by name, address or phone" value="${esc(ui.kdQ||'')}"></label></div>
+   <div id="kdList" style="max-width:720px">${kdListH(recent,list,row)}</div>`}
+function kdListH(recent,list,row){
+  return`${recent.length?`<h2 class="hmh2">Pick up where you left off</h2><div class="jlist">${recent.map(({c,e})=>row(c,`Kitchen design · ${money0((e.kitchen.totals&&e.kitchen.totals.subtotal)||0)} · EST-${e.num}`)).join('')}</div>`:''}
+   <h2 class="hmh2">All customers <span>${list.length}</span></h2>${list.length?`<div class="jlist">${list.map(x=>row(x,[x.phone,custAddr(x)].filter(Boolean).join(' · ')||'No contact info')).join('')}</div>`
+   :`<div class="jlist"><div class="jrow jnone"><span class="jri tn">${ICON.users}</span><span class="jrm"><b>No customers found</b><small>Add one with New customer</small></span></div></div>`}`}
 function kpPost(msg){const f=$('#kpFrame');if(f&&f.contentWindow)f.contentWindow.postMessage(msg,kpOrigin())}
 window.addEventListener('message',ev=>{const d=ev.data;if(!d||typeof d!=='object'||d.source!=='kitchen-planner'||ev.origin!==kpOrigin())return;
-  const f=$('#kpFrame');if(!f||ev.source!==f.contentWindow)return;const e=S.estimates.find(x=>x.id===f.dataset.est);if(!e)return;
-  if(d.type==='kp:ready'){kpPost({type:'kp:init',license:{active:addonOn('kitchen')},lead:kpLead(e)});
-    if(e.kitchen&&e.kitchen.project)kpPost({type:'kp:loadProject',project:e.kitchen.project,catalogs:e.kitchen.catalogs||undefined});else kpPost({type:'kp:openLead',lead:kpLead(e)});return}
-  if(d.type==='kp:estimate'){e.kitchen=Object.assign({},e.kitchen,{projectId:d.projectId,projectName:d.projectName,quoteNo:d.quoteNo,totals:d.totals||{},lines:Array.isArray(d.lines)?d.lines:[],updated:new Date().toISOString()});
-    touch(e);save();const s=$('#kpSum');if(s)s.innerHTML=kpSumH(e);
-    // the full project (with the catalog lines it uses) is big: save it on "Send to lead", the first time, and at most every 45 s while editing
-    const last=KP.projAt[e.id]||0;if(d.reason==='send'||!e.kitchen.project||Date.now()-last>45e3){KP.projAt[e.id]=Date.now();kpPost({type:'kp:getProject',requestId:'save'})}
-    if(d.reason==='send')toast('Kitchen design received — tap “Add to the estimate” to bring the lines in');return}
-  if(d.type==='kp:project'&&d.project){e.kitchen=Object.assign({},e.kitchen,{project:d.project,catalogs:d.catalogs||e.kitchen&&e.kitchen.catalogs||null});touch(e);save();if(KP.flushDone)KP.flushDone()}});
-// leaving the Kitchen design section: ask the planner for its latest project first (up to ~1 s), then switch screens
-function kpHold(){const f=$('#kpFrame');if(!f)return false;
-  // staying on the same job's kitchen: don't rebuild the page (that would reload the planner) — just refresh the summary
-  if(V.view==='est'&&V.tab==='kitchen'&&V.id===f.dataset.est&&!KP.flushing){const e=curEst(),s=$('#kpSum');if(e&&s)s.innerHTML=kpSumH(e);return true}
+  const f=$('#kpFrame');if(!f||ev.source!==f.contentWindow)return;const c=kdCust();if(!c||f.dataset.cust!==c.id)return;const e=kdEst();
+  if(d.type==='kp:ready'){kpPost({type:'kp:init',license:{active:addonOn('kitchen')},lead:kpLead(c)});
+    if(e&&e.kitchen&&e.kitchen.project)kpPost({type:'kp:loadProject',project:e.kitchen.project,catalogs:e.kitchen.catalogs||undefined});else kpPost({type:'kp:openLead',lead:kpLead(c)});return}
+  if(d.type==='kp:estimate'){KD.quote={projectId:d.projectId,projectName:d.projectName,quoteNo:d.quoteNo,totals:d.totals||{},lines:Array.isArray(d.lines)?d.lines:[],updated:new Date().toISOString()};
+    if(e){e.kitchen=Object.assign({},e.kitchen,KD.quote,{custId:c.id});touch(e);save();
+      // the full project is big: save it on "Send to lead" and at most every 45 s while editing
+      const last=KP.projAt[e.id]||0;if(d.reason==='send'||!e.kitchen.project||Date.now()-last>45e3){KP.projAt[e.id]=Date.now();kpPost({type:'kp:getProject',requestId:'save'})}}
+    const s=$('#kpSum');if(s)s.innerHTML=kpSumH();if(d.reason==='send')toast('Design updated — tap “'+(e?'Update the estimate':'Add to an estimate')+'” to put it on the estimate');return}
+  if(d.type==='kp:project'&&d.project){if(KD.projWait){const w=KD.projWait;KD.projWait=null;w(d)}
+    if(e){e.kitchen=Object.assign({},e.kitchen,{project:d.project,catalogs:d.catalogs||e.kitchen&&e.kitchen.catalogs||null});touch(e);save()}if(KP.flushDone)KP.flushDone()}});
+// ask the planner for its whole project (waits up to 2 s)
+const kdGetProject=()=>new Promise(res=>{const t=setTimeout(()=>{KD.projWait=null;res(null)},2000);KD.projWait=d=>{clearTimeout(t);res(d)};kpPost({type:'kp:getProject',requestId:'attach'})});
+// leaving the designer: grab the latest project first (if it's on an estimate), then switch screens. Staying: never rebuild (that reloads the planner)
+function kpHold(){const f=$('#kpFrame');if(!f)return false;const c=kdCust();
+  if(V.view==='kitchen'&&c&&f.dataset.cust===c.id&&!KP.flushing){const s=$('#kpSum');if(s)s.innerHTML=kpSumH();return true}
   if(KP.flushing)return true;
-  const e=S.estimates.find(x=>x.id===f.dataset.est);if(!e||!e.kitchen||!e.kitchen.lines){f.remove();return false}
+  const e=S.estimates.find(x=>x.kitchen&&x.id===KD.estId);if(!e){f.remove();return false}
   KP.flushing=true;const done=()=>{if(!KP.flushing)return;KP.flushing=false;KP.flushDone=null;const g=$('#kpFrame');if(g)g.remove();render()};
   KP.flushDone=done;kpPost({type:'kp:getProject',requestId:'close'});setTimeout(done,1200);return true}
+// a new, empty estimate for this customer (stays on the designer page)
+function kdNewEst(c){const s=S.settings;const e={id:uid(),num:s.nextNum++,status:'Draft',created:today(),date:today(),updated:new Date().toISOString(),customer:{name:c.name||'',phone:c.phone||'',email:c.email||''},address:c.address||'',city:c.city||'',st:c.st||'',zip:c.zip||s.homeZip||'',claim:'',carrier:'',title:'Kitchen',notes:'',terms:s.terms,oh:+s.oh,pr:+s.pr,tax:+s.tax,plMonth:CUR,factor:null,rooms:[],sows:[],custId:c.id};
+  e.factor=lookupZip(e.zip);if(e.factor.state&&!e.st)e.st=e.factor.state;normEst(e);S.estimates.push(e);touch(e);return e}
+// put the design on an estimate: keep the design there and add its lines as their own area
+async function kdAttach(e){const c=kdCust(),q=kdQuote();if(!c||!q)return;KD.estId=e.id;
+  e.kitchen=Object.assign({},e.kitchen,q,{custId:c.id});const p=await kdGetProject();if(p&&p.project){e.kitchen.project=p.project;e.kitchen.catalogs=p.catalogs||e.kitchen.catalogs||null}
+  KP.projAt[e.id]=Date.now();kpImport(e)}
 // the planner's lines become their own area on the estimate; doing it again replaces that area's lines
 function kpImport(e){const k=e.kitchen;if(!k||!k.lines||!k.lines.length){toast('No kitchen design to add yet','bad');return}
   let r=e.rooms.find(x=>x.kp);if(!r){r=newRoom('gen','Kitchen — cabinets & design');r.kp=true;e.rooms.push(r)}
@@ -3342,7 +3360,14 @@ function kpImport(e){const k=e.kitchen;if(!k||!k.lines||!k.lines.length){toast('
     if(l.each!=null&&l.total!=null&&Math.abs(+l.total-each*qty)>0.01)li.ovTotal=+l.total;return li});
   // freight is only in the planner's totals, not its lines (not taxable here)
   const fr=+(k.totals&&k.totals.freight)||0;if(fr>0.005)r.items.push({id:uid(),code:'CUS KP',cat:'CUS',desc:'Freight / delivery',unit:'LS',act:'+',qty:1,note:'From the kitchen design',pu:r2(fr),pm:0,taxable:false,ovUnit:null,ovTotal:null});
-  touch(e);save();render();toast(`${r.items.length} kitchen line${r.items.length===1?'':'s'} put on the estimate, in “${r.name}”`)}
+  touch(e);save();render();toast(`${r.items.length} kitchen line${r.items.length===1?'':'s'} put on EST-${e.num}, in “${r.name}”`)}
+// choose which estimate gets the design
+function kdPickEstDialog(){const c=kdCust();if(!c)return;const es=custEsts(c).filter(e=>e.status!=='Declined');
+  $('#dialog').innerHTML=`<div class="mback" style="z-index:80"><div class="modal" style="width:520px;height:auto;max-height:90vh;overflow:auto"><div class="mh"><div><h3>Add to which estimate?</h3><p>The kitchen lines go on as their own area. Nothing else on the estimate changes.</p></div><button class="ib" data-dc title="Close">${ICON.x}</button></div>
+   <div class="mbd"><div class="jlist">${es.map(e=>`<button class="jrow" data-kdest="${e.id}"><span class="jri tb">${ICON.doc}</span><span class="jrm"><b>${esc(estName(e))}</b><small>EST-${e.num} · ${e.status} · ${money0(totals(e).total)}</small></span>${ICON.chevR}</button>`).join('')}
+    <button class="jrow" data-kdest="new"><span class="jri tg">${ICON.plus}</span><span class="jrm"><b>Start a new estimate</b><small>For ${esc(c.name||'this customer')}, with just the kitchen on it</small></span>${ICON.chevR}</button></div></div>
+   <div class="mf"><button class="btn" data-dc>Cancel</button></div></div></div>`;
+  $('#dialog').querySelectorAll('[data-kdest]').forEach(b=>b.onclick=()=>{$('#dialog').innerHTML='';const v=b.dataset.kdest;kdAttach(v==='new'?kdNewEst(c):S.estimates.find(x=>x.id===v))})}
 const HATCH=`<defs><pattern id="hatch" width=".6" height=".6" patternTransform="rotate(45)" patternUnits="userSpaceOnUse"><rect width=".6" height=".6" fill="#fff4e3"/><line x1="0" y1="0" x2="0" y2=".6" stroke="#efb563" stroke-width=".16"/></pattern></defs>`;
 const GRID=HATCH+`<defs><pattern id="g1" width="1" height="1" patternUnits="userSpaceOnUse"><path d="M1 0H0V1" fill="none" stroke="#eceff3" stroke-width=".04"/></pattern><pattern id="g5" width="5" height="5" patternUnits="userSpaceOnUse"><rect width="5" height="5" fill="url(#g1)"/><path d="M5 0H0V5" fill="none" stroke="#dbe0e7" stroke-width=".07"/></pattern></defs><rect x="-2000" y="-2000" width="4000" height="4000" fill="url(#g5)"/>`;
 function fitPlan(e){const svg=$('#planSvg');const r=svg.getBoundingClientRect();const asp=(r.width||800)/(r.height||500);const bgb=e.plan.bg?[{type:'room',x:e.plan.bg.x||0,y:e.plan.bg.y||0,w:e.plan.bg.pw*e.plan.bg.scale,h:e.plan.bg.ph*e.plan.bg.scale}]:[];const bb=planBBox(e.plan.items.concat(bgb));
@@ -3641,7 +3666,7 @@ const APERM={techWa:'mitigation',techWaSign:'mitigation',techWaSend:'mitigation'
  insPay:'estimates',insPayDel:'estimates',insSup:'estimates',woDoc:'billing',woDocDel:'billing',subDocs:'subs',puAdd:'projects',warrDocV:'projects',warrAttach:'projects',warrReset:'settings',lwGen:'projects',puNew:'projects',puGo:'projects',puTog:'projects',puEdit:'projects',cloSign:'projects',cloComplete:'projects',cloUnsign:'projects',cloClr:'projects',cloEditSign:'projects',cloReopen:'projects',tplSave:'estimates',tplDel:'estimates',tplUse:'estimates',coNew:'estimates',coAdd:'estimates',coCustom:'estimates',coDelLine:'estimates',coApprove:'estimates',coDecline:'estimates',coUndo:'estimates',coDelete:'estimates',lpDup:'estimates',lpUnapprove:'estimates',lpDel:'delete',expAdd:'finance',expEdit:'finance',expCsv:'finance',payLink:'billing',pvPay:'billing',payCancel:'billing',payOnT:'settings',payPing:'settings',qboGoSet:'finance',qboRefresh:'finance',qboSync:'finance',qboConnect:'settings',qboOff:'settings',pvSign:'estimates',waReset:'settings',waView:'estimates',waSend:'estimates',waInPerson:'estimates',waUnsign:'estimates',signSend:'estimates',coSign:'estimates',signCancel:'estimates',qbOpen:'finance',finCalGo:'finance',finGo:'billing',qbDl:'finance',matCycle:'estimates',matAdd:'estimates',matDel:'estimates',matBuild:'estimates',importCSV:'prices',newItem:'prices',saveItem:'prices',resetItem:'prices',delItem:'prices',addZip:'prices',delZip:'prices',addSub:'subs',delSub:'subs',
  supAdd:'settings',supDel:'settings',logoDel:'settings',teamAdd:'settings',teamDel:'settings',teamInv:'settings',projWknd:'projects',custWknd:'projects',puSheet:'projects',inAdd:'estimates',inDel:'estimates',matCmp:'estimates',matUseBest:'estimates',restore:'settings'};
 const HPERM={pays:'estimates',ins:'estimates',clo:'projects',co:'estimates',coln:'estimates',est:'estimates',room:'estimates',item:'estimates',set:'settings',sup:'settings',team:'settings',pl:'prices',zip:'prices',sub:'subs',pm:'projects',proj:'projects',task:'projects',mat:'estimates',photo:'estimates'};
-const VPERM={lead:'estimates',customers:'estimates',customer:'estimates',files:'estimates',mitigation:'mitigation',drying:'mitigation',equipment:'mitigation',leads:'estimates',list:'estimates',projects:'projects',finance:'finance',prices:'prices',subs:'subs'};
+const VPERM={kitchen:'estimates',lead:'estimates',customers:'estimates',customer:'estimates',files:'estimates',mitigation:'mitigation',drying:'mitigation',equipment:'mitigation',leads:'estimates',list:'estimates',projects:'projects',finance:'finance',prices:'prices',subs:'subs'};
 function denied(){toast("Your role doesn't allow that — ask the owner or an admin",'bad')}
 async function loadMembers(){if(!SB||PLAT.legacy||!canTeam())return;const r=await SB.from('members').select('user_id,email,name,role,created_at').order('created_at');
   if(!r.error){PLAT.members=r.data||[];PLAT.membersAt=Date.now();renderNav();if(V.view==='settings')render()}}
@@ -6209,9 +6234,16 @@ const A={
  newEst:()=>{closeSheet();tplChooser()},
  newAny:()=>{closeSheet();tplChooser(true)},
  hmAll:()=>{ui.hmAll=!ui.hmAll;render()},
- kpAdd:()=>{const e=curEst();if(!e||!can('estimates'))return;e.kitchenJob=true;touch(e);save();V.tab='kitchen';window.scrollTo(0,0);render();toast('Kitchen design added to this job')},
- kpImport:async()=>{const e=curEst();if(!e)return;const has=e.rooms.find(r=>r.kp);
-   if(has&&has.items.length&&!await ask({title:'Replace the kitchen lines?',msg:`The ${has.items.length} lines in “${has.name}” are replaced with the latest design. Nothing else on the estimate changes.`,ok:'Replace them'}))return;kpImport(e)},
+ // Kitchen designer page
+ kdPick:a=>{const c=custById(a.dataset.id);if(!c)return;KD.custId=c.id;const e=kdEstOf(c);KD.estId=e?e.id:null;KD.quote=null;window.scrollTo(0,0);render()},
+ kdClose:()=>{KD.custId=null;KD.estId=null;KD.quote=null;render()},
+ kdNewCust:()=>{custDialog(null);const ok=$('#cuOk');if(!ok)return;const orig=ok.onclick;ok.onclick=()=>{const before=new Set((S.customers||[]).map(c=>c.id));orig();const c=(S.customers||[]).find(x=>!before.has(x.id));
+   V={view:'kitchen',id:null,tab:'items',from:'kitchen'};if(c){KD.custId=c.id;KD.estId=null;KD.quote=null}render()}},
+ kdToEst:async()=>{const c=kdCust(),q=kdQuote();if(!c||!q||!q.lines||!q.lines.length){toast('Add something to the design first','bad');return}const e=kdEst();
+   if(e){const has=e.rooms.find(r=>r.kp);if(has&&has.items.length&&!await ask({title:`Update the kitchen lines on EST-${e.num}?`,msg:`The ${has.items.length} lines in “${has.name}” are replaced with the latest design. Nothing else on the estimate changes.`,ok:'Update them'}))return;kdAttach(e);return}
+   if(!custEsts(c).some(x=>x.status!=='Declined')){kdAttach(kdNewEst(c));return}kdPickEstDialog()},
+ // from an estimate: open its kitchen design in the designer
+ kdOpenEst:()=>{const e=curEst();if(!e||!e.custId)return;KD.custId=e.custId;KD.estId=e.id;KD.quote=null;V={view:'kitchen',id:null,tab:'items',from:'kitchen'};window.scrollTo(0,0);render()},
  jobMark:async a=>{const e=curEst();if(!e||!can('estimates'))return;const v=a.dataset.v;
    if(v==='Approved'&&!await ask({title:'Did the customer say yes?',msg:`This marks ${estName(e)} as Approved and adds it to Jobs so you can schedule the work.`,ok:'Yes, mark it approved'}))return;
    e.status=v;if(v==='Approved')initProject(e);touch(e);save();render();toast(v==='Approved'?'Approved — next, pick start dates':'Marked as sent')},
@@ -6811,6 +6843,7 @@ document.addEventListener('focusout',ev=>{if(ev.target.id==='e-address'||ev.targ
 window.addEventListener('scroll',()=>{if(document.getElementById('addrSug'))addrDraw()},true);
 document.addEventListener('input',ev=>{const t=ev.target;if(t.id==='tsMg')tsRefresh(t.closest('#modal,#msheet'));
   if(t.id==='q'){ui.q=t.value;$('#estRows').innerHTML=listRows()}
+  if(t.id==='kdQ'){ui.kdQ=t.value;const k=t.selectionStart;render();const n=$('#kdQ');if(n){n.focus();try{n.setSelectionRange(k,k)}catch(e){}}}
   if(t.id==='hq'){ui.hq=t.value;if(!ui.hqClr){ui.hqClr=1;document.addEventListener('click',ev=>{if(ev.target.closest&&ev.target.closest('#hqRes .jrow'))ui.hq=''},true)}const r=$('#hqRes');if(r){const h=homeFind(t.value);r.innerHTML=h;r.hidden=!h}}
   if(t.id==='subQ'){ui.subQ=t.value;$('#subList').innerHTML=subCards()}
   if(t.id==='cdQ'){ui.cdQ=t.value;const k=t.selectionStart;render();const n=$('#cdQ');if(n){n.focus();try{n.setSelectionRange(k,k)}catch(e){}}}
