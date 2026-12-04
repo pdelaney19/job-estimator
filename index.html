@@ -1256,6 +1256,16 @@ label.f{font-size:14.5px;font-weight:600}
 .eca{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .jdcust{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--line2);border-radius:12px;padding:12px 14px}.jdcust span{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.jdcust svg{width:18px;height:18px}
 @media(max-width:760px){.ecad em,.ecad .ecdot{display:none}.ecb{flex-wrap:wrap;padding:14px;gap:12px;margin-bottom:12px}.ecav{width:42px;height:42px}.eca{width:100%;justify-content:stretch}.eca .btn{flex:1;justify-content:center}}
+/* kitchen designer: its own full-screen page (no side menu or bottom bar) */
+body.kpfull .side,body.kpfull .mnav,body.kpfull .offbar{display:none!important}
+body.kpfull main{position:fixed;inset:0;display:flex;flex-direction:column;padding:0!important;overflow:hidden;z-index:30;background:var(--bg)}
+.kpbar{flex:none;display:flex;align-items:center;gap:16px;padding:8px 16px;background:#fff;border-bottom:1px solid var(--line);min-height:64px;box-sizing:border-box}
+.kpbar .setback{margin:0;flex:none}.kpbt{flex:none;min-width:0}.kpbt b{display:block;font-size:16.5px}.kpbt small{display:block;color:var(--ink2);font-size:14px;max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpsumbar{margin-left:auto;min-width:0}.kpsumbar .kpsum{border:0;padding:0;margin:0;background:none;flex-wrap:nowrap}.kpsumbar .kpsum>div{min-width:0;text-align:right}.kpsumbar .kpsum b{font-size:15px}.kpsumbar .kpsum small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.kpfull .kpwrap{flex:1;min-height:0;height:auto;border:0;border-radius:0}
+body.kpfull #view>.card{margin:24px}
+@media(max-width:760px){.kpbar{flex-wrap:wrap;gap:2px 10px;padding:6px 10px;min-height:0}.kpbt{display:none}.kpsumbar,.kpsumbar .kpsum{display:contents}
+ .kpsumbar .kpsum .btn{order:2;margin-left:auto;width:auto;min-height:38px;padding:6px 12px;font-size:14px}.kpsumbar .kpsum>div{order:3;flex:1 1 100%;text-align:left}.kpsumbar .kpsum b{font-size:14px;display:inline}.kpsumbar .kpsum small{display:inline;font-size:13px;margin-left:6px}}
 /* kitchen designer add-on */
 .kpsum{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 18px;margin-bottom:12px}
 .kpsum b{display:block;font-size:17px}.kpsum small{display:block;color:var(--ink2);font-size:14.5px;margin-top:2px}
@@ -2043,6 +2053,7 @@ function applyTheme(){const t=curTheme(),r=document.documentElement.style;if(r.g
 function render(){
   if(PLAT.state==='sign')return;
   if(kpHold())return;
+  document.body.classList.toggle('kpfull',V.view==='est'&&V.tab==='kitchen'&&!!curEst()&&can('estimates'));
   applyTheme();
   if(mouseIsDown){pendingRender=true;return}
   pendingRender=false;
@@ -2425,7 +2436,7 @@ function viewEst0(){
   if(V.tab==='wo'&&approved)return head+viewWOs(e);
   if(V.tab==='claim'&&isIns(e))return head+viewClaim(e);
   if(V.tab==='mit'&&isMit(e)&&can('mitigation'))return head+viewDry(e);
-  if(V.tab==='kitchen'&&can('estimates'))return head+viewKitchen(e);
+  if(V.tab==='kitchen'&&can('estimates'))return viewKitchenPage(e);
   const custH=estCustBar(e),custOld=`<div class="card custcard"><div class="ch"><h3>${ICON.users}Customer &amp; property</h3><span class="muted" style="font-size:13.5px">${e.customer.name||e.customer.phone||e.customer.email?`<button class="linkbtn" data-a="custOfEst" style="margin-right:8px">Customer profile ›</button>`:''}Created ${fdate(e.created)}</span></div><div class="cb grid g4">
     ${f('customer.name','Customer name','span2')}${f('customer.phone','Phone')}${f('customer.email','Email')}
     ${f('address','Property address','span2')}${f('city','City')}
@@ -3296,7 +3307,10 @@ function viewKitchen(e){
   if(!addonOn('kitchen'))return`<div class="card"><div class="empty"><div class="ic">${ICON.box}</div><h3>Kitchen designer is an add-on</h3><p>Lay out cabinets, appliances and countertops for the customer, and turn the design into estimate lines. Turn it on under Settings → Plan &amp; billing.</p>${canTeam()?`<button class="btn pri" data-a="nav" data-v="plan">Plan &amp; billing</button>`:''}</div></div>`;
   if(KP.ok===false)return`<div class="card"><div class="empty"><div class="ic">${ICON.box}</div><h3>The kitchen planner isn’t installed yet</h3><p>The Kitchen designer add-on is on, but the planner program hasn’t been put on this site yet.</p></div></div>`;
   if(KP.ok==null){fetch(KURL,{method:'HEAD',cache:'no-store'}).then(r=>{KP.ok=r.ok}).catch(()=>{KP.ok=false}).then(()=>{if(V.view==='est'&&V.tab==='kitchen')render()});return`<div class="card"><div class="remnone">Opening the kitchen planner…</div></div>`}
-  return`<div id="kpSum">${kpSumH(e)}</div><div class="kpwrap"><iframe id="kpFrame" data-est="${e.id}" src="${KURL}" title="Kitchen planner" allow="clipboard-write"></iframe></div>`}
+  return`<div class="kpwrap"><iframe id="kpFrame" data-est="${e.id}" src="${KURL}" title="Kitchen planner" allow="clipboard-write"></iframe></div>`}
+// Kitchen design opens as its own full-screen page: a slim bar on top (back, the job, the latest quote, Add to the estimate), the planner below
+function viewKitchenPage(e){return`<div class="kpbar"><button class="setback" data-a="tab" data-v="home">${ICON.back}Back to the job</button>
+  <div class="kpbt"><b>Kitchen design</b><small>${esc(estName(e))}</small></div><div id="kpSum" class="kpsumbar">${kpSumH(e)}</div></div>${viewKitchen(e)}`}
 function kpPost(msg){const f=$('#kpFrame');if(f&&f.contentWindow)f.contentWindow.postMessage(msg,kpOrigin())}
 window.addEventListener('message',ev=>{const d=ev.data;if(!d||typeof d!=='object'||d.source!=='kitchen-planner'||ev.origin!==kpOrigin())return;
   const f=$('#kpFrame');if(!f||ev.source!==f.contentWindow)return;const e=S.estimates.find(x=>x.id===f.dataset.est);if(!e)return;
