@@ -448,6 +448,40 @@ body.authscreen main{padding:0}
 .calit.trade{background:#f6f7f9}.calit.pend{outline:1.5px dashed var(--c);outline-offset:-1px}.calit em{position:absolute;top:5px;right:6px;font-style:normal;font-size:10.5px;font-weight:700;color:#fff;background:var(--c);border-radius:99px;padding:1px 6px}
 .tdcols{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;align-items:start}.tdwd{width:34px;flex:none;text-align:center;line-height:1.1}.tdwd b{display:block;font-size:16px}.tdwd small{font-size:11px;color:var(--ink2);text-transform:uppercase}
 @media(max-width:1000px){.tdcols{grid-template-columns:1fr}}
+/* Home (new look) */
+.hm{font-size:16px;max-width:1240px}
+.hmhead{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:4px 2px 14px}
+.hmhead small{font-size:15px;color:var(--ink2);font-weight:600}.hmhead h1{margin:2px 0 0;font-size:31px;line-height:1.15;letter-spacing:-.01em}
+.hmtools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.hmts{display:inline-flex;align-items:center;gap:2px;background:#fff;border:1px solid var(--line);border-radius:13px;padding:3px 3px 3px 12px}.hmts>span{font-size:13.5px;color:var(--ink2);font-weight:600;margin-right:4px}
+.hmts button{all:unset;cursor:pointer;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;font-weight:700;color:var(--ink);line-height:1}.hmts button.on{background:var(--acc);color:#fff}
+.hmsearch{position:relative;margin-bottom:4px}.hmsearch label{display:flex;align-items:center;gap:10px;min-height:56px;padding:0 16px;background:#fff;border:1.5px solid var(--line);border-radius:15px;color:var(--ink3)}.hmsearch label:focus-within{border-color:var(--acc);box-shadow:0 0 0 3px var(--accbg)}
+.hmsearch svg{width:22px;height:22px;flex:none}.hmsearch input{flex:1;min-width:0;border:0;outline:0;font-size:17px;background:transparent;color:var(--ink)}
+.hmres{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:30;border-radius:14px;box-shadow:0 14px 34px rgba(16,24,40,.18)}
+.hmgrid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:1000px){.hmgrid{grid-template-columns:1fr;gap:0}}
+.hmh2{font-size:20px;font-weight:800;margin:20px 2px 10px;display:flex;align-items:center;gap:8px;letter-spacing:-.005em}.hmh2 span{font-size:13px;font-weight:700;color:var(--ink2);background:var(--line);border-radius:99px;padding:2px 9px}
+.hmc{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.hmc.first{border:2px solid var(--acc);box-shadow:0 6px 18px rgba(36,87,214,.10)}
+.hmc.hmdone{flex-direction:row;align-items:center;gap:14px}.hmdone .jri{width:44px;height:44px}
+.hmct{display:flex;align-items:center;gap:10px}
+.hmn{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:16px;background:var(--accbg);color:var(--acc);flex:none}.first .hmn{background:var(--acc);color:#fff}
+.hmtag{font-size:13.5px;font-weight:700;padding:3px 12px;border-radius:99px;background:var(--accbg);color:var(--acc)}.hmtag.tr{background:#fdecec;color:var(--bad)}.hmtag.ta{background:#fff5e0;color:#b45309}
+.hmc h3{margin:2px 0 0;font-size:21px;line-height:1.25}.hmc p{margin:0;color:var(--ink2);font-size:16px}
+.hmbtns{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
+.hmb{all:unset;box-sizing:border-box;cursor:pointer;min-height:52px;padding:0 22px;border-radius:13px;border:1.5px solid var(--line);background:#fff;font-weight:700;font-size:16.5px;display:inline-flex;align-items:center;justify-content:center;gap:8px;color:var(--ink);text-decoration:none}
+.hmb.sm{min-height:46px;padding:0 16px;font-size:15px}.hmb svg{width:19px;height:19px;flex:none}
+.hmb.pri{background:var(--acc);border-color:var(--acc);color:#fff}.hmb:hover{border-color:var(--acc)}.hmb.pri:hover{background:var(--acc2)}.hmb:focus-visible,.hmst:focus-visible,.hmmr:focus-visible,.hmmore:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.hmmore{all:unset;box-sizing:border-box;cursor:pointer;width:100%;min-height:54px;border-radius:14px;border:1.5px dashed var(--line);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;color:var(--acc)}.hmmore:hover{border-color:var(--acc);background:var(--accbg)}
+.hmlink{all:unset;cursor:pointer;display:block;padding:10px 4px;font-weight:700;font-size:15px;color:var(--acc)}
+.hm .jrow{min-height:62px}.hm .jrm b{font-size:15.5px}.hm .jrm small{font-size:14px}
+.hmmoney{background:#fff;border:1px solid var(--line);border-radius:18px;padding:2px 18px}
+.hmmr{all:unset;box-sizing:border-box;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:14px 0;border-top:1px solid var(--line2)}.hmmr:first-child{border-top:0}
+.hmmr small{display:block;font-size:14.5px;color:var(--ink2);font-weight:600}.hmmr b{font-size:26px;letter-spacing:-.01em}.hmmr em{font-style:normal;font-weight:700;font-size:14.5px;color:var(--acc);text-align:right}.hmmr em.bad{color:var(--bad)}
+.hmsteps{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.hmst{all:unset;box-sizing:border-box;cursor:pointer;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:1px}.hmst:hover{border-color:var(--acc)}
+.hmst em{font-style:normal;font-size:12px;font-weight:800;color:var(--acc);letter-spacing:.06em}.hmst b{font-size:30px;line-height:1.15}.hmst strong{font-size:16.5px}.hmst small{font-size:14px;color:var(--ink2)}
+@media(max-width:760px){.hmhead{padding-top:0}.hmhead h1{font-size:27px}.hmts>span{display:none}.hmtools{width:100%}.hmtools .hmb.sm{flex:1}.hmb{flex:1}.hmsteps{grid-template-columns:1fr 1fr}.hmc{padding:16px}.hmc h3{font-size:20px}}
 .setup{margin-bottom:6px}.setup .jrow{border-top:1px solid var(--line2)}.setup .sdone{opacity:.55;cursor:default}.setup .sdone b{text-decoration:line-through}
 .jlay{display:grid;grid-template-columns:232px minmax(0,1fr);gap:18px;align-items:start}.jmain{min-width:0}
 .jside{position:sticky;top:12px;display:flex;flex-direction:column;gap:2px;background:#fff;border:1px solid var(--line2);border-radius:14px;padding:8px}
@@ -1904,7 +1938,7 @@ function render(){
   renderNav();
   const v=$('#view');
   const auth=PLAT.state==='login'||PLAT.state==='newpass'||PLAT.state==='pending';document.body.classList.toggle('authscreen',auth);
-  v.innerHTML=auth?viewLogin():PLAT.state==='loading'||PLAT.state==='error'?viewLoading():V.view==='est'&&curEst()?viewEst():V.view==='today'?(NEWPH()&&!finFocus()?viewTodayPhone():viewToday()):V.view==='projects'?viewProjects():V.view==='finance'?viewFinance():V.view==='leads'?viewLeads():V.view==='files'?viewFiles():V.view==='mitigation'||V.view==='drying'||V.view==='equipment'?viewMitigation():V.view==='prices'?viewPrices():V.view==='settings'?viewSettings():V.view==='profile'?viewProfile():V.view==='menu'?(NEWPH()?viewMenu():viewToday()):V.view==='calendar'?viewMyCal():V.view==='lead'?viewLead():V.view==='help'?viewHelp():V.view==='plan'?viewPlanBilling():V.view==='customers'?viewCustomers():V.view==='customer'?viewCustomer():V.view==='subs'?viewSubs():viewList();
+  v.innerHTML=auth?viewLogin():PLAT.state==='loading'||PLAT.state==='error'?viewLoading():V.view==='est'&&curEst()?viewEst():V.view==='today'?(finFocus()?viewToday():viewHome()):V.view==='projects'?viewProjects():V.view==='finance'?viewFinance():V.view==='leads'?viewLeads():V.view==='files'?viewFiles():V.view==='mitigation'||V.view==='drying'||V.view==='equipment'?viewMitigation():V.view==='prices'?viewPrices():V.view==='settings'?viewSettings():V.view==='profile'?viewProfile():V.view==='menu'?(NEWPH()?viewMenu():viewToday()):V.view==='calendar'?viewMyCal():V.view==='lead'?viewLead():V.view==='help'?viewHelp():V.view==='plan'?viewPlanBilling():V.view==='customers'?viewCustomers():V.view==='customer'?viewCustomer():V.view==='subs'?viewSubs():viewList();
   const ready=PLAT.state==='ready'||PLAT.state==='local';
   if(ready&&V.view==='est'&&V.tab==='plan'&&curEst())initPlan();
   if(ui.sheet)renderSheet();
@@ -2085,10 +2119,10 @@ function viewTodayPhone(){const{L,act}=todayItems(),t0=todayL(),me=meTeam(),hr=n
 // everything that needs you today, in one list: reminders, dry checks, leads, trades on site, invites, follow-ups, documents
 function todayItems(){const t0=todayL(),me=meTeam(),allP=can('all_projects'),mine=e=>allP||!!(me&&e.project.pm===me.id);
   const act=S.estimates.filter(e=>e.status==='Approved'&&e.project&&e.project.status!=='Complete'&&mine(e));const L=[];
-  const add=(tone,ic,b,s,attr,date)=>L.push({tone,ic,b,s,attr,date:date||t0});
+  const add=(tone,ic,b,s,attr,date,x)=>L.push(Object.assign({tone,ic,b,s,attr,date:date||t0},x));
   if(can('projects'))act.flatMap(remindersFor).filter(r=>r.date<=t0||Object.keys(r.e.project.remFlag||{}).includes(r.key)).forEach(r=>add(r.date<t0?'tr':'ta',r.kind==='pay'?'money':r.kind==='warr'?'shield':'bell',remShort(r),estName(r.e)+(r.date<t0?' · overdue':''),`data-a="remOpen" data-id="${r.e.id}" data-v="${esc(r.key)}"`,r.date));
   if(can('mitigation'))mitJobs().forEach(e=>{const d=dryStat(e);if(d.due||(techMode()&&!d.start))add('ta','drop',d.start?'Dry check due':'Start drying',estName(e)+(d.active?' · day '+d.day:''),`data-a="open" data-id="${e.id}" data-tab="mit"`)});
-  if(can('estimates'))(S.leads||[]).forEach(Ld=>{const n=leadNext(Ld);if(n&&n.due)add('tr','phone',n.text.replace(/ · (overdue|today)$/,''),Ld.name||'Lead',`data-a="ldEdit" data-id="${Ld.id}"`,n.date)});
+  if(can('estimates'))(S.leads||[]).forEach(Ld=>{const n=leadNext(Ld);if(n&&n.due)add('tr','phone',n.text.replace(/ · (overdue|today)$/,''),Ld.name||'Lead',`data-a="ldEdit" data-id="${Ld.id}"`,n.date,{tel:Ld.phone||'',who:Ld.name||'',need:Ld.need||''})});
   if(can('projects'))act.forEach(e=>e.schedule.filter(t=>t.status!=='Done'&&t.start&&t.start<=t0&&((t.end||t.start)>=t0||t.status==='In progress')).forEach(t=>add('tb','cal',`${t.name} on site`,`${estName(e)} · ${subLabel(t.subId)||'no sub yet'}`,`data-a="tkWin" data-id="${e.id}" data-v="${t.id}"`)));
   if(can('estimates'))S.estimates.filter(e=>e.status==='Sent'&&(e.updated||e.created||'').slice(0,10)<=addDays(t0,-7)&&!(S.leads||[]).some(Ld=>Ld.estId===e.id)).slice(0,5).forEach(e=>add('tb','doc','Follow up on the estimate',estName(e)+' · sent '+fshort((e.updated||e.created).slice(0,10)),`data-a="open" data-id="${e.id}"`));
   calItemsFor(calMe(),t0,t0).filter(x=>x.kind==='ev').forEach(x=>add(x.pending?'ta':'tb','cal',x.pending?`Invite: ${x.title}`:x.title,`${x.start?tm12(x.start)+(x.end?' – '+tm12(x.end):''):'All day'}${x.sub?' · '+x.sub:''}`,`data-a="evOpen" data-id="${x.ev.id}"`));
@@ -2120,6 +2154,59 @@ function todayPhoneH(L,act,t0,me,hr){
    ${L.length?`<div class="jlist">${L.slice(0,12).map(x=>`<button class="jrow" ${x.attr}><span class="jri ${x.tone}">${ICON[x.ic]}</span><span class="jrm"><b>${esc(x.b)}</b><small>${esc(x.s)}</small></span>${ICON.chevR}</button>`).join('')}</div>${L.length>12?`<div class="muted" style="font-size:12.5px;padding:6px 4px">${L.length-12} more — see Reminders on the Jobs tab</div>`:''}`
     :`<div class="jlist"><div class="jrow jnone"><span class="jri tg">${ICON.check}</span><span class="jrm"><b>You’re all caught up</b><small>Nothing due today</small></span></div></div>`}
    ${tiles.length?`<div class="jsec">At a glance</div><div class="jtiles">${tiles.join('')}</div>`:''}`}
+/* ---------- Home (new look): the 3 things to do next with one big button each, today's crews, money, and every job by step.
+   Plain words, big text and buttons. The old Today screens above stay for the bookkeeper view (and so the old look can come back). ---------- */
+const HCAT={phone:'Customer call',money:'Money',bell:'Reminder',shield:'Insurance',drop:'Drying',cal:'Today',doc:'Paperwork',mail:'Invite'};
+const HGO={remOpen:'Open it',ldEdit:'Open the call',open:'Open the job',tkWin:'See the work',evOpen:'See details',cdEdit:'Update it',backup:'Download it',subDocs:'Open their papers'};
+function hmTitle(x){if(x.who){const m=x.b.match(/^(Call|Text|Email) — (.*)$/);if(m)return[`${m[1]} ${x.who}`,[m[2].charAt(0).toUpperCase()+m[2].slice(1),x.need].filter(Boolean).join(' · '),m[1]]}return[x.b,x.s,'']}
+function hmCard(x,i){const[h,p,verb]=hmTitle(x),a=(x.attr.match(/data-a="(\w+)"/)||[])[1],num=(x.tel||'').replace(/[^\d+]/g,'');
+  const quick=num&&verb!=='Email'?`<a class="hmb pri" href="${verb==='Text'?'sms':'tel'}:${esc(num)}">${ICON.phone}${verb==='Text'?'Text':'Call'}</a>`:'';
+  return`<article class="hmc ${i===0?'first':''}"><div class="hmct"><span class="hmn" aria-hidden="true">${i+1}</span><span class="hmtag ${x.tone}">${HCAT[x.ic]||'To do'}</span></div>
+   <h3>${esc(h)}</h3>${p?`<p>${esc(p)}</p>`:''}<div class="hmbtns">${quick}<button class="hmb ${quick||i?'':'pri'}" ${x.attr}>${HGO[a]||'Open'}</button></div></article>`}
+// every job counted by where it is: new calls → estimates out → signed → working → getting paid
+function hmSteps(){const allP=can('all_projects'),me=meTeam(),mine=e=>allP||!!(me&&e.project&&e.project.pm===me.id);
+  const ap=S.estimates.filter(e=>e.status==='Approved'&&e.project&&mine(e)),owes=e=>(e.invoices||[]).some(i=>i.amount-invPaid(i)>0.005);
+  const st=[can('estimates')&&['New calls',(S.leads||[]).filter(leadOpen).length,'waiting to hear back','data-a="nav" data-v="leads"'],
+    can('estimates')&&['Estimates out',S.estimates.filter(e=>e.status==='Sent').length,'waiting for a yes','data-a="nav" data-v="list"'],
+    can('projects')&&['Signed',ap.filter(e=>(e.project.status||'Not started')==='Not started').length,'ready to schedule','data-a="nav" data-v="projects"'],
+    can('projects')&&['Working',ap.filter(e=>['In progress','On hold'].includes(e.project.status)).length,'crews on the job','data-a="nav" data-v="projects"'],
+    can('billing')&&['Getting paid',ap.filter(owes).length,'still owe you money','data-a="finAR"']].filter(Boolean);
+  if(st.length<2)return'';
+  return`<h2 class="hmh2">Your jobs, step by step</h2><div class="hmsteps">${st.map(([l,n,s,go],i)=>`<button class="hmst" ${go}><em>STEP ${i+1}</em><b>${n}</b><strong>${l}</strong><small>${s}</small></button>`).join('')}</div>`}
+// search everything from Home: jobs, customers, calls
+function homeFind(q){q=(q||'').trim().toLowerCase();if(q.length<2)return'';const d=q.replace(/\D/g,''),hit=(s,ph)=>s.toLowerCase().includes(q)||(d.length>=4&&(ph||'').replace(/\D/g,'').includes(d));
+  const R=[],row=(attr,ic,tone,b,s)=>`<button class="jrow" ${attr}><span class="jri ${tone}">${ICON[ic]}</span><span class="jrm"><b>${esc(b)}</b><small>${esc(s)}</small></span>${ICON.chevR}</button>`;
+  S.estimates.forEach(e=>{if(hit([estName(e),e.customer.name,e.address,e.city,'est-'+e.num].join(' '),e.customer.phone))R.push(row(`data-a="open" data-id="${e.id}"`,'doc','tb',estName(e),['Job · EST-'+e.num,e.status,e.address].filter(Boolean).join(' · ')))});
+  if(can('estimates')){(S.customers||[]).forEach(c=>{if(hit([c.name,c.email,custAddr(c)].join(' '),c.phone))R.push(row(`data-a="custOpen" data-id="${c.id}"`,'user','tg',c.name||c.phone||'Customer',['Customer',c.phone,custAddr(c)].filter(Boolean).join(' · ')))});
+    (S.leads||[]).forEach(Ld=>{if(hit([Ld.name,Ld.need,Ld.address].join(' '),Ld.phone))R.push(row(`data-a="ldEdit" data-id="${Ld.id}"`,'phone','ta',Ld.name||Ld.phone||'Customer call',['Customer call · '+leadStat(Ld),Ld.need].filter(Boolean).join(' · ')))})}
+  return R.length?`<div class="jlist">${R.slice(0,8).join('')}</div>`:`<div class="jlist"><div class="jrow jnone"><span class="jri tn">${ICON.search}</span><span class="jrm"><b>Nothing found for “${esc(q)}”</b><small>Try a last name, street or phone number</small></span></div></div>`}
+// text size for the whole app (kept on this device)
+const TSKEY='estimator-textsize';function tsGet(){try{return+localStorage.getItem(TSKEY)||1}catch(e){return 1}}
+function applyTS(){const z=tsGet();document.documentElement.style.zoom=z===1?'':String(z)}applyTS();
+function viewHome(){const{L,act}=todayItems(),t0=todayL(),me=meTeam(),hr=new Date().getHours(),np=NEWPH();
+  const name=(me&&me.name||PLAT.me&&PLAT.me.name||'').split(/[ @]/)[0],ts=tsGet(),top=L.slice(0,3),rest=L.slice(3);
+  const row=x=>`<button class="jrow" ${x.attr}><span class="jri ${x.tone}">${ICON[x.ic]}</span><span class="jrm"><b>${esc(x.b)}</b><small>${esc(x.s)}</small></span>${ICON.chevR}</button>`;
+  const onsite=can('projects')?act.flatMap(e=>e.schedule.filter(t=>t.status!=='Done'&&t.start&&t.start<=t0&&((t.end||t.start)>=t0||t.status==='In progress')).map(t=>({e,t}))):[];
+  const wk=can('projects')?calItemsFor(calMe(),addDays(t0,1),addDays(t0,7),{all:can('all_projects')}).filter(x=>x.kind==='trade'&&x.date===x.t.start).sort((a,b)=>a.date.localeCompare(b.date)):[];
+  const bill=can('billing');let owedIn=0,late=0,owedSub=0,ready=0;
+  if(bill)S.estimates.filter(e=>e.status==='Approved').forEach(e=>{(e.invoices||[]).forEach(i=>{const d=r2(i.amount-invPaid(i));if(d>0.005){owedIn+=d;if(invStatus(i)==='Overdue')late++}});const sb=subBill(e);owedSub+=Math.max(0,sb.owed);ready+=sb.ready.length});
+  const tsBtn=(v,l,fs)=>`<button data-a="tsSet" data-v="${v}" class="${Math.abs(ts-v)<.01?'on':''}" style="font-size:${fs}px" aria-label="${l} text" aria-pressed="${Math.abs(ts-v)<.01}">A</button>`;
+  const crews=can('projects')?`<h2 class="hmh2">Who’s working today <span>${onsite.length}</span></h2>${onsite.length?`<div class="jlist">${onsite.slice(0,8).map(({e,t})=>`<button class="jrow" data-a="tkWin" data-id="${e.id}" data-v="${t.id}"><span class="jri" style="background:${tradeColor(t.trade)}1f;color:${tradeColor(t.trade)}">${ICON.users}</span><span class="jrm"><b>${esc(t.name)} · ${esc(subLabel(t.subId)||'No one assigned yet')}</b><small>${esc([estName(e),e.address].filter(Boolean).join(' · '))}</small></span>${ICON.chevR}</button>`).join('')}</div>`
+    :`<div class="jlist"><div class="jrow jnone"><span class="jri tn">${ICON.users}</span><span class="jrm"><b>No one on a job today</b><small>${wk.length?'Next: '+esc(wk[0].t.name)+' starts '+fday(wk[0].date):'Trades show here on the days they work'}</small></span></div></div>`}
+    ${wk.length&&onsite.length?`<button class="hmlink" data-a="tdGo" data-v="up">${wk.length} more starting this week — open the calendar ›</button>`:''}`:'';
+  const money=bill?`<h2 class="hmh2">Money</h2><div class="hmmoney"><button class="hmmr" data-a="finAR"><span><small>Customers owe you</small><b>${money0(owedIn)}</b></span><em class="${late?'bad':''}">${late?`${late} late — see who`:'See who ›'}</em></button>
+    <button class="hmmr" data-a="nav" data-v="finance"><span><small>You owe your subs</small><b>${money0(owedSub)}</b></span><em>${ready?`${ready} ready to pay`:'See bills ›'}</em></button></div>`:'';
+  return`<div class="hm"><div class="hmhead"><div><small>${new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}</small><h1>${hr<12?'Good morning':hr<17?'Good afternoon':'Good evening'}${name?', '+esc(name):''}</h1></div>
+   <div class="hmtools"><div class="hmts" role="group" aria-label="Text size"><span>Text size</span>${tsBtn(1,'Normal',14)}${tsBtn(1.12,'Bigger',17)}${tsBtn(1.25,'Biggest',20)}</div>
+    <button class="hmb sm" data-a="nav" data-v="help">${ICON.bulb}Show me how</button>
+    ${(can('estimates')||can('mitigation'))&&!np?`<button class="hmb pri sm" data-a="newAny">${ICON.plus}New</button>`:''}</div></div>
+   <div class="hmsearch"><label>${ICON.search}<input id="hq" type="search" autocomplete="off" placeholder="Find a customer, job, address or phone" aria-label="Search" value="${esc(ui.hq||'')}"></label><div class="hmres" id="hqRes" ${homeFind(ui.hq)?'':'hidden'}>${homeFind(ui.hq)}</div></div>
+   ${setupH()}
+   <div class="hmgrid"><div><h2 class="hmh2">Do these next ${L.length?`<span>${L.length}</span>`:''}</h2>
+    ${top.length?top.map(hmCard).join(''):`<article class="hmc hmdone"><span class="jri tg">${ICON.check}</span><div><h3>You’re all caught up</h3><p>Nothing needs you right now. New calls, reminders and money due will show up here.</p></div></article>`}
+    ${rest.length?(ui.hmAll?`<h2 class="hmh2">Also today <span>${rest.length}</span></h2><div class="jlist">${rest.map(row).join('')}</div><button class="hmlink" data-a="hmAll">Show less</button>`:`<button class="hmmore" data-a="hmAll">See ${rest.length} more thing${rest.length===1?'':'s'} to do ›</button>`):''}</div>
+    <div class="hmside">${crews}${money}</div></div>
+   ${hmSteps()}<div style="height:28px"></div></div>`}
 // wide screens: the job's sections down the left with a one-line status each, the open section on the right
 const JSIDE=()=>!PHONE()&&innerWidth>=1180;
 function viewEst(){const h=viewEst0();if(!h.includes('<!--JSPLIT-->'))return h;const[top,body]=h.split('<!--JSPLIT-->'),e=curEst(),approved=e.status==='Approved',secs=jobSecs(e);
@@ -5759,6 +5846,8 @@ const A={
  nav:a=>{if(NAV_SUPPRESS)return;let v=a.dataset.v;if(v==='company'){const ok=coTabsList().map(t=>t[0]);v=ok.includes(ui.coT)?ui.coT:ok[0]}if(COVIEWS.includes(v))ui.coT=v;if(v==='projects'||v==='list')ui.jobsV=v;if(v==='projects')ui.pTab='list';if(v==='list')ui.lTab='list';V={view:v,id:null,tab:'items',from:v};closeModal();closeSheet();window.scrollTo(0,0);render()},
  newEst:()=>{closeSheet();tplChooser()},
  newAny:()=>{closeSheet();tplChooser(true)},
+ hmAll:()=>{ui.hmAll=!ui.hmAll;render()},
+ tsSet:a=>{try{localStorage.setItem(TSKEY,a.dataset.v)}catch(e){}applyTS();render();toast(+a.dataset.v>1?'Bigger text on — it stays this way on this device':'Normal text size')},
  calTray:a=>{const id=a.dataset.id;CAL.open=CAL.open||{};const was=!!CAL.open[id];CAL.open={};if(!was)CAL.open[id]=true;CAL.focus=was?null:id;renderCal()},
  // schedule a job's undated trades back-to-back after its last scheduled trade — dated trades stay put
  projWknd:async a=>{const e=curEst();if(!e||!e.project)return;const on=!e.project.weekends;e.project.weekends=on;touch(e);save();render();
@@ -6354,6 +6443,7 @@ document.addEventListener('focusout',ev=>{if(ev.target.id==='e-address'||ev.targ
 window.addEventListener('scroll',()=>{if(document.getElementById('addrSug'))addrDraw()},true);
 document.addEventListener('input',ev=>{const t=ev.target;if(t.id==='tsMg')tsRefresh(t.closest('#modal,#msheet'));
   if(t.id==='q'){ui.q=t.value;$('#estRows').innerHTML=listRows()}
+  if(t.id==='hq'){ui.hq=t.value;if(!ui.hqClr){ui.hqClr=1;document.addEventListener('click',ev=>{if(ev.target.closest&&ev.target.closest('#hqRes .jrow'))ui.hq=''},true)}const r=$('#hqRes');if(r){const h=homeFind(t.value);r.innerHTML=h;r.hidden=!h}}
   if(t.id==='subQ'){ui.subQ=t.value;$('#subList').innerHTML=subCards()}
   if(t.id==='cdQ'){ui.cdQ=t.value;const k=t.selectionStart;render();const n=$('#cdQ');if(n){n.focus();try{n.setSelectionRange(k,k)}catch(e){}}}
   if(t.id==='warQ'){ui.warQ=t.value;$('#warList').innerHTML=warrRows()}
