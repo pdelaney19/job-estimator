@@ -1247,6 +1247,15 @@ label.f{font-size:14.5px;font-weight:600}
 .stlm{display:flex;flex-direction:column;gap:3px;min-width:0}.stl b{margin:0!important;font-size:17px!important}.stl small{font-size:14.5px!important;line-height:1.4}
 .setback{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px 0 8px;margin:-6px 0 8px -8px;border-radius:11px;font-weight:700;font-size:16px;color:var(--acc)}.setback svg{width:20px;height:20px}.setback:hover{background:var(--accbg)}.setback:focus-visible{outline:3px solid var(--acc)}
 @media(max-width:760px){.settiles{grid-template-columns:1fr;gap:10px}.stl{min-height:0}}
+/* estimate: customer & job summary (read-only) */
+.ecb{display:flex;align-items:center;gap:16px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 18px;margin-bottom:16px}
+.ecav{width:48px;height:48px;border-radius:50%;background:var(--accbg);color:var(--acc);display:grid;place-items:center;font-weight:800;font-size:17px;flex:none}.ecav svg{width:22px;height:22px}
+.ecm{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.ecm b{font-size:18px}.ecm>span{color:var(--ink2);font-size:15px;overflow:hidden;text-overflow:ellipsis}
+.ecad{display:flex;align-items:center;gap:6px}.ecad svg{width:16px;height:16px;flex:none}.ecad em{font-style:normal;color:var(--ink3)}
+.ecx{font-size:14px!important;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:2px}.ecx i{font-style:normal;font-size:12.5px;font-weight:700;padding:2px 10px;border-radius:99px;background:var(--accbg);color:var(--acc)}
+.eca{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.jdcust{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--line2);border-radius:12px;padding:12px 14px}.jdcust span{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.jdcust svg{width:18px;height:18px}
+@media(max-width:760px){.ecad em,.ecad .ecdot{display:none}.ecb{flex-wrap:wrap;padding:14px;gap:12px;margin-bottom:12px}.ecav{width:42px;height:42px}.eca{width:100%;justify-content:stretch}.eca .btn{flex:1;justify-content:center}}
 .navpin{margin-top:auto;padding-top:10px;border-top:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column;gap:3px}
 .navh{font-size:12.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#7d8aa3;padding:10px 14px 3px}
 .side .foot{font-size:13px;flex:none;padding:12px 18px}.side .fpl{margin-top:10px}@media(max-height:1000px){.side .fpl{display:none}}
@@ -2407,7 +2416,7 @@ function viewEst0(){
   if(V.tab==='wo'&&approved)return head+viewWOs(e);
   if(V.tab==='claim'&&isIns(e))return head+viewClaim(e);
   if(V.tab==='mit'&&isMit(e)&&can('mitigation'))return head+viewDry(e);
-  const custH=`<div class="card custcard"><div class="ch"><h3>${ICON.users}Customer &amp; property</h3><span class="muted" style="font-size:13.5px">${e.customer.name||e.customer.phone||e.customer.email?`<button class="linkbtn" data-a="custOfEst" style="margin-right:8px">Customer profile ›</button>`:''}Created ${fdate(e.created)}</span></div><div class="cb grid g4">
+  const custH=estCustBar(e),custOld=`<div class="card custcard"><div class="ch"><h3>${ICON.users}Customer &amp; property</h3><span class="muted" style="font-size:13.5px">${e.customer.name||e.customer.phone||e.customer.email?`<button class="linkbtn" data-a="custOfEst" style="margin-right:8px">Customer profile ›</button>`:''}Created ${fdate(e.created)}</span></div><div class="cb grid g4">
     ${f('customer.name','Customer name','span2')}${f('customer.phone','Phone')}${f('customer.email','Email')}
     ${f('address','Property address','span2')}${f('city','City')}
     <div class="grid g2">${f('st','State','','TX')}${f('zip','Zip code','','Prices by zip')}</div>
@@ -2459,14 +2468,53 @@ function viewEst0(){
   <aside class="esum"><div class="card">${sumH}</div></aside></div>`;
 }
 /* ---------- phone layout: compact estimate + slide-up panels ---------- */
+/* ---------- estimate: customer & job shown read-only at the top; changes go through "Edit job details" or the customer's profile ---------- */
+const hasMitOn=e=>e.mitJob===true||(e.mitJob!==false&&hasMitItems(e));
+function estCustBar(e){const c=e.customer||{},addr=[e.address,e.city,[e.st,e.zip].filter(Boolean).join(' ')].filter(Boolean).join(', '),has=!!(c.name||c.phone||c.email);
+  const ini=(c.name||'').split(/\s+/).filter(Boolean).map(w=>w[0]).slice(0,2).join('').toUpperCase();
+  const tags=[isIns(e)&&'Insurance job',can('mitigation')&&hasMitOn(e)&&'Water / drying job'].filter(Boolean);
+  const extra=[e.title,e.claim&&'Claim #'+e.claim,e.carrier,e.date&&'Dated '+fdate(e.date)].filter(Boolean);
+  const ok=has&&addr,ed=can('estimates');
+  return`<div class="ecb"><span class="ecav">${ini?esc(ini):ICON.user}</span>
+   <div class="ecm"><b>${esc(c.name||'No customer yet')}</b>
+    <span>${[c.phone,c.email].filter(Boolean).map(esc).join(' · ')||'No phone or email yet'}</span>
+    <span class="ecad">${ICON.pin}${esc(addr||'No job address yet')}${e.zip?`<span class="ecdot">·</span><em>prices for zip ${esc(e.zip)}</em>`:''}</span>
+    ${extra.length||tags.length?`<span class="ecx">${tags.map(t=>`<i>${t}</i>`).join('')}${esc(extra.join(' · '))}</span>`:''}</div>
+   <div class="eca">${has&&ed?`<button class="btn sm" data-a="custOfEst">${ICON.user}Customer profile</button>`:''}${ed?`<button class="btn sm ${ok?'':'pri'}" data-a="jobDet">${ok?'Edit job details':ICON.plus+(has?'Add the job address':'Add customer &amp; address')}</button>`:''}</div></div>`}
+// the only place to change the job's address, zip, claim and description; customer contact info changes in their profile
+function jobDetDialog(e){custSync();const cu=e.custId&&custById(e.custId),c=e.customer||{},mitOn=hasMitOn(e),insLock=!!(e.carrier||e.claim);
+  const f=(k,l,v,cls,ph,type)=>`<label class="f ${cls||''}">${l}<input class="in" id="jd-${k}" type="${type||'text'}" value="${esc(v||'')}" ${ph?`placeholder="${ph}"`:''} ${k==='address'?'autocomplete="off"':''}></label>`;
+  $('#dialog').innerHTML=`<div class="mback" style="z-index:80"><div class="modal" style="width:600px;height:auto;max-height:92vh;overflow:auto"><div class="mh"><div><h3>Job details</h3><p>Where the work is and what it’s for. Saved only when you tap Save.</p></div><button class="ib" data-dc title="Close">${ICON.x}</button></div>
+   <div class="mbd grid g2">
+    ${cu?`<div class="span2 jdcust"><span>${ICON.user}<b>${esc(cu.name||c.name||'Customer')}</b>${[cu.phone,cu.email].filter(Boolean).map(x=>' · '+esc(x)).join('')}</span><button class="linkbtn" id="jdProf">Change in their profile ›</button></div>`
+      :`${f('cname','Customer name',c.name,'span2','Who the job is for')}${f('cphone','Phone',c.phone,'','','tel')}${f('cemail','Email',c.email,'','','email')}`}
+    ${PHONE()?f('name','Estimate name',e.name,'span2',esc(c.name||'Name this estimate')):''}
+    ${f('address','Job address',e.address,'span2','Start typing — suggestions appear')}
+    <div class="grid g3 span2" style="gap:10px">${f('city','City',e.city)}${f('st','State',e.st)}${f('zip','Zip code',e.zip,'','Prices by zip')}</div>
+    ${f('title','Job description',e.title,'span2','e.g. Kitchen water loss')}
+    ${f('claim','Claim / reference #',e.claim,'','Optional')}${f('carrier','Insurance carrier',e.carrier,'','Optional')}
+    ${f('date','Estimate date',e.date)}
+    <div class="span2" style="display:flex;flex-direction:column;gap:8px">
+     ${can('mitigation')?`<label class="ck2"><input type="checkbox" id="jd-mit" ${mitOn?'checked':''}> Water mitigation / drying job</label>`:''}
+     <label class="ck2"><input type="checkbox" id="jd-ins" ${isIns(e)?'checked':''} ${insLock?'disabled':''}> Insurance job${insLock?' <span class="muted">(on because there’s a claim # or carrier)</span>':''}</label></div></div>
+   <div class="mf"><button class="btn" data-dc>Cancel</button><button class="btn pri" id="jdOk">Save</button></div></div></div>`;
+  if($('#jdProf'))$('#jdProf').onclick=()=>{$('#dialog').innerHTML='';V={view:'customer',id:cu.id,tab:'items',from:'customers'};window.scrollTo(0,0);render()};
+  $('#jdOk').onclick=()=>{const g=k=>{const el=$('#jd-'+k);return el?el.value.trim():null};const oldZip=e.zip||'';
+    if(!cu){e.customer=Object.assign({},e.customer,{name:g('cname'),phone:g('cphone'),email:g('cemail')})}
+    if(g('name')!==null)e.name=g('name');
+    ['address','city','st','zip','title','claim','carrier','date'].forEach(k=>e[k]=g(k));
+    let msg='Job details saved';if((e.zip||'')!==oldZip&&e.zip){const z=lookupZip(e.zip);e.factor=z;if(z.state&&!e.st)e.st=z.state;reprice(e);msg+=` — prices set for ${z.label}`}
+    const m=$('#jd-mit');if(m&&m.checked!==mitOn)e.mitJob=m.checked;
+    const ins=$('#jd-ins');if(ins&&!ins.disabled&&ins.checked!==isIns(e))e.insJob=ins.checked;
+    $('#dialog').innerHTML='';custSync();touch(e);save();render();toast(msg)};
+  setTimeout(()=>{const el=$('#jd-cname')||$('#jd-address');el&&el.focus()},40)}
 function mHead(e){return`<div class="mhd"><button class="ib mbk" data-a="nav" data-v="${V.from||'list'}" aria-label="Back">${ICON.back}</button>
   <div class="mt"><b>${esc(estName(e))}</b><span>EST-${e.num}</span></div>
   <button class="pill s-${e.status} mst" data-a="mSheet" data-v="status">${e.status}</button>
   <button class="ib mdots" data-a="mSheet" data-v="menu" aria-label="More actions">${ICON.dots}</button></div>`}
 function mItems(e,t,custH,addH,notesH,sowsH,tipH){
   const addr=[e.address,e.city].filter(Boolean).join(', ');
-  return`<button class="mcust ${ui.mCust?'open':''}" data-a="mCust"><span><b>${esc(e.customer.name||'Add customer')}</b><small>${esc(addr||'Tap to add customer, address and zip')}</small></span>${ICON.chev}</button>
-  ${ui.mCust?`<div class="mcustx"><label class="f">Estimate name<input class="in" id="e-name" data-c="est" data-k="name" value="${esc(e.name)}" placeholder="${esc(e.customer.name||'Name this estimate')}"></label>${custH}</div>`:''}
+  return`${custH}
   ${e.plMonth!==CUR?`<div class="mupd"><span>${monTag(CUR)} pricing is available</span><button class="btn sm" data-a="updPL">Update</button></div>`:''}
   ${tipH||''}<div class="msect"><span>${ICON.list}Areas &amp; line items</span><b>${money0(t.sub)}</b></div>
   ${e.rooms.map(r=>mRoom(e,r,t)).join('')}
@@ -4276,11 +4324,14 @@ function viewCustomer(){custSync();const c=custById(V.id);if(!c){V={view:'custom
    <div class="card"><div class="ch"><h3>Notes</h3></div><div class="cb"><textarea class="in" id="cuNotes" data-id="${c.id}" style="min-height:70px" placeholder="Gate code, pets, preferred contact times, anything to remember next time">${esc(c.notes||'')}</textarea></div></div>`}
 function custDialog(c){const isNew=!c;c=c||{id:uid(),name:'',phone:'',email:'',address:'',city:'',st:'',zip:'',notes:'',created:new Date().toISOString()};
   const f=(k,l,cls,type,ph)=>`<label class="f ${cls||''}">${l}<input class="in" id="ld-${k}" type="${type||'text'}" value="${esc(c[k]||'')}" ${ph?`placeholder="${ph}"`:''} ${k==='address'?'autocomplete="off"':''}></label>`;
-  $('#dialog').innerHTML=`<div class="mback" style="z-index:80"><div class="modal" style="width:520px;height:auto"><div class="mh"><div><h3>${isNew?'New customer':esc(c.name||'Customer')}</h3><p>${isNew?'Contact info and their property':'Changes here don’t alter estimates already sent'}</p></div><button class="ib" data-dc title="Close">${ICON.x}</button></div>
+  $('#dialog').innerHTML=`<div class="mback" style="z-index:80"><div class="modal" style="width:520px;height:auto"><div class="mh"><div><h3>${isNew?'New customer':esc(c.name||'Customer')}</h3><p>${isNew?'Contact info and their property':'Name, phone and email update on all their estimates and jobs'}</p></div><button class="ib" data-dc title="Close">${ICON.x}</button></div>
    <div class="mbd grid g2">${f('name','Name','span2','text','Customer name')}${f('phone','Phone','','tel')}${f('email','Email','','email')}${f('address','Address','span2','text','Start typing — suggestions appear')}<div class="grid g3 span2" style="gap:10px">${f('city','City')}${f('st','State')}${f('zip','Zip')}</div></div>
    <div class="mf">${isNew||custEsts(c).length?'':`<button class="btn ghost danger" id="cuDel" style="margin-right:auto">${ICON.trash}Delete</button>`}<button class="btn" data-dc>Cancel</button><button class="btn pri" id="cuOk">Save</button></div></div></div>`;
   $('#cuOk').onclick=()=>{['name','phone','email','address','city','st','zip'].forEach(k=>c[k]=$('#ld-'+k).value.trim());if(!c.name&&!c.phone&&!c.email){toast('Add a name, phone or email','bad');return}
-    S.customers=S.customers||[];if(isNew)S.customers.push(c);$('#dialog').innerHTML='';save();if(isNew)V={view:'customer',id:c.id,tab:'items',from:'customers'};render();toast(isNew?'Customer added':'Saved')};
+    S.customers=S.customers||[];if(isNew)S.customers.push(c);
+    // keep their contact info current on every estimate and job linked to them (the job address stays per job)
+    if(!isNew)custEsts(c).forEach(e=>{const o=e.customer||{};if(o.name!==c.name||o.phone!==c.phone||o.email!==c.email){e.customer=Object.assign({},o,{name:c.name,phone:c.phone,email:c.email});touch(e)}});
+    $('#dialog').innerHTML='';save();if(isNew)V={view:'customer',id:c.id,tab:'items',from:'customers'};render();toast(isNew?'Customer added':'Saved')};
   if($('#cuDel'))$('#cuDel').onclick=async()=>{$('#dialog').innerHTML='';if(!await ask({title:`Delete ${c.name||'this customer'}?`,msg:'Only the profile is removed.',ok:'Delete',danger:true}))return;S.customers=S.customers.filter(x=>x!==c);(S.leads||[]).forEach(L=>{if(L.custId===c.id)delete L.custId});save();V={view:'customers',id:null,tab:'items',from:'customers'};render()};
   setTimeout(()=>{const el=$('#ld-name');el&&el.focus()},40)}
 // a new estimate for a returning customer, with their details filled in
@@ -6013,6 +6064,7 @@ const A={
  mSheet:a=>mSheet(a.dataset.v,a),
  mClose:()=>closeSheet(),
  mCust:()=>{ui.mCust=!ui.mCust;render()},
+ jobDet:()=>{const e=curEst();if(!e)return;if(!can('estimates')){denied();return}jobDetDialog(e)},
  mArea:a=>{const id=a.dataset.room;ui.mOpen[id]=ui.mOpen[id]===false;render()},
  mStatus:a=>H.est({dataset:{k:'status'}},a.dataset.v),
  nav:a=>{if(NAV_SUPPRESS)return;let v=a.dataset.v;if(COVIEWS.includes(v))ui.coT=v;if(v==='projects'||v==='list')ui.jobsV=v;if(v==='projects')ui.pTab='list';if(v==='list')ui.lTab='list';V={view:v,id:null,tab:'items',from:v};closeModal();closeSheet();window.scrollTo(0,0);render()},
@@ -6607,14 +6659,14 @@ async function addrLookup(q){if(AS.ctl)AS.ctl.abort();AS.ctl=new AbortController
     const seen=new Set();AS.res=(d.features||[]).map(f=>f.properties||{}).filter(p=>p.countrycode==='US'&&(p.street||p.name)).map(p=>{const line1=[p.housenumber||num,p.street||p.name].filter(Boolean).join(' ');return{line1,city:p.city||p.town||p.village||p.district||p.county||'',st:US_ST[(p.state||'').toLowerCase()]||p.state||'',zip:(p.postcode||'').slice(0,5)}}).filter(a=>{const k=(a.line1+a.city+a.zip).toLowerCase();if(seen.has(k))return false;seen.add(k);return true}).slice(0,5);
     AS.i=-1;addrDraw()}catch(err){}}
 function addrPick(i){const a=AS.list[i];if(!a)return;
-  if(AS.inp&&AS.inp.id==='ld-address'){const sv=(k,v)=>{const el=$('#ld-'+k);if(el&&v)el.value=v};sv('address',a.line1);sv('city',a.city);sv('st',a.st);sv('zip',a.zip);addrClose();return}
+  if(AS.inp&&(AS.inp.id==='ld-address'||AS.inp.id==='jd-address')){const pf=AS.inp.id.slice(0,3),sv=(k,v)=>{const el=$('#'+pf+k);if(el&&v)el.value=v};sv('address',a.line1);sv('city',a.city);sv('st',a.st);sv('zip',a.zip);addrClose();return}
   const e=curEst();if(!e)return;e.address=a.line1;if(a.city)e.city=a.city;if(a.st)e.st=a.st;if(a.zip)e.zip=a.zip;addrClose();touch(e);save();render();toast('Address filled in'+(a.zip?' — prices use zip '+a.zip:''))}
-document.addEventListener('input',ev=>{const t=ev.target;if(t.id!=='e-address'&&t.id!=='ld-address')return;AS.inp=t;clearTimeout(AS.t);AS.res=[];addrClose();if(AS.ctl)AS.ctl.abort();const q=t.value.trim();
+document.addEventListener('input',ev=>{const t=ev.target;if(t.id!=='e-address'&&t.id!=='ld-address'&&t.id!=='jd-address')return;AS.inp=t;clearTimeout(AS.t);AS.res=[];addrClose();if(AS.ctl)AS.ctl.abort();const q=t.value.trim();
   if(q.length<5||!/\d/.test(q)||!navigator.onLine){AS.res=[];addrClose();return}AS.t=setTimeout(()=>addrLookup(q),350)});
-document.addEventListener('keydown',ev=>{if((ev.target.id!=='e-address'&&ev.target.id!=='ld-address')||!AS.list.length)return;
+document.addEventListener('keydown',ev=>{if((ev.target.id!=='e-address'&&ev.target.id!=='ld-address'&&ev.target.id!=='jd-address')||!AS.list.length)return;
   if(ev.key==='ArrowDown'||ev.key==='ArrowUp'){ev.preventDefault();AS.i=(AS.i+(ev.key==='ArrowDown'?1:-1)+AS.list.length)%AS.list.length;addrDraw()}
   else if(ev.key==='Enter'&&AS.i>=0){ev.preventDefault();addrPick(AS.i)}else if(ev.key==='Escape')addrClose()},true);
-document.addEventListener('focusout',ev=>{if(ev.target.id==='e-address'||ev.target.id==='ld-address')setTimeout(addrClose,150)});
+document.addEventListener('focusout',ev=>{if(ev.target.id==='e-address'||ev.target.id==='ld-address'||ev.target.id==='jd-address')setTimeout(addrClose,150)});
 window.addEventListener('scroll',()=>{if(document.getElementById('addrSug'))addrDraw()},true);
 document.addEventListener('input',ev=>{const t=ev.target;if(t.id==='tsMg')tsRefresh(t.closest('#modal,#msheet'));
   if(t.id==='q'){ui.q=t.value;$('#estRows').innerHTML=listRows()}
