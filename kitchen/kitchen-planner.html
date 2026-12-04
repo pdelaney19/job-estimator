@@ -444,14 +444,31 @@ button,input,select,textarea{font-family:inherit}
 .side .sfoot{margin-top:0;padding:12px 10px;border-top:1px solid #1a2540;font-size:13px;color:#7d8aa3;display:flex;flex-direction:column;gap:2px;align-items:center}
 .side .sfoot .sv{display:flex;align-items:center}
 .side .sfoot .co{display:none;color:#e2e8f0;font-weight:600}
+/* The sidebar is an icon rail while designing, so the drawing gets the room. Hovering it opens the full menu
+   over the page (the workspace doesn't move). The Projects page shows the full menu on wide screens. */
+/* Everything in the menu is laid out at full width all the time, on one line, and the narrow rail simply clips it.
+   Opening the menu only changes the width, so nothing re-wraps or jumps while it slides. */
+body:not(.embedded){grid-template-columns:72px 1fr}
+.side{position:relative;z-index:40;overflow:hidden;transition:width .18s ease,box-shadow .18s ease}
+.side .brand,.side nav,.side .sfoot{width:244px;box-sizing:border-box}
+.side .brand{justify-content:flex-start;padding:18px 0 14px 19px;white-space:nowrap}
+.side .bt{display:block;white-space:nowrap}
+.side nav{overflow-x:hidden}
+.side nav button,.side nav .navnew{justify-content:flex-start;white-space:nowrap;width:220px;box-sizing:border-box;padding-left:14px}
+.side nav .lbl{display:inline}
+.side .navh{display:block;white-space:nowrap;opacity:0;transition:opacity .15s}
+.side .sfoot{align-items:flex-start;padding:12px 18px 12px 32px;white-space:nowrap}
+.side .sfoot .lbl{display:inline} .side .sfoot .co{display:block;opacity:0;transition:opacity .15s} .side .sfoot .dot{margin-right:6px}
+.side nav button .lbl,.side .bt,.side .sfoot .lbl{opacity:0;transition:opacity .12s}
+/* open: on hover (after a short pause, so passing over it on the way to the catalog does nothing) or keyboard focus */
+.side:hover,.side:has(:focus-visible){width:244px;box-shadow:8px 0 28px rgba(15,23,42,.28);transition-delay:.2s}
+.side:hover .navh,.side:hover .sfoot .co,.side:hover .sfoot .lbl,.side:hover nav button .lbl,.side:hover .bt,
+.side:has(:focus-visible) .navh,.side:has(:focus-visible) .sfoot .co,.side:has(:focus-visible) .sfoot .lbl,.side:has(:focus-visible) nav button .lbl,.side:has(:focus-visible) .bt{opacity:1;transition-delay:.26s}
 @media (min-width:1180px){
-  .side{width:244px}
-  .side .brand{justify-content:flex-start;padding:22px 20px 14px;font-size:16px} .side .bt{display:block}
-  .side nav button{justify-content:flex-start} .side nav .navnew{justify-content:center} .side nav .lbl{display:inline}
-  .side .navh{display:block}
-  .side .sfoot{align-items:flex-start;padding:12px 18px} .side .sfoot .co{display:block}
+  body.pp:not(.embedded){grid-template-columns:244px 1fr}
+  body.pp .side{width:244px;box-shadow:none;transition:none}
+  body.pp .side .navh,body.pp .side .sfoot .co,body.pp .side .sfoot .lbl,body.pp .side nav button .lbl,body.pp .side .bt{opacity:1;transition:none}
 }
-@media (max-width:1179px){ .side nav .navnew{padding:10px 0} .side .sfoot .lbl{display:none} .side .sfoot .dot{margin:0} }
 @media (max-width:1400px){ .toolbar button{padding:6px 9px} .toolbar .seg button{padding:5px 11px} }
 /* title bar */
 header{padding:12px 20px;gap:12px}
