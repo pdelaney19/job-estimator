@@ -1692,7 +1692,7 @@ document.addEventListener('submit',async ev=>{const f=ev.target;if(!f.id||!SB)re
     toast('Password saved');PLAT.state='loading';const u=r.data&&r.data.user;if(u)startSupa(u)}});
 function save(){
   if(PLAT.state==='local'){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Could not save — browser storage is unavailable','bad')}return}
-  if(PLAT.state==='ready'){clearTimeout(PLAT.timer);PLAT.timer=setTimeout(flush,350);setSync('saving')}}
+  if(PLAT.state==='ready'){clearTimeout(PLAT.timer);PLAT.timer=setTimeout(flush,350);setSync('saving');if(typeof qboAuto==='function')qboAuto()}}
 window.addEventListener('pagehide',()=>{if(PLAT.state==='ready'){clearTimeout(PLAT.timer);flush()}});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&PLAT.state==='ready'){clearTimeout(PLAT.timer);flush()}});
 let V={view:'today',id:null,tab:'items',from:'today'};
@@ -4689,17 +4689,44 @@ const qboErr=e=>({not_deployed:'The “qbo” function isn\'t deployed yet.',not
 async function qboStatus(force){if(!SUPA||PLAT.legacy||!navigator.onLine)return;if(ui.qbo&&!force&&Date.now()-ui.qbo.at<60000)return;ui.qbo={at:Date.now(),loading:true};
   const r=await qboFn({action:'status'});ui.qbo=Object.assign({at:Date.now()},r);qbLive();if(V.view==='settings')render()}
 function qbLive(){const el=$('#dialog .qblive');if(el)el.outerHTML=qboRowH()}
+// two-way sync: send what changed here, then record payments that were entered in QuickBooks.
+// Runs by itself (when the app opens, when it comes back to the front, and a few seconds after invoices or payments change)
+// for the owner, admins and accounting — or when someone taps Sync now.
+const qboCan=()=>SUPA&&!PLAT.legacy&&(!PLAT.role||['owner','admin','accounting'].includes(PLAT.role));
+const QB={fp:'',t:0,last:0,boot:false};
+const qboFp=()=>strHash(JSON.stringify(qboPayload()));
+async function qboRun(auto){if(ui.qboBusy)return;if(!navigator.onLine){if(!auto)toast('Connect to the internet to sync','bad');return}
+  const rr=()=>{qbLive();if(V.view==='settings')render()};ui.qboBusy=true;if(!auto){ui.qboRes=null;rr()}
+  const pay=qboPayload(),fp=strHash(JSON.stringify(pay)),r=await qboFn(Object.assign({action:'sync'},pay));ui.qboBusy=false;QB.last=Date.now();
+  if(r.error){if(r.error==='not_connected'&&ui.qbo)ui.qbo.connected=false;ui.qboRes={bad:true,text:qboErr(r.error)+(r.message?' '+r.message:'')};if(!auto)toast(ui.qboRes.text,'bad');rr();return}
+  QB.fp=fp;
+  // payments recorded in QuickBooks → onto the matching invoice here (once each)
+  let got=0;(r.pulled||[]).forEach(x=>{for(const e of S.estimates){const i=(e.invoices||[]).find(v=>v.id===x.invKey);if(!i)continue;i.payments=i.payments||[];
+    if(!i.payments.some(p=>p.qbo===x.qbo)){i.payments.push({id:uid(),date:x.date||today(),amount:r2(+x.amount),method:x.method||'Recorded in QuickBooks',ref:x.ref||'',qbo:x.qbo,note:'From QuickBooks'});touch(e);got++}break}});
+  if(got){save();QB.fp=qboFp();render()}
+  const pl=(n,w)=>n?`${n} ${w}${n>1?'s':''}`:'',parts=[pl(r.customers,'new customer'),pl(r.invoices,'invoice'),pl(r.payments,'payment')].filter(Boolean),up=r.updated?`Updated ${pl(r.updated,'invoice')}.`:'';
+  ui.qboRes={bad:!!(r.errors||[]).length,auto,text:[parts.length?'Sent '+parts.join(', ')+'.':'',up,got?`Recorded ${pl(got,'payment')} from QuickBooks.`:''].filter(Boolean).join(' ')+((parts.length||up||got)?'':'Everything matches QuickBooks.')+((r.errors||[]).length?` ${r.errors.length} couldn't be sent:`:'')+((r.notes||[]).length?' '+r.notes.join('; ')+'.':''),errors:r.errors||[]};
+  if(ui.qbo)ui.qbo.last_sync=new Date().toISOString();
+  if(!auto)toast(ui.qboRes.text.replace(/:$/,' — see details'),ui.qboRes.bad?'bad':'');else if(got)toast(`${pl(got,'payment')} recorded from QuickBooks`);else if((r.errors||[]).length)toast('QuickBooks sync had a problem — see Company → Settings → QuickBooks','bad');
+  rr()}
+// after any save: if invoices or payments changed and QuickBooks is connected, sync a few seconds later
+function qboAuto(){if(!qboCan()||!ui.qbo||!ui.qbo.connected)return;clearTimeout(QB.t);QB.t=setTimeout(()=>{if(qboFp()!==QB.fp)qboRun(true)},5000)}
+// once the app is open and ready: check the connection, then pull anything new; again when it comes back to the front (at most every 10 minutes)
+async function qboBoot(){if(QB.boot||PLAT.state!=='ready'||!qboCan())return;QB.boot=true;await qboStatus(true);if(ui.qbo&&ui.qbo.connected)qboRun(true)}
+setInterval(qboBoot,5000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&ui.qbo&&ui.qbo.connected&&qboCan()&&Date.now()-QB.last>6e5)qboRun(true)});
 // everything the books need: customers (one per name), invoices, and customer payments
 function qboPayload(){const cust=new Map(),invoices=[],payments=[];
   S.estimates.forEach(e=>{if(!(e.invoices||[]).length)return;const n=qbCust(e);if(!n)return;const ck=n.toLowerCase();
     if(!cust.has(ck))cust.set(ck,{key:ck,name:n,email:e.customer.email||'',phone:e.customer.phone||'',street:e.address||'',city:e.city||'',state:e.st||'',zip:e.zip||''});
-    e.invoices.forEach(i=>{if(!(+i.amount>0))return;invoices.push({key:i.id,custKey:ck,num:i.num,date:i.issued||today(),due:i.due||'',amount:r2(+i.amount),desc:`${i.desc||i.type} — ${estName(e)}`,memo:qbJob(e)});
-      (i.payments||[]).forEach(p=>{if(+p.amount>0)payments.push({key:p.id,invKey:i.id,custKey:ck,date:p.date||today(),amount:r2(+p.amount),method:p.method||'',ref:p.ref||''})})})});
+    e.invoices.forEach(i=>{if(!(+i.amount>0))return;invoices.push({key:i.id,custKey:ck,num:i.num,date:i.issued||today(),due:i.due||'',amount:r2(+i.amount),desc:`${i.desc||i.type} — ${estName(e)}`,memo:qbJob(e),sent:!!i.sentAt,email:e.customer.email||''});
+      // payments that came from QuickBooks stay out — they're already there
+      (i.payments||[]).forEach(p=>{if(+p.amount>0&&!p.qbo)payments.push({key:p.id,invKey:i.id,custKey:ck,date:p.date||today(),amount:r2(+p.amount),method:p.method||'',ref:p.ref||''})})})});
   return{customers:[...cust.values()],invoices,payments}}
 function qboRowH(){const q=ui.qbo;if(q&&q.loading)return`<div class="qbrow qblive"><span><b>Live sync with QuickBooks</b><small>Checking the connection…</small></span></div>`;
   if(!q||!q.connected)return`<div class="qbrow qblive"><span><b>Live sync with QuickBooks</b><small>${q&&q.error&&q.error!=='not_deployed'&&q.error!=='not_configured'?esc(qboErr(q.error)):'Not connected. Connect it once in Settings → QuickBooks and invoices and payments go straight into your books.'}</small></span><button class="btn sm" data-a="qboGoSet">Set up</button></div>`;
   const res=ui.qboRes;
-  return`<div class="qbrow qblive"><span><b>Live sync with QuickBooks <em>${esc(q.company||'connected')}</em></b><small>${q.last_sync?'Last synced '+fshort(locD(q.last_sync))+' · ':''}Sends new customers, invoices and payments (all dates, each only once).</small>
+  return`<div class="qbrow qblive"><span><b>Live sync with QuickBooks <em>${esc(q.company||'connected')}</em></b><small>${q.last_sync?'Last synced '+fshort(locD(q.last_sync))+' · ':''}Syncs by itself both ways: invoices, sent status and payments.</small>
     ${res?`<small class="${res.bad?'bad':'okc'}">${esc(res.text)}</small>${(res.errors||[]).length?`<small class="bad">${res.errors.slice(0,5).map(x=>esc(x.what+': '+x.msg)).join('<br>')}</small>`:''}`:''}</span>
    <button class="btn sm pri" data-a="qboSync" ${ui.qboBusy?'disabled':''}>${ui.qboBusy?'Syncing…':'Sync now'}</button></div>`}
 function qboCardH(){const q=ui.qbo,adm=PLAT.role==='owner'||PLAT.role==='admin'||PLAT.legacy;
@@ -4708,7 +4735,7 @@ function qboCardH(){const q=ui.qbo,adm=PLAT.role==='owner'||PLAT.role==='admin'|
    <div style="font-size:14px">${st}</div>
    ${ui.qboRes?`<div style="font-size:13px" class="${ui.qboRes.bad?'bad':'okc'}">${esc(ui.qboRes.text)}${(ui.qboRes.errors||[]).slice(0,5).map(x=>'<br>'+esc(x.what+': '+x.msg)).join('')}</div>`:''}
    <div style="display:flex;gap:8px;flex-wrap:wrap">${q&&q.connected?`<button class="btn sm pri" data-a="qboSync">Sync now</button>${adm?'<button class="btn sm ghost danger" data-a="qboOff">Disconnect</button>':''}`:adm?'<button class="btn sm pri" data-a="qboConnect">Connect QuickBooks</button>':''}<button class="btn sm ghost" data-a="qboRefresh">Refresh</button></div>
-   <p class="muted" style="margin:0;font-size:12.5px">Sends customers, invoices and customer payments to QuickBooks Online — each only once, and invoices are updated if you change them here. Expenses and sub payments stay in the CSV export. If QuickBooks adds sales tax automatically, check the first few invoices.</p>
+   <p class="muted" style="margin:0;font-size:12.5px">Syncs by itself — when the app opens and a few seconds after an invoice or payment changes. Customers, invoices (including when they're sent) and payments go to QuickBooks; payments recorded in QuickBooks against those invoices come back here. Expenses and sub payments stay in the CSV export. If QuickBooks adds sales tax automatically, check the first few invoices.</p>
    <details class="paysetup"${q&&q.connected?'':' open'}><summary>One-time setup</summary><ol>
     <li>Run any new files in <span class="mono">supabase/migrations</span> in Supabase → SQL Editor.</li>
     <li>At <b>developer.intuit.com</b>, sign in with your Intuit login and create an app (QuickBooks Online and Payments → Accounting scope).</li>
@@ -5954,13 +5981,7 @@ const A={
  qbOpen:()=>{qbDialog();if(SUPA&&!PLAT.legacy)qboStatus()},
  qboGoSet:()=>{$('#dialog').innerHTML='';V={view:'settings',id:null,tab:'items',from:'settings'};render();setTimeout(()=>{const c=[...document.querySelectorAll('.card h3')].find(h=>/QuickBooks/.test(h.textContent));c&&c.scrollIntoView({block:'start'})},50)},
  qboRefresh:()=>{qboStatus(true)},
- qboSync:async()=>{if(ui.qboBusy)return;if(!navigator.onLine){toast('Connect to the internet to sync','bad');return}
-   const rr=()=>{qbLive();if(V.view==='settings')render()};ui.qboBusy=true;ui.qboRes=null;rr();
-   const r=await qboFn(Object.assign({action:'sync'},qboPayload()));ui.qboBusy=false;
-   if(r.error)ui.qboRes={bad:true,text:qboErr(r.error)+(r.message?' '+r.message:'')};
-   else{const pl=(n,w)=>n?`${n} ${w}${n>1?'s':''}`:'',parts=[pl(r.customers,'new customer'),pl(r.invoices,'invoice'),pl(r.payments,'payment')].filter(Boolean),up=r.updated?`Updated ${pl(r.updated,'invoice')}.`:'';
-     ui.qboRes={bad:!!(r.errors||[]).length,text:(parts.length||up?[parts.length?'Sent '+parts.join(', ')+'.':'',up].filter(Boolean).join(' '):'Everything was already in QuickBooks.')+((r.errors||[]).length?` ${r.errors.length} couldn't be sent:`:''),errors:r.errors||[]};if(ui.qbo)ui.qbo.last_sync=new Date().toISOString()}
-   toast(ui.qboRes.text.replace(/:$/,' — see details'),ui.qboRes.bad?'bad':'');rr()},
+ qboSync:()=>qboRun(false),
  qboConnect:async()=>{if(!navigator.onLine){toast('Connect to the internet first','bad');return}const r=await qboFn({action:'connect',back:location.origin+location.pathname});if(r.url){location.href=r.url;return}toast(qboErr(r.error),'bad')},
  qboOff:async()=>{if(!await ask({title:'Disconnect QuickBooks?',msg:'The app stops sending to QuickBooks. Nothing already in QuickBooks is changed. You can connect again later.',ok:'Disconnect',danger:true}))return;
    const r=await qboFn({action:'disconnect'});if(r.error){toast(qboErr(r.error),'bad');return}ui.qboRes=null;toast('QuickBooks disconnected');qboStatus(true)},
