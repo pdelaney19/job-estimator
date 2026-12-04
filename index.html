@@ -455,6 +455,18 @@ body.authscreen main{padding:0}
 .jsi{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;cursor:pointer;width:100%}.jsi:hover{background:#f4f6fa}.jsi.on{background:var(--accbg)}.jsi.on .jsm b{color:var(--acc)}
 .jsic{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:#f1f3f6;color:var(--ink2);flex:none}.jsi.on .jsic{background:#fff;color:var(--acc)}.jsic svg{width:16px;height:16px}
 .jsm{flex:1;min-width:0}.jsm b{display:block;font-size:13.5px;font-weight:600;color:var(--ink)}.jsm small{display:block;font-size:11.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.jsc{margin-top:6px;border-top:1px solid var(--line2);border-radius:0 0 10px 10px;padding-top:10px}
+.helpq{padding:4px 16px}.helpq details{border-top:1px solid var(--line2);padding:12px 0}.helpq details:first-child{border-top:0}.helpq summary{cursor:pointer;font-weight:600;font-size:14.5px}.helpq p{margin:8px 0 0;font-size:13.5px;color:var(--ink2);line-height:1.5}
+.mcheap{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0 0;padding:7px 10px;border-radius:9px;background:#ecfdf3;border:1px solid #bbf7d0;font-size:13px}.mcheap svg{width:15px;height:15px;color:var(--ok)}.mcheap span{flex:1}
+.mcrows{display:flex;flex-direction:column;gap:6px}.mcrow{display:grid;grid-template-columns:minmax(0,1fr) 120px 110px;gap:8px;align-items:center;padding:8px 10px;border:1px solid var(--line2);border-radius:10px}.mcrow.best{border-color:#86efac;background:#f0fdf4}
+.mcs b{display:block;font-size:14px}.mcs em{font-style:normal;font-size:11px;font-weight:700;color:var(--ok);margin-right:6px}.mcs em.cur{color:var(--acc)}
+@media(max-width:760px){.mcrow{grid-template-columns:minmax(0,1fr) 100px}.mcrow a,.mcrow>span:last-child{grid-column:1/-1}}
+.inadd{display:flex;gap:8px;align-items:flex-end}.inadd textarea{flex:1;min-height:56px}.inlist{display:flex;flex-direction:column;gap:6px}.inrow{border:1px solid var(--line2);border-radius:10px;padding:8px 10px;background:#fffdf5}.inrow p{margin:0;font-size:13.5px;white-space:pre-wrap}.inrow small{display:block;font-size:12px;color:var(--ink2);margin-top:3px}
+@media(max-width:760px){.inadd{flex-direction:column;align-items:stretch}}
+.addpop{position:fixed;z-index:200;display:flex;align-items:center;gap:8px;justify-content:center;background:#0f172a;color:#fff;border-radius:10px;padding:8px 12px;font-size:13px;box-shadow:0 8px 24px rgba(15,23,42,.25);opacity:0;transform:translateY(6px);transition:opacity .18s,transform .18s;pointer-events:none}
+.addpop.show{opacity:1;transform:none}.addpop svg{width:16px;height:16px;color:#4ade80;flex:none}.addpop span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.addpop em{font-style:normal;color:#cbd5e1}
+.psortsel{width:auto;min-width:0}.ptools{flex-wrap:wrap}
+.wkndtag{margin:8px 16px 12px;font-size:12.5px;color:var(--acc);background:var(--accbg);border-radius:8px;padding:6px 10px;display:inline-block}
+.puhb{display:flex;gap:6px;flex-wrap:wrap}.pushrow{flex-wrap:wrap}.pushb{display:flex;gap:6px;flex-wrap:wrap}.tmst{align-self:end;margin-bottom:2px}
 .ldtags{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;align-items:center}.ldtag{font-size:12px;color:var(--ink2);background:#fff;border:1px solid var(--line2);border-radius:99px;padding:2px 9px}
 .ldcols{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:18px;align-items:start}.ldcols>div>.jsec:first-child{padding-top:2px}
 .ldp .ldchk{font-size:12px;font-weight:600;color:var(--acc);flex:none}.ldp.done .jrm b{text-decoration:line-through;color:var(--ink2)}.ldp.done .ldchk{color:var(--ink3)}
@@ -1892,7 +1904,7 @@ function render(){
   renderNav();
   const v=$('#view');
   const auth=PLAT.state==='login'||PLAT.state==='newpass'||PLAT.state==='pending';document.body.classList.toggle('authscreen',auth);
-  v.innerHTML=auth?viewLogin():PLAT.state==='loading'||PLAT.state==='error'?viewLoading():V.view==='est'&&curEst()?viewEst():V.view==='today'?(NEWPH()&&!finFocus()?viewTodayPhone():viewToday()):V.view==='projects'?viewProjects():V.view==='finance'?viewFinance():V.view==='leads'?viewLeads():V.view==='files'?viewFiles():V.view==='mitigation'||V.view==='drying'||V.view==='equipment'?viewMitigation():V.view==='prices'?viewPrices():V.view==='settings'?viewSettings():V.view==='profile'?viewProfile():V.view==='menu'?(NEWPH()?viewMenu():viewToday()):V.view==='calendar'?viewMyCal():V.view==='lead'?viewLead():V.view==='plan'?viewPlanBilling():V.view==='customers'?viewCustomers():V.view==='customer'?viewCustomer():V.view==='subs'?viewSubs():viewList();
+  v.innerHTML=auth?viewLogin():PLAT.state==='loading'||PLAT.state==='error'?viewLoading():V.view==='est'&&curEst()?viewEst():V.view==='today'?(NEWPH()&&!finFocus()?viewTodayPhone():viewToday()):V.view==='projects'?viewProjects():V.view==='finance'?viewFinance():V.view==='leads'?viewLeads():V.view==='files'?viewFiles():V.view==='mitigation'||V.view==='drying'||V.view==='equipment'?viewMitigation():V.view==='prices'?viewPrices():V.view==='settings'?viewSettings():V.view==='profile'?viewProfile():V.view==='menu'?(NEWPH()?viewMenu():viewToday()):V.view==='calendar'?viewMyCal():V.view==='lead'?viewLead():V.view==='help'?viewHelp():V.view==='plan'?viewPlanBilling():V.view==='customers'?viewCustomers():V.view==='customer'?viewCustomer():V.view==='subs'?viewSubs():viewList();
   const ready=PLAT.state==='ready'||PLAT.state==='local';
   if(ready&&V.view==='est'&&V.tab==='plan'&&curEst())initPlan();
   if(ui.sheet)renderSheet();
@@ -1918,7 +1930,7 @@ ICON.user='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="c
 ICON.spark='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>';
 ICON.box='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>';
 // side menu: default order; each person can drag it into their own order (saved with the company data, per login)
-const NAVDEF=[['today','Today','sun'],['calendar','Calendar','cal'],['customers','Customers','user'],['leads','Leads','users'],['list','Estimates','list'],['projects','Projects','folder'],['mitigation','Mitigation','drop'],['finance','Finances','money'],['prices','Price list','tag'],['subs','Subcontractors','users'],['company','Company','gear']];
+const NAVDEF=[['today','Today','sun'],['calendar','Calendar','cal'],['customers','Customers','user'],['leads','Leads','users'],['list','Estimates','list'],['projects','Projects','folder'],['mitigation','Mitigation','drop'],['finance','Finances','money'],['prices','Price list','tag'],['subs','Subcontractors','users'],['company','Company','gear'],['help','Help & support','bulb']];
 const COVIEWS=['settings','plan','files','profile'];
 const navKey=()=>PLAT.uid||'local';
 function navOrdered(){const o=((S.settings.navOrder||{})[navKey()])||[],ix=k=>{const i=o.indexOf(k);return i<0?100+NAVDEF.findIndex(n=>n[0]===k):i};return NAVDEF.slice().sort((a,b)=>ix(a[0])-ix(b[0]))}
@@ -1951,7 +1963,7 @@ function renderNav(){
   $('#sideFoot').innerHTML=`${PLAT.me?`<button class="acct" data-a="nav" data-v="profile" title="Your profile"><img src="${esc(PLAT.me.avatarUrl)}" alt=""><span><b>${esc(PLAT.me.name||'Signed in')}</b><small>Claude account</small></span></button>`:''}<div class="syncState" id="syncState" style="margin-bottom:10px">${syncLabel()}</div>Price list active<b>${monTag(CUR)} · ${monLong(CUR)}</b>Next update ${new Date(new Date().getFullYear(),new Date().getMonth()+1,1).toLocaleDateString('en-US',{month:'short',day:'numeric'})}`;
   const more=['prices','subs','company'].includes(cv),ready=PLAT.state==='ready'||PLAT.state==='local';
   if(NEWPH()){const jv=ui.jobsV&&can(ui.jobsV==='list'?'estimates':'projects')?ui.jobsV:can('projects')?'projects':'list',ev=V.view==='est'&&V.from!=='customers'&&V.from!=='leads'&&V.from!=='mitigation'&&V.from!=='today',
-      onJobs=['projects','list'].includes(cv)||ev,onMenu=['menu','calendar','leads','lead','mitigation','subs','prices','finance','company'].includes(cv),T=(v,ic,l,on,extra)=>`<button data-a="nav" data-v="${v}" class="${on?'on':''}" style="position:relative">${ICON[ic]}<span>${l}</span>${extra||''}</button>`;
+      onJobs=['projects','list'].includes(cv)||ev,onMenu=['menu','help','calendar','leads','lead','mitigation','subs','prices','finance','company'].includes(cv),T=(v,ic,l,on,extra)=>`<button data-a="nav" data-v="${v}" class="${on?'on':''}" style="position:relative">${ICON[ic]}<span>${l}</span>${extra||''}</button>`;
     document.body.classList.add('ph2');
     $('#mnav').innerHTML=T('today','home','Today',cv==='today')
       +(techMode()?T('mitigation','drop','Mitigation',cv==='mitigation'):(can('projects')||can('estimates'))?T(jv,'briefcase','Jobs',onJobs&&!onMenu,badge):'')
@@ -2065,7 +2077,7 @@ function viewMenu(){const np=canTeam()&&PLAT.members?PLAT.members.filter(m=>m.ro
   return`<div class="ph"><div><h1>Menu</h1></div></div>
    ${work.length?`<div class="jsec">Work</div><div class="jlist">${work.join('')}</div>`:''}${money.length?`<div class="jsec">Money</div><div class="jlist">${money.join('')}</div>`:''}
    <div class="jsec">Setup</div><div class="jlist">${row('company','gear','Company',np?`${np} waiting for approval`:cdw?`${cdw} document${cdw>1?'s':''} expiring`:can('settings')?'Settings, company files, your profile':'Your profile','tn')}
-    ${row('','grid','Phone layout','New layout — tap to switch back to classic','tn','data-a="phoneUI" data-v="classic"')}</div>
+    ${row('','grid','Phone layout','New layout — tap to switch back to classic','tn','data-a="phoneUI" data-v="classic"')}${row('help','bulb','Help & support','Quick answers and how to reach us','tn')}</div>
    <div class="muted" style="font-size:12.5px;padding:14px 4px 0">${syncLabel()}</div>`}
 // phone Today: one list of what needs you, then a couple of numbers
 function viewTodayPhone(){const{L,act}=todayItems(),t0=todayL(),me=meTeam(),hr=new Date().getHours();
@@ -2169,7 +2181,7 @@ function viewEst0(){
     <label class="ck2 span4"><input type="checkbox" id="e-insJob" data-c="est" data-k="insJob" ${isIns(e)?'checked':''} ${e.carrier||e.claim?'disabled':''}> Insurance job${isIns(e)?' — claim details and money are on the <b>Claim</b> tab':' — adds a Claim tab for the adjuster, RCV/ACV, depreciation and supplements'}</label>
    </div></div>`;
   const addH=`<div class="addarea"><button class="btn" data-a="addRoom" data-t="int">${ICON.plus}Interior room</button><button class="btn" data-a="addRoom" data-t="roof">${ICON.plus}Roof / exterior</button><button class="btn" data-a="addRoom" data-t="gen">${ICON.plus}General / other area</button>${addonOn('ai')?`<button class="btn aibtn" data-a="aiAdd">${ICON.spark}Add with AI</button>`:''}${e.rooms.some(r=>r.items.length>1)?`<span style="flex:1"></span><button class="btn ghost" style="border-style:solid;border-color:transparent" data-a="sortAll">${ICON.sort}Organize all areas</button>`:''}</div>`;
-  const notesH=paySchedCardH(e,t)+`<div class="card"><div class="ch"><h3>Notes &amp; terms</h3><span class="muted" style="font-size:12.5px">Shown on the printed estimate</span></div><div class="cb grid">
+  const notesH=inotesH(e)+paySchedCardH(e,t)+`<div class="card"><div class="ch"><h3>Notes &amp; terms</h3><span class="muted" style="font-size:12.5px">Shown on the printed estimate</span></div><div class="cb grid">
     <label class="f">Notes to customer<textarea class="in" id="e-notes" data-c="est" data-k="notes" placeholder="Scope summary, exclusions, allowances...">${esc(e.notes)}</textarea></label>
     <label class="f">Terms &amp; conditions<textarea class="in" id="e-terms" data-c="est" data-k="terms">${esc(e.terms)}</textarea></label></div></div>`;
   const sowsH=e.sows.length?(()=>{const paid=e.sows.reduce((s,x)=>s+(x.wo?x.wo.pay:0),0),mat=e.sows.reduce((s,x)=>s+(x.wo&&x.wo.mat||0),0),rev=totals(e).sub+totals(e).oh+totals(e).pr;
@@ -2272,7 +2284,7 @@ function renderSheet(){
   else if(s.kind==='sugg'){const r=e.rooms.find(x=>x.id===s.room);if(!r){closeSheet();return}title='Related items · '+esc(r.name);
     body=`<div class="muted" style="font-size:13px;margin-top:-6px">Check what this job needs. Quantities fill in from the area's measurements.</div>${suggBody(e,r)}
      ${relatedFor(r).length?`<div class="mrow"><button class="btn" data-a="mClose">Not now</button><button class="btn pri" data-a="sgAdd" data-room="${r.id}">${ICON.plus}Add checked</button></div>`:''}`}
-  else if(s.kind==='mat'){const m=(e.materials||[]).find(x=>x.id===s.item);if(!m){closeSheet();return}title=esc(m.name||'Material');body=mMatForm(e,m)}
+  else if(s.kind==='mat'){const m=(e.materials||[]).find(x=>x.id===s.item);if(!m){closeSheet();return}title=esc(m.name||'Material');body=mMatForm(e,m)+matCheaperH(m)+`<div class="macts" style="margin-top:8px">${mAct('matCmp','tag','Compare prices','Enter each store’s price — use the cheapest',`data-id="${m.id}" data-mc="1"`)}</div>`}
   else if(s.kind==='matmenu'){const st=suppliers(),by={};e.materials.forEach(m=>{if(m.store)by[m.store]=(by[m.store]||0)+matCost(m)});title='Materials';
     body=`<div class="macts">${mAct('matAdd','plus','Add item','Something not on the estimate','data-mc="1"')}
      ${st.filter(x=>by[x.id]!=null).map(x=>mAct('matList','list',esc(x.name)+' shopping list',money(by[x.id]),`data-v="${esc(x.id)}" data-mc="1"`)).join('')}
@@ -2408,6 +2420,11 @@ function autoQty(it,r,unit){const m=meas(r);if(!m)return null;
   const opt=m[u],want=autoMeas(it),hit=(want&&opt.find(x=>x[0]===want))||opt[0];return hit&&hit[1]?r2(hit[1]):null}
 // when an area's size changes, measured lines re-figure their quantity (lines you typed a quantity into are left alone)
 function refillRoom(e,r){let n=0;r.items.forEach(li=>{if(!li.autoQ)return;const it=itemMap()[li.code];if(!it)return;const q=autoQty(it,r,li.unit);if(q!=null&&q!==li.qty){li.qty=q;n++}});return n}
+// a small "✓ Added" bubble by whatever was tapped (or low on the screen), gone after a moment
+function addedPop(el,what,where){const b=el&&el.getBoundingClientRect?el.getBoundingClientRect():null,p=document.createElement('div');p.className='addpop';
+  p.innerHTML=`${ICON.check}<span><b>Added</b>${what?' '+esc(String(what).slice(0,48)):''}${where?` <em>to ${esc(where)}</em>`:''}</span>`;document.body.appendChild(p);
+  const w=Math.min(300,innerWidth-24),x=b&&b.width?Math.min(innerWidth-w-12,Math.max(12,b.left+b.width/2-w/2)):(innerWidth-w)/2,y=b&&b.width?Math.max(12,b.top-46):innerHeight-140;
+  Object.assign(p.style,{left:x+'px',top:y+'px',width:w+'px'});requestAnimationFrame(()=>p.classList.add('show'));setTimeout(()=>{p.classList.remove('show');setTimeout(()=>p.remove(),300)},1400)}
 function addItem(code,el,act,quiet){
   const e=curEst(),r=e.rooms.find(x=>x.id===ui.pick),it=itemMap()[code];if(!it)return;
   if(!act&&el&&el.dataset&&el.dataset.act)act=el.dataset.act;
@@ -2418,6 +2435,7 @@ function addItem(code,el,act,quiet){
   const c=$('#pickCount');if(c)c.textContent=ui.pickAdded+' added to '+r.name;
   if(el&&el.classList){el.classList.remove('added');void el.offsetWidth;el.classList.add('added')}
   if(quiet)return;
+  addedPop(el,it.d,r.name);
   render();
   if(el&&el.dataset&&el.dataset.sug&&$('#pickList'))$('#pickList').innerHTML=pickList();
 }
@@ -2751,6 +2769,23 @@ function viewSettings(){
 const SETSECS=[['co','Company',['Company','Colors','Plan']],['est','Estimates & pricing',['Estimate defaults','Material suppliers','Monthly pricing','Zip code']],['team','Team & access',['Team','Logins','Permissions']],['bill','Billing & documents',['Billing','Subcontractor pay','Workmanship warranty','Work authorization','QuickBooks','Online payments']],['data','Data & backup',['Data','App problems']]];
 const setSecOf=h=>{for(const[k,,L]of SETSECS)if(L.some(p=>h.startsWith(p)))return k;return'co'};
 function setSecApply(){const cur=ui.setSec||'co';document.querySelectorAll('#view .setgrid > .card').forEach(c=>{const h=((c.querySelector('h3')||{}).textContent||'').trim();c.style.display=setSecOf(h)===cur?'':'none'})}
+// Help & support: quick answers, and a way to reach whoever supports the app (set SUPPORT below)
+const SUPPORT={email:'',phone:'',hours:'Weekdays 8am–5pm Eastern'};
+const HELPQ=[['How do I add someone to my team?','Company → Settings → Team & access → Add person. Fill in their name, role and email, then tap Save & send invite. They create their own login from the link; you approve them under Logins & access.'],
+ ['A new person says sign-up isn’t working.','Make sure they use the exact email you invited and confirm it from the email they receive. If it still fails, contact support below.'],
+ ['How do I get an estimate signed?','Open the estimate → the ⋯ menu → Send for signature. The customer signs on their phone; it turns into a project and their signed copy stays at the same link.'],
+ ['How do I schedule trades?','Open the project → Schedule. Tap a trade to set dates, or use Line them up / Auto. Drag trades on the Schedule board; if a move bumps later trades the app asks whether to move them too.'],
+ ['How does QuickBooks sync work?','Once connected (Company → Settings → Billing & documents → QuickBooks), it syncs by itself: invoices, sent status and payments go to QuickBooks, and payments entered in QuickBooks come back.'],
+ ['How do I back up my data?','Company → Settings → Data & backup → Download backup. The app reminds you weekly on Today.'],
+ ['Can I switch the phone layout back?','Menu → Phone layout, or Company → Profile → Phone layout → Classic.']];
+function viewHelp(){const diag=`App version ${APPV} · ${PHONE()?'phone':'computer'} · ${navigator.userAgent.slice(0,120)}`;
+  const body=`Hi, I need help with:\n\n(describe what happened and what you expected)\n\n—\nCompany: ${S.settings.company||''}\nSigned in as: ${(PLAT.me&&PLAT.me.email)||''}\n${diag}`;
+  return`<div class="ph"><div><h1>Help &amp; support</h1>${PHONE()?'':'<p class="sub">Quick answers, and how to reach a person.</p>'}</div></div>
+   <div class="card"><div class="ch"><h3>${ICON.mail}Contact support</h3>${SUPPORT.hours?`<span class="muted" style="font-size:12.5px">${esc(SUPPORT.hours)}</span>`:''}</div><div class="cb stackf">
+    ${SUPPORT.email||SUPPORT.phone?`<div style="display:flex;gap:8px;flex-wrap:wrap">${SUPPORT.email?`<a class="btn pri" href="mailto:${esc(SUPPORT.email)}?subject=${encodeURIComponent('Help with '+(S.settings.company||'the app'))}&body=${encodeURIComponent(body)}">${ICON.mail}Email support</a>`:''}${SUPPORT.phone?`<a class="btn" href="tel:${esc(SUPPORT.phone.replace(/[^\d+]/g,''))}">${ICON.phone}Call ${esc(SUPPORT.phone)}</a>`:''}</div>
+     <p class="muted" style="margin:0;font-size:12.5px">The email includes your app version and browser so we can help faster. Problems the app runs into are also logged automatically.</p>`
+    :`<p style="margin:0;font-size:13.5px">Support contact details haven't been set up yet.</p>`}</div></div>
+   <div class="jsec">Common questions</div><div class="card helpq">${HELPQ.map(([q,a])=>`<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>`}
 // Company: one menu item with three tabs — Settings, Company files, Profile
 const coTabsList=()=>[['settings','Settings',can('settings')||canTeam()],['plan',PHONE()?'Plan':'Plan & billing',canTeam()],['files',PHONE()?'Files':'Company files',can('estimates')],['profile','Profile',true]].filter(t=>t[2]);
 // Company → Plan & billing: the plan, the add-ons, how you pay and past invoices (owner and admins)
@@ -2809,7 +2844,8 @@ function viewSettingsCo(s,f,k){return`
      <label class="f">Role<select class="in" ${b('role')}>${ROLES.map(r=>`<option ${r===m.role?'selected':''}>${r}</option>`).join('')}</select></label>
      <label class="f">Phone<input class="in" ${b('phone')} value="${esc(m.phone||'')}"></label>
      <label class="f">Email<input class="in" ${b('email')} value="${esc(m.email||'')}" inputmode="email"></label>
-     <button class="ib del" data-a="teamDel" data-id="${m.id}" title="Remove">${ICON.trash}</button></div>`}).join('')}</div>`:`<div class="muted" style="font-size:13px">No one added yet.</div>`}
+     ${SUPA?(()=>{const has=(PLAT.members||[]).find(x=>x.email&&m.email&&x.email.toLowerCase()===m.email.toLowerCase());return has?`<span class="pill ${has.role==='pending'?'s-Sent':has.role==='declined'?'s-Draft':'s-Approved'} tmst">${has.role==='pending'?'Waiting for approval':has.role==='declined'?'No access':'Has login'}</span>`:`<button class="btn sm tmst" data-a="teamInv" data-id="${m.id}">${ICON.send}${m.invited?'Invite again':'Send invite'}</button>`})():''}
+     <button class="ib del" data-a="teamDel" data-id="${m.id}" title="Remove">${ICON.trash}</button></div>`}).join('')}</div>`:`<div class="muted" style="font-size:13px">No one added yet. Tap <b>Add person</b>.</div>`}
    <div class="grid g4" style="margin-top:12px">${f('remLead','Remind before a trade starts (workdays)','','1')}</div></div></div>
   <div class="card"><div class="ch"><h3>Subcontractor pay</h3></div><div class="cb grid g4">
    ${f('subMargin','Your profit margin %','','30')}
@@ -3089,7 +3125,30 @@ const ORDER=['CON','WTR','DMO','RFG','FRM','PLM','ELE','HVC','INS','WDW','DRY','
 const DUR={CON:1,WTR:3,DMO:1,RFG:2,FRM:2,PLM:2,ELE:2,HVC:1,INS:1,WDW:1,DRY:4,TIL:3,FCT:3,CAB:2,CNT:1,PNT:3,FNC:2,DOR:1,FCW:3,FCV:2,FCC:1,APP:1,SDG:4,GTR:1,FEN:2,CNC:2,LAB:1,CUS:1,CLN:1};
 const TSTAT=['Pending','Scheduled','In progress','Done'],PSTAT=['Not started','In progress','On hold','Complete'];
 /* ---------- team, project managers & reminders ---------- */
-const ROLES=['Project manager','Admin','Accounting','Other'];
+const ROLES=['Project manager','Admin','Accounting','Technician','Other'];
+const ROLE2LOGIN={'Project manager':'pm','Admin':'admin','Accounting':'accounting','Technician':'tech'};
+// add or edit a teammate, and invite them to log in (they make their own password; you approve them in Logins & access)
+function personDialog(m){const isNew=!m;m=m||{id:uid(),name:'',role:'Project manager',phone:'',email:''};
+  $('#dialog').innerHTML=`<div class="mback" style="z-index:80"><div class="modal" style="width:480px;height:auto"><div class="mh"><div><h3>${isNew?'Add a person':esc(m.name||'Team member')}</h3><p>Someone on your team — project manager, office, technician</p></div><button class="ib" data-dc title="Close">${ICON.x}</button></div>
+   <div class="mbd grid g2"><label class="f span2">Name<input class="in" id="pp-name" value="${esc(m.name||'')}" placeholder="Full name"></label>
+    <label class="f">Role<select class="in" id="pp-role">${ROLES.filter(r=>r!=='Technician'||addonOn('mitigation')).map(r=>`<option ${r===m.role?'selected':''}>${r}</option>`).join('')}</select></label><label class="f">Phone<input class="in" id="pp-phone" type="tel" value="${esc(m.phone||'')}"></label>
+    <label class="f span2">Email — the one they'll log in with<input class="in" id="pp-email" type="email" inputmode="email" value="${esc(m.email||'')}" placeholder="name@company.com"></label>
+    ${SUPA?`<p class="muted span2" style="margin:0;font-size:12.5px">Invite them and they get a link to create their own login with this email. They'll show under <b>Logins &amp; access</b> marked “Invited” — approve them there.</p>`:''}</div>
+   <div class="mf"><button class="btn" data-dc>Cancel</button><button class="btn ${SUPA?'':'pri'}" id="ppOk">Save</button>${SUPA?`<button class="btn pri" id="ppInv">${ICON.send}Save &amp; send invite</button>`:''}</div></div></div>`;
+  const grab=()=>{const n=$('#pp-name').value.trim();if(!n){toast('Add their name','bad');$('#pp-name').focus();return false}m.name=n;m.role=$('#pp-role').value;m.phone=$('#pp-phone').value.trim();m.email=$('#pp-email').value.trim();m.loginRole=ROLE2LOGIN[m.role]||'pm';if(!team().includes(m))team().push(m);save();return true};
+  $('#ppOk').onclick=()=>{if(!grab())return;$('#dialog').innerHTML='';render();toast(isNew?'Added to the team':'Saved')};
+  if($('#ppInv'))$('#ppInv').onclick=()=>{if(!grab())return;if(!m.email){toast('Add their email so they can log in','bad');$('#pp-email').focus();return}inviteDialog(m)};
+  setTimeout(()=>{const el=$('#pp-name');el&&!el.value&&el.focus()},40)}
+function inviteDialog(m){const url=location.origin+location.pathname,co=S.settings.company||'our company',first=(m.name||'').split(/\s+/)[0],ph=(m.phone||'').replace(/[^\d+]/g,'');
+  const msg=`Hi${first?' '+first:''}, you're invited to ${co}'s estimating app. 1) Open ${url} 2) Tap "New team member? Create an account" and sign up with this email: ${m.email} 3) Confirm your email from the message you get. Then I'll approve your login.`;
+  $('#dialog').innerHTML=`<div class="mback" style="z-index:80"><div class="modal" style="width:480px;height:auto"><div class="mh"><div><h3>Invite ${esc(m.name||'them')}</h3><p>${esc(m.email)} · ${esc(m.role)}</p></div><button class="ib" data-dc title="Close">${ICON.x}</button></div>
+   <div class="mbd stackf"><label class="f">Message — edit if you like<textarea class="in" id="ivMsg" style="min-height:140px;font-size:14px">${esc(msg)}</textarea></label>
+    <div class="signsend">${ph?`<a class="btn pri" id="ivText" href="#">Text ${esc(m.phone)}</a>`:''}<a class="btn ${ph?'':'pri'}" id="ivMail" href="#">Email ${esc(m.email)}</a><button class="btn" id="ivCopy" type="button">${ICON.copy}Copy</button></div></div>
+   <div class="mf"><button class="btn" data-dc>Done</button></div></div></div>`;
+  const mark=()=>{m.invited=new Date().toISOString();save();render()},t=()=>$('#ivMsg').value;
+  if($('#ivText'))$('#ivText').onclick=ev=>{ev.preventDefault();mark();location.href=`sms:${ph}?&body=${encodeURIComponent(t())}`};
+  $('#ivMail').onclick=ev=>{ev.preventDefault();mark();location.href=`mailto:${encodeURIComponent(m.email)}?subject=${encodeURIComponent('Your login for '+co)}&body=${encodeURIComponent(t())}`};
+  $('#ivCopy').onclick=async()=>{try{await navigator.clipboard.writeText(t());mark();toast('Copied — paste it into a text or email')}catch(err){$('#ivMsg').select()}}}
 /* ---------- logins, roles & permissions ---------- */
 const PROLES0=[['admin','Admin'],['accounting','Accounting'],['pm','Project manager'],['tech','Technician']];
 const PROLES=new Proxy(PROLES0,{get:(o,k)=>{const L=addonOn('mitigation')?o:o.filter(r=>r[0]!=='tech');const v=L[k];return typeof v==='function'?v.bind(L):v}});
@@ -3121,20 +3180,21 @@ const canTeam=()=>{const r=PLAT.testRole||PLAT.role;return PLAT.testRole?['owner
 const APERM={techWa:'mitigation',techWaSign:'mitigation',techWaSend:'mitigation',wetArea:'mitigation',dryNew:'mitigation',mkMode:'mitigation',mkUndo:'mitigation',ldForm:'estimates',ldLog:'estimates',ldStep:'estimates',ldWinP:'estimates',finAR:'finance',arRemind:'billing',arOpen:'billing',arJob:'billing',aiNew:'estimates',aiAdd:'estimates',psAdd:'estimates',psDel:'estimates',psSaveDef:'estimates',cdNew:'settings',cdEdit:'settings',cdTpl:'settings',addonT:'settings',warrAct:'projects',warrCall:'projects',warrCallEdit:'projects',themeSet:'settings',subEdit:'subs',dryCheck:'mitigation',dryCheckEdit:'mitigation',dryEqAdd:'mitigation',dryEqOff:'mitigation',dryEqDel:'mitigation',dryPt:'mitigation',dryPtEdit:'mitigation',dryLog:'mitigation',eqNew:'mitigation',eqEdit:'mitigation',newEst:'estimates',ldNew:'estimates',ldEdit:'estimates',ldEst:'estimates',dupEst:'estimates',updPL:'estimates',delEst:'delete',sowModal:'workorders',genSow:'workorders',subSow:'workorders',taskSow:'workorders',
  tsAssign:'projects',autoSched:'projects',syncTrades:'projects',addTask:'projects',delTask:'projects',invNew:'billing',invEdit:'billing',invDel:'billing',invSent:'billing',payNew:'billing',payEdit:'billing',payDel:'billing',subPay:'billing',subPayDel:'billing',
  insPay:'estimates',insPayDel:'estimates',insSup:'estimates',woDoc:'billing',woDocDel:'billing',subDocs:'subs',puAdd:'projects',warrDocV:'projects',warrAttach:'projects',warrReset:'settings',lwGen:'projects',puNew:'projects',puGo:'projects',puTog:'projects',puEdit:'projects',cloSign:'projects',cloComplete:'projects',cloUnsign:'projects',cloClr:'projects',cloEditSign:'projects',cloReopen:'projects',tplSave:'estimates',tplDel:'estimates',tplUse:'estimates',coNew:'estimates',coAdd:'estimates',coCustom:'estimates',coDelLine:'estimates',coApprove:'estimates',coDecline:'estimates',coUndo:'estimates',coDelete:'estimates',lpDup:'estimates',lpUnapprove:'estimates',lpDel:'delete',expAdd:'finance',expEdit:'finance',expCsv:'finance',payLink:'billing',pvPay:'billing',payCancel:'billing',payOnT:'settings',payPing:'settings',qboGoSet:'finance',qboRefresh:'finance',qboSync:'finance',qboConnect:'settings',qboOff:'settings',pvSign:'estimates',waReset:'settings',waView:'estimates',waSend:'estimates',waInPerson:'estimates',waUnsign:'estimates',signSend:'estimates',coSign:'estimates',signCancel:'estimates',qbOpen:'finance',finCalGo:'finance',finGo:'billing',qbDl:'finance',matCycle:'estimates',matAdd:'estimates',matDel:'estimates',matBuild:'estimates',importCSV:'prices',newItem:'prices',saveItem:'prices',resetItem:'prices',delItem:'prices',addZip:'prices',delZip:'prices',addSub:'subs',delSub:'subs',
- supAdd:'settings',supDel:'settings',logoDel:'settings',teamAdd:'settings',teamDel:'settings',restore:'settings'};
+ supAdd:'settings',supDel:'settings',logoDel:'settings',teamAdd:'settings',teamDel:'settings',teamInv:'settings',projWknd:'projects',custWknd:'projects',puSheet:'projects',inAdd:'estimates',inDel:'estimates',matCmp:'estimates',matUseBest:'estimates',restore:'settings'};
 const HPERM={pays:'estimates',ins:'estimates',clo:'projects',co:'estimates',coln:'estimates',est:'estimates',room:'estimates',item:'estimates',set:'settings',sup:'settings',team:'settings',pl:'prices',zip:'prices',sub:'subs',pm:'projects',proj:'projects',task:'projects',mat:'estimates',photo:'estimates'};
 const VPERM={lead:'estimates',customers:'estimates',customer:'estimates',files:'estimates',mitigation:'mitigation',drying:'mitigation',equipment:'mitigation',leads:'estimates',list:'estimates',projects:'projects',finance:'finance',prices:'prices',subs:'subs'};
 function denied(){toast("Your role doesn't allow that — ask the owner or an admin",'bad')}
 async function loadMembers(){if(!SB||PLAT.legacy||!canTeam())return;const r=await SB.from('members').select('user_id,email,name,role,created_at').order('created_at');
   if(!r.error){PLAT.members=r.data||[];PLAT.membersAt=Date.now();renderNav();if(V.view==='settings')render()}}
 function membersCard(){if(!SUPA||PLAT.legacy||!canTeam())return'';const ms=PLAT.members;if(!ms||Date.now()-(PLAT.membersAt||0)>30000)setTimeout(loadMembers,0);
-  const pend=(ms||[]).filter(m=>m.role==='pending'),act=(ms||[]).filter(m=>['admin','accounting','pm'].includes(m.role)),off=(ms||[]).filter(m=>m.role==='declined');
+  const pend=(ms||[]).filter(m=>m.role==='pending'),act=(ms||[]).filter(m=>['admin','accounting','pm','tech'].includes(m.role)),off=(ms||[]).filter(m=>m.role==='declined');
+  const inv=m=>team().find(t=>t.email&&m.email&&t.email.trim().toLowerCase()===m.email.trim().toLowerCase());
   const rsel=(m,def)=>`<select class="in" id="mr-${m.user_id}">${PROLES.map(([v,l])=>`<option value="${v}" ${v===(def||m.role)?'selected':''}>${l}</option>`).join('')}</select>`;
   const row=(m,btns)=>`<div class="memrow"><div class="memwho"><b>${esc(m.name||m.email||'New user')}</b><small>${esc(m.email||'')} · since ${fdate((m.created_at||'').slice(0,10))}</small></div>${btns}</div>`;
   return`<div class="card"><div class="ch"><h3>Logins &amp; access</h3><button class="btn sm ghost" data-a="memReload">Refresh</button></div><div class="cb">
    <div class="muted" style="font-size:12.5px;margin-bottom:10px">Team members create their own account from the sign-in page ("New team member? Create an account"). Approve them here and pick a role. Signed in as <b>${roleLabel(PLAT.role)}</b>.</div>
    ${ms==null?'<div class="muted">Loading…</div>':''}
-   ${pend.length?`<div class="memsec">Waiting for approval</div>${pend.map(m=>row(m,`<div class="membtn">${rsel(m,'pm')}<button class="btn sm pri" data-a="memSet" data-id="${m.user_id}">Approve</button><button class="btn sm ghost danger" data-a="memSet" data-id="${m.user_id}" data-v="declined">Decline</button></div>`)).join('')}`:''}
+   ${pend.length?`<div class="memsec">Waiting for approval</div>${pend.map(m=>row(m,`<div class="membtn">${inv(m)?`<span class="pill s-Approved" title="On your team list">Invited${inv(m).loginRole?' as '+esc(roleLabel(inv(m).loginRole)):''}</span>`:'<span class="pill s-Draft" title="Not on your team list — make sure you know them">Not invited</span>'}${rsel(m,(inv(m)||{}).loginRole||'pm')}<button class="btn sm pri" data-a="memSet" data-id="${m.user_id}">Approve</button><button class="btn sm ghost danger" data-a="memSet" data-id="${m.user_id}" data-v="declined">Decline</button></div>`)).join('')}`:''}
    ${act.length?`<div class="memsec">People with access</div>${act.map(m=>row(m,`<div class="membtn">${rsel(m)}<button class="btn sm" data-a="memSet" data-id="${m.user_id}">Save role</button><button class="btn sm ghost danger" data-a="memSet" data-id="${m.user_id}" data-v="declined">Remove access</button></div>`)).join('')}`:ms&&!pend.length?'<div class="muted" style="font-size:13px">No team logins yet.</div>':''}
    ${off.length?`<div class="memsec">No access</div>${off.map(m=>row(m,`<div class="membtn">${rsel(m,'pm')}<button class="btn sm" data-a="memSet" data-id="${m.user_id}">Give access</button></div>`)).join('')}`:''}
   </div></div>`}
@@ -3150,7 +3210,7 @@ const pmOpts=sel=>`<option value="">— No project manager —</option>${team().
 function meLabel(){const m=meTeam();return m&&m.name||(PLAT.me&&(PLAT.me.name||PLAT.me.email))||''}
 function meTeam(){const em=(PLAT.me&&PLAT.me.email||'').toLowerCase();return em?team().find(m=>(m.email||'').toLowerCase()===em)||null:null}
 // reminders made from the schedule: check in before a trade starts, stop by when it should finish, follow up if it's late
-function remindersFor(e){if(!e.project||!e.schedule)return[];const rl=S.settings.remLead,lead=Math.max(0,Math.round(rl==null||rl===''?1:+rl||0)),t0=todayL(),done=new Set(e.project.remDone||[]),out=[];
+function remindersFor(e){if(!e.project||!e.schedule)return[];wkFor(e);const rl=S.settings.remLead,lead=Math.max(0,Math.round(rl==null||rl===''?1:+rl||0)),t0=todayL(),done=new Set(e.project.remDone||[]),out=[];
   e.schedule.forEach(t=>{if(t.status==='Done'||!t.start)return;const who=subLabel(t.subId);
     if(t.status!=='In progress'&&t.start>=t0){const d=lead?shiftWD(t.start,-lead):t.start;out.push({key:`${t.id}:pre:${t.start}`,date:d<t0?t0:d,kind:'pre',t,text:who?`Check in with ${who} — ${t.name} starts ${fshort(t.start)}`:`${t.name} starts ${fshort(t.start)} — no sub assigned yet`})}
     if(t.end&&t.end>=t0)out.push({key:`${t.id}:end:${t.end}`,date:t.end,kind:'end',t,text:`Stop by — ${t.name}${who?' ('+who+')':''} should be finished ${fshort(t.end)}`});
@@ -3241,7 +3301,12 @@ const cls=s=>String(s).replace(/\s/g,'');
 const pad2=n=>String(n).padStart(2,'0');
 const isoD=d=>`${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
 const pD=s=>new Date(s+'T12:00');
-const isWE=d=>d.getDay()===0||d.getDay()===6;
+// weekends: normally skipped when counting workdays; a project set to "weekend work" counts every day.
+// Each scheduling action sets WK for its project first (wkFor); calendar shading uses isWEraw so weekends still look like weekends.
+const isWEraw=d=>d.getDay()===0||d.getDay()===6;
+const WK={on:false};
+const isWE=d=>!WK.on&&isWEraw(d);
+const wkFor=e=>{WK.on=!!(e&&e.project&&e.project.weekends);return e};
 const todayL=()=>isoD(new Date());
 function nextWD(s){const d=pD(s);while(isWE(d))d.setDate(d.getDate()+1);return isoD(d)}
 function addWD(s,n){const d=pD(s);while(n>0){d.setDate(d.getDate()+1);if(!isWE(d))n--}return isoD(d)}
@@ -3250,7 +3315,7 @@ const fshort=s=>s?pD(s).toLocaleDateString('en-US',{month:'short',day:'numeric'}
 const subLabel=id=>{const s=S.subs.find(x=>x.id===id);return s?(s.company||s.name||'Sub'):''};
 function tradesIn(e){return[...new Set(e.rooms.flatMap(r=>r.items.map(i=>i.cat)))].filter(c=>c!=='FEE').sort((a,b)=>ORDER.indexOf(a)-ORDER.indexOf(b))}
 function newTask(c){return{id:uid(),trade:c,name:CATS[c]||'Task',subId:'',start:'',end:'',days:DUR[c]||1,status:'Pending',notes:''}}
-function initProject(e){if(!e.project)e.project={status:'Not started',start:'',approved:today()};if(!e.schedule)e.schedule=[];if(!e.schedule.length)e.schedule=tradesIn(e).map(newTask)}
+function initProject(e){if(!e.project){e.project={status:'Not started',start:'',approved:today()};const c=e.custId&&(S.customers||[]).find(x=>x.id===e.custId);if(c&&c.weekends)e.project.weekends=true}if(!e.schedule)e.schedule=[];if(!e.schedule.length)e.schedule=tradesIn(e).map(newTask)}
 function projEnd(e){return e.schedule.reduce((m,t)=>t.end&&t.end>m?t.end:m,'')}
 function projPct(e){const n=e.schedule.length;return n?Math.round(e.schedule.filter(t=>t.status==='Done').length/n*100):0}
 function subOptsH(id){return`<option value="">— Unassigned —</option>${S.subs.map(s=>`<option value="${s.id}" ${s.id===id?'selected':''}>${esc(s.company||s.name||'Sub')}</option>`).join('')}<option value="__new">+ New subcontractor…</option>`}
@@ -3345,7 +3410,7 @@ function schedRow(e,t){const who=subLabel(t.subId),sw=sowFor(e,t.trade),flag=Obj
 function weekMini(e){const t0=todayL(),days=Array.from({length:7},(_,i)=>addDays(t0,i)),last=days[6];
   const late=t=>t.status==='In progress'&&t.start&&(t.end||t.start)<t0;
   const ts=e.schedule.filter(t=>t.start&&((t.end||t.start)>=t0&&t.start<=last||late(t))).sort((a,b)=>a.start.localeCompare(b.start));
-  const head=days.map((d,i)=>{const D=pD(d);return`<div class="wmd ${isWE(D)?'we':''} ${i===0?'td':''}"><small>${i===0?'Today':D.toLocaleDateString('en-US',{weekday:'short'})}</small><b>${D.getDate()}</b></div>`}).join('');
+  const head=days.map((d,i)=>{const D=pD(d);return`<div class="wmd ${isWEraw(D)?'we':''} ${i===0?'td':''}"><small>${i===0?'Today':D.toLocaleDateString('en-US',{weekday:'short'})}</small><b>${D.getDate()}</b></div>`}).join('');
   const rows=ts.map(t=>{const lt=late(t),s=t.start<t0?0:days.indexOf(t.start),en=lt?0:(t.end||t.start)>last?6:days.indexOf(t.end||t.start);
     return`<button class="wmbar ${t.status==='Done'?'cdone':''} ${t.start<t0?'cont':''} ${(t.end||t.start)>last?'more':''} ${lt?'wmlate':''}" ${lt?`data-late="was due ${fshort(t.end||t.start)}"`:''} style="grid-column:${s+1}/${en+2};background:${tradeColor(t.trade)}" data-a="tkWin" data-id="${e.id}" data-v="${t.id}" title="${esc(t.name)} · ${fshort(t.start)} – ${fshort(t.end||t.start)}"><b>${t.status==='Done'?'✓ ':''}${esc(t.name)}</b><small>${esc(subLabel(t.subId)||'No sub yet')}</small></button>`}).join('');
   return`<div class="card wmini"><div class="wmh"><b>Next 7 days</b><button class="linkbtn" data-a="schedV" data-v="time">Open calendar to move trades ›</button></div>
@@ -3362,7 +3427,8 @@ function schedV2(e){const p=e.project,end=projEnd(e),pct=projPct(e),t0=todayL(),
     <button class="btn sm ${ui.projEdit?'pri':'ghost'}" data-a="projEdit">${ui.projEdit?'Done':'Edit'}</button></div>
    ${ui.projEdit?`<div class="schedit grid g3"><label class="f">Project status<select class="in" id="pj-status" data-c="proj" data-k="status">${PSTAT.map(s=>`<option ${s===p.status?'selected':''}>${s}</option>`).join('')}</select></label>
     <label class="f">Start date<input type="date" class="in" id="pj-start" data-c="proj" data-k="start" value="${p.start||''}"></label>
-    <label class="f">Project manager<select class="in" id="pj-pm" data-c="pm">${pmOpts(p.pm)}</select></label></div>`:''}</div>`;
+    <label class="f">Project manager<select class="in" id="pj-pm" data-c="pm">${pmOpts(p.pm)}</select></label>
+    <label class="ck2 span3"><input type="checkbox" data-a="projWknd" ${p.weekends?'checked':''}> Weekend work — schedule trades on Saturdays and Sundays too</label></div>`:''}${p.weekends&&!ui.projEdit?'<div class="wkndtag">Weekend work on — Saturdays and Sundays count as workdays</div>':''}</div>`;
   const tabs=`<div class="ptabs schtabs"><button data-a="schedV" data-v="trades" class="${sv==='trades'?'on':''}">Trades <span>${L.length}</span></button><button data-a="schedV" data-v="time" class="${sv==='time'?'on':''}">Timeline</button><button data-a="schedV" data-v="subs" class="${sv==='subs'?'on':''}">Subs &amp; scopes${gs.length?` <span>${gs.length}</span>`:''}</button><button data-a="schedV" data-v="photos" class="${sv==='photos'?'on':''}">Progress photos${(()=>{const n=(e.photos||[]).filter(p=>p.task).length;return n?` <span>${n}</span>`:''})()}</button></div>`;
   const sec=(lab,list,cls_)=>list.length?`<div class="agday ${cls_||''}"><div class="agh">${lab}<span>${list.length}</span></div><div class="card">${list.map(t=>schedRow(e,t)).join('')}</div></div>`:'';
   let body='';
@@ -3434,7 +3500,7 @@ function gantt(tasks){
   let a=dated.reduce((m,t)=>t.start<m?t.start:m,dated[0].start),z=dated.reduce((m,t)=>t.end>m?t.end:m,dated[0].end);
   const r0=pD(a);r0.setDate(r0.getDate()-1);const r1=pD(z);r1.setDate(r1.getDate()+2);
   const N=Math.round((r1-r0)/864e5)+1,W=100/N,ix=s=>Math.round((pD(s)-r0)/864e5);
-  let bg='',hd='';for(let i=0;i<N;i++){const d=new Date(r0);d.setDate(d.getDate()+i);if(isWE(d))bg+=`<div class="we" style="left:${i*W}%;width:${W}%"></div>`;
+  let bg='',hd='';for(let i=0;i<N;i++){const d=new Date(r0);d.setDate(d.getDate()+i);if(isWEraw(d))bg+=`<div class="we" style="left:${i*W}%;width:${W}%"></div>`;
     const mon=d.getDate()===1||(i===0&&d.getDate()<27);
     if(mon&&N<=35)hd+=`<span style="left:${i*W}%;top:0;font-weight:700;color:var(--ink2)">${d.toLocaleDateString('en-US',{month:'short'})}</span>`;
     if(N<=35||d.getDay()===1)hd+=`<span style="left:${i*W}%;top:${N<=35?15:8}px">${N<=35?d.getDate():fshort(isoD(d))}</span>`}
@@ -3450,7 +3516,12 @@ function viewProjects(){
   const active=all.filter(e=>e.project.status!=='Complete'&&pmOk(e));
   const pms=team().filter(m=>m.name||m.email),rems=allReminders(7).filter(r=>pmOk(r.e));
   const pmBar=pms.length?`<div class="pmbar"><span>Project manager</span><select class="in" id="pmFilter">${[['','Everyone'],...pms.map(m=>[m.id,m.name||m.email])].map(([v,l])=>`<option value="${v}" ${v===ui.pmF?'selected':''}>${esc(l)}</option>`).join('')}</select></div>`:'';
-  const list=(ui.pf==='Active'?active:ui.pf==='Complete'?all.filter(e=>e.project.status==='Complete'):all).filter(pmOk).sort((x,y)=>(x.project.start||'9').localeCompare(y.project.start||'9'));
+  const PSORT={start:['Start date',(x,y)=>(x.project.start||'9').localeCompare(y.project.start||'9')],finish:['Finish date',(x,y)=>(projEnd(x)||'9').localeCompare(projEnd(y)||'9')],newest:['Newest approved',(x,y)=>(y.project.approved||'').localeCompare(x.project.approved||'')],
+    name:['Customer A–Z',(x,y)=>estName(x).localeCompare(estName(y))],value:['Contract value',(x,y)=>totals(y).total-totals(x).total],progress:['Least done first',(x,y)=>projPct(x)-projPct(y)],owed:['Most owed',(x,y)=>billSum(y).owed-billSum(x).owed]};
+  const ps=PSORT[ui.psort]?ui.psort:'start',stF=ui.pst||'';
+  const list=(ui.pf==='Active'?active:ui.pf==='Complete'?all.filter(e=>e.project.status==='Complete'):all).filter(pmOk).filter(e=>!stF||e.project.status===stF).sort(PSORT[ps][1]);
+  const sortSel=`<select class="in psortsel" id="psortSel" aria-label="Sort projects">${Object.entries(PSORT).map(([k,[l]])=>`<option value="${k}" ${k===ps?'selected':''}>Sort: ${l}</option>`).join('')}</select>`;
+  const stSel=`<select class="in psortsel" id="pstSel" aria-label="Filter by status"><option value="">Any status</option>${PSTAT.map(s=>`<option ${s===stF?'selected':''}>${s}</option>`).join('')}</select>`;
   const t0=todayL(),d=pD(t0);d.setDate(d.getDate()+14);const t14=isoD(d);
   const wk=new Date(pD(t0));wk.setDate(wk.getDate()-((wk.getDay()+6)%7));const ws=isoD(wk);wk.setDate(wk.getDate()+6);const we=isoD(wk);
   const up=active.flatMap(e=>e.schedule.filter(t=>t.status!=='Done'&&t.start&&(t.status==='In progress'||(t.start<=t14&&t.end>=t0))).map(t=>({e,t}))).sort((x,y)=>x.t.start.localeCompare(y.t.start));
@@ -3477,8 +3548,8 @@ function viewProjects(){
     const top=(NEWPH()?`<div class="jobtop">${jobsSeg('projects')||'<h1 style="flex:1;margin:0">Projects</h1>'}<button class="btn" data-a="openCal" data-v="*" ${active.length?'':'disabled'} aria-label="Schedule board — drag trades to set dates">${ICON.cal}</button></div>`
       :`<div class="ph" style="flex-direction:row;align-items:center;justify-content:space-between"><div><h1>Projects</h1></div><button class="btn pri" style="flex:none" data-a="openCal" data-v="*" ${active.length?'':'disabled'} title="Drag trades to set and move their dates">${ICON.cal}Schedule board</button></div>`)+tabs;
     if(pt==='rem')return ff?top+`<p class="sub" style="margin:-4px 0 12px">Invoices to send and collect, subs to pay, and receipts to add — next 14 days. Items clear themselves once they're done.</p>`+finAgendaH(fins):top+pmBar+agendaH(rems);
-    const flt=`<div class="ptools"><div class="seg pseg">${['Active','Complete','All'].map(s=>`<button data-a="pflt" data-s="${s}" class="${ui.pf===s?'on':''}">${s}</button>`).join('')}</div>${pmBar}</div>`;
-    if(NEWPH())return top+`<div class="jfil"><select class="in" id="pfSel" aria-label="Which projects">${[['Active','Active projects'],['Complete','Completed'],['All','All projects']].map(([v,l])=>`<option value="${v}" ${ui.pf===v?'selected':''}>${l}</option>`).join('')}</select>${pms.length?`<select class="in" id="pmFilter" aria-label="Project manager">${[['','Every PM'],...pms.map(m=>[m.id,m.name||m.email])].map(([v,l])=>`<option value="${v}" ${v===ui.pmF?'selected':''}>${esc(l)}</option>`).join('')}</select>`:''}</div>`+listH;
+    const flt=`<div class="ptools"><div class="seg pseg">${['Active','Complete','All'].map(s=>`<button data-a="pflt" data-s="${s}" class="${ui.pf===s?'on':''}">${s}</button>`).join('')}</div>${stSel}${sortSel}${pmBar}</div>`;
+    if(NEWPH())return top+`<div class="jfil"><select class="in" id="pfSel" aria-label="Which projects">${[['Active','Active projects'],['Complete','Completed'],['All','All projects']].map(([v,l])=>`<option value="${v}" ${ui.pf===v?'selected':''}>${l}</option>`).join('')}</select>${pms.length?`<select class="in" id="pmFilter" aria-label="Project manager">${[['','Every PM'],...pms.map(m=>[m.id,m.name||m.email])].map(([v,l])=>`<option value="${v}" ${v===ui.pmF?'selected':''}>${esc(l)}</option>`).join('')}</select>`:''}</div><div class="jfil">${sortSel}${stSel}</div>`+listH;
     return top+tip('proj','Projects','Approved estimates land here. <b>Reminders</b> shows what to check today and <b>Upcoming</b> shows who’s on site this week, across every job.')+flt+listH+(PHONE()?'':`<div style="margin-top:16px">${statsH}</div>`)}
 }
 /* ============================================================
@@ -3632,7 +3703,7 @@ document.addEventListener('pointerup',async ev=>{if(!MK||ev.pointerId!==MK.id)re
 document.addEventListener('pointercancel',()=>{if(MK&&MK.g)MK.g.remove();MK=null});
 document.addEventListener('change',ev=>{if(ev.target.id==='planEmail'||ev.target.id==='planName'){S.settings.sub=Object.assign(subOf(),{[ev.target.id==='planEmail'?'email':'name']:ev.target.value.trim()});save();toast('Saved')}
   if(ev.target.id==='calShareMe'){S.settings.calShare=Object.assign({},S.settings.calShare||{},{[calMe()]:ev.target.checked});save();render();toast(ev.target.checked?'Your calendar is shared with teammates':'Your calendar is private')}
-  if(ev.target.id==='mkEqSel')ui.mkEq=ev.target.value;if(ev.target.id==='pfSel'){ui.pf=ev.target.value;render()}});
+  if(ev.target.id==='mkEqSel')ui.mkEq=ev.target.value;if(ev.target.id==='pfSel'){ui.pf=ev.target.value;render()}if(ev.target.id==='psortSel'){ui.psort=ev.target.value;render()}if(ev.target.id==='pstSel'){ui.pst=ev.target.value;render()}});
 document.addEventListener('click',async ev=>{const t=ev.target.closest('.wetplan [data-mk]');if(!t)return;ev.stopPropagation();if(MK_SUPPRESS)return;const w=t.closest('.wetplan'),e=S.estimates.find(x=>x.id===w.dataset.est);if(!e)return;
   const m=mitOf(e),k=(m.marks||[]).find(x=>x.id===t.dataset.mk);if(!k)return;
   if(await ask({title:'Remove this mark?',msg:k.type==='text'?'“'+k.text+'”':'',ok:'Remove',danger:true})){m.marks=m.marks.filter(x=>x!==k);touch(e);save();render()}},true);
@@ -3926,8 +3997,9 @@ function viewCustomer(){custSync();const c=custById(V.id);if(!c){V={view:'custom
     ${es.length?`<table class="tbl estlist"><thead><tr><th>Job</th><th>Property</th><th>Status</th><th>Date</th><th class="r">Total</th></tr></thead><tbody>${es.map(e=>`<tr class="click" data-a="open" data-id="${e.id}"><td><b>${esc(estName(e))}</b><div class="enum">EST-${e.num}</div></td><td class="muted">${esc([e.address,e.city].filter(Boolean).join(', ')||'—')}</td><td>${e.status==='Approved'&&e.project?`<span class="pill ps-${cls(e.project.status)}">${e.project.status}</span>`:`<span class="pill s-${e.status}">${e.status}</span>`}</td><td class="muted">${fshort((e.created||'').slice(0,10))}</td><td class="r"><b>${money0(totals(e).total)}</b></td></tr>`).join('')}</tbody></table>`:'<div class="remnone" style="color:var(--ink2)">No estimates yet. Tap <b>New estimate</b> to start one with their details filled in.</div>'}</div>
    ${ls.length?`<div class="card"><div class="ch"><h3>${ICON.users}Open leads</h3></div>${ls.map(L=>{const nx=leadNext(L);return`<div class="dryrow click" data-a="ldEdit" data-id="${L.id}"><div class="drym"><b>${esc(L.need||'Lead')}</b><small>${esc(leadStat(L))}${nx?' · '+esc(nx.text):''}</small></div><span class="agchev">${ICON.chevR}</span></div>`}).join('')}</div>`:''}
    <div class="card"><div class="ch"><h3>${ICON.doc}Documents <span class="muted" style="font-weight:500">· ${docs.length}</span></h3></div>
-    ${docs.length?docs.map(d=>`<div class="dryrow"><span class="cdic">${d.k==='warr'?ICON.shield:ICON.doc}</span><div class="drym"><b>${esc(d.t)}</b><small>${esc(d.j)} · ${d.at?fdate(locD(d.at)):''}${d.by?' · signed by '+esc(d.by):''}${d.via?' ('+(d.via==='e-signature'?'e-signed':'in person')+')':''}</small></div><button class="btn sm" data-a="custDoc" data-id="${d.eid}" data-v="${d.k}" data-r="${d.r||''}">View</button></div>`).join(''):'<div class="remnone" style="color:var(--ink2)">Signed estimates, work authorizations, change orders, closeouts and warranties land here.</div>'}</div>
+    ${docs.length?docs.map(d=>`<div class="dryrow"><span class="cdic">${d.k==='warr'?ICON.shield:ICON.doc}</span><div class="drym"><b>${esc(d.t)}</b><small>${esc(d.j)} · ${d.at?fdate(locD(d.at)):''}${d.by?' · signed by '+esc(d.by):''}${d.via?' ('+(d.via==='e-signature'?'e-signed':'in person')+')':''}</small></div>${d.via==='e-signature'&&['est','wa','co'].includes(d.k)?`<button class="btn sm ghost" data-a="custCopy" data-id="${d.eid}" data-v="${d.k}" data-r="${d.r||''}">${ICON.send}Send copy</button>`:''}<button class="btn sm" data-a="custDoc" data-id="${d.eid}" data-v="${d.k}" data-r="${d.r||''}">View</button></div>`).join(''):'<div class="remnone" style="color:var(--ink2)">Signed estimates, work authorizations, change orders, closeouts and warranties land here.</div>'}</div>
    ${wr.length?`<div class="card"><div class="ch"><h3>${ICON.shield}Warranties</h3></div>${wr.map(e=>{const w=e.warranty,open=(w.calls||[]).filter(x=>x.status==='Open'||x.status==='Scheduled').length;return`<div class="dryrow"><div class="drym"><b>${esc(estName(e))} ${warrPill(e)}</b><small>${w.years} yr · ${fshort(w.start)} – ${fdate(w.end)}${(w.calls||[]).length?` · ${w.calls.length} callback${w.calls.length>1?'s':''}${open?` (${open} open)`:''}`:''}</small></div><button class="btn sm" data-a="warrView" data-id="${e.id}">${ICON.shield}View</button><button class="btn sm ghost" data-a="warrCall" data-id="${e.id}">Callback</button></div>`}).join('')}</div>`:''}
+   <div class="card"><div class="cb" style="padding:12px 16px"><label class="ck2" style="margin:0"><input type="checkbox" data-a="custWknd" data-id="${c.id}" ${c.weekends?'checked':''}> Weekend work OK for this customer — their projects can be scheduled on Saturdays and Sundays</label></div></div>
    <div class="card"><div class="ch"><h3>Notes</h3></div><div class="cb"><textarea class="in" id="cuNotes" data-id="${c.id}" style="min-height:70px" placeholder="Gate code, pets, preferred contact times, anything to remember next time">${esc(c.notes||'')}</textarea></div></div>`}
 function custDialog(c){const isNew=!c;c=c||{id:uid(),name:'',phone:'',email:'',address:'',city:'',st:'',zip:'',notes:'',created:new Date().toISOString()};
   const f=(k,l,cls,type,ph)=>`<label class="f ${cls||''}">${l}<input class="in" id="ld-${k}" type="${type||'text'}" value="${esc(c[k]||'')}" ${ph?`placeholder="${ph}"`:''} ${k==='address'?'autocomplete="off"':''}></label>`;
@@ -3959,8 +4031,8 @@ function calItemsFor(k,from,to,opts){const out=[],me=k===calMe(),pname=calName(k
     const hide=!me&&ev.priv&&ev.owner!==calMe()&&!(ev.invitees||[]).includes(calMe());
     out.push({kind:'ev',date:ev.date,start:ev.allDay?'':ev.start,end:ev.allDay?'':ev.end,title:hide?'Busy':ev.title,sub:hide?'':[ev.loc,own?(ev.invitees||[]).length?`with ${ev.invitees.map(calName).join(', ')}`:'':`from ${calName(ev.owner)}${rs?'':' · reply needed'}`].filter(Boolean).join(' · '),ev,k,pending:inv&&!own&&!rs})});
   const all=opts&&opts.all;
-  S.estimates.filter(e=>e.status==='Approved'&&e.project&&e.project.status!=='Complete'&&(all||e.project.pm===k)).forEach(e=>e.schedule.forEach(t=>{if(!t.start||t.status==='Done')return;const s=t.start,en=t.end||t.start;if(en<from||s>to)return;
-    let d=s<from?from:s;const last=en>to?to:en;while(d<=last){if(!isWE(pD(d))||d===s)out.push({kind:'trade',date:d,title:`${t.name}${s!==en?` (${wdCount(s,d)} of ${t.days||wdCount(s,en)})`:''}`,sub:`${estName(e)} · ${subLabel(t.subId)||'no sub yet'}`,e,t,k});d=addDays(d,1)}}));
+  S.estimates.filter(e=>e.status==='Approved'&&e.project&&e.project.status!=='Complete'&&(all||e.project.pm===k)).forEach(e=>{wkFor(e);e.schedule.forEach(t=>{if(!t.start||t.status==='Done')return;const s=t.start,en=t.end||t.start;if(en<from||s>to)return;
+    let d=s<from?from:s;const last=en>to?to:en;while(d<=last){if(!isWE(pD(d))||d===s)out.push({kind:'trade',date:d,title:`${t.name}${s!==en?` (${wdCount(s,d)} of ${t.days||wdCount(s,en)})`:''}`,sub:`${estName(e)} · ${subLabel(t.subId)||'no sub yet'}`,e,t,k});d=addDays(d,1)}})});WK.on=false;
   (S.leads||[]).forEach(L=>{if(!L.appt)return;const d=L.appt.slice(0,10);if(d<from||d>to)return;if(!(L.owner===k||(!L.owner&&L.by&&pname&&L.by===pname)))return;
     out.push({kind:'appt',date:d,start:L.appt.length>10?L.appt.slice(11,16):'',end:'',title:`Appointment: ${L.name||'lead'}`,sub:[L.need,[L.address,L.city].filter(Boolean).join(', ')].filter(Boolean).join(' · '),L,k})});
   return out}
@@ -3985,12 +4057,12 @@ function viewMyCal(){const me=calMe(),t0=todayL(),mv=ui.calV==='month';
    ${mv?(()=>{const sel=ui.calDay&&ui.calDay>=gs&&ui.calDay<=ge?ui.calDay:(t0>=mFirst&&t0<=mLast?t0:mFirst),dayL=d=>items.filter(x=>x.date===d).sort((a,b)=>(a.start?1:0)-(b.start?1:0)||(a.start||'').localeCompare(b.start||'')),SL=dayL(sel),SD=pD(sel);
      return`<div class="mogrid"><div class="modow">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<span>${PHONE()?d[0]:d}</span>`).join('')}</div>
       <div class="mocells">${[...Array(rows*7)].map((_,i)=>{const d=addDays(gs,i),D=pD(d),L=dayL(d),out=d<mFirst||d>mLast;
-       return`<div class="mocell ${out?'out':''} ${d===t0?'today':''} ${d===sel?'sel':''} ${isWE(D)?'we':''}" data-a="calDay" data-v="${d}"><b>${D.getDate()}</b>
+       return`<div class="mocell ${out?'out':''} ${d===t0?'today':''} ${d===sel?'sel':''} ${isWEraw(D)?'we':''}" data-a="calDay" data-v="${d}"><b>${D.getDate()}</b>
         <div class="mochips">${L.slice(0,3).map(x=>`<span class="mochip ${x.kind} ${x.pending?'pend':''}" style="--c:${x.kind==='trade'?tradeColor(x.t.trade):calCol(x.k)}">${x.start?`<i>${tm12(x.start).replace(':00','').replace(' ','').toLowerCase()}</i> `:''}${esc(x.title)}</span>`).join('')}${L.length>3?`<span class="momore">+${L.length-3} more</span>`:''}</div>
         <div class="modots">${L.slice(0,4).map(x=>`<i style="background:${x.kind==='trade'?tradeColor(x.t.trade):calCol(x.k)}"></i>`).join('')}</div></div>`}).join('')}</div></div>
       <div class="moday"><div class="modh"><b>${SD.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}</b><button class="btn sm" data-a="evNew" data-v="${sel}">${ICON.plus}Event</button></div>${SL.length?`<div class="modl">${SL.map(card).join('')}</div>`:'<div class="muted" style="font-size:13px;padding:4px 2px">Nothing on this day.</div>'}</div>`})()
    :`<div class="wkgrid">${days.map(d=>{const L=items.filter(x=>x.date===d).sort((a,b)=>(a.start?1:0)-(b.start?1:0)||(a.start||'').localeCompare(b.start||''));const D=pD(d);
-     return`<div class="wkday ${d===t0?'today':''} ${isWE(D)?'we':''}"><div class="wkh"><span>${D.toLocaleDateString('en-US',{weekday:'short'})}</span><b>${D.getDate()}</b><button class="ib wkadd" data-a="evNew" data-v="${d}" aria-label="Add an event on ${D.toLocaleDateString('en-US',{weekday:'long'})}">${ICON.plus}</button></div>${L.length?L.map(card).join(''):'<div class="wknone">—</div>'}</div>`}).join('')}</div>`}
+     return`<div class="wkday ${d===t0?'today':''} ${isWEraw(D)?'we':''}"><div class="wkh"><span>${D.toLocaleDateString('en-US',{weekday:'short'})}</span><b>${D.getDate()}</b><button class="ib wkadd" data-a="evNew" data-v="${d}" aria-label="Add an event on ${D.toLocaleDateString('en-US',{weekday:'long'})}">${ICON.plus}</button></div>${L.length?L.map(card).join(''):'<div class="wknone">—</div>'}</div>`}).join('')}</div>`}
    <div class="card calshare"><label class="ck2" style="margin:0"><input type="checkbox" id="calShareMe" ${calShares(me)?'checked':''}> Share my calendar with teammates</label><span class="muted" style="font-size:12.5px">${calShares(me)?'Teammates can turn on your calendar to plan around you. Private events show to them as “Busy”.':'Only you see it. Events you invite people to still show on theirs.'}</span>${others.length?'':`<span class="muted" style="font-size:12.5px">${calPeople().length>1?'No teammate shares their calendar yet.':'Add teammates under Company → Settings → Team to share calendars and invite them.'}</span>`}</div>`}
 // who's busy around an event's time (only calendars you can see: your own, shared ones, and anyone already on the event)
 function calClash(ev){const out=[];[ev.owner,...(ev.invitees||[])].forEach(k=>{if(k!==calMe()&&!calShares(k))return;calItemsFor(k,ev.date,ev.date).forEach(x=>{if(x.kind==='ev'&&x.ev.id===ev.id)return;if(x.kind==='trade')return;
@@ -4122,7 +4194,7 @@ function renderCal(){
     const lanes=[];segs.forEach(sg=>{let l=0;while(lanes[l]&&lanes[l]>=sg.s)l++;lanes[l]=sg.en;sg.l=l});
     const h=Math.max(wv?(small?160:200):(small?62:84),top+lanes.length*lh+8);
     let cells='';for(let i=0;i<7;i++){const d=new Date(ws);d.setDate(ws.getDate()+i);const di=isoD(d);
-      cells+=`<div class="cday ${isWE(d)?'we':''} ${!wv&&d.getMonth()!==m-1?'om':''} ${di===t0?'td':''}" data-day="${di}" style="left:${i*100/7}%;width:${100/7}%"><span>${wv?`<em>${d.toLocaleDateString('en-US',{weekday:'short'})}</em>`:''}${d.getDate()===1||(wv&&i===0&&w===0)?d.toLocaleDateString('en-US',{month:'short'})+' ':''}${d.getDate()}</span></div>`}
+      cells+=`<div class="cday ${isWEraw(d)?'we':''} ${!wv&&d.getMonth()!==m-1?'om':''} ${di===t0?'td':''}" data-day="${di}" style="left:${i*100/7}%;width:${100/7}%"><span>${wv?`<em>${d.toLocaleDateString('en-US',{weekday:'short'})}</em>`:''}${d.getDate()===1||(wv&&i===0&&w===0)?d.toLocaleDateString('en-US',{month:'short'})+' ':''}${d.getDate()}</span></div>`}
     const bars=segs.map(sg=>{const{e,t,pi}=sg.x,a=Math.round((pD(sg.s)-pD(wsI))/864e5),n=Math.round((pD(sg.en)-pD(sg.s))/864e5)+1,isEnd=sg.en===t.end,isStart=sg.s===t.start;
       const label=(CAL.scope==='*'?estName(e)+' · ':'')+t.name+(t.subId&&!small?' — '+subLabel(t.subId):'');
       const inner=wv?`<b>${t.status==='Done'?'✓ ':''}${esc((CAL.scope==='*'?estName(e)+' · ':'')+t.name)}</b><small>${esc(subLabel(t.subId)||'No sub yet')}${isStart&&n>1&&!small?' · '+t.days+'d':''}</small>`:`${t.status==='Done'?'✓ ':''}${esc(label)}`;
@@ -4143,12 +4215,11 @@ function renderCal(){
    <div class="calhd"><div class="calt"><h3>${CAL.inline?'Schedule calendar':esc(title)}</h3><p>Drag a trade to move it · drag its right edge to change the length · tap to open it</p></div>
     <div class="calnav"><div class="seg calv"><button data-a="calView" data-v="2w" class="${wv?'on':''}">2 weeks</button><button data-a="calView" data-v="month" class="${wv?'':'on'}">Month</button></div>
      <button class="ib" data-a="calNav" data-v="-1" title="Previous">${ICON.chevL}</button><b>${rng}</b><button class="ib" data-a="calNav" data-v="1" title="Next">${ICON.chevR}</button>
-     <button class="btn sm" data-a="calToday">Today</button><label class="ck2"><input type="checkbox" id="calPush" ${CAL.push?'checked':''}> Push later trades</label>${CAL.inline?'':`<button class="ib" data-a="closeModal" title="Close">${ICON.x}</button>`}</div></div>
+     <button class="btn sm" data-a="calToday">Today</button>${CAL.inline?'':`<button class="ib" data-a="closeModal" title="Close">${ICON.x}</button>`}</div></div>
    <div class="calbody">${trayH}<div class="cdow">${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d=>`<span>${small?d[0]:d}</span>`).join('')}</div><div class="cgrid" id="calGrid">${weeks}</div>
     <div class="clegend">${legend}</div></div>`;
   const host=CAL.inline&&$('#calInline');
   if(host)host.innerHTML=inner;else $('#modal').innerHTML=`<div class="mback" data-a="bg"><div class="modal calm">${inner}</div></div>`;
-  $('#calPush').addEventListener('change',ev=>{CAL.push=ev.target.checked});
   const body=document.querySelector(host?'#calInline .calbody':'#modal .calbody');
   body.addEventListener('pointerdown',calDown);body.addEventListener('pointermove',calMove);body.addEventListener('pointerup',calUp);body.addEventListener('pointercancel',()=>{calGhostOff(CAL.drag);CAL.drag=null});
 }
@@ -4156,7 +4227,7 @@ function calFind(id){const[eid,tid]=id.split('|');const e=S.estimates.find(x=>x.
 function calDayAt(x,y){const el=document.elementsFromPoint(x,y).find(n=>n.dataset&&n.dataset.day);return el?el.dataset.day:null}
 function calHL(days){document.querySelectorAll('.cday.hl').forEach(c=>c.classList.remove('hl'));days.forEach(d=>{const c=document.querySelector(`.cday[data-day="${d}"]`);if(c)c.classList.add('hl')})}
 function calRange(a,b){const out=[];let d=a;while(d<=b&&out.length<120){out.push(d);d=addDays(d,1)}return out}
-function calPreview(dr,day){const{t}=dr;if(!day)return null;
+function calPreview(dr,day){const{t}=dr;if(!day)return null;wkFor(dr.e);
   if(dr.mode==='rz'){const end=day<t.start?t.start:day;return{start:t.start,end}}
   if(dr.mode==='move'){const ns=nextWD(addDays(t.start,Math.round((pD(day)-pD(dr.day0))/864e5)));return{start:ns,end:addWD(ns,Math.max(1,t.days)-1)}}
   const ns=nextWD(day);return{start:ns,end:addWD(ns,Math.max(1,t.days)-1)}}
@@ -4179,14 +4250,17 @@ function calMove(ev){const dr=CAL.drag;if(!dr)return;if(!dr.moved&&Math.hypot(ev
 function calUp(ev){const dr=CAL.drag;CAL.drag=null;if(!dr)return;calGhostOff(dr);
   if(!dr.moved){calEdit(dr.id);return}
   if(dr.p&&(dr.p.start!==dr.t.start||dr.p.end!==dr.t.end))calApply(dr.e,dr.t,dr.p.start,dr.p.end)}
-function calApply(e,t,start,end){
+async function calApply(e,t,start,end){wkFor(e);
   const oldEnd=t.end;t.start=start;t.end=end;t.days=start&&end?Math.max(1,wdCount(start,end)):t.days;
   if(start&&t.status==='Pending')t.status='Scheduled';if(!start&&t.status==='Scheduled')t.status='Pending';
-  let pushed=0;
-  if(CAL.push&&oldEnd&&end&&end!==oldEnd){const n=signedWD(oldEnd,end),i=e.schedule.indexOf(t);
-    e.schedule.slice(i+1).forEach(x=>{if(x.start&&x.status!=='Done'&&x.start>=oldEnd){x.start=nextWD(shiftWD(x.start,n));x.end=addWD(x.start,Math.max(1,x.days)-1);pushed++}})}
   if(start&&e.project&&(!e.project.start||start<e.project.start))e.project.start=e.schedule.filter(x=>x.start).map(x=>x.start).sort()[0];
   taskAfter(e);touch(e);save();render();calRefresh();
+  // the trades that come after this one: offer to move them by the same amount, so nothing overlaps or leaves a gap
+  let pushed=0;
+  if(oldEnd&&end&&end!==oldEnd){const n=signedWD(oldEnd,end),later=e.schedule.filter(x=>x!==t&&x.start&&x.status!=='Done'&&x.start>=oldEnd).sort((a,b)=>a.start.localeCompare(b.start));
+    if(n&&later.length){const names=later.slice(0,4).map(x=>x.name).join(', ')+(later.length>4?` and ${later.length-4} more`:''),lap=n>0&&later.some(x=>x.start<=end);
+      if(await ask({title:`Move the ${later.length} trade${later.length>1?'s':''} after ${t.name} too?`,msg:`${t.name} now ends ${fday(end)} — ${Math.abs(n)} workday${Math.abs(n)>1?'s':''} ${n>0?'later':'earlier'}.${lap?' It now overlaps the next trade.':''} Move ${names} ${Math.abs(n)} workday${Math.abs(n)>1?'s':''} ${n>0?'later':'earlier'} as well?`,ok:'Move them too',cancel:'Just this one'})){
+        later.forEach(x=>{x.start=nextWD(shiftWD(x.start,n));x.end=addWD(x.start,Math.max(1,x.days)-1);pushed++});taskAfter(e);touch(e);save();render();calRefresh()}}}
   toast(start?`${t.name}: ${fshort(start)} – ${fshort(end)}${pushed?` · ${pushed} later trade${pushed>1?'s':''} moved`:''}`:`${t.name} unscheduled`)}
 // only redraw the calendar if it's the thing on screen (saving a trade from elsewhere shouldn't pop it open)
 function calRefresh(){if($('#modal .calm')){CAL.inline=false;renderCal()}else if($('#calInline')){CAL.inline=true;renderCal()}}
@@ -4221,9 +4295,9 @@ function calEdit(id,rk,isNew){const{e,t}=calFind(id);if(!t)return;
   $('#ceLog').onclick=ev=>{const d=ev.target.closest('[data-del]');if(!d)return;t.log=(t.log||[]).filter(n=>n.id!==d.dataset.del);touch(e);save();drawLog()};
   $('#cePh').onclick=ev=>{const b=ev.target.closest('[data-ph]');if(!b)return;const p=e.photos.find(x=>x.id===b.dataset.ph);if(p){const src=$('#cePh img[data-asset="'+p.asset+'"]');window.open(src&&src.src||photoSrc(p),'_blank','noopener')}};
   const S_=$('#ceS'),D_=$('#ceD'),E_=$('#ceE');
-  const fromStart=()=>{if(S_.value){const d=Math.max(1,Math.round(num(D_.value)||1));E_.value=addWD(nextWD(S_.value),d-1)}};
+  wkFor(e);const fromStart=()=>{wkFor(e);if(S_.value){const d=Math.max(1,Math.round(num(D_.value)||1));E_.value=addWD(nextWD(S_.value),d-1)}};
   S_.addEventListener('change',fromStart);D_.addEventListener('input',fromStart);
-  E_.addEventListener('change',()=>{if(S_.value&&E_.value>=S_.value)D_.value=wdCount(S_.value,E_.value)});
+  E_.addEventListener('change',()=>{wkFor(e);if(S_.value&&E_.value>=S_.value)D_.value=wdCount(S_.value,E_.value)});
   const close=()=>{$('#dialog').innerHTML=''};
   // cancelling a just-added trade removes it so no empty "New task" is left behind
   const cancel=()=>{close();if(isNew&&!(t.log||[]).length&&!(e.photos||[]).some(p=>p.task===t.id)){e.schedule=e.schedule.filter(x=>x!==t);save();render()}};
@@ -4233,7 +4307,7 @@ function calEdit(id,rk,isNew){const{e,t}=calFind(id);if(!t)return;
     t.status='Done';t.log=t.log||[];t.log.push({id:uid(),at:new Date().toISOString(),note:'Marked done',by:meLabel()});close();taskAfter(e);touch(e);save();render();calRefresh();toast(`${t.name} marked done`)};
   if($('#ceRd'))$('#ceRd').onclick=()=>{close();if(!can('projects')){denied();return}A.remDone({dataset:{id:e.id,v:rk}})};
   if($('#ceRi'))$('#ceRi').onclick=()=>{close();if(!can('projects')){denied();return}A.remIssue({dataset:{id:e.id,v:rk}})};
-  $('#ceOk').onclick=()=>{let s=S_.value,en=E_.value;if(s)s=nextWD(s);if(s&&(!en||en<s))en=addWD(s,Math.max(1,Math.round(num(D_.value)||1))-1);
+  $('#ceOk').onclick=()=>{wkFor(e);let s=S_.value,en=E_.value;if(s)s=nextWD(s);if(s&&(!en||en<s))en=addWD(s,Math.max(1,Math.round(num(D_.value)||1))-1);
     // trade change renames the task only if it still had the default name; a typed name always wins
     const nm=$('#ceNm').value.trim(),tr=$('#ceTr').value,oldName=t.name;
     if(tr!==t.trade){const auto=oldName===(CATS[t.trade]||'')||oldName==='New task';t.trade=tr;if(auto&&(!nm||nm===oldName))t.name=CATS[tr]||oldName}
@@ -4353,7 +4427,21 @@ function matGroups(e,stores,opts,b){const f=ui.matF||'All',ms=e.materials.filter
       <b class="r mtt">${m.price!=null?money(matCost(m)):'<span class="muted">—</span>'}</b></div>
      <div class="mtx"><span class="mtxl">${ICON.link}</span><input class="in mturl" ${b(m,'url')} value="${esc(m.url||'')}" placeholder="Paste the product link" inputmode="url">${/^https:\/\//.test(m.url||'')?`<a class="btn sm pri" href="${esc(m.url)}" target="_blank" rel="noopener">Open product</a>`:''}
       <span class="mtxs">Search:</span>${stores.map(s=>{const u=supSearch(s,m.search||m.name);return u?`<a class="mtxa" href="${esc(u)}" target="_blank" rel="noopener">${esc(s.name)}</a>`:''}).join('')}
-      <button class="ib del" data-a="matDel" data-id="${m.id}" title="Remove item">${ICON.trash}</button></div></div>`}).join('')}</div></div>`}).join('')}
+      <button class="btn sm" data-a="matCmp" data-id="${m.id}">${ICON.tag}Compare prices</button>
+      <button class="ib del" data-a="matDel" data-id="${m.id}" title="Remove item">${ICON.trash}</button></div>${matCheaperH(m)}</div>`}).join('')}</div></div>`}).join('')}
+// store prices for one material: the cheapest one on file, if it beats what's picked now
+function matBest(m){const q=m.quotes||{},L=Object.entries(q).filter(([,p])=>p!=null&&p!==''&&+p>0).map(([id,p])=>({id,p:+p})).sort((a,b)=>a.p-b.p);return L[0]||null}
+function matCheaperH(m){const b=matBest(m);if(!b||(m.store===b.id&&+m.price===b.p)||(m.price!=null&&b.p>=+m.price))return'';const save=m.price!=null&&m.buy?r2((+m.price-b.p)*m.buy):0;
+  return`<div class="mcheap">${ICON.tag}<span>Cheaper at <b>${esc(supName(b.id))}</b>: ${money(b.p)} each${save>0?` — saves ${money(save)}`:''}</span><button class="btn sm pri" data-a="matUseBest" data-id="${m.id}">Use it</button></div>`}
+function matCmpDialog(e,m){const stores=suppliers(),q=m.quotes=m.quotes||{};if(m.store&&m.price!=null&&q[m.store]==null)q[m.store]=+m.price;
+  const draw=()=>{const b=matBest(m);$('#mcRows').innerHTML=stores.map(s=>{const u=supSearch(s,m.search||m.name),v=q[s.id];return`<div class="mcrow ${b&&b.id===s.id?'best':''}"><span class="mcs"><b>${esc(s.name)}</b>${b&&b.id===s.id?'<em>Cheapest</em>':''}${m.store===s.id?'<em class="cur">Picked now</em>':''}</span>
+    <input class="in num" data-q="${esc(s.id)}" value="${v!=null&&v!==''?fx(+v):''}" placeholder="Price each" inputmode="decimal">${u?`<a class="btn sm ghost" href="${esc(u)}" target="_blank" rel="noopener">Check price</a>`:'<span></span>'}</div>`}).join('');
+    document.querySelectorAll('#mcRows [data-q]').forEach(i=>i.onchange=()=>{const n=num(i.value);if(n==null||n<=0)delete q[i.dataset.q];else q[i.dataset.q]=n;touch(e);save();draw()});
+    const bb=matBest(m);$('#mcUse').disabled=!bb;$('#mcUse').textContent=bb?`Use ${supName(bb.id)} — ${money(bb.p)} each`:'Use the cheapest'};
+  $('#dialog').innerHTML=`<div class="mback" style="z-index:80"><div class="modal" style="width:520px;height:auto"><div class="mh"><div><h3>Compare prices</h3><p>${esc(m.name||'Item')} · buy ${fq(m.buy||0)} ${esc(m.unit||'')}</p></div><button class="ib" data-dc title="Close">${ICON.x}</button></div>
+   <div class="mbd stackf"><p class="muted" style="margin:0;font-size:12.5px">Tap <b>Check price</b> to open each store's search, then type the price you see. The cheapest is highlighted. Stores don't share live prices, so these are the prices you enter.</p><div id="mcRows" class="mcrows"></div></div>
+   <div class="mf"><button class="btn" data-dc>Close</button><button class="btn pri" id="mcUse">Use the cheapest</button></div></div></div>`;
+  draw();$('#mcUse').onclick=()=>{const b=matBest(m);if(!b)return;m.store=b.id;m.price=b.p;touch(e);save();$('#dialog').innerHTML='';render();toast(`${m.name||'Item'}: ${supName(b.id)} at ${money(b.p)} each`)}}
 function viewMaterials(e){
   if(PHONE())return mMaterials(e);
   const ms=e.materials,budget=matBudget(e),cost=r2(ms.reduce((s,m)=>s+matCost(m),0)),priced=ms.filter(m=>m.price!=null).length;
@@ -4830,8 +4918,7 @@ function viewPunch(e){const P=e.punch,co=e.closeout,open=P.filter(x=>!x.done),do
     <div class="schinfo"><div class="schl1">${signed?'<span class="pill s-Approved">Signed off</span>':`<span class="pill ${open.length?'s-Sent':'s-Approved'}">${P.length?open.length?open.length+' open':'All done':'No items yet'}</span>`}<b>Punch list ${done.length} of ${P.length}</b></div>
      <div class="schl2">${signed?`Signed by <b>${esc(co.signedBy||'customer')}</b> on ${fday(co.signedAt.slice(0,10))}`:'Walk the job with the customer, list anything left, then get their sign-off.'}</div>
      <div class="schl3">${signed?`Warranty ${co.wy||1} year${(+co.wy||1)>1?'s':''} · ends ${fday(warrEnd(co))}`:`Walkthrough <input type="date" class="in pudate" id="pu-walk" data-c="clo" data-k="walk" value="${co.walk||''}">${co.walk?`<button class="ib clrx" data-a="cloClr" data-v="walk" title="Clear the walkthrough date">${ICON.x}</button>`:''}`}</div></div></div></div>
-   <div class="card pucard" id="punchCard"><div class="ch"><h3>${ICON.check}Punch list${P.length?` <span class="muted" style="font-weight:500">· ${open.length} open of ${P.length}</span>`:''}</h3>${signed?'':`<button class="btn pri" data-a="puNew">${ICON.plus}Add punch item</button>`}</div>
-    ${signed?'':`<div class="puadd"><input class="in" id="puQ" placeholder="Quick add — e.g. touch up paint by back door"><select class="in" id="puRoom"><option value="">Any area</option>${e.rooms.map(r=>`<option value="${r.id}" ${ui.puRoom===r.id?'selected':''}>${esc(r.name)}</option>`).join('')}</select><button class="btn" data-a="puAdd">${ICON.plus}Add</button></div>`}
+   <div class="card pucard" id="punchCard"><div class="ch"><h3>${ICON.check}Punch list${P.length?` <span class="muted" style="font-weight:500">· ${open.length} open of ${P.length}</span>`:''}</h3><div class="puhb">${open.length&&can('workorders')?`<button class="btn sm" data-a="puSheet">${ICON.doc}Punch sheets for subs</button>`:''}${signed?'':`<button class="btn sm pri" data-a="puNew">${ICON.plus}Add punch item</button>`}</div></div>
     ${open.length?`<div class="puh">To do</div>${open.map(x=>punchRow(e,x)).join('')}`:P.length?'':`<div class="remnone" style="color:var(--ink2)">No punch items yet. Walk the job with the customer and add anything that needs fixing before the job is finished.</div>`}
     ${done.length?`<button class="schdone" data-a="puShowDone">${ui.puDone?'Hide':'Show'} ${done.length} done item${done.length>1?'s':''} ${ui.puDone?ICON.chev:ICON.chevR}</button>${ui.puDone?done.map(x=>punchRow(e,x)).join(''):''}`:''}</div>
    <div class="agday"><div class="agh">Closeout</div><div class="card">
@@ -4878,6 +4965,22 @@ function cloEditDialog(e){const co=e.closeout;
     <p class="muted span2" style="margin:0;font-size:12.5px">To change the signature itself, use Undo and have the customer sign again.</p></div>
    <div class="mf"><button class="btn" data-dc>Cancel</button><button class="btn pri" id="ceOk">Save</button></div></div></div>`;
   $('#ceOk').onclick=()=>{const n=$('#ceN').value.trim(),d=$('#ceD').value;if(!n||!d){toast('Enter the name and date','bad');return}co.signedBy=n;co.signedAt=d+(co.signedAt||'').slice(10);$('#dialog').innerHTML='';touch(e);save();render();toast('Sign-off updated')}}
+// punch sheets: each sub's open punch items as their own scope — print it or send it to them
+function punchDoc(e,subId){const L=e.punch.filter(x=>!x.done&&(x.subId||'')===subId),s=S.subs.find(y=>y.id===subId),rn=id=>(e.rooms.find(r=>r.id===id)||{}).name||'';
+  return`<div class="doc"><div class="dh">${coHeader()}<div><div class="dtitle">PUNCH LIST</div><table class="dmeta"><tr><td>Job</td><td><b>EST-${e.num}</b></td></tr><tr><td>Date</td><td>${fdate(today())}</td></tr>${e.closeout&&e.closeout.walk?`<tr><td>Walkthrough</td><td>${fdate(e.closeout.walk)}</td></tr>`:''}</table></div></div>
+   <div class="dparties"><div><div class="lb">For</div><b>${esc(s?subLabel(s.id):'Our crew')}</b>${s&&s.phone?'<br>'+esc(s.phone):''}</div><div><div class="lb">Property</div>${esc([e.address,[e.city,[e.st,e.zip].filter(Boolean).join(' ')].filter(Boolean).join(', ')].filter(Boolean).join(', ')||'—')}</div><div><div class="lb">Project</div><b>${esc(estName(e))}</b></div></div>
+   <div class="droom"><h4>Items to finish<span>${L.length}</span></h4><table class="dt"><thead><tr><th style="width:28px"></th><th>Item</th><th>Area</th><th>Notes</th></tr></thead><tbody>
+    ${L.map((x,i)=>`<tr><td>${i+1}. ☐</td><td><b>${esc(x.text)}</b></td><td>${esc(rn(x.room))}</td><td>${esc(x.note||'')}${(e.photos||[]).some(p=>p.punch===x.id)?' · photos in the app':''}</td></tr>`).join('')}</tbody></table></div>
+   <div class="dnotes box"><div class="lb">Please</div><p>Finish each item, check it off, and let us know when everything is done so we can walk it with the homeowner. Call with any questions.</p></div>
+   <div class="sigs" style="margin-top:28px"><div class="sig">Completed by</div><div class="sig">Date</div></div></div>`}
+function punchSheetDialog(e){const open=e.punch.filter(x=>!x.done),groups=[...new Set(open.map(x=>x.subId||''))].map(id=>({id,s:S.subs.find(y=>y.id===id),n:open.filter(x=>(x.subId||'')===id).length}));
+  const msg=(g)=>{const L=open.filter(x=>(x.subId||'')===g.id),first=g.s?(g.s.name||g.s.company||'').split(/\s+/)[0]:'';return`Hi${first?' '+first:''}, here's the punch list for ${estName(e)}${e.address?' at '+e.address:''}:\n\n${L.map((x,i)=>`${i+1}. ${x.text}${x.room?' ('+((e.rooms.find(r=>r.id===x.room)||{}).name||'')+')':''}${x.note?' — '+x.note:''}`).join('\n')}\n\nPlease let me know when it's all done.${S.settings.company?'\n— '+S.settings.company:''}`};
+  $('#dialog').innerHTML=`<div class="mback" style="z-index:80"><div class="modal" style="width:520px;height:auto"><div class="mh"><div><h3>Punch sheets</h3><p>${esc(estName(e))} · ${open.length} open item${open.length===1?'':'s'}, grouped by who fixes them</p></div><button class="ib" data-dc title="Close">${ICON.x}</button></div>
+   <div class="mbd stackf"><div class="jlist">${groups.map(g=>{const ph=g.s?(g.s.phone||'').replace(/[^\d+]/g,''):'',em=g.s&&g.s.email||'';return`<div class="jrow jnone pushrow"><span class="jri ${g.s?'tb':'tn'}">${ICON.clip}</span><span class="jrm"><b>${esc(g.s?subLabel(g.s.id):'Not assigned / our crew')}</b><small>${g.n} item${g.n>1?'s':''}${g.s?'':' · assign a sub on each item to give them their own sheet'}</small></span>
+     <span class="pushb"><button class="btn sm" data-pv="${g.id}">${ICON.doc}View</button>${ph?`<a class="btn sm" href="sms:${esc(ph)}?&body=${encodeURIComponent(msg(g))}">Text</a>`:''}${em?`<a class="btn sm" href="mailto:${encodeURIComponent(em)}?subject=${encodeURIComponent('Punch list — '+estName(e))}&body=${encodeURIComponent(msg(g))}">Email</a>`:''}</span></div>`}).join('')}</div>
+    <p class="muted" style="margin:0;font-size:12.5px">View opens a printable sheet you can save as a PDF and send. Text and Email send the list in the message itself.</p></div>
+   <div class="mf"><button class="btn" data-dc>Done</button></div></div></div>`;
+  document.querySelectorAll('[data-pv]').forEach(b=>b.onclick=()=>{const g=groups.find(x=>x.id===b.dataset.pv);$('#dialog').innerHTML='';preview(`Punch list ${estName(e)} — ${g.s?subLabel(g.s.id):'our crew'}`,punchDoc(e,b.dataset.pv))})}
 function puDialog(e,x){const close=()=>{$('#dialog').innerHTML='';render()};
   const draw=()=>{const ph=(e.photos||[]).filter(p=>p.punch===x.id);$('#puPh').innerHTML=ph.map(p=>`<span class="ceth"><img src="${photoSrc(p)}" data-asset="${esc(p.asset)}" alt=""></span>`).join('')+(PH.uploading?'<span class="muted" style="font-size:12px;align-self:center">Uploading…</span>':'');hydratePhotos()};
   $('#dialog').innerHTML=`<div class="mback" style="z-index:80"><div class="modal" style="width:460px;height:auto"><div class="mh"><div><h3>Punch item</h3><p>${esc(estName(e))}</p></div><button class="ib" id="puX">${ICON.x}</button></div>
@@ -4887,11 +4990,13 @@ function puDialog(e,x){const close=()=>{$('#dialog').innerHTML='';render()};
     <label class="f span2">Note<input class="in" id="puN" value="${esc(x.note||'')}" placeholder="Optional"></label>
     <div class="span2 celog" style="border-top:0;padding-top:0"><div class="celh"><b>Photos</b>${PLAT.assets?`<span><label class="btn sm" for="puCam">${ICON.camera}Photo</label><label class="btn sm ghost" for="puUp">Upload</label></span><input type="file" id="puCam" accept="image/*" capture="environment" hidden><input type="file" id="puUp" accept="image/*" multiple hidden>`:'<span class="muted" style="font-size:12px">Photos need your online account</span>'}</div><div class="cephotos" id="puPh"></div></div>
     <label class="ck2 span2"><input type="checkbox" id="puD" ${x.done?'checked':''}> Done</label></div>
-   <div class="mf"><button class="btn ghost danger" id="puDel" style="margin-right:auto">${ICON.trash}Delete</button><button class="btn pri" id="puOk">Save</button></div></div></div>`;
+   <div class="mf">${e.punch.includes(x)?`<button class="btn ghost danger" id="puDel" style="margin-right:auto">${ICON.trash}Delete</button>`:''}<button class="btn" id="puX2">Cancel</button>${e.punch.includes(x)?'':`<button class="btn" id="puMore">Save &amp; add another</button>`}<button class="btn pri" id="puOk">Save</button></div></div></div>`;
   draw();const up=ev=>{const fs=[...ev.target.files];ev.target.value='';if(fs.length)uploadPhotos(fs,{est:e,punch:x.id,room:$('#puA').value||'',after:()=>{if($('#puPh'))draw()}}).then(()=>{if($('#puPh'))draw()})};
   if($('#puCam')){$('#puCam').addEventListener('change',up);$('#puUp').addEventListener('change',up)}
-  $('#puX').onclick=close;
-  $('#puDel').onclick=async()=>{$('#dialog').innerHTML='';if(!await ask({title:'Delete this punch item?',ok:'Delete',danger:true}))return;e.punch=e.punch.filter(y=>y!==x);touch(e);save();render()};
+  $('#puX').onclick=close;$('#puX2').onclick=close;
+  if($('#puMore'))$('#puMore').onclick=()=>{const t=$('#puT').value.trim();if(!t){toast('Describe what needs doing','bad');$('#puT').focus();return}x.text=t;x.room=$('#puA').value;x.subId=$('#puS').value;x.note=$('#puN').value.trim();x.done=$('#puD').checked;e.punch.push(x);touch(e);save();
+    ui.puRoom=x.room;ui.puSub=x.subId;render();puDialog(e,{id:uid(),text:'',room:x.room,subId:x.subId,note:'',done:false,added:today(),by:meLabel()});toast('Added — next item')};
+  if($('#puDel'))$('#puDel').onclick=async()=>{$('#dialog').innerHTML='';if(!await ask({title:'Delete this punch item?',ok:'Delete',danger:true}))return;e.punch=e.punch.filter(y=>y!==x);touch(e);save();render()};
   $('#puOk').onclick=()=>{x.text=$('#puT').value.trim()||x.text;if(!x.text){toast('Describe what needs doing','bad');$('#puT').focus();return}if(!e.punch.includes(x))e.punch.push(x);x.room=$('#puA').value;x.subId=$('#puS').value;x.note=$('#puN').value.trim();const d=$('#puD').checked;if(d&&!x.done){x.doneAt=today();x.doneBy=meLabel()}if(!d)delete x.doneAt;x.done=d;touch(e);save();close()}}
 function signDialog(e){const co=e.closeout,open=e.punch.filter(x=>!x.done).length;
   $('#dialog').innerHTML=`<div class="mback" style="z-index:80"><div class="modal" style="width:480px;height:auto"><div class="mh"><div><h3>Customer sign-off</h3><p>${esc(estName(e))} · hand the phone to the customer</p></div></div>
@@ -4922,12 +5027,18 @@ function coItems(co){return(co.lines||[]).map(l=>Object.assign({},l,{qty:(l.dir=
 // priced like the estimate: line items + the job's overhead, profit and tax
 function coTotals(e,co){return totals(Object.assign({},e,{rooms:[{id:'co',items:coItems(co)}]}))}
 function coSums(e){const ap=(e.changeOrders||[]).filter(c=>c.status==='Approved'&&c.applied),apT=r2(ap.reduce((a,c)=>a+coTotals(e,c).total,0));return{ap,apT,orig:r2(totals(e).total-apT)}}
+// internal notes: a dated log for the team only — never printed or sent
+function inotesH(e){const L=(e.inotes||[]).slice().sort((a,b)=>b.at.localeCompare(a.at));
+  return`<div class="card inotes"><div class="ch"><h3>${ICON.note}Internal notes${L.length?` <span class="muted" style="font-weight:500">· ${L.length}</span>`:''}</h3><span class="muted" style="font-size:12.5px">Only your team sees these — never printed or sent</span></div><div class="cb stackf">
+   <div class="inadd"><textarea class="in" id="inT" placeholder="Gate code, what the adjuster said, ideas for a change order, anything to remember"></textarea><button class="btn sm pri" data-a="inAdd">${ICON.plus}Add note</button></div>
+   ${L.length?`<div class="inlist">${L.map(n=>`<div class="inrow"><p>${esc(n.text)}</p><small>${new Date(n.at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}${n.by?' · '+esc(n.by):''} <button class="linkbtn" data-a="inDel" data-id="${n.id}">Delete</button></small></div>`).join('')}</div>`:''}</div></div>`}
 function coCard(e){const L=e.changeOrders||[],s=coSums(e);
   return`<div class="card cocard"><div class="ch"><h3>${ICON.note}Change orders${L.length?` <span class="muted" style="font-weight:500">· ${L.length}</span>`:''}</h3>${can('estimates')?`<button class="btn sm pri" data-a="coNew">${ICON.plus}New change order</button>`:''}</div>
    ${L.length?`${s.ap.length?`<div class="cosum"><span>Original contract <b>${money(s.orig)}</b></span><span>Approved changes <b style="color:${s.apT>=0?'var(--ink)':'var(--bad)'}">${s.apT>=0?'+':''}${money(s.apT)}</b></span><span>Current contract <b>${money(totals(e).total)}</b></span></div>`:''}
     ${L.map(c=>{const t=coTotals(e,c).total;return`<div class="corow" data-a="coOpen" data-id="${c.id}"><div class="cot"><b><span class="mono">${esc(c.num)}</span> · ${esc(c.title||'Change order')}</b><small>${c.lines.length} line${c.lines.length===1?'':'s'} · ${fdate((c.created||'').slice(0,10))}${c.reason?' · '+esc(c.reason.slice(0,70)):''}</small></div>
-     <b class="coamt" style="color:${t<0?'var(--bad)':'var(--ink)'}">${t>=0?'+':''}${money(t)}</b><span class="pill ${COSTAT[c.status]}">${c.status}</span>${ICON.chevR}</div>`}).join('')}`
-   :`<div class="cb muted" style="font-size:13px">Found something that needs to be added or taken out? Write a change order — once the customer approves it, it's added to this estimate and the contract total updates.</div>`}</div>`}
+     <b class="coamt" style="color:${t<0?'var(--bad)':'var(--ink)'}">${t>=0?'+':''}${money(t)}</b><span class="pill ${COSTAT[c.status]}">${c.status==='Draft'?'Draft · not sent':c.status}</span>${ICON.chevR}</div>`}).join('')}
+    <div class="cb muted" style="font-size:12.5px;padding-top:6px">Change orders save as a draft — the customer sees nothing until you send it.</div>`
+   :`<div class="cb muted" style="font-size:13px">Found something that might need to be added or taken out? Start a change order and save it as a draft — nothing goes to the customer until you send it. Once they approve it, it's added to this estimate and the contract total updates.</div>`}</div>`}
 function coNewObj(e){const nums=(e.changeOrders||[]).map(c=>+String(c.num).split('-').pop()||0);
   return{id:uid(),num:`CO-${e.num}-${(nums.length?Math.max(...nums):0)+1}`,title:'',reason:'',status:'Draft',created:new Date().toISOString(),lines:[],applied:false}}
 function coLine(e,code){const it=itemMap()[code];if(!it)return null;const li={id:uid(),code,cat:it.cat,desc:it.d,unit:it.u,act:defAct(it),qty:1,note:'',pu:0,pm:0,ovUnit:null,ovTotal:null,dir:'add',room:(e.rooms[0]||{}).id||''};priceLine(li,e);return li}
@@ -5127,7 +5238,14 @@ function signRender(){const v=$('#view'),d=SG.d&&SG.d.doc||{},co=esc(d.company||
   if(SG.st==='error'){v.innerHTML=box('Something went wrong',esc(SG.err)+` <br><br><button class="btn pri" onclick="location.reload()">Try again</button>`);return}
   if(SG.st==='missing'){v.innerHTML=box('This link isn\'t active','It may have been replaced by a newer version. Ask the contractor to send you the latest link.');return}
   if(SG.st==='expired'){v.innerHTML=box('This link has expired',`Ask ${co||'the contractor'} to send you a new one.`);return}
-  if(SG.st==='signed'||SG.st==='thanks'){const n=SG.d.signed_name||SG.name||'';v.innerHTML=box(SG.st==='thanks'?'Thank you — it\'s signed':'Already signed',`${esc(d.title||'This document')} was signed${n?' by <b>'+esc(n)+'</b>':''}${SG.d.signed_at?' on '+fdate(locD(SG.d.signed_at)):''}. ${co||'The contractor'} has been notified. You can close this page.`);return}
+  // signed: the customer's own copy — the document with their signature, to save or print (this same link keeps working as their copy)
+  if(SG.st==='signed'||SG.st==='thanks'){const n=SG.d.signed_name||SG.name||'',at=SG.d.signed_at,sg=SG.d.signature&&/^data:image\/png;base64,/.test(SG.d.signature)?SG.d.signature:'';
+    const stamp=`<div class="doc" style="margin-top:0"><div class="sigs signed">${sigBlockH(sg,`<b style="font-size:18px">${esc(n)}</b>`,`${esc(n)} — signed electronically`)}${sigBlockH('',`<b>${at?fdate(locD(at)):''}</b>`,'Date')}</div><p style="font-size:11px;color:#64748b;margin:10px 0 0">Signed electronically through ${co||'the contractor'}'s signing link${at?' on '+new Date(at).toLocaleString('en-US',{month:'long',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'}):''}.</p></div>`;
+    v.innerHTML=`<div class="sgwrap">${head}<div class="card sgmsg"><h2>${SG.st==='thanks'?'Thank you — it\'s signed':'Your signed copy'}</h2><p>${esc(d.title||'This document')} was signed${n?' by <b>'+esc(n)+'</b>':''}${at?' on '+fdate(locD(at)):''}. ${SG.st==='thanks'?(co||'The contractor')+' has been notified. ':''}Your copy is below — save it for your records. This link keeps working, so you can come back to it any time.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn pri" id="sgSave">${ICON.doc}Save a copy (PDF)</button></div></div>
+     <div class="card sgdoc"><iframe id="sgFrame" sandbox="allow-same-origin allow-modals" title="Your signed copy"></iframe></div></div>`;
+    docFrame($('#sgFrame'),(d.html||'')+stamp);
+    $('#sgSave').onclick=()=>{try{const w=$('#sgFrame').contentWindow;w.focus();w.print()}catch(e){window.print()}};return}
   if(SG.st==='declined'||SG.st==='declinedNow'){v.innerHTML=box('Response sent',`You declined ${esc(d.title||'this document')}. ${co||'The contractor'} has been notified and may follow up with you.`);return}
   v.innerHTML=`<div class="sgwrap">${head}
    <div class="sgtop"><div><h1>${esc(d.title||'Review & sign')}</h1><p>${esc(d.project||'')}${d.customer?' · for '+esc(d.customer):''}</p></div>${d.kind==='wa'&&!+d.total?'':`<div class="sgtot"><small>${d.kind==='co'?'This change':d.kind==='wa'?'Estimate total':'Total'}</small><b>${money(+d.total||0)}</b></div>`}</div>
@@ -5151,7 +5269,7 @@ function signRender(){const v=$('#view'),d=SG.d&&SG.d.doc||{},co=esc(d.company||
     const o=document.createElement('canvas');o.width=Math.min(600,c.width);o.height=Math.round(o.width*c.height/c.width);const og=o.getContext('2d');og.fillStyle='#fff';og.fillRect(0,0,o.width,o.height);og.drawImage(c,0,0,o.width,o.height);
     let r;try{r=await SB.rpc('sign_submit',{p_token:SIGNTOK,p_name:n,p_signature:o.toDataURL('image/png'),p_decline:false,p_note:null})}catch(e){r={error:e}}
     if(r.error){btn.disabled=false;btn.textContent='Try again';err('Couldn\'t send your signature — check your connection and try again.');return}
-    if(r.data==='signed'){SG.st='thanks';SG.name=n;SG.d.signed_name=n;SG.d.signed_at=new Date().toISOString();signRender();scrollTo(0,0)}
+    if(r.data==='signed'){SG.st='thanks';SG.name=n;SG.d.signed_name=n;SG.d.signed_at=new Date().toISOString();SG.d.signature=o.toDataURL('image/png');signRender();scrollTo(0,0)}
     else if(r.data==='done'){SG.st='signed';signRender()}else if(r.data==='expired'||r.data==='missing'){SG.st=r.data;signRender()}
     else{btn.disabled=false;btn.textContent='Try again';err(r.data==='bad_name'?'Type your full name.':'Please sign again in the box.')}};
   $('#sgDecl').onclick=()=>{$('#sgPanel').innerHTML=`<h3>Not going ahead?</h3><p class="muted" style="margin:0">Let ${co||'the contractor'} know. A short reason helps (optional).</p><textarea class="in" id="sgNote" style="min-height:90px" placeholder="e.g. Price is higher than expected"></textarea><div class="lgerr" id="sgErr"></div>
@@ -5619,7 +5737,12 @@ const A={
  newAny:()=>{closeSheet();tplChooser(true)},
  calTray:a=>{const id=a.dataset.id;CAL.open=CAL.open||{};const was=!!CAL.open[id];CAL.open={};if(!was)CAL.open[id]=true;CAL.focus=was?null:id;renderCal()},
  // schedule a job's undated trades back-to-back after its last scheduled trade — dated trades stay put
- calLine:a=>{const e=S.estimates.find(x=>x.id===a.dataset.id);if(!e)return;const L=e.schedule.filter(t=>!t.start&&t.status!=='Done');if(!L.length)return;
+ projWknd:async a=>{const e=curEst();if(!e||!e.project)return;const on=!e.project.weekends;e.project.weekends=on;touch(e);save();render();
+   if(e.schedule.some(t=>t.start&&t.status!=='Done')&&await ask({title:on?'Use weekends for the dates already set?':'Move trades off weekends?',msg:on?'Trades already scheduled keep their dates. Re-line them up so they use Saturdays and Sundays too?':'Trades already scheduled keep their dates, even any on a weekend. Re-line them up on weekdays only?',ok:'Re-line them up',cancel:'Keep the dates'})){
+     wkFor(e);let cur=nextWD(e.schedule.filter(t=>t.start&&t.status!=='Done').map(t=>t.start).sort()[0]);e.schedule.forEach(t=>{if(t.status==='Done'||!t.start)return;t.start=cur;t.end=addWD(cur,Math.max(1,t.days)-1);cur=addWD(t.end,1)});touch(e);save();render()}
+   toast(on?'Weekend work on for this project':'Weekend work off — weekdays only')},
+ custWknd:async a=>{const c=custById(a.dataset.id);if(!c)return;const on=!c.weekends;c.weekends=on;custEsts(c).filter(e=>e.project&&e.project.status!=='Complete').forEach(e=>{e.project.weekends=on;touch(e)});save();render();toast(on?'Weekend work on for this customer’s jobs':'Weekend work off for this customer’s jobs')},
+ calLine:a=>{const e=wkFor(S.estimates.find(x=>x.id===a.dataset.id));if(!e)return;const L=e.schedule.filter(t=>!t.start&&t.status!=='Done');if(!L.length)return;
    const ends=e.schedule.filter(t=>t.start&&t.status!=='Done').map(t=>t.end||t.start).sort(),p=e.project;let cur=ends.length?addWD(ends[ends.length-1],1):nextWD(p.start&&p.start>todayL()?p.start:todayL());
    if(!p.start)p.start=cur;L.forEach(t=>{t.start=cur;t.end=addWD(cur,Math.max(1,t.days)-1);cur=addWD(t.end,1);if(t.status==='Pending')t.status='Scheduled'});
    touch(e);save();if(CAL.open)delete CAL.open[e.id];render();if(!CAL.inline)renderCal();toast(`${L.length} trade${L.length>1?'s':''} lined up for ${estName(e)} — drag any to adjust`)},
@@ -5736,7 +5859,18 @@ const A={
  subPay:a=>{const e=S.estimates.find(x=>x.id===a.dataset.id)||curEst(),s=e&&e.sows.find(x=>x.id===a.dataset.sow);if(s&&s.wo)subPayDialog(e,s)},
  subPayDel:async a=>{const e=curEst(),s=e.sows.find(x=>x.id===a.dataset.sow);if(!s||!s.wo)return;if(!await ask({title:'Remove this payment?',ok:'Remove',danger:true}))return;s.wo.payments=(s.wo.payments||[]).filter(p=>p.id!==a.dataset.id);touch(e);save();render()},
  tkOpen:a=>{ui.tkOpen=ui.tkOpen===a.dataset.id?null:a.dataset.id;render()},
- puNew:()=>{const e=curEst();if(e)puDialog(e,{id:uid(),text:'',room:'',subId:'',note:'',done:false,added:today(),by:meLabel()})},
+ puNew:()=>{const e=curEst();if(e)puDialog(e,{id:uid(),text:'',room:ui.puRoom||'',subId:ui.puSub||'',note:'',done:false,added:today(),by:meLabel()})},
+ matCmp:a=>{closeSheet();const e=curEst(),m=e&&e.materials.find(x=>x.id===a.dataset.id);if(m)matCmpDialog(e,m)},
+ matUseBest:a=>{const e=curEst(),m=e&&e.materials.find(x=>x.id===a.dataset.id),b=m&&matBest(m);if(!b)return;m.store=b.id;m.price=b.p;touch(e);save();render();toast(`Switched to ${supName(b.id)} — ${money(b.p)} each`)},
+ custCopy:a=>{const e=S.estimates.find(x=>x.id===a.dataset.id);if(!e)return;const kind=a.dataset.v==='est'?'estimate':a.dataset.v,L=(e.esign||[]).filter(x=>x.kind===kind&&x.status==='signed'&&(kind!=='co'||x.ref===a.dataset.r)).slice(-1)[0];
+   if(!L){toast('No signed link found for this document','bad');return}const url=signUrl(L.token),first=(e.customer.name||'').split(/\s+/)[0],what=kind==='estimate'?'estimate':kind==='wa'?'work authorization':'change order';
+   const msg=`Hi${first?' '+first:''}, here's your signed copy of the ${what} for ${estName(e)}: ${url} — you can save it as a PDF from that page.${S.settings.company?' Thank you! '+S.settings.company:''}`,ph=(e.customer.phone||'').replace(/[^\d+]/g,''),em=e.customer.email||'';
+   $('#dialog').innerHTML=`<div class="mback" style="z-index:80"><div class="modal" style="width:480px;height:auto"><div class="mh"><div><h3>Send their signed copy</h3><p>${esc(e.customer.name||'Customer')} · ${what}</p></div><button class="ib" data-dc title="Close">${ICON.x}</button></div>
+    <div class="mbd stackf"><textarea class="in" id="cpMsg" style="min-height:110px;font-size:14px">${esc(msg)}</textarea><div class="signsend">${ph?`<a class="btn pri" href="sms:${esc(ph)}?&body=${encodeURIComponent(msg)}">Text ${esc(e.customer.phone)}</a>`:''}${em?`<a class="btn ${ph?'':'pri'}" href="mailto:${encodeURIComponent(em)}?subject=${encodeURIComponent('Your signed '+what)}&body=${encodeURIComponent(msg)}">Email ${esc(em)}</a>`:''}<button class="btn" type="button" data-a="signCopy">${ICON.copy}Copy link</button></div></div>
+    <div class="mf"><button class="btn" data-dc>Done</button></div></div></div>`;ui.signMsg={msg,url}},
+ inAdd:()=>{const e=curEst(),t=($('#inT')||{}).value;if(!e||!t||!t.trim()){toast('Write the note first','bad');return}(e.inotes=e.inotes||[]).push({id:uid(),at:new Date().toISOString(),by:meLabel(),text:t.trim().slice(0,2000)});touch(e);save();render();toast('Note saved')},
+ inDel:async a=>{const e=curEst();if(!e||!await ask({title:'Delete this note?',ok:'Delete',danger:true}))return;e.inotes=(e.inotes||[]).filter(n=>n.id!==a.dataset.id);touch(e);save();render()},
+ puSheet:()=>{const e=curEst();if(e)punchSheetDialog(e)},
  puGo:()=>{const c=$('#punchCard');if(c){c.scrollIntoView({behavior:'smooth',block:'start'});const q=$('#puQ');if(q)setTimeout(()=>q.focus({preventScroll:true}),400)}},
  puAdd:()=>{const e=curEst(),q=$('#puQ');if(!e||!q)return;const t=q.value.trim();if(!t){q.focus();return}e.punch.push({id:uid(),text:t,room:$('#puRoom').value||'',subId:'',note:'',done:false,added:today(),by:meLabel()});ui.puRoom=$('#puRoom').value;touch(e);save();render();setTimeout(()=>{const el=$('#puQ');el&&el.focus()},20)},
  puTog:a=>{const e=curEst(),x=e.punch.find(y=>y.id===a.dataset.id);if(!x)return;x.done=!x.done;if(x.done){x.doneAt=today();x.doneBy=meLabel()}else delete x.doneAt;touch(e);save();render();const left=e.punch.filter(y=>!y.done).length;if(x.done&&!left)toast('Punch list complete — ready for customer sign-off')},
@@ -5870,7 +6004,8 @@ const A={
  fcNav:a=>{const v=+a.dataset.v,t0=todayL();if(!v){ui.fcM=t0.slice(0,7);ui.fcD='';render();return}const[y,m]=(ui.fcM||t0.slice(0,7)).split('-').map(Number),d=new Date(y,m-1+v,1);ui.fcM=isoD(d).slice(0,7);ui.fcD='';render()},
  ppView:a=>{ui.photoRoom='*';openLightbox(a.dataset.id)},
  taskLog:a=>{const e=curEst();if(!e)return;closeSheet();calEdit(e.id+'|'+a.dataset.id)},
- teamAdd:()=>{team().push({id:uid(),name:'',role:'Project manager',phone:'',email:''});save();render();setTimeout(()=>{const m=team()[team().length-1],el=$('#tm-'+m.id+'-name');el&&el.focus()},20)},
+ teamAdd:()=>personDialog(),
+ teamInv:a=>{const m=team().find(x=>x.id===a.dataset.id);if(!m)return;if(!m.email){personDialog(m);toast('Add their email first','bad');return}inviteDialog(m)},
  teamDel:async a=>{const m=team().find(x=>x.id===a.dataset.id);if(!m)return;const n=S.estimates.filter(e=>e.project&&e.project.pm===m.id).length;
    if((m.name||m.email)&&!await ask({title:`Remove ${m.name||m.email}?`,msg:n?`They're the project manager on ${n} project${n>1?'s':''}; those will show no project manager.`:'',ok:'Remove',danger:true}))return;
    S.settings.team=team().filter(x=>x!==m);S.estimates.forEach(e=>{if(e.project&&e.project.pm===m.id)e.project.pm=''});save();render()},
@@ -5885,7 +6020,7 @@ const A={
    if(v==null||v===false)return;const note=String(v).trim();if(!note){delete fl[key]}else{fl[key]=note;if(t){t.log=t.log||[];t.log.push({id:uid(),at:new Date().toISOString(),note:'Issue: '+note,by:meLabel(),flag:true})}}
    touch(e);save();render();if(note)toast('Issue flagged')},
  pmF:a=>{ui.pmF=a.dataset.v;render()},
- autoSched:async()=>{const e=curEst(),p=e.project;if(!e.schedule.length)return;
+ autoSched:async()=>{const e=wkFor(curEst()),p=e.project;if(!e.schedule.length)return;
    if(e.schedule.some(t=>t.start&&t.status!=='Done')&&!await ask({title:'Replace existing dates?',msg:'Tasks that are not done yet will be rescheduled back-to-back from the project start date.',ok:'Reschedule'}))return;
    if(!p.start)p.start=nextWD(todayL());let cur=nextWD(p.start);
    e.schedule.forEach(t=>{if(t.status==='Done')return;t.start=cur;t.end=addWD(cur,Math.max(1,t.days)-1);cur=addWD(t.end,1);if(t.status==='Pending')t.status='Scheduled'});
@@ -6108,7 +6243,7 @@ const H={
  sup:(t,v)=>{S.settings.suppliers=suppliers().map(s=>s.id===t.dataset.id?Object.assign({},s,{[t.dataset.k]:v.trim()}):s);save();render()},
  photo:(t,v)=>{const e=curEst(),p=e.photos.find(x=>x.id===t.dataset.id);if(!p)return;p[t.dataset.k]=t.dataset.k==='caption'?v.trim():v;touch(e);save();render()},
  proj:(t,v)=>{const e=curEst();e.project[t.dataset.k]=v;touch(e);save();render()},
- task:async(t,v)=>{const e=curEst(),tk=e.schedule.find(x=>x.id===t.dataset.id),k=t.dataset.k,oldSub=tk.subId||'';
+ task:async(t,v)=>{const e=wkFor(curEst()),tk=e.schedule.find(x=>x.id===t.dataset.id),k=t.dataset.k,oldSub=tk.subId||'';
    if(k==='subId'&&v==='__new'){const n=((await ask({title:'New subcontractor',msg:'Company name',input:'',ok:'Save'}))||'').trim();if(n){const s={id:uid(),name:'',company:n,trade:CATS[tk.trade]||'',phone:'',email:''};S.subs.push(s);tk.subId=s.id;toast('Saved to Subcontractors — add their phone & email there')}}
    else if(k==='start'){tk.start=v;tk.end=v?addWD(v,Math.max(1,tk.days)-1):'';if(v&&tk.status==='Pending')tk.status='Scheduled'}
    else if(k==='days'){tk.days=Math.max(1,Math.round(num(v)||1));if(tk.start)tk.end=addWD(tk.start,tk.days-1)}
