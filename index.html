@@ -1247,15 +1247,19 @@ label.f{font-size:14.5px;font-weight:600}
 .sidets button{all:unset;cursor:pointer;width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font-weight:700;color:#cbd5e1;background:rgba(255,255,255,.06);line-height:1}.sidets button.on{background:var(--acc);color:#fff}
 @media(min-width:761px){.hmts{display:none}}
 /* in-page menus and helper text: easy to read and easy to hit */
-.ptabs button{font-size:15px;min-height:42px}
+.ptabs button{font-size:15px;min-height:42px;white-space:nowrap}
 .calchip{font-size:14.5px;min-height:38px;padding-left:14px;padding-right:14px}
-.seg button{font-size:15px;min-height:40px;text-align:center;justify-content:center}
+.seg button{font-size:15px;min-height:40px;text-align:center;justify-content:center;font-weight:700;color:var(--ink);box-sizing:border-box}
+.seg{background:#fff;border:1.5px solid var(--line);border-radius:12px;gap:3px}
+.seg button.on{background:var(--acc);color:#fff;box-shadow:0 2px 6px rgba(15,23,42,.15)}
+.seg button:not(.on):hover{background:var(--accbg);color:var(--acc)}
 .tbl th{font-size:13.5px}.tbl td{font-size:15px}
 .muted{font-size:max(1em,14px)}
 .stat .k{font-size:14px}.stat .h{font-size:14px}
 .span4{grid-column:1/-1}
 @media(max-width:1800px){.jmain .egrid{grid-template-columns:minmax(0,1fr)}.jmain .esum{position:static}}
-.mts{display:inline-flex!important;padding:2px;margin-left:auto;flex:none}.mts button{width:36px;height:36px}
+.tsset{display:flex;gap:8px}.tsset button{all:unset;box-sizing:border-box;cursor:pointer;min-width:92px;min-height:72px;border-radius:14px;border:1.5px solid var(--line);background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--ink)}
+.tsset button span{font-size:13.5px;font-weight:600;color:var(--ink2)}.tsset button.on{border-color:var(--acc);background:var(--accbg);color:var(--acc)}.tsset button.on span{color:var(--acc)}.tsset button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 /* phone bottom bar */
 @media(max-width:760px){
  body.ph2 .mnav button{font-size:13.5px;font-weight:700;color:#5b6576;gap:4px}body.ph2 .mnav button svg{width:25px;height:25px}
@@ -2051,10 +2055,10 @@ ICON.user='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="c
 ICON.spark='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>';
 ICON.box='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>';
 // side menu: default order; each person can drag it into their own order (saved with the company data, per login)
-const NAVDEF=[['today','Home','home'],['calendar','Calendar','cal'],['leads','Customer calls','phone'],['customers','Customers','user'],['list','Estimates','list'],['projects','Jobs','briefcase'],['mitigation','Drying jobs','drop'],['finance','Money','money'],['prices','Price list','tag'],['subs','Subs','users'],['company','Company','gear'],['help','Help','bulb']];
+const NAVDEF=[['today','Home','home'],['calendar','Calendar','cal'],['leads','Customer calls','phone'],['customers','Customers','user'],['list','Estimates','list'],['projects','Jobs','briefcase'],['mitigation','Drying jobs','drop'],['finance','Money','money'],['subs','Subs','users'],['company','Company','gear'],['help','Help','bulb']];
 // group headings in the side menu (only while the menu is in its normal order)
 const NAVGRP={list:'Jobs',finance:'Money',subs:'Setup'};
-const COVIEWS=['settings','plan','files','profile'];
+const COVIEWS=['settings','prices','plan','files','profile'];
 const navKey=()=>PLAT.uid||'local';
 function navOrdered(){const o=((S.settings.navOrder||{})[navKey()])||[],ix=k=>{const i=o.indexOf(k);return i<0?100+NAVDEF.findIndex(n=>n[0]===k):i};return NAVDEF.slice().sort((a,b)=>ix(a[0])-ix(b[0]))}
 // drag the side menu into your own order: mouse — press and drag; touch — press and hold, then drag
@@ -2084,8 +2088,7 @@ function renderNav(){
   const custom=(((S.settings.navOrder||{})[navKey()])||[]).length>0,ready0=PLAT.state==='ready'||PLAT.state==='local';
   if(!NAV_DRAG)$('#nav').innerHTML=(can('estimates')||can('mitigation')?`<button class="navnew" data-a="newAny" ${ready0?'':'disabled'}>${ICON.plus}New</button>`:'')+it.filter(([k])=>!VPERM[k]||can(VPERM[k])).map(([k,l,i])=>`${!custom&&NAVGRP[k]?`<div class="navh">${NAVGRP[k]}</div>`:''}<button data-a="nav" data-v="${k}" data-nk="${k}" class="${cv===k?'on':''}" title="Drag to move it up or down the menu">${ICON[i]}<span>${l}</span>${k==='projects'?badge:k==='company'?sbadge:k==='calendar'?cbadge:''}</button>`).join('');
   $('#brandName').innerHTML=`${esc(S.settings.company||'Estimator')}<small>Estimates &amp; jobs</small>`;
-  const ts=tsGet(),tsB=(v,l,fs)=>`<button data-a="tsSet" data-v="${v}" class="${Math.abs(ts-v)<.01?'on':''}" style="font-size:${fs}px" aria-label="${l} text" aria-pressed="${Math.abs(ts-v)<.01}">A</button>`;
-  $('#sideFoot').innerHTML=`<div class="sidets" role="group" aria-label="Text size"><span>Text size</span>${tsB(1,'Normal',13)}${tsB(1.12,'Bigger',16)}${tsB(1.25,'Biggest',19)}</div>${PLAT.me?`<button class="acct" data-a="nav" data-v="profile" title="Your profile"><img src="${esc(PLAT.me.avatarUrl)}" alt=""><span><b>${esc(PLAT.me.name||'Signed in')}</b><small>Claude account</small></span></button>`:''}<div class="syncState" id="syncState">${syncLabel()}</div><div class="fpl">Price list active<b>${monTag(CUR)} · ${monLong(CUR)}</b>Next update ${new Date(new Date().getFullYear(),new Date().getMonth()+1,1).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</div>`;
+  $('#sideFoot').innerHTML=`${PLAT.me?`<button class="acct" data-a="nav" data-v="profile" title="Your profile"><img src="${esc(PLAT.me.avatarUrl)}" alt=""><span><b>${esc(PLAT.me.name||'Signed in')}</b><small>Claude account</small></span></button>`:''}<div class="syncState" id="syncState">${syncLabel()}</div><div class="fpl">Price list active<b>${monTag(CUR)} · ${monLong(CUR)}</b>Next update ${new Date(new Date().getFullYear(),new Date().getMonth()+1,1).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</div>`;
   const more=['prices','subs','company'].includes(cv),ready=PLAT.state==='ready'||PLAT.state==='local';
   if(NEWPH()){const jv=ui.jobsV&&can(ui.jobsV==='list'?'estimates':'projects')?ui.jobsV:can('projects')?'projects':'list',ev=V.view==='est'&&V.from!=='customers'&&V.from!=='leads'&&V.from!=='mitigation'&&V.from!=='today',
       onJobs=['projects','list'].includes(cv)||ev,onMenu=['menu','help','leads','lead','mitigation','subs','prices','finance','company','customers','customer'].includes(cv),T=(v,ic,l,on,extra)=>`<button data-a="nav" data-v="${v}" class="${on?'on':''}" style="position:relative">${ICON[ic]}<span>${l}</span>${extra||''}</button>`;
@@ -2239,14 +2242,12 @@ function viewMenu(){const np=canTeam()&&PLAT.members?PLAT.members.filter(m=>m.ro
   const work=[can('estimates')&&row('leads','phone','Customer calls',(n=>n?n+' waiting to hear back':'People who called, before there’s an estimate')((S.leads||[]).filter(L=>['New','Contacted','Appointment set','Estimating'].includes(leadStat(L))).length),'ta'),
     can('estimates')&&row('customers','user','Customers','Everyone you’ve worked for, with their jobs','tb'),
     can('mitigation')&&row('mitigation','drop','Drying jobs',(n=>n?n+' drying now · equipment':'Water jobs, equipment and readings')(mitJobs().filter(e=>dryStat(e).active).length),'tb'),
-    can('subs')&&row('subs','users','Subs','Phone numbers, insurance, pay terms','tb'),can('prices')&&row('prices','tag','Price list',`${monTag(CUR)} · prices for your zip code`,'tb')].filter(Boolean);
+    can('subs')&&row('subs','users','Subs','Phone numbers, insurance, pay terms','tb')].filter(Boolean);
   const money=[can('finance')&&row('finance','money','Money','Who owes you, what you owe, what’s left','tg')].filter(Boolean);
-  const ts=tsGet(),tsB=(v,l,fs)=>`<button data-a="tsSet" data-v="${v}" class="${Math.abs(ts-v)<.01?'on':''}" style="font-size:${fs}px" aria-label="${l} text" aria-pressed="${Math.abs(ts-v)<.01}">A</button>`;
   return`<div class="ph"><div><h1>More</h1></div></div>
    ${work.length?`<div class="jsec">Work</div><div class="jlist">${work.join('')}</div>`:''}${money.length?`<div class="jsec">Money</div><div class="jlist">${money.join('')}</div>`:''}
-   <div class="jsec">Easier to use</div><div class="jlist"><div class="jrow jnone"><span class="jri tn">${ICON.text}</span><span class="jrm"><b>Text size</b><small>Make everything bigger</small></span><span class="hmts mts">${tsB(1,'Normal',14)}${tsB(1.12,'Bigger',17)}${tsB(1.25,'Biggest',20)}</span></div>
-    ${row('help','bulb','Show me how','Quick answers and how to reach a person','tn')}</div>
-   <div class="jsec">Setup</div><div class="jlist">${row('company','gear','Company',np?`${np} waiting for approval`:cdw?`${cdw} document${cdw>1?'s':''} expiring`:can('settings')?'Settings, company files, your profile':'Your profile','tn')}
+   <div class="jsec">Setup</div><div class="jlist">${row('company','gear','Settings',np?`${np} waiting for approval`:cdw?`${cdw} document${cdw>1?'s':''} expiring`:can('settings')?'Company, price list, text size, your profile':'Text size and your profile','tn')}
+    ${row('help','bulb','Show me how','Quick answers and how to reach a person','tn')}
     ${row('','grid','Phone layout','New layout — tap to switch back to classic','tn','data-a="phoneUI" data-v="classic"')}</div>
    <div class="muted" style="font-size:13.5px;padding:14px 4px 0">${syncLabel()}</div>`}
 // phone Today: one list of what needs you, then a couple of numbers
@@ -2333,8 +2334,7 @@ function viewHome(){const{L,act}=todayItems(),t0=todayL(),me=meTeam(),hr=new Dat
   const money=bill?`<h2 class="hmh2">Money</h2><div class="hmmoney"><button class="hmmr" data-a="finAR"><span><small>Customers owe you</small><b>${money0(owedIn)}</b></span><em class="${late?'bad':''}">${late?`${late} late — see who`:'See who ›'}</em></button>
     <button class="hmmr" data-a="nav" data-v="finance"><span><small>You owe your subs</small><b>${money0(owedSub)}</b></span><em>${ready?`${ready} ready to pay`:'See bills ›'}</em></button></div>`:'';
   return`<div class="hm"><div class="hmhead"><div><small>${new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}</small><h1>${hr<12?'Good morning':hr<17?'Good afternoon':'Good evening'}${name?', '+esc(name):''}</h1></div>
-   <div class="hmtools"><div class="hmts" role="group" aria-label="Text size"><span>Text size</span>${tsBtn(1,'Normal',14)}${tsBtn(1.12,'Bigger',17)}${tsBtn(1.25,'Biggest',20)}</div>
-    <button class="hmb sm" data-a="nav" data-v="help">${ICON.bulb}Show me how</button>
+   <div class="hmtools"><button class="hmb sm" data-a="nav" data-v="help">${ICON.bulb}Show me how</button>
     ${(can('estimates')||can('mitigation'))&&!np?`<button class="hmb pri sm" data-a="newAny">${ICON.plus}New</button>`:''}</div></div>
    <div class="hmsearch"><label>${ICON.search}<input id="hq" type="search" autocomplete="off" placeholder="Find a customer, job, address or phone" aria-label="Search" value="${esc(ui.hq||'')}"></label><div class="hmres" id="hqRes" ${homeFind(ui.hq)?'':'hidden'}>${homeFind(ui.hq)}</div></div>
    ${setupH()}
@@ -2882,8 +2882,8 @@ async function setLogo(file){try{const url=URL.createObjectURL(file);const img=n
 /* ---------- Price list view ---------- */
 function viewPrices(){
   const z=ui.plZip||S.settings.homeZip;const f=lookupZip(z);
-  return`<div class="ph"><div><h1>Price list</h1><p class="sub">${allItems().length} line items. Prices adjust to each job’s zip code and update every month. Active list: <b>${monTag(CUR)}</b>.</p></div>
-   <div style="display:flex;gap:8px"><button class="btn" data-a="exportCSV">Export CSV</button><button class="btn" data-a="importCSV">Import monthly CSV</button><button class="btn pri" data-a="newItem">${ICON.plus}Custom item</button></div></div>
+  return`${coHead('prices',`Price list: ${allItems().length} line items. Prices adjust to each job’s zip code and update every month. Active list: <b>${monTag(CUR)}</b>.`)}
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px"><button class="btn pri" data-a="newItem">${ICON.plus}Custom item</button><button class="btn" data-a="exportCSV">Export CSV</button><button class="btn" data-a="importCSV">Import monthly CSV</button></div>
   <div class="card"><div class="toolbar"><div class="search">${ICON.search}<input class="in" id="plQ" placeholder="Search items" value="${esc(ui.plQ)}"></div>
    <select class="in" style="width:220px" id="plCat"><option value="">All categories</option>${Object.entries(CATS).map(([k,v])=>`<option value="${k}" ${ui.plCat===k?'selected':''}>${v}</option>`).join('')}</select>
    <span class="sp" style="flex:1"></span><label class="f" style="flex-direction:row;align-items:center;gap:8px">Show prices for zip<input class="in" id="plZip" style="width:90px" value="${esc(z)}" placeholder="Zip"></label>
@@ -2999,7 +2999,7 @@ const HELPQ=[['How do I add someone to my team?','Company → Settings → Team 
  ['A new person says sign-up isn’t working.','Make sure they use the exact email you invited and confirm it from the email they receive. If it still fails, contact support below.'],
  ['How do I get an estimate signed?','Open the job. On the Overview, the next step says “Send the estimate” — tap Send to sign. The customer signs on their phone; it moves to Jobs and their signed copy stays at the same link.'],
  ['How do I schedule trades?','Open the job → Schedule. Tap a trade to set dates, or use Line them up / Auto. Drag trades on the Schedule board (on the Jobs page); if a move bumps later trades the app asks whether to move them too.'],
- ['How do I make the words bigger?','Use Text size (A A A) at the bottom of the side menu on a computer, or More → Text size on a phone. It stays that way on that device.'],
+ ['How do I make the words bigger?','Company → Profile → Text size (on a phone: More → Settings → Profile). Pick Bigger or Biggest. It stays that way on that device.'],
  ['How does QuickBooks sync work?','Once connected (Company → Settings → Billing & documents → QuickBooks), it syncs by itself: invoices, sent status and payments go to QuickBooks, and payments entered in QuickBooks come back.'],
  ['How do I back up my data?','Company → Settings → Data & backup → Download backup. The app reminds you weekly on Home.'],
  ['Can I switch the phone layout back?','More → Phone layout, or Company → Profile → Phone layout → Classic.']];
@@ -3007,7 +3007,7 @@ const HELPQ=[['How do I add someone to my team?','Company → Settings → Team 
 const HELPWAY=[['plus','The big New button','Starts anything: a customer call, an estimate, a water job or photos. It’s at the top of the menu on a computer and in the middle of the bottom bar on a phone.'],
  ['home','Home tells you what to do next','“Do these next” lists the most important things first, each with one button. Do the first card, then the next.'],
  ['check','Every job shows where it is','Open a job to see its steps — Estimate, Sent, Signed, Scheduled, Work, Final walk, Paid — with “You are here” and the one next step.'],
- ['text','Make the words bigger','Text size (A A A) makes everything larger on this device. Bottom of the side menu on a computer, More on a phone.']];
+ ['text','Make the words bigger','Text size makes everything larger on this device. It’s under Company → Profile (on a phone: More → Settings → Profile).']];
 function viewHelp(){const diag=`App version ${APPV} · ${PHONE()?'phone':'computer'} · ${navigator.userAgent.slice(0,120)}`;
   const body=`Hi, I need help with:\n\n(describe what happened and what you expected)\n\n—\nCompany: ${S.settings.company||''}\nSigned in as: ${(PLAT.me&&PLAT.me.email)||''}\n${diag}`;
   return`<div class="ph"><div><h1>Show me how</h1>${PHONE()?'':'<p class="sub">How the app works, quick answers, and how to reach a person.</p>'}</div></div>
@@ -3019,7 +3019,7 @@ function viewHelp(){const diag=`App version ${APPV} · ${PHONE()?'phone':'comput
      <p class="muted" style="margin:0;font-size:13.5px">The email includes your app version and browser so we can help faster. Problems the app runs into are also logged automatically.</p>`
     :`<p style="margin:0;font-size:14.5px">Support contact details haven't been set up yet.</p>`}</div></div><div style="height:28px"></div>`}
 // Company: one menu item with three tabs — Settings, Company files, Profile
-const coTabsList=()=>[['settings','Settings',can('settings')||canTeam()],['plan',PHONE()?'Plan':'Plan & billing',canTeam()],['files',PHONE()?'Files':'Company files',can('estimates')],['profile','Profile',true]].filter(t=>t[2]);
+const coTabsList=()=>[['settings','Settings',can('settings')||canTeam()],['prices',PHONE()?'Prices':'Price list',can('prices')],['plan',PHONE()?'Plan':'Plan & billing',canTeam()],['files',PHONE()?'Files':'Company files',can('estimates')],['profile','Profile',true]].filter(t=>t[2]);
 // Company → Plan & billing: the plan, the add-ons, how you pay and past invoices (owner and admins)
 function viewPlanBilling(){if(!canTeam())return coHead('plan','')+`<div class="card"><div class="remnone">Only the owner and admins can see the plan and billing.</div></div>`;
   const sub=subOf(),cur=PLANS.find(p=>p[0]===sub.plan)||PLANS[1],yr=sub.cycle==='year',price=p=>yr?Math.round(p*10):p,per=yr?'/yr':'/mo';
@@ -3056,6 +3056,8 @@ function viewProfile(){const me=PLAT.me,nPh=S.estimates.reduce((n,e)=>n+(e.photo
    :`<div class="acctrow"><div class="acctph">${ICON.users}</div><div><div style="font-weight:650;font-size:15px">Not signed in — this copy saves on this device only</div>
      <div class="muted" style="font-size:14px">Open your Job Estimator link and sign in to claude.ai to save to your account and use it on your phone.</div></div></div>`}
   </div></div>
+  <div class="card"><div class="ch"><h3>${ICON.text}Text size</h3></div><div class="cb" style="display:flex;gap:14px;flex-wrap:wrap;align-items:center"><span class="muted" style="flex:1 1 240px;font-size:14.5px">Make all the words and buttons bigger. It stays this way on this device.</span>
+   <div class="tsset" role="group" aria-label="Text size">${[[1,'Normal',15],[1.12,'Bigger',18],[1.25,'Biggest',21]].map(([v,l,fs])=>`<button data-a="tsSet" data-v="${v}" class="${Math.abs(tsGet()-v)<.01?'on':''}" aria-pressed="${Math.abs(tsGet()-v)<.01}"><b style="font-size:${fs}px">A</b><span>${l}</span></button>`).join('')}</div></div></div>
   <div class="card"><div class="ch"><h3>${ICON.bulb}Tips</h3></div><div class="cb" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
    <label class="ck2" style="margin:0"><input type="checkbox" id="tipsOn" data-a="tipsOn" ${tipState().off?'':'checked'}> Show tips for new users on this device</label><span style="flex:1"></span><button class="btn sm" data-a="tipsReset">Show all tips again</button></div></div>
   <div class="card"><div class="ch"><h3>${ICON.grid}Phone layout</h3></div><div class="cb" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><span class="muted" style="flex:1 1 240px;font-size:14.5px">How the app looks on a phone, on this device. <b>New</b> is the app-style layout with Today, Jobs, Customers and Menu tabs; <b>Classic</b> is the earlier layout.</span>
