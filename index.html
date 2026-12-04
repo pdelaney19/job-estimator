@@ -3215,7 +3215,7 @@ function parseFt(s){s=String(s).trim().toLowerCase().replace(/feet|foot|ft/g,"'"
   const n=fv+iv/12;return isFinite(n)&&n>0?Math.round(n*1200)/1200:null}
 const ft=v=>{v=Math.abs(v);const f=Math.floor(v+1e-9),i=Math.round((v-f)*12);return i===12?`${f+1}'`:i?`${f}' ${i}"`:`${f}'`};
 const PTOOLS=[['select','Select',ICON.cursor],['room','Room',ICON.room],['shape','Trace room',ICON.shape],['block','Block',ICON.block],['wall','Wall',ICON.wall],['door','Door',ICON.door],['window','Window',ICON.window],['label','Text',ICON.text]];
-const PHINT={shape:'Tap each corner of the room in order — tap the first corner (or press Enter) to finish · Backspace removes the last corner · Esc cancels',scale:'Tap both ends of a dimension printed on the plan, then type its length',select:'Click to select · drag to move · drag empty space to pan · scroll to zoom · Delete removes',room:'Drag to draw a room — snaps to 6"',block:'Drag a block over a tub, cabinets or anything that covers floor — its area comes off the room’s floor',wall:'Drag to draw a wall — start each wall where the last one ended · close the shape and the walls become a room',door:'Click on a wall or room edge to place a door · R rotates · F flips swing',window:'Click on a wall or room edge to place a window · R rotates',label:'Click where the text should go'};
+const PHINT={shape:'Tap each corner of the room in order — tap the first corner (or press Enter) to finish · Backspace removes the last corner · Esc cancels',scale:'Tap both ends of a dimension printed on the plan, then type its length',select:'Grab a wall to push or pull it · grab a corner or wall end to stretch it · drag inside a room to move it · drag empty space to pan · scroll to zoom · Delete removes',room:'Drag to draw a room — snaps to 6"',block:'Drag a block over a tub, cabinets or anything that covers floor — its area comes off the room’s floor',wall:'Drag to draw a wall — start each wall where the last one ended · close the shape and the walls become a room',door:'Click on a wall or room edge to place a door · R rotates · F flips swing',window:'Click on a wall or room edge to place a window · R rotates',label:'Click where the text should go'};
 function planBBox(items){let x0=1/0,y0=1/0,x1=-1/0,y1=-1/0;const add=(x,y)=>{x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)};
   items.forEach(i=>{if(i.type==='poly'){i.pts.forEach(p=>add(p[0],p[1]))}else if(i.type==='room'||i.type==='block'){add(i.x,i.y);add(i.x+i.w,i.y+i.h)}else if(i.type==='wall'){add(i.x1,i.y1);add(i.x2,i.y2)}else{const w=i.w||3;add(i.x-w,i.y-w);add(i.x+w,i.y+w)}});
   return x0===1/0?null:{x:x0,y:y0,w:x1-x0,h:y1-y0}}
@@ -3225,7 +3225,7 @@ function shape(i,on){
     return`<g data-pid="${i.id}" style="cursor:move"><rect x="${i.x}" y="${i.y}" width="${i.w}" height="${i.h}" fill="${on?'#dfe8ff':'#eef3ff'}" stroke="${on?A:K}" stroke-width="${on?.36:.3}"/>
     <text x="${cx}" y="${cy-fs*.15}" font-size="${fs}" text-anchor="middle" font-weight="650" fill="#0f172a">${esc(i.name)}</text>
     <text data-rdim="${i.id}" x="${cx}" y="${cy+fs*1.05}" font-size="${fs*.72}" text-anchor="middle" fill="#64748b" style="cursor:text">${ft(i.w)} × ${ft(i.h)} · ${PLANCTX&&roomBlocked(PLANCTX,i)?fq(roomNet(PLANCTX,i))+' SF net':fq(i.w*i.h)+' SF'}</text>
-    ${on?`<rect data-handle="${i.id}" x="${i.x+i.w-.45}" y="${i.y+i.h-.45}" width=".9" height=".9" fill="#fff" stroke="${A}" stroke-width=".15" style="cursor:nwse-resize"/>`:''}</g>`}
+    ${on?[[i.x,i.y],[i.x+i.w,i.y],[i.x,i.y+i.h],[i.x+i.w,i.y+i.h]].map(([x,y])=>`<rect x="${x-.35}" y="${y-.35}" width=".7" height=".7" fill="#fff" stroke="${A}" stroke-width=".14" style="pointer-events:none"/>`).join(''):''}</g>`}
   if(i.type==='poly'){const pts=i.pts,n=pts.length;let cx=0,cy=0;pts.forEach(p=>{cx+=p[0];cy+=p[1]});cx/=n;cy/=n;
     const bb=planBBox([i]),fs=Math.max(.4,Math.min(.9,bb.w/8,bb.h/3)),net=PLANCTX?roomNet(PLANCTX,i):r2(roomArea(i)),bl=PLANCTX?roomBlocked(PLANCTX,i):0;
     const edges=pts.map((p,k)=>{const q=pts[(k+1)%n],L=Math.hypot(q[0]-p[0],q[1]-p[1]);if(L<1.5)return'';const mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2;return`<text x="${mx}" y="${my-.25}" font-size=".5" text-anchor="middle" fill="${on?A:'#475569'}" font-weight="600" paint-order="stroke" stroke="#fff" stroke-width=".12">${ft(L)}</text>`}).join('');
@@ -3239,7 +3239,8 @@ function shape(i,on){
     <text data-rdim="${i.id}" x="${cx}" y="${cy+fs*1.05}" font-size="${fs*.8}" text-anchor="middle" fill="#a15c07" style="cursor:text">−${fq(i.w*i.h)} SF</text>
     ${on?`<rect data-handle="${i.id}" x="${i.x+i.w-.35}" y="${i.y+i.h-.35}" width=".7" height=".7" fill="#fff" stroke="${A}" stroke-width=".12" style="cursor:nwse-resize"/>`:''}</g>`}
   if(i.type==='wall'){const len=Math.hypot(i.x2-i.x1,i.y2-i.y1),mx=(i.x1+i.x2)/2,my=(i.y1+i.y2)/2,hz=Math.abs(i.x2-i.x1)>=Math.abs(i.y2-i.y1);const L=`x1="${i.x1}" y1="${i.y1}" x2="${i.x2}" y2="${i.y2}"`;
-    return`<g data-pid="${i.id}" style="cursor:move"><line ${L} stroke="transparent" stroke-width="1.4"/><line ${L} stroke="${on?A:K}" stroke-width=".45" stroke-linecap="square"/>${len>=1?`<text data-wlen="${i.id}" x="${mx+(hz?0:.6)}" y="${my+(hz?-.55:.25)}" font-size=".62" text-anchor="${hz?'middle':'start'}" fill="${on?A:'#475569'}" font-weight="600" style="cursor:text;text-decoration:underline dotted">${ft(len)}</text>`:''}</g>`}
+    return`<g data-pid="${i.id}" style="cursor:move"><line ${L} stroke="transparent" stroke-width="1.4"/><line ${L} stroke="${on?A:K}" stroke-width=".45" stroke-linecap="square"/>${len>=1?`<text data-wlen="${i.id}" x="${mx+(hz?0:.6)}" y="${my+(hz?-.55:.25)}" font-size=".62" text-anchor="${hz?'middle':'start'}" fill="${on?A:'#475569'}" font-weight="600" style="cursor:text;text-decoration:underline dotted">${ft(len)}</text>`:''}
+    ${on?[[i.x1,i.y1],[i.x2,i.y2]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r=".38" fill="#fff" stroke="${A}" stroke-width=".14" style="pointer-events:none"/>`).join(''):''}</g>`}
   const w=i.w||3,tr=`transform="translate(${i.x} ${i.y}) rotate(${i.rot||0})${i.flip?' scale(1 -1)':''}"`;
   if(i.type==='door')return`<g data-pid="${i.id}" ${tr} style="cursor:move"><rect x="-.2" y="${-w-.2}" width="${w+.4}" height="${w+.6}" fill="transparent"/><line x1="0" y1="0" x2="${w}" y2="0" stroke="#fff" stroke-width=".62"/><line x1="0" y1="0" x2="0" y2="${-w}" stroke="${on?A:K}" stroke-width=".14"/><path d="M ${w} 0 A ${w} ${w} 0 0 0 0 ${-w}" fill="none" stroke="${on?A:'#94a3b8'}" stroke-width=".08" stroke-dasharray=".3 .2"/></g>`;
   if(i.type==='window')return`<g data-pid="${i.id}" ${tr} style="cursor:move"><rect x="0" y="-.32" width="${w}" height=".64" fill="#fff" stroke="${on?A:K}" stroke-width=".1"/><line x1="0" y1="0" x2="${w}" y2="0" stroke="${on?A:K}" stroke-width=".07"/></g>`;
@@ -3309,6 +3310,44 @@ function shapeClick(e,p,svg){const st=planStep(e);let x=snapTo(p.x,st),y=snapTo(
   if(pts.length>=3){const f=pts[0],px=Math.hypot(p.x-f[0],p.y-f[1])*svg.getScreenCTM().a;if(px<16){finishShape(e);return}}
   if(pts.length){const l=pts[pts.length-1],dx=x-l[0],dy=y-l[1];if(Math.abs(dy)<Math.abs(dx)*.1)y=l[1];else if(Math.abs(dx)<Math.abs(dy)*.1)x=l[0]} // keep walls square
   pts.push([+x.toFixed(4),+y.toFixed(4)]);drawPlan()}
+/* ---------- grab a wall or a corner and drag it ----------
+   Works on drawn walls, rectangle rooms/blocks and traced rooms. Walls joined at a corner stay joined. */
+function segDist(x,y,a,b,c,d){const dx=c-a,dy=d-b,L2=dx*dx+dy*dy;let t=L2?((x-a)*dx+(y-b)*dy)/L2:0;t=Math.max(0,Math.min(1,t));return Math.hypot(x-(a+t*dx),y-(b+t*dy))}
+function planHit(e,p,tol){const its=e.plan.items,sel=its.find(i=>i.id===PL.sel),order=sel?[sel,...its.filter(i=>i!==sel)]:its.slice().reverse();
+  // 1) ends of walls and corners of rooms
+  for(const i of order){
+    if(i.type==='wall'){for(const end of[1,2]){if(Math.hypot(p.x-i['x'+end],p.y-i['y'+end])<=tol*1.2)return{kind:'wend',id:i.id,end}}}
+    else if(i.type==='room'||i.type==='block'){const xs={l:i.x,r:i.x+i.w},ys={t:i.y,b:i.y+i.h};for(const cx of['l','r'])for(const cy of['t','b'])if(Math.hypot(p.x-xs[cx],p.y-ys[cy])<=tol*1.2)return{kind:'rcorner',id:i.id,sides:[cx,cy]}}
+    else if(i.type==='poly'){for(let k=0;k<i.pts.length;k++)if(Math.hypot(p.x-i.pts[k][0],p.y-i.pts[k][1])<=tol*1.2)return{kind:'pvtx',id:i.id,k}}}
+  // 2) the walls themselves
+  for(const i of order){
+    if(i.type==='wall'){if(segDist(p.x,p.y,i.x1,i.y1,i.x2,i.y2)<=tol)return{kind:'wbody',id:i.id}}
+    else if(i.type==='room'||i.type==='block'){const S={l:[i.x,i.y,i.x,i.y+i.h],r:[i.x+i.w,i.y,i.x+i.w,i.y+i.h],t:[i.x,i.y,i.x+i.w,i.y],b:[i.x,i.y+i.h,i.x+i.w,i.y+i.h]};for(const s in S)if(segDist(p.x,p.y,...S[s])<=tol)return{kind:'redge',id:i.id,sides:[s]}}
+    else if(i.type==='poly'){const n=i.pts.length;for(let k=0;k<n;k++){const a=i.pts[k],b=i.pts[(k+1)%n];if(segDist(p.x,p.y,a[0],a[1],b[0],b[1])<=tol)return{kind:'pedge',id:i.id,k}}}}
+  return null}
+const hitCursor=h=>!h?'':h.kind==='wend'||h.kind==='pvtx'?'grab':h.kind==='rcorner'?((h.sides[0]==='l')===(h.sides[1]==='t')?'nwse-resize':'nesw-resize'):h.kind==='redge'?(h.sides[0]==='l'||h.sides[0]==='r'?'ew-resize':'ns-resize'):'move';
+// other walls whose end sits on this point (so they move with it)
+function wallsAt(e,x,y,skip){const out=[];e.plan.items.forEach(w=>{if(w.type!=='wall'||w.id===skip)return;[1,2].forEach(end=>{if(Math.abs(w['x'+end]-x)<.01&&Math.abs(w['y'+end]-y)<.01)out.push({w,end})})});return out}
+function startHitDrag(e,h,p){const it=e.plan.items.find(i=>i.id===h.id);PL.sel=it.id;const o=JSON.parse(JSON.stringify(it));
+  if(h.kind==='wend'){const x=it['x'+h.end],y=it['y'+h.end];PL.drag={type:'wend',id:it.id,end:h.end,links:wallsAt(e,x,y,it.id),moved:false}}
+  else if(h.kind==='wbody'){const links=[1,2].map(end=>wallsAt(e,it['x'+end],it['y'+end],it.id).map(l=>({w:l.w,end:l.end,o:{x:l.w['x'+l.end],y:l.w['y'+l.end]}})));PL.drag={type:'wbody',id:it.id,o,p0:p,links,moved:false}}
+  else if(h.kind==='redge'||h.kind==='rcorner')PL.drag={type:'redge',id:it.id,sides:h.sides,o,moved:false};
+  else if(h.kind==='pvtx')PL.drag={type:'vtx',id:it.id,i:h.k,moved:false};
+  else if(h.kind==='pedge')PL.drag={type:'pedge',id:it.id,k:h.k,o,p0:p,moved:false}}
+function hitDragMove(e,d,p){const it=e.plan.items.find(i=>i.id===d.id);if(!it)return false;const st=planStep(e),sn=v=>snapTo(v,st);
+  if(d.type==='wend'){const oe=d.end===1?2:1,ox=it['x'+oe],oy=it['y'+oe];let x=sn(p.x),y=sn(p.y);const dx=x-ox,dy=y-oy;
+    if(Math.abs(dy)<Math.abs(dx)*.18)y=oy;else if(Math.abs(dx)<Math.abs(dy)*.18)x=ox;
+    const skip=new Set([it.id,...d.links.map(l=>l.w.id)]);let best=null;e.plan.items.forEach(w=>{if(w.type!=='wall'||skip.has(w.id))return;[1,2].forEach(k=>{const dd=Math.hypot(p.x-w['x'+k],p.y-w['y'+k]);if(dd<=d.tol&&(!best||dd<best.d))best={d:dd,x:w['x'+k],y:w['y'+k]}})});if(best){x=best.x;y=best.y}
+    it['x'+d.end]=x;it['y'+d.end]=y;d.links.forEach(l=>{l.w['x'+l.end]=x;l.w['y'+l.end]=y});d.moved=true;return true}
+  if(d.type==='wbody'){const o=d.o,L=Math.hypot(o.x2-o.x1,o.y2-o.y1)||1,nx=-(o.y2-o.y1)/L,ny=(o.x2-o.x1)/L,t=sn((p.x-d.p0.x)*nx+(p.y-d.p0.y)*ny),ox=nx*t,oy=ny*t;
+    Object.assign(it,{x1:o.x1+ox,y1:o.y1+oy,x2:o.x2+ox,y2:o.y2+oy});d.links.forEach(ls=>ls.forEach(l=>{l.w['x'+l.end]=l.o.x+ox;l.w['y'+l.end]=l.o.y+oy}));if(t)d.moved=true;return true}
+  if(d.type==='redge'){const o=d.o,x=sn(p.x),y=sn(p.y);d.sides.forEach(s=>{
+      if(s==='l'){const nx=Math.min(x,o.x+o.w-1);it.x=nx;it.w=o.x+o.w-nx}else if(s==='r')it.w=Math.max(1,x-o.x);
+      else if(s==='t'){const ny=Math.min(y,o.y+o.h-1);it.y=ny;it.h=o.y+o.h-ny}else if(s==='b')it.h=Math.max(1,y-o.y)});
+    d.moved=it.x!==o.x||it.y!==o.y||it.w!==o.w||it.h!==o.h;return true}
+  if(d.type==='pedge'){const n=d.o.pts.length,a=d.o.pts[d.k],b=d.o.pts[(d.k+1)%n],L=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/L,ny=(b[0]-a[0])/L,t=sn((p.x-d.p0.x)*nx+(p.y-d.p0.y)*ny);
+    it.pts=d.o.pts.map((q,j)=>j===d.k||j===(d.k+1)%n?[+(q[0]+nx*t).toFixed(4),+(q[1]+ny*t).toFixed(4)]:q);if(t)d.moved=true;return true}
+  return false}
 // walls: snap a wall's end onto a nearby wall end so they join exactly
 function wallEndNear(e,x,y,tol,skip){let best=null;e.plan.items.forEach(i=>{if(i.type!=='wall'||i.id===skip)return;[[i.x1,i.y1],[i.x2,i.y2]].forEach(([a,b])=>{const d=Math.hypot(x-a,y-b);if(d<=tol&&(!best||d<best.d))best={d,x:a,y:b}})});return best}
 // when a new wall closes a loop of walls, those walls become a room
@@ -3363,6 +3402,10 @@ function initPlan(){
     if(ev.button!==0&&ev.button!==1)return;const p=svgPt(ev),items=e.plan.items;
     const h=ev.target.closest('[data-handle]'),g=ev.target.closest('[data-pid]');
     svg.setPointerCapture(ev.pointerId);
+    // select tool: grabbed a wall or a corner? drag it (doors, windows, text and the size labels keep their own behavior)
+    if(PL.tool==='select'&&ev.button===0&&!h&&!ev.target.closest('[data-wlen],[data-rdim]')){const gi=g&&items.find(i=>i.id===g.dataset.pid);
+      if(!gi||!['door','window','label'].includes(gi.type)){const tol=(ev.pointerType==='mouse'?9:16)/svg.getScreenCTM().a,ht=planHit(e,p,tol);
+        if(ht){startHitDrag(e,ht,p);PL.drag.tol=tol*1.6;drawPlan();renderPlanSide();return}}}
     if(ev.button===1||(PL.tool==='select'&&!g&&!h)){PL.drag={type:'pan',sx:ev.clientX,sy:ev.clientY,vb:Object.assign({},PL.vb[e.id]),k:svg.getScreenCTM().a};if(ev.button===0&&PL.sel){PL.sel=null;drawPlan();renderPlanSide()}return}
     if(PL.tool==='select'){if(h){PL.drag={type:'resize',id:h.dataset.handle,moved:false};return}
       const vx=ev.target.closest('[data-vtx]');if(vx){PL.drag={type:'vtx',id:vx.dataset.vid,i:+vx.dataset.vtx,moved:false};return}
@@ -3377,7 +3420,10 @@ function initPlan(){
     if(PL.tool==='door'||PL.tool==='window'){const sn=edgeSnap(e,p.x,p.y);const it={id:uid(),type:PL.tool,x:sn?sn.x:s.x,y:sn?sn.y:s.y,w:3,rot:sn?sn.rot:0};items.push(it);PL.sel=it.id;PL.tool='select';planCommit();return}
     if(PL.tool==='label'){PL.tool='select';ask({title:'Add text to the floor plan',input:'',ok:'Add text'}).then(t=>{if(t&&t.trim()){const it={id:uid(),type:'label',x:s.x,y:s.y,text:t.trim(),size:.8};items.push(it);PL.sel=it.id}planCommit()})}
   });
-  svg.addEventListener('pointermove',ev=>{const d=PL.drag;if(!d){if((PL.tool==='shape'&&PL.temp)||(PL.tool==='scale'&&PL.scaleA)){PL.cursor=svgPt(ev);drawPlan()}return}const p=svgPt(ev);
+  svg.addEventListener('pointermove',ev=>{const d=PL.drag;if(!d){if((PL.tool==='shape'&&PL.temp)||(PL.tool==='scale'&&PL.scaleA)){PL.cursor=svgPt(ev);drawPlan()}
+      else if(PL.tool==='select'&&ev.pointerType==='mouse'){const g=ev.target.closest('[data-pid]'),gi=g&&e.plan.items.find(i=>i.id===g.dataset.pid);svg.style.cursor=gi&&['door','window','label'].includes(gi.type)?'':hitCursor(planHit(e,svgPt(ev),9/svg.getScreenCTM().a))}return}
+    const p=svgPt(ev);
+    if(hitDragMove(e,d,p)){drawPlan();return}
     if(d.type==='pan'){const vb=PL.vb[e.id];vb.x=d.vb.x-(ev.clientX-d.sx)/d.k;vb.y=d.vb.y-(ev.clientY-d.sy)/d.k;svg.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);return}
     if(d.type==='room'){const x=snap(p.x),y=snap(p.y);Object.assign(PL.temp,{x:Math.min(d.s.x,x),y:Math.min(d.s.y,y),w:Math.abs(x-d.s.x),h:Math.abs(y-d.s.y)})}
     else if(d.type==='wall'){let x=snap(p.x),y=snap(p.y);const dx=x-d.s.x,dy=y-d.s.y;if(Math.abs(dy)<Math.abs(dx)*.18)y=d.s.y;else if(Math.abs(dx)<Math.abs(dy)*.18)x=d.s.x;const je=wallEndNear(e,p.x,p.y,d.tol);if(je&&(je.x!==d.s.x||je.y!==d.s.y)){x=je.x;y=je.y}Object.assign(PL.temp,{x2:x,y2:y})}
@@ -3392,6 +3438,9 @@ function initPlan(){
   const end=()=>{const d=PL.drag;if(!d)return;PL.drag=null;
     if(d.type==='room'){const t=PL.temp;PL.temp=null;if(t.w>=1&&t.h>=1){const n=e.plan.items.filter(i=>i.type===t.type).length+1;const it=Object.assign({},t,{id:uid()},t.type==='block'?{name:'Block '+n,kind:'other'}:{name:'Room '+n,H:8});e.plan.items.push(it);PL.sel=it.id;PL.tool='select';planCommit()}else drawPlan();return}
     if(d.type==='wall'){const t=PL.temp;PL.temp=null;if(Math.hypot(t.x2-t.x1,t.y2-t.y1)>=.5){t.id=uid();e.plan.items.push(t);PL.sel=t.id;if(!wallsToRoom(e,t))planCommit()}else drawPlan();return}
+    if((d.type==='wend'||d.type==='wbody')&&d.moved){const it=e.plan.items.find(i=>i.id===d.id);if(!(d.type==='wend'&&it&&wallsToRoom(e,it)))planCommit();return}
+    if((d.type==='redge'||d.type==='pedge')&&d.moved){planCommit();return}
+    if(['wend','wbody','redge','pedge'].includes(d.type)){drawPlan();renderPlanSide();return}
     if((d.type==='move'||d.type==='resize'||d.type==='vtx')&&d.moved)planCommit()};
   svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
 }
