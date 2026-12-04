@@ -13,9 +13,10 @@
 // Turn OFF "Enforce JWT verification" for this function (Intuit sends people back here without a Supabase login;
 // every other request is checked below against the person's login and role).
 
-const CLIENT_ID = Deno.env.get("QBO_CLIENT_ID") ?? "";
-const CLIENT_SECRET = Deno.env.get("QBO_CLIENT_SECRET") ?? "";
-const LIVE = (Deno.env.get("QBO_ENV") ?? "sandbox") === "production";
+// trimmed: a key copied from a web page often brings a stray space or line break with it
+const CLIENT_ID = (Deno.env.get("QBO_CLIENT_ID") ?? "").trim();
+const CLIENT_SECRET = (Deno.env.get("QBO_CLIENT_SECRET") ?? "").trim();
+const LIVE = (Deno.env.get("QBO_ENV") ?? "sandbox").trim() === "production";
 const API = LIVE ? "https://quickbooks.api.intuit.com" : "https://sandbox-quickbooks.api.intuit.com";
 const SUPA_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? Deno.env.get("SERVICE_KEY") ?? "";
