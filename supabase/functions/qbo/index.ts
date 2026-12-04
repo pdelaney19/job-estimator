@@ -176,7 +176,7 @@ async function sync(c: any, owner: string, body: any) {
       if (m && m.hash === h) continue;
       item = item ?? (await serviceItem(c, owner, maps));
       const line = [{ Amount: iv.amount, DetailType: "SalesItemLineDetail", Description: String(iv.desc || "").slice(0, 4000), SalesItemLineDetail: { ItemRef: { value: item }, Qty: 1, UnitPrice: iv.amount } }];
-      const o: any = { CustomerRef: { value: cust.qbo_id }, TxnDate: iv.date, Line: line, PrivateMemo: String(iv.memo || "").slice(0, 4000) };
+      const o: any = { CustomerRef: { value: cust.qbo_id }, TxnDate: iv.date, Line: line, PrivateNote: String(iv.memo || "").slice(0, 4000) };
       if (iv.due) o.DueDate = iv.due;
       if (iv.num) o.DocNumber = String(iv.num).slice(0, 21);
       if (m) {
