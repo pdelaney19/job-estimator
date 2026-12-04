@@ -4710,7 +4710,7 @@ function qboCardH(){const q=ui.qbo,adm=PLAT.role==='owner'||PLAT.role==='admin'|
    <div style="display:flex;gap:8px;flex-wrap:wrap">${q&&q.connected?`<button class="btn sm pri" data-a="qboSync">Sync now</button>${adm?'<button class="btn sm ghost danger" data-a="qboOff">Disconnect</button>':''}`:adm?'<button class="btn sm pri" data-a="qboConnect">Connect QuickBooks</button>':''}<button class="btn sm ghost" data-a="qboRefresh">Refresh</button></div>
    <p class="muted" style="margin:0;font-size:12.5px">Sends customers, invoices and customer payments to QuickBooks Online — each only once, and invoices are updated if you change them here. Expenses and sub payments stay in the CSV export. If QuickBooks adds sales tax automatically, check the first few invoices.</p>
    <details class="paysetup"${q&&q.connected?'':' open'}><summary>One-time setup</summary><ol>
-    <li>Run the latest <span class="mono">the files in supabase/migrations</span> in Supabase → SQL Editor.</li>
+    <li>Run any new files in <span class="mono">supabase/migrations</span> in Supabase → SQL Editor.</li>
     <li>At <b>developer.intuit.com</b>, sign in with your Intuit login and create an app (QuickBooks Online and Payments → Accounting scope).</li>
     <li>In the app's settings, add this <b>Redirect URI</b>: <span class="mono" style="word-break:break-all">${esc(qboFnUrl())}</span></li>
     <li>In Supabase → <b>Edge Functions</b>, deploy a function named <span class="mono">qbo</span> with <span class="mono">supabase/functions/qbo/index.ts</span>, and turn <b>off</b> “Enforce JWT verification” for it.</li>
@@ -5199,7 +5199,7 @@ function payCardH(){const s=S.settings,res=ui.payPing;
    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn sm" data-a="payPing">Test connection</button>${res?`<span class="${res.ok?'':'bad'}" style="font-size:13px">${esc(res.text)}</span>`:''}</div>
    <details class="paysetup"${s.payOn?'':' open'}><summary>One-time setup (about 15 minutes)</summary><ol>
     <li>Create a <b>Stripe</b> account at stripe.com and finish its business and bank details. Stripe charges its own fees per payment; bank (ACH) payments cost less than cards.</li>
-    <li>Run the latest <span class="mono">the files in supabase/migrations</span> in Supabase → SQL Editor (it adds payment links).</li>
+    <li>Run any new files in <span class="mono">supabase/migrations</span> in Supabase → SQL Editor (it adds payment links).</li>
     <li>In Supabase → <b>Edge Functions</b> → Deploy a new function named <span class="mono">pay</span>, paste in <span class="mono">supabase/functions/pay/index.ts</span>, and turn <b>off</b> “Enforce JWT verification” for it.</li>
     <li>In Supabase → Edge Functions → <b>Secrets</b>, add <span class="mono">STRIPE_SECRET_KEY</span> with your Stripe secret key (start with the test key, <span class="mono">sk_test_…</span>). Never paste it anywhere else.</li>
     <li>In Stripe → Developers → <b>Webhooks</b>, add the endpoint <span class="mono" style="word-break:break-all">${esc(payFnUrl())}</span> with the events <span class="mono">checkout.session.completed</span>, <span class="mono">checkout.session.async_payment_succeeded</span> and <span class="mono">checkout.session.async_payment_failed</span>. Copy its signing secret into a Supabase secret named <span class="mono">STRIPE_WEBHOOK_SECRET</span>.</li>
