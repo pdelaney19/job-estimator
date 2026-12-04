@@ -1204,6 +1204,48 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   .mdims{display:flex;flex-wrap:wrap;gap:8px}.mdims label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--ink2)}.mdims input{width:72px}
   .msum .plbox{border-radius:12px}.msum .sact{padding-bottom:0}
 }
+/* ===== New look everywhere: bigger text, bigger buttons, softer cards, plain menus ===== */
+body{font-size:15px}
+h1{font-size:28px;font-weight:800;letter-spacing:-.02em}
+.sub{font-size:15.5px;max-width:780px;line-height:1.45}
+.card{border-radius:16px}
+.card .ch{padding:15px 20px}.card .ch h3{font-size:16.5px;font-weight:700}
+.card .cb{padding:18px 20px}
+.btn{min-height:42px;padding:9px 16px;border-radius:11px;font-weight:650;font-size:15px}
+.btn.sm{min-height:34px;padding:6px 12px;font-size:13.5px;border-radius:9px}
+.btn svg{width:17px;height:17px}
+.in,select.in,textarea.in{font-size:15px;padding:9px 12px;border-radius:10px}
+label.f{font-size:13.5px;font-weight:600}
+.ib{width:34px;height:34px;border-radius:9px}.ib svg{width:17px;height:17px}
+.tabs button{font-size:15px;padding:11px 16px}
+.jrow{min-height:62px}.jrm b{font-size:15.5px}.jrm small{font-size:13.5px}
+.jsec{font-size:13px}
+.pill{font-size:12.5px}
+.linkbtn{font-size:14.5px}
+/* side menu */
+.side{width:244px}
+.brand{font-size:16px;padding:22px 20px 14px}
+.nav{gap:3px;padding:4px 12px;overflow-y:auto;min-height:0;flex:1}
+.nav button{padding:10px 14px;border-radius:11px;font-size:15.5px;font-weight:600;gap:12px;position:relative;flex:none}
+.nav button svg{width:20px;height:20px}
+.nav button.on{background:var(--acc);color:#fff}.nav button.on svg{opacity:1}
+.nav .nbadge{margin-left:auto}
+.nav .navnew{justify-content:center;background:var(--acc);color:#fff;font-size:16.5px;font-weight:750;min-height:50px;box-sizing:border-box;margin:2px 0 10px;border-radius:13px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.nav .navnew:hover{background:var(--acc2);color:#fff}.nav .navnew svg{width:20px;height:20px;opacity:1}.nav .navnew[disabled]{opacity:.5}
+.navh{font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#7d8aa3;padding:10px 14px 3px}
+.side .foot{font-size:12.5px;flex:none}
+.sidets{display:flex;align-items:center;gap:4px;margin-bottom:14px}.sidets>span{flex:1;color:#aeb9cc;font-weight:600;font-size:13px}
+.sidets button{all:unset;cursor:pointer;width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font-weight:700;color:#cbd5e1;background:rgba(255,255,255,.06);line-height:1}.sidets button.on{background:var(--acc);color:#fff}
+@media(min-width:761px){.hmts{display:none}}
+.span4{grid-column:1/-1}
+@media(max-width:1800px){.jmain .egrid{grid-template-columns:minmax(0,1fr)}.jmain .esum{position:static}}
+.mts{display:inline-flex!important;padding:2px;margin-left:auto;flex:none}.mts button{width:36px;height:36px}
+/* phone bottom bar */
+@media(max-width:760px){
+ body.ph2 .mnav button{font-size:12.5px;font-weight:700;color:#5b6576;gap:4px}body.ph2 .mnav button svg{width:25px;height:25px}
+ body.ph2 .mnav .mnew i{width:56px;height:56px;margin-top:-24px}body.ph2 .mnav .mnew i svg{width:26px;height:26px}
+ h1{font-size:26px}
+}
 </style>
 </head>
 <body>
@@ -1993,7 +2035,9 @@ ICON.user='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="c
 ICON.spark='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>';
 ICON.box='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>';
 // side menu: default order; each person can drag it into their own order (saved with the company data, per login)
-const NAVDEF=[['today','Today','sun'],['calendar','Calendar','cal'],['customers','Customers','user'],['leads','Leads','users'],['list','Estimates','list'],['projects','Projects','folder'],['mitigation','Mitigation','drop'],['finance','Finances','money'],['prices','Price list','tag'],['subs','Subcontractors','users'],['company','Company','gear'],['help','Help & support','bulb']];
+const NAVDEF=[['today','Home','home'],['calendar','Calendar','cal'],['leads','Customer calls','phone'],['customers','Customers','user'],['list','Estimates','list'],['projects','Jobs','briefcase'],['mitigation','Drying jobs','drop'],['finance','Money','money'],['prices','Price list','tag'],['subs','Subs','users'],['company','Company','gear'],['help','Help','bulb']];
+// group headings in the side menu (only while the menu is in its normal order)
+const NAVGRP={list:'Jobs',finance:'Money',subs:'Setup'};
 const COVIEWS=['settings','plan','files','profile'];
 const navKey=()=>PLAT.uid||'local';
 function navOrdered(){const o=((S.settings.navOrder||{})[navKey()])||[],ix=k=>{const i=o.indexOf(k);return i<0?100+NAVDEF.findIndex(n=>n[0]===k):i};return NAVDEF.slice().sort((a,b)=>ix(a[0])-ix(b[0]))}
@@ -2021,18 +2065,20 @@ function renderNav(){
   let due=0;try{due=can('projects')?dueCount():0}catch(err){}const badge=due?`<em class="nbadge" title="${due} reminder${due>1?'s':''} due">${due}</em>`:'';
   const np=canTeam()&&PLAT.members?PLAT.members.filter(m=>m.role==='pending').length:0,sbadge=np?`<em class="nbadge" title="${np} waiting for approval">${np}</em>`:'';
   const ni=(S.events||[]).filter(ev=>(ev.invitees||[]).includes(calMe())&&!(ev.rsvp||{})[calMe()]&&ev.date>=todayL()).length,cbadge=ni?`<em class="nbadge" title="${ni} invite${ni>1?'s':''} to answer">${ni}</em>`:'';
-  if(!NAV_DRAG)$('#nav').innerHTML=it.filter(([k])=>!VPERM[k]||can(VPERM[k])).map(([k,l,i])=>`<button data-a="nav" data-v="${k}" data-nk="${k}" class="${cv===k?'on':''}" title="Drag to move it up or down the menu">${ICON[i]}${l}${k==='projects'?badge:k==='company'?sbadge:k==='calendar'?cbadge:''}</button>`).join('');
-  $('#brandName').innerHTML=`${esc(S.settings.company||'Estimator')}<small>Estimates &amp; scopes</small>`;
-  $('#sideFoot').innerHTML=`${PLAT.me?`<button class="acct" data-a="nav" data-v="profile" title="Your profile"><img src="${esc(PLAT.me.avatarUrl)}" alt=""><span><b>${esc(PLAT.me.name||'Signed in')}</b><small>Claude account</small></span></button>`:''}<div class="syncState" id="syncState" style="margin-bottom:10px">${syncLabel()}</div>Price list active<b>${monTag(CUR)} · ${monLong(CUR)}</b>Next update ${new Date(new Date().getFullYear(),new Date().getMonth()+1,1).toLocaleDateString('en-US',{month:'short',day:'numeric'})}`;
+  const custom=(((S.settings.navOrder||{})[navKey()])||[]).length>0,ready0=PLAT.state==='ready'||PLAT.state==='local';
+  if(!NAV_DRAG)$('#nav').innerHTML=(can('estimates')||can('mitigation')?`<button class="navnew" data-a="newAny" ${ready0?'':'disabled'}>${ICON.plus}New</button>`:'')+it.filter(([k])=>!VPERM[k]||can(VPERM[k])).map(([k,l,i])=>`${!custom&&NAVGRP[k]?`<div class="navh">${NAVGRP[k]}</div>`:''}<button data-a="nav" data-v="${k}" data-nk="${k}" class="${cv===k?'on':''}" title="Drag to move it up or down the menu">${ICON[i]}<span>${l}</span>${k==='projects'?badge:k==='company'?sbadge:k==='calendar'?cbadge:''}</button>`).join('');
+  $('#brandName').innerHTML=`${esc(S.settings.company||'Estimator')}<small>Estimates &amp; jobs</small>`;
+  const ts=tsGet(),tsB=(v,l,fs)=>`<button data-a="tsSet" data-v="${v}" class="${Math.abs(ts-v)<.01?'on':''}" style="font-size:${fs}px" aria-label="${l} text" aria-pressed="${Math.abs(ts-v)<.01}">A</button>`;
+  $('#sideFoot').innerHTML=`<div class="sidets" role="group" aria-label="Text size"><span>Text size</span>${tsB(1,'Normal',13)}${tsB(1.12,'Bigger',16)}${tsB(1.25,'Biggest',19)}</div>${PLAT.me?`<button class="acct" data-a="nav" data-v="profile" title="Your profile"><img src="${esc(PLAT.me.avatarUrl)}" alt=""><span><b>${esc(PLAT.me.name||'Signed in')}</b><small>Claude account</small></span></button>`:''}<div class="syncState" id="syncState" style="margin-bottom:10px">${syncLabel()}</div>Price list active<b>${monTag(CUR)} · ${monLong(CUR)}</b>Next update ${new Date(new Date().getFullYear(),new Date().getMonth()+1,1).toLocaleDateString('en-US',{month:'short',day:'numeric'})}`;
   const more=['prices','subs','company'].includes(cv),ready=PLAT.state==='ready'||PLAT.state==='local';
   if(NEWPH()){const jv=ui.jobsV&&can(ui.jobsV==='list'?'estimates':'projects')?ui.jobsV:can('projects')?'projects':'list',ev=V.view==='est'&&V.from!=='customers'&&V.from!=='leads'&&V.from!=='mitigation'&&V.from!=='today',
-      onJobs=['projects','list'].includes(cv)||ev,onMenu=['menu','help','calendar','leads','lead','mitigation','subs','prices','finance','company'].includes(cv),T=(v,ic,l,on,extra)=>`<button data-a="nav" data-v="${v}" class="${on?'on':''}" style="position:relative">${ICON[ic]}<span>${l}</span>${extra||''}</button>`;
+      onJobs=['projects','list'].includes(cv)||ev,onMenu=['menu','help','leads','lead','mitigation','subs','prices','finance','company','customers','customer'].includes(cv),T=(v,ic,l,on,extra)=>`<button data-a="nav" data-v="${v}" class="${on?'on':''}" style="position:relative">${ICON[ic]}<span>${l}</span>${extra||''}</button>`;
     document.body.classList.add('ph2');
-    $('#mnav').innerHTML=T('today','home','Today',cv==='today')
-      +(techMode()?T('mitigation','drop','Mitigation',cv==='mitigation'):(can('projects')||can('estimates'))?T(jv,'briefcase','Jobs',onJobs&&!onMenu,badge):'')
+    $('#mnav').innerHTML=T('today','home','Home',cv==='today')
+      +(techMode()?T('mitigation','drop','Drying',cv==='mitigation'):(can('projects')||can('estimates'))?T(jv,'briefcase','Jobs',onJobs&&!onMenu,badge):'')
       +(can('estimates')||can('mitigation')?`<button class="mnew" data-a="newAny" ${ready?'':'disabled'} aria-label="Start something new"><i>${ICON.plus}</i><span>New</span></button>`:'')
-      +(can('estimates')?T('customers','user','Customers',cv==='customers'):'')
-      +T('menu','menu','Menu',onMenu&&!(techMode()&&cv==='mitigation'),sbadge);
+      +T('calendar','cal','Calendar',cv==='calendar',cbadge)
+      +T('menu','menu','More',onMenu&&!(techMode()&&cv==='mitigation'),sbadge);
     return}
   document.body.classList.remove('ph2');
   $('#mnav').innerHTML=`<button data-a="nav" data-v="today" class="${cv==='today'?'on':''}">${ICON.sun}<span>Today</span></button>${can('estimates')?`<button data-a="nav" data-v="list" class="${cv==='list'?'on':''}">${ICON.list}<span>Estimates</span></button>`:''}${can('projects')?`<button data-a="nav" data-v="projects" class="${cv==='projects'?'on':''}" style="position:relative">${ICON.folder}<span>Projects</span>${badge}</button>`:''}
@@ -2053,7 +2099,7 @@ function viewList(){
   const decided=T.filter(([e])=>e.status==='Approved'||e.status==='Declined').length;
   const sum=a=>a.reduce((s,[,t])=>s+t,0);
   const lt=ui.lTab||'list';
-  const head=(NEWPH()&&jobsSeg('list')?`<div class="jobtop">${jobsSeg('list')}</div>`:`<div class="ph" style="flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px"><div><h1>Estimates</h1>${PHONE()?'':'<p class="sub">Build, price and send estimates. Approved jobs can generate a subcontractor scope of work.</p>'}</div>
+  const head=(NEWPH()&&jobsSeg('list')?`<div class="jobtop">${jobsSeg('list')}</div>`:`<div class="ph" style="flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px"><div><h1>Estimates</h1>${PHONE()?'':'<p class="sub">Price a job room by room, send it, and get it signed.</p>'}</div>
   <button class="btn pri" style="flex:none" data-a="newEst">${ICON.plus}New estimate</button></div>`)+`
   <div class="ptabs"><button data-a="lTab" data-v="list" class="${lt==='list'?'on':''}">Estimates <span>${es.length}</span></button><button data-a="lTab" data-v="ins" class="${lt==='ins'?'on':''}">Insights</button></div>`;
   if(lt==='ins'){const t0=todayL(),mon=Array.from({length:6},(_,i)=>{const d=new Date(+t0.slice(0,4),+t0.slice(5,7)-1-(5-i),1);return isoD(d).slice(0,7)});
@@ -2174,14 +2220,18 @@ const jobsSeg=cur=>NEWPH()&&(can('projects')&&can('estimates'))?`<div class="seg
 function viewMenu(){const np=canTeam()&&PLAT.members?PLAT.members.filter(m=>m.role==='pending').length:0,cdw=(S.cdocs||[]).filter(d=>{const s=cdStat(d);return s&&s.k!=='ok'}).length;
   const row=(v,ic,l,sub,tone,attr)=>`<button class="jrow" ${attr||`data-a="nav" data-v="${v}"`}><span class="jri ${tone||''}">${ICON[ic]}</span><span class="jrm"><b>${l}</b><small>${sub}</small></span>${ICON.chevR}</button>`;
   const inv=(S.events||[]).filter(ev=>(ev.invitees||[]).includes(calMe())&&!(ev.rsvp||{})[calMe()]&&ev.date>=todayL()).length;
-  const work=[row('calendar','cal','Calendar',inv?`${inv} invite${inv>1?'s':''} to answer`:'Your events, trades and appointments','tb'),can('estimates')&&row('leads','users','Leads',(n=>n?n+' in the pipeline':'Callers before there’s an estimate')((S.leads||[]).filter(L=>['New','Contacted','Appointment set','Estimating'].includes(leadStat(L))).length),'tb'),
-    can('mitigation')&&row('mitigation','drop','Mitigation',(n=>n?n+' drying now · equipment':'Drying jobs and equipment')(mitJobs().filter(e=>dryStat(e).active).length),'tb'),
-    can('subs')&&row('subs','clip','Subcontractors','Contacts, insurance, pay terms','tb'),can('prices')&&row('prices','tag','Price list',`${monTag(CUR)} · zip-code pricing`,'tb')].filter(Boolean);
-  const money=[can('finance')&&row('finance','money','Finances','Invoices, bills, profit, receipts','tg')].filter(Boolean);
-  return`<div class="ph"><div><h1>Menu</h1></div></div>
+  const work=[can('estimates')&&row('leads','phone','Customer calls',(n=>n?n+' waiting to hear back':'People who called, before there’s an estimate')((S.leads||[]).filter(L=>['New','Contacted','Appointment set','Estimating'].includes(leadStat(L))).length),'ta'),
+    can('estimates')&&row('customers','user','Customers','Everyone you’ve worked for, with their jobs','tb'),
+    can('mitigation')&&row('mitigation','drop','Drying jobs',(n=>n?n+' drying now · equipment':'Water jobs, equipment and readings')(mitJobs().filter(e=>dryStat(e).active).length),'tb'),
+    can('subs')&&row('subs','users','Subs','Phone numbers, insurance, pay terms','tb'),can('prices')&&row('prices','tag','Price list',`${monTag(CUR)} · prices for your zip code`,'tb')].filter(Boolean);
+  const money=[can('finance')&&row('finance','money','Money','Who owes you, what you owe, what’s left','tg')].filter(Boolean);
+  const ts=tsGet(),tsB=(v,l,fs)=>`<button data-a="tsSet" data-v="${v}" class="${Math.abs(ts-v)<.01?'on':''}" style="font-size:${fs}px" aria-label="${l} text" aria-pressed="${Math.abs(ts-v)<.01}">A</button>`;
+  return`<div class="ph"><div><h1>More</h1></div></div>
    ${work.length?`<div class="jsec">Work</div><div class="jlist">${work.join('')}</div>`:''}${money.length?`<div class="jsec">Money</div><div class="jlist">${money.join('')}</div>`:''}
+   <div class="jsec">Easier to use</div><div class="jlist"><div class="jrow jnone"><span class="jri tn">${ICON.text}</span><span class="jrm"><b>Text size</b><small>Make everything bigger</small></span><span class="hmts mts">${tsB(1,'Normal',14)}${tsB(1.12,'Bigger',17)}${tsB(1.25,'Biggest',20)}</span></div>
+    ${row('help','bulb','Show me how','Quick answers and how to reach a person','tn')}</div>
    <div class="jsec">Setup</div><div class="jlist">${row('company','gear','Company',np?`${np} waiting for approval`:cdw?`${cdw} document${cdw>1?'s':''} expiring`:can('settings')?'Settings, company files, your profile':'Your profile','tn')}
-    ${row('','grid','Phone layout','New layout — tap to switch back to classic','tn','data-a="phoneUI" data-v="classic"')}${row('help','bulb','Help & support','Quick answers and how to reach us','tn')}</div>
+    ${row('','grid','Phone layout','New layout — tap to switch back to classic','tn','data-a="phoneUI" data-v="classic"')}</div>
    <div class="muted" style="font-size:12.5px;padding:14px 4px 0">${syncLabel()}</div>`}
 // phone Today: one list of what needs you, then a couple of numbers
 function viewTodayPhone(){const{L,act}=todayItems(),t0=todayL(),me=meTeam(),hr=new Date().getHours();
@@ -2289,7 +2339,7 @@ function viewEst0(){
   if(techMode())return viewTechJob(curEst());
   const e=curEst(),t=totals(e);const approved=e.status==='Approved';
   const f=(k,l,cls='',ph='')=>`<label class="f ${cls}">${l}<input class="in" id="e-${k.replace('.','-')}" data-c="est" data-k="${k}" value="${esc(getPath(e,k))}" placeholder="${ph}"></label>`;
-  const back=V.from==='projects'?'Projects':V.from==='today'?'Today':'Estimates';
+  const back=V.from==='projects'?'Jobs':V.from==='today'?'Home':V.from==='customers'?'Customers':V.from==='leads'?'Customer calls':V.from==='mitigation'?'Drying jobs':'Estimates';
   const nItems=e.rooms.reduce((s,r)=>s+r.items.length,0),nPlan=e.plan.items.length;
   const headTop=`<div class="eb"><button class="btn ghost" data-a="nav" data-v="${V.from||'list'}">${ICON.back}${back}</button>
    <div><input class="ename" id="e-name" data-c="est" data-k="name" value="${esc(e.name)}" placeholder="${esc(e.customer.name||'Name this estimate')}" title="Click to rename"><div class="enum">EST-${e.num}</div></div>
@@ -2816,7 +2866,7 @@ async function setLogo(file){try{const url=URL.createObjectURL(file);const img=n
 /* ---------- Price list view ---------- */
 function viewPrices(){
   const z=ui.plZip||S.settings.homeZip;const f=lookupZip(z);
-  return`<div class="ph"><div><h1>Price list</h1><p class="sub">${allItems().length} line items · base prices are national averages, adjusted by zip-code labor &amp; material factors and a monthly escalation. Active list: <b>${monTag(CUR)}</b>.</p></div>
+  return`<div class="ph"><div><h1>Price list</h1><p class="sub">${allItems().length} line items. Prices adjust to each job’s zip code and update every month. Active list: <b>${monTag(CUR)}</b>.</p></div>
    <div style="display:flex;gap:8px"><button class="btn" data-a="exportCSV">Export CSV</button><button class="btn" data-a="importCSV">Import monthly CSV</button><button class="btn pri" data-a="newItem">${ICON.plus}Custom item</button></div></div>
   <div class="card"><div class="toolbar"><div class="search">${ICON.search}<input class="in" id="plQ" placeholder="Search items" value="${esc(ui.plQ)}"></div>
    <select class="in" style="width:220px" id="plCat"><option value="">All categories</option>${Object.entries(CATS).map(([k,v])=>`<option value="${k}" ${ui.plCat===k?'selected':''}>${v}</option>`).join('')}</select>
@@ -2895,7 +2945,7 @@ function subCards(){const q=ui.subQ||'',tf=ui.subTr||'',L=S.subs.filter(s=>subMa
      <div class="submeta"><button class="sdbtn" data-a="subDocs" data-id="${s.id}" title="Compliance"><span class="pill ${INSCLS[i.st]}">${esc(i.label)}</span>${w9?'':'<span class="pill s-Draft">No W-9</span>'}</button><span>${esc(tm)}</span>${jobs?`<span>${jobs} active job${jobs>1?'s':''}</span>`:''}</div>
      <div class="mbtns">${ph?`<a class="btn sm" href="tel:${esc(ph)}">Call</a><a class="btn sm" href="sms:${esc(ph)}">Text</a>`:''}${s.email?`<a class="btn sm" href="mailto:${esc(s.email)}">Email</a>`:''}<button class="btn sm ghost" data-a="subEdit" data-id="${s.id}">Edit</button><button class="btn sm ghost" data-a="subDocs" data-id="${s.id}">${ICON.shield}Compliance</button></div></div>`}).join('')}
 function viewSubs(){const trades=[...new Set(S.subs.map(s=>(s.trade||'').trim()).filter(Boolean))].sort();
-  return`<div class="ph" style="flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px"><div><h1>Subcontractors</h1>${PHONE()?'':'<p class="sub">Your subs and their contacts. Tap a number to call or an email to write.</p>'}</div><button class="btn pri" style="flex:none" data-a="addSub">${ICON.plus}Add subcontractor</button></div>
+  return`<div class="ph" style="flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px"><div><h1>Subs</h1>${PHONE()?'':'<p class="sub">The subcontractors and crews you hire. Tap a number to call or an email to write.</p>'}</div><button class="btn pri" style="flex:none" data-a="addSub">${ICON.plus}Add a sub</button></div>
   ${tip('subs','Your subcontractors','Search by name, trade, phone or email. Tap a phone number to call, or an email to write. Open <b>Compliance</b> to keep their insurance and W-9 on file — you’ll get a heads-up before assigning someone whose insurance has lapsed.')}
   ${S.subs.length?`<div class="subtools"><div class="search">${ICON.search}<input class="in" id="subQ" placeholder="Search name, trade, phone or email" value="${esc(ui.subQ||'')}" autocomplete="off"></div>
    ${trades.length>1?`<div class="subchips"><button class="chip ${!ui.subTr?'on':''}" data-a="subTr" data-v="">All <span>${S.subs.length}</span></button>${trades.map(t=>`<button class="chip ${ui.subTr===t?'on':''}" data-a="subTr" data-v="${esc(t)}">${esc(t)}</button>`).join('')}</div>`:''}</div>`:''}
@@ -2938,7 +2988,7 @@ const HELPQ=[['How do I add someone to my team?','Company → Settings → Team 
  ['Can I switch the phone layout back?','Menu → Phone layout, or Company → Profile → Phone layout → Classic.']];
 function viewHelp(){const diag=`App version ${APPV} · ${PHONE()?'phone':'computer'} · ${navigator.userAgent.slice(0,120)}`;
   const body=`Hi, I need help with:\n\n(describe what happened and what you expected)\n\n—\nCompany: ${S.settings.company||''}\nSigned in as: ${(PLAT.me&&PLAT.me.email)||''}\n${diag}`;
-  return`<div class="ph"><div><h1>Help &amp; support</h1>${PHONE()?'':'<p class="sub">Quick answers, and how to reach a person.</p>'}</div></div>
+  return`<div class="ph"><div><h1>Show me how</h1>${PHONE()?'':'<p class="sub">Quick answers, and how to reach a person.</p>'}</div></div>
    <div class="card"><div class="ch"><h3>${ICON.mail}Contact support</h3>${SUPPORT.hours?`<span class="muted" style="font-size:12.5px">${esc(SUPPORT.hours)}</span>`:''}</div><div class="cb stackf">
     ${SUPPORT.email||SUPPORT.phone?`<div style="display:flex;gap:8px;flex-wrap:wrap">${SUPPORT.email?`<a class="btn pri" href="mailto:${esc(SUPPORT.email)}?subject=${encodeURIComponent('Help with '+(S.settings.company||'the app'))}&body=${encodeURIComponent(body)}">${ICON.mail}Email support</a>`:''}${SUPPORT.phone?`<a class="btn" href="tel:${esc(SUPPORT.phone.replace(/[^\d+]/g,''))}">${ICON.phone}Call ${esc(SUPPORT.phone)}</a>`:''}</div>
      <p class="muted" style="margin:0;font-size:12.5px">The email includes your app version and browser so we can help faster. Problems the app runs into are also logged automatically.</p>`
@@ -3698,7 +3748,7 @@ function viewProjects(){
   const wk=new Date(pD(t0));wk.setDate(wk.getDate()-((wk.getDay()+6)%7));const ws=isoD(wk);wk.setDate(wk.getDate()+6);const we=isoD(wk);
   const up=active.flatMap(e=>e.schedule.filter(t=>t.status!=='Done'&&t.start&&(t.status==='In progress'||(t.start<=t14&&t.end>=t0))).map(t=>({e,t}))).sort((x,y)=>x.t.start.localeCompare(y.t.start));
   const thisWeek=active.reduce((s,e)=>s+e.schedule.filter(t=>t.status!=='Done'&&t.start&&t.start<=we&&t.end>=ws).length,0);
-  const headH=`<div class="ph"><div><h1>Projects</h1><p class="sub">Approved estimates become projects. Schedule each trade and track progress here.</p></div>
+  const headH=`<div class="ph"><div><h1>Jobs</h1><p class="sub">Every signed job. Pick dates for each trade and see how far along it is.</p></div>
    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn pri" data-a="openCal" data-v="*" ${active.length?'':'disabled'}>${ICON.cal}Calendar</button><div class="seg">${['Active','Complete','All'].map(s=>`<button data-a="pflt" data-s="${s}" class="${ui.pf===s?'on':''}">${s}</button>`).join('')}</div></div></div>`;
   const statsH=`<div class="stats">
    <div class="card stat"><div class="k">Active projects</div><div class="v">${active.length}</div><div class="h">${active.filter(e=>e.project.status==='In progress').length} in progress</div></div>
@@ -3718,7 +3768,7 @@ function viewProjects(){
   {const pt=ui.pTab||'list',ff=finFocus(),fins=ff?finItems().filter(r=>r.kind!=='subexp'&&(r.over||r.date<=addDays(t0,14))):[],nDue=ff?fins.filter(r=>r.over||r.today).length:rems.filter(r=>r.over||r.today).length;
     const tabs=`<div class="ptabs"><button data-a="pTab" data-v="list" class="${pt==='list'?'on':''}">${NEWPH()?'List':'Projects'} <span>${list.length}</span></button><button data-a="pTab" data-v="rem" class="${pt==='rem'?'on':''}">${ff?'Money':'Reminders'} ${nDue?`<span class="red">${nDue}</span>`:(ff?fins:rems).length?`<span>${(ff?fins:rems).length}</span>`:''}</button></div>`;
     const top=(NEWPH()?`<div class="jobtop">${jobsSeg('projects')||'<h1 style="flex:1;margin:0">Projects</h1>'}<button class="btn" data-a="openCal" data-v="*" ${active.length?'':'disabled'} aria-label="Schedule board — drag trades to set dates">${ICON.cal}</button></div>`
-      :`<div class="ph" style="flex-direction:row;align-items:center;justify-content:space-between"><div><h1>Projects</h1></div><button class="btn pri" style="flex:none" data-a="openCal" data-v="*" ${active.length?'':'disabled'} title="Drag trades to set and move their dates">${ICON.cal}Schedule board</button></div>`)+tabs;
+      :`<div class="ph" style="flex-direction:row;align-items:center;justify-content:space-between"><div><h1>Jobs</h1></div><button class="btn pri" style="flex:none" data-a="openCal" data-v="*" ${active.length?'':'disabled'} title="Drag trades to set and move their dates">${ICON.cal}Schedule board</button></div>`)+tabs;
     if(pt==='rem')return ff?top+`<p class="sub" style="margin:-4px 0 12px">Invoices to send and collect, subs to pay, and receipts to add — next 14 days. Items clear themselves once they're done.</p>`+finAgendaH(fins):top+pmBar+agendaH(rems);
     const flt=`<div class="ptools"><div class="seg pseg">${['Active','Complete','All'].map(s=>`<button data-a="pflt" data-s="${s}" class="${ui.pf===s?'on':''}">${s}</button>`).join('')}</div>${stSel}${sortSel}${pmBar}</div>`;
     if(NEWPH())return top+`<div class="jfil"><select class="in" id="pfSel" aria-label="Which projects">${[['Active','Active projects'],['Complete','Completed'],['All','All projects']].map(([v,l])=>`<option value="${v}" ${ui.pf===v?'selected':''}>${l}</option>`).join('')}</select>${pms.length?`<select class="in" id="pmFilter" aria-label="Project manager">${[['','Every PM'],...pms.map(m=>[m.id,m.name||m.email])].map(([v,l])=>`<option value="${v}" ${v===ui.pmF?'selected':''}>${esc(l)}</option>`).join('')}</select>`:''}</div><div class="jfil">${sortSel}${stSel}</div>`+listH;
@@ -3946,7 +3996,7 @@ function dryDoc(e){const m=mitOf(e),d=dryStat(e),checks=m.checks.slice().sort((a
 // Mitigation (add-on): one menu button, two tabs — drying jobs and the equipment inventory
 function viewMitigation(){const t=V.view==='equipment'?'eq':V.view==='drying'?'dry':(ui.mitT||'dry');ui.mitT=t;V.view='mitigation';
   const js=mitJobs(),act=js.filter(e=>dryStat(e).active).length,due=js.filter(e=>dryStat(e).due).length;
-  return`<div class="ph" style="flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px"><div><h1>Mitigation</h1>${PHONE()?'':'<p class="sub">Drying jobs, equipment on site, moisture readings and your equipment inventory.</p>'}</div>${t==='eq'?`<button class="btn pri" style="flex:none" data-a="eqNew">${ICON.plus}Add equipment</button>`:''}</div>
+  return`<div class="ph" style="flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px"><div><h1>Drying jobs</h1>${PHONE()?'':'<p class="sub">Drying jobs, equipment on site, moisture readings and your equipment inventory.</p>'}</div>${t==='eq'?`<button class="btn pri" style="flex:none" data-a="eqNew">${ICON.plus}Add equipment</button>`:''}</div>
    <div class="ptabs">${[['dry','Drying jobs',due?`<span class="red">${due}</span>`:act?`<span>${act}</span>`:''],['eq','Equipment',(S.equipment||[]).length?`<span>${(S.equipment||[]).length}</span>`:'']].map(([k,l,n])=>`<button data-a="mitT" data-v="${k}" class="${t===k?'on':''}">${l} ${n}</button>`).join('')}</div>
    ${t==='eq'?viewEquipment(true):viewDryJobs(true)}`}
 // Drying page: every mitigation job and where it stands
@@ -4061,7 +4111,7 @@ function viewLeads(){const all=S.leads||[],lt=['pipe','won','lost'].includes(ui.
   const list=grp[lt].slice().sort((a,b)=>{const na=leadNext(a),nb=leadNext(b);return((na&&na.date)||'9').localeCompare((nb&&nb.date)||'9')||(SO[leadStat(a)]-SO[leadStat(b)])||(b.created||'').localeCompare(a.created||'')});
   const tabs=`<div class="ptabs">${[['pipe','Pipeline',grp.pipe.length],['won','Won',grp.won.length],['lost','Lost',grp.lost.length]].map(([k,l,n])=>`<button data-a="ldT" data-v="${k}" class="${lt===k?'on':''}">${l}${n?` <span>${n}</span>`:''}</button>`).join('')}</div>`;
   const conv=all.length?Math.round(grp.won.length/Math.max(1,grp.won.length+grp.lost.length)*100):0;
-  return`<div class="ph" style="flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px"><div><h1>Leads</h1>${PHONE()?'':'<p class="sub">Everyone who calls, before there’s an estimate. Turn a lead into an estimate with one tap.</p>'}</div><button class="btn pri" style="flex:none" data-a="ldNew">${ICON.plus}New lead</button></div>
+  return`<div class="ph" style="flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px"><div><h1>Customer calls</h1>${PHONE()?'':'<p class="sub">Everyone who calls, before there’s an estimate. When they’re ready, turn the call into an estimate with one tap.</p>'}</div><button class="btn pri" style="flex:none" data-a="ldNew">${ICON.plus}New call</button></div>
   ${tip('leads','Leads','Add the caller’s name, number, address and what they need. Set an appointment or a follow-up date and it shows on Today. When you go out to look at the job, tap <b>Create estimate</b> — everything carries over.')}
   ${tabs}
   ${lt==='lost'&&list.length?(()=>{const c={};list.forEach(Ld=>{const k=Ld.lostReason||'No reason given';c[k]=(c[k]||0)+1});return`<div class="lostsum">${Object.entries(c).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`<span>${esc(k)} <b>${n}</b></span>`).join('')}</div>`})():''}
@@ -4837,7 +4887,7 @@ function finData(r){const inc=[],subs=[],exps=[];
 const jobExp=e=>r2((S.expenses||[]).filter(x=>x.job===e.id).reduce((a,x)=>a+(+x.amount||0),0));
 function viewFinance(){const ft=ui.finT||'overview',r=finRange(),d=finData(r);
   const per=`<select class="in finper" id="finPer">${[['month','This month'],['last','Last month'],['quarter','This quarter'],['year','This year'],['all','All time']].map(([v,l])=>`<option value="${v}" ${(ui.finP||'month')===v?'selected':''}>${l}</option>`).join('')}</select>`;
-  const top=`<div class="ph" style="flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px"><div><h1>Finances</h1>${PHONE()?'':'<p class="sub">Money in from customers, money out to subs and expenses, and what\'s left.</p>'}</div>
+  const top=`<div class="ph" style="flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px"><div><h1>Money</h1>${PHONE()?'':'<p class="sub">Who owes you, what you owe your subs and suppliers, and what’s left over.</p>'}</div>
    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${per}<button class="btn" data-a="qbOpen" style="flex:none" title="Export for QuickBooks or your bookkeeper">${ICON.doc}${PHONE()?'Export':'QuickBooks export'}</button><button class="btn pri" data-a="expAdd" style="flex:none">${ICON.plus}Expense</button></div></div>
    <div class="ptabs">${[['overview','Overview'],['ar',PHONE()?'Owed':'Owed to you',arList().filter(x=>x.late>0).length],['cal','Calendar'],['exp','Expenses',d.exps.length],['jobs','By job']].map(([k,l,n])=>`<button data-a="finT" data-v="${k}" class="${ft===k?'on':''}">${l}${n?` <span class="${k==='ar'?'red':''}">${n}</span>`:''}</button>`).join('')}</div>`;
   if(ft==='ar')return top+viewAR();
