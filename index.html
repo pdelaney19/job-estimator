@@ -1266,6 +1266,8 @@ body.kpfull .kpwrap{flex:1;min-height:0;height:auto;border:0;border-radius:0}
 body.kpfull #view>.card{margin:24px}
 @media(max-width:760px){.kpbar{flex-wrap:wrap;gap:2px 10px;padding:6px 10px;min-height:0}.kpbt{display:none}.kpsumbar,.kpsumbar .kpsum{display:contents}
  .kpsumbar .kpsum .btn{order:2;margin-left:auto;width:auto;min-height:38px;padding:6px 12px;font-size:14px}.kpsumbar .kpsum>div{order:3;flex:1 1 100%;text-align:left}.kpsumbar .kpsum b{font-size:14px;display:inline}.kpsumbar .kpsum small{display:inline;font-size:13px;margin-left:6px}}
+.jtladd{border-style:dashed!important;background:transparent!important}.jtladd b{color:var(--acc)}
+.jsi.jsadd{opacity:.85}.jsi.jsadd b{color:var(--acc);font-weight:650}
 /* kitchen designer add-on */
 .kpsum{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 18px;margin-bottom:12px}
 .kpsum b{display:block;font-size:17px}.kpsum small{display:block;color:var(--ink2);font-size:14.5px;margin-top:2px}
@@ -2269,6 +2271,7 @@ function jobOverview(e){const approved=e.status==='Approved',secs=jobSecs(e),st=
    <section class="jovcard">${track}
     <div class="jnext"><em>${ci<st.length&&e.status!=='Declined'?'NEXT STEP':'WHERE IT STANDS'}</em><h3>${esc(nt)}</h3><p>${esc(np)}</p>${nb?`<div class="hmbtns">${nb}</div>`:''}</div></section>
    <h2 class="hmh2">Everything for this job</h2><div class="jtls">${secs.map(tile).join('')}
+    ${kpCanAdd(e)?`<button class="jtl jtladd" data-a="kpAdd"><span class="jtli">${ICON.plus}</span><b>Add a kitchen design</b><small>Lay out cabinets, appliances and countertops</small></button>`:''}
     ${e.custId||e.customer.name?`<button class="jtl" data-a="custOfEst"><span class="jtli">${ICON.user}</span><b>Customer</b><small>Past jobs, documents</small></button>`:''}</div>
    ${hist.length?`<h2 class="hmh2">What’s happened</h2><ol class="jhist">${hist.map(([d,t])=>`<li><span>${fshort(d)}</span><b>${esc(t)}</b></li>`).join('')}</ol>`:''}
    <div style="height:28px"></div></div>`}
@@ -2389,7 +2392,7 @@ function viewEst(){const h=viewEst0();if(!h.includes('<!--JSPLIT-->'))return h;c
   const item=([k,ic,l])=>{const{sum}=tabInfo(e,approved,k),hot=(k==='rem'&&remindersFor(e).some(r=>r.over||r.today))||(k==='mit'&&dryStat(e).due);
     return`<button class="jsi ${V.tab===k?'on':''}" data-a="tab" data-v="${k}"><span class="jsic">${ICON[ic]}</span><span class="jsm"><b>${l}</b>${sum?`<small>${esc(sum)}</small>`:''}</span>${hot?'<span class="jdot"></span>':''}</button>`};
   const run=secs.filter(s=>RUNTABS.includes(s[0])),job=secs.filter(s=>!RUNTABS.includes(s[0]));
-  return top+`<div class="jlay"><aside class="jside"><button class="jsi ${V.tab==='home'?'on':''}" data-a="tab" data-v="home"><span class="jsic">${ICON.grid}</span><span class="jsm"><b>Overview</b><small>Where it is · next step</small></span></button>${approved&&run.length?`<div class="jsh">Job details</div>`:''}${job.map(item).join('')}${approved&&run.length?`<div class="jsh">Running the job</div>${run.map(item).join('')}`:''}
+  return top+`<div class="jlay"><aside class="jside"><button class="jsi ${V.tab==='home'?'on':''}" data-a="tab" data-v="home"><span class="jsic">${ICON.grid}</span><span class="jsm"><b>Overview</b><small>Where it is · next step</small></span></button>${approved&&run.length?`<div class="jsh">Job details</div>`:''}${job.map(item).join('')}${kpCanAdd(e)?`<button class="jsi jsadd" data-a="kpAdd"><span class="jsic">${ICON.plus}</span><span class="jsm"><b>Add a kitchen design</b></span></button>`:''}${approved&&run.length?`<div class="jsh">Running the job</div>${run.map(item).join('')}`:''}
     ${e.customer.name||e.custId?`<button class="jsi jsc" data-a="custOfEst"><span class="jsic">${ICON.user}</span><span class="jsm"><b>Customer profile</b><small>Past jobs, documents</small></span></button>`:''}</aside><div class="jmain">${body}</div></div>`}
 function viewEst0(){
   if(techMode())return viewTechJob(curEst());
@@ -3288,6 +3291,7 @@ const KP={ok:null,projAt:{}};
 // the Kitchen design section only shows on jobs marked as kitchen jobs, or once a design has been started
 const kpStarted=e=>!!(e&&e.kitchen&&(e.kitchen.lines||e.kitchen.project));
 const kpShow=e=>addonOn('kitchen')&&can('estimates')&&!!e&&(e.kitchenJob===true||kpStarted(e));
+const kpCanAdd=e=>addonOn('kitchen')&&can('estimates')&&!!e&&!kpShow(e);
 const kpOrigin=()=>new URL(KURL,location.href).origin;
 const KPCAT={'Cabinets':'CAB','Accessories & trim':'CAB','Hardware':'CAB','Assembly':'CAB','Appliances':'APP','Countertops & backsplash':'CNT','Flooring & wall finishes':'CUS','Other':'CUS'};
 const KPLABOR=['Assembly'];
@@ -6205,6 +6209,7 @@ const A={
  newEst:()=>{closeSheet();tplChooser()},
  newAny:()=>{closeSheet();tplChooser(true)},
  hmAll:()=>{ui.hmAll=!ui.hmAll;render()},
+ kpAdd:()=>{const e=curEst();if(!e||!can('estimates'))return;e.kitchenJob=true;touch(e);save();V.tab='kitchen';window.scrollTo(0,0);render();toast('Kitchen design added to this job')},
  kpImport:async()=>{const e=curEst();if(!e)return;const has=e.rooms.find(r=>r.kp);
    if(has&&has.items.length&&!await ask({title:'Replace the kitchen lines?',msg:`The ${has.items.length} lines in “${has.name}” are replaced with the latest design. Nothing else on the estimate changes.`,ok:'Replace them'}))return;kpImport(e)},
  jobMark:async a=>{const e=curEst();if(!e||!can('estimates'))return;const v=a.dataset.v;
