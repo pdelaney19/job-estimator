@@ -2042,6 +2042,7 @@ function applyTheme(){const t=curTheme(),r=document.documentElement.style;if(r.g
   r.setProperty('--acc',t.acc);r.setProperty('--acc2',t.acc2);r.setProperty('--accbg',t.accbg);r.setProperty('--side',t.side);const m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',t.side)}
 function render(){
   if(PLAT.state==='sign')return;
+  if(kpHold())return;
   applyTheme();
   if(mouseIsDown){pendingRender=true;return}
   pendingRender=false;
@@ -3270,13 +3271,16 @@ function viewPlan(e){
    Talks over postMessage (kp:* messages). The job is sent in as the "lead"; the planner's quote comes back and is kept on the job,
    along with its project so it reopens the same on any computer. Its lines can be added to the estimate as their own area. ---------- */
 const KURL='kitchen/kitchen-planner.html';
-const KP={ok:null};
+const KP={ok:null,projAt:{}};
 const kpOrigin=()=>new URL(KURL,location.href).origin;
 const KPCAT={'Cabinets':'CAB','Accessories & trim':'CAB','Hardware':'CAB','Assembly':'CAB','Appliances':'APP','Countertops & backsplash':'CNT','Flooring & wall finishes':'CUS','Other':'CUS'};
 const KPLABOR=['Assembly'];
 function kpLead(e){const c=e.customer||{},cu=e.custId&&custById(e.custId)||{},me=meTeam();
   return{id:e.id,name:c.name||'',phone:c.phone||'',email:c.email||'',address:cu.address||e.address||'',city:cu.city||e.city||'',state:cu.st||e.st||'',zip:cu.zip||e.zip||'',
-    jobAddress:e.address||'',jobCity:e.city||'',jobState:e.st||'',jobZip:e.zip||'',salesperson:(me&&me.name)||(PLAT.me&&PLAT.me.name)||'',projectName:estName(e),company:S.settings.company||''}}
+    jobAddress:e.address||'',jobCity:e.city||'',jobState:e.st||'',jobZip:e.zip||'',salesperson:(me&&me.name)||(PLAT.me&&PLAT.me.name)||'',projectName:estName(e),company:S.settings.company||'',...kpRoomSize(e)}}
+// the kitchen's size from the floor plan (a room named "kitchen"), in inches — used only when the planner starts a new design
+function kpRoomSize(e){const r=(e.plan&&e.plan.items||[]).filter(isRoom).find(i=>/kitchen|kit\b/i.test(i.name||''));if(!r)return{};
+  const bb=r.type==='poly'?planBBox([r]):{w:r.w,h:r.h},inch=v=>Math.round(v*12);return{roomW:inch(bb.w),roomD:inch(bb.h),ceiling:inch(+r.H||8)}}
 function kpSumH(e){const k=e.kitchen;
   if(!k||!k.lines)return`<div class="kpsum"><div><b>No kitchen design yet</b><small>Lay out the cabinets below. The price list comes back here by itself as you work.</small></div></div>`;
   const area=e.rooms.find(r=>r.kp),n=k.lines.length,unp=k.lines.filter(l=>l.each==null).length;
@@ -3287,21 +3291,34 @@ function viewKitchen(e){
   if(!addonOn('kitchen'))return`<div class="card"><div class="empty"><div class="ic">${ICON.box}</div><h3>Kitchen designer is an add-on</h3><p>Lay out cabinets, appliances and countertops for the customer, and turn the design into estimate lines. Turn it on under Settings → Plan &amp; billing.</p>${canTeam()?`<button class="btn pri" data-a="nav" data-v="plan">Plan &amp; billing</button>`:''}</div></div>`;
   if(KP.ok===false)return`<div class="card"><div class="empty"><div class="ic">${ICON.box}</div><h3>The kitchen planner isn’t installed yet</h3><p>The Kitchen designer add-on is on, but the planner program hasn’t been put on this site yet.</p></div></div>`;
   if(KP.ok==null){fetch(KURL,{method:'HEAD',cache:'no-store'}).then(r=>{KP.ok=r.ok}).catch(()=>{KP.ok=false}).then(()=>{if(V.view==='est'&&V.tab==='kitchen')render()});return`<div class="card"><div class="remnone">Opening the kitchen planner…</div></div>`}
-  return`<div id="kpSum">${kpSumH(e)}</div><div class="kpwrap"><iframe id="kpFrame" data-est="${e.id}" src="${KURL}?lead=${encodeURIComponent(e.id)}" title="Kitchen planner" allow="clipboard-write"></iframe></div>`}
+  return`<div id="kpSum">${kpSumH(e)}</div><div class="kpwrap"><iframe id="kpFrame" data-est="${e.id}" src="${KURL}" title="Kitchen planner" allow="clipboard-write"></iframe></div>`}
 function kpPost(msg){const f=$('#kpFrame');if(f&&f.contentWindow)f.contentWindow.postMessage(msg,kpOrigin())}
 window.addEventListener('message',ev=>{const d=ev.data;if(!d||typeof d!=='object'||d.source!=='kitchen-planner'||ev.origin!==kpOrigin())return;
   const f=$('#kpFrame');if(!f||ev.source!==f.contentWindow)return;const e=S.estimates.find(x=>x.id===f.dataset.est);if(!e)return;
   if(d.type==='kp:ready'){kpPost({type:'kp:init',license:{active:addonOn('kitchen')},lead:kpLead(e)});
-    if(e.kitchen&&e.kitchen.project)kpPost({type:'kp:loadProject',project:e.kitchen.project});else kpPost({type:'kp:openLead',lead:kpLead(e)});return}
+    if(e.kitchen&&e.kitchen.project)kpPost({type:'kp:loadProject',project:e.kitchen.project,catalogs:e.kitchen.catalogs||undefined});else kpPost({type:'kp:openLead',lead:kpLead(e)});return}
   if(d.type==='kp:estimate'){e.kitchen=Object.assign({},e.kitchen,{projectId:d.projectId,projectName:d.projectName,quoteNo:d.quoteNo,totals:d.totals||{},lines:Array.isArray(d.lines)?d.lines:[],updated:new Date().toISOString()});
-    touch(e);save();const s=$('#kpSum');if(s)s.innerHTML=kpSumH(e);kpPost({type:'kp:getProject',requestId:'save'});if(d.reason==='send')toast('Kitchen design received — tap “Add to the estimate” to bring the lines in');return}
-  if(d.type==='kp:project'&&d.project){e.kitchen=Object.assign({},e.kitchen,{project:d.project});touch(e);save()}});
+    touch(e);save();const s=$('#kpSum');if(s)s.innerHTML=kpSumH(e);
+    // the full project (with the catalog lines it uses) is big: save it on "Send to lead", the first time, and at most every 45 s while editing
+    const last=KP.projAt[e.id]||0;if(d.reason==='send'||!e.kitchen.project||Date.now()-last>45e3){KP.projAt[e.id]=Date.now();kpPost({type:'kp:getProject',requestId:'save'})}
+    if(d.reason==='send')toast('Kitchen design received — tap “Add to the estimate” to bring the lines in');return}
+  if(d.type==='kp:project'&&d.project){e.kitchen=Object.assign({},e.kitchen,{project:d.project,catalogs:d.catalogs||e.kitchen&&e.kitchen.catalogs||null});touch(e);save();if(KP.flushDone)KP.flushDone()}});
+// leaving the Kitchen design section: ask the planner for its latest project first (up to ~1 s), then switch screens
+function kpHold(){const f=$('#kpFrame');if(!f)return false;
+  // staying on the same job's kitchen: don't rebuild the page (that would reload the planner) — just refresh the summary
+  if(V.view==='est'&&V.tab==='kitchen'&&V.id===f.dataset.est&&!KP.flushing){const e=curEst(),s=$('#kpSum');if(e&&s)s.innerHTML=kpSumH(e);return true}
+  if(KP.flushing)return true;
+  const e=S.estimates.find(x=>x.id===f.dataset.est);if(!e||!e.kitchen||!e.kitchen.lines){f.remove();return false}
+  KP.flushing=true;const done=()=>{if(!KP.flushing)return;KP.flushing=false;KP.flushDone=null;const g=$('#kpFrame');if(g)g.remove();render()};
+  KP.flushDone=done;kpPost({type:'kp:getProject',requestId:'close'});setTimeout(done,1200);return true}
 // the planner's lines become their own area on the estimate; doing it again replaces that area's lines
 function kpImport(e){const k=e.kitchen;if(!k||!k.lines||!k.lines.length){toast('No kitchen design to add yet','bad');return}
   let r=e.rooms.find(x=>x.kp);if(!r){r=newRoom('gen','Kitchen — cabinets & design');r.kp=true;e.rooms.push(r)}
   r.items=k.lines.map(l=>{const cat=KPCAT[l.section]||'CUS',each=l.each==null?0:+l.each||0,qty=+l.qty||1,mat=!KPLABOR.includes(l.section);
     const li={id:uid(),code:'CUS KP',cat,desc:[l.sku,l.description].filter(Boolean).join(' — ')||l.section,unit:'EA',act:'+',qty,note:[l.each==null?'By owner':'',l.note||''].filter(Boolean).join(' · '),pu:each,pm:mat?each:0,taxable:mat,ovUnit:null,ovTotal:null};
     if(l.each!=null&&l.total!=null&&Math.abs(+l.total-each*qty)>0.01)li.ovTotal=+l.total;return li});
+  // freight is only in the planner's totals, not its lines (not taxable here)
+  const fr=+(k.totals&&k.totals.freight)||0;if(fr>0.005)r.items.push({id:uid(),code:'CUS KP',cat:'CUS',desc:'Freight / delivery',unit:'LS',act:'+',qty:1,note:'From the kitchen design',pu:r2(fr),pm:0,taxable:false,ovUnit:null,ovTotal:null});
   touch(e);save();render();toast(`${r.items.length} kitchen line${r.items.length===1?'':'s'} put on the estimate, in “${r.name}”`)}
 const HATCH=`<defs><pattern id="hatch" width=".6" height=".6" patternTransform="rotate(45)" patternUnits="userSpaceOnUse"><rect width=".6" height=".6" fill="#fff4e3"/><line x1="0" y1="0" x2="0" y2=".6" stroke="#efb563" stroke-width=".16"/></pattern></defs>`;
 const GRID=HATCH+`<defs><pattern id="g1" width="1" height="1" patternUnits="userSpaceOnUse"><path d="M1 0H0V1" fill="none" stroke="#eceff3" stroke-width=".04"/></pattern><pattern id="g5" width="5" height="5" patternUnits="userSpaceOnUse"><rect width="5" height="5" fill="url(#g1)"/><path d="M5 0H0V5" fill="none" stroke="#dbe0e7" stroke-width=".07"/></pattern></defs><rect x="-2000" y="-2000" width="4000" height="4000" fill="url(#g5)"/>`;
