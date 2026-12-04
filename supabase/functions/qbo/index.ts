@@ -102,7 +102,9 @@ async function qb(c: any, method: string, path: string, body?: unknown) {
   const d = await r.json().catch(() => ({}));
   if (!r.ok) {
     const f = d?.Fault?.Error?.[0];
-    throw new Error(f ? `${f.Message}${f.Detail ? " — " + f.Detail : ""}` : `QuickBooks error ${r.status}`);
+    // what was sent (business data only — never tokens) so a rejected request can be diagnosed in the function logs
+    console.error("QuickBooks rejected", method, path.split("?")[0], r.status, JSON.stringify(d?.Fault ?? d).slice(0, 800), body ? JSON.stringify(body).slice(0, 1500) : "");
+    throw new Error(f ? `${f.Message}${f.Detail ? " — " + f.Detail : ""} (${method} ${path.split("?")[0]})` : `QuickBooks error ${r.status}`);
   }
   return d;
 }
