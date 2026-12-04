@@ -2205,7 +2205,7 @@ const NEWPH=()=>PHONE()&&phoneUI()!=='classic';
 function setPhoneUI(v){try{localStorage.setItem(PHKEY,v)}catch(e){}if(v==='classic'&&V.view==='menu')V={view:'today',id:null,tab:'items',from:'today'};if(V.view==='est'&&V.tab==='home'&&v==='classic')V.tab='items';render();toast(v==='classic'?'Classic phone layout on':'New phone layout on')}
 // the sections of a job, in the order they're used
 function jobSecs(e){const approved=e.status==='Approved',P=can('projects');
-  return[['items','list','Estimate',true],['claim','shield','Insurance claim',isIns(e)],['plan','plan','Floor plan',true],['kitchen','box','Kitchen design',addonOn('kitchen')&&can('estimates')],['photos','camera','Photos',true],['mat','tag','Materials',true],['mit','drop','Drying',isMit(e)&&can('mitigation')],
+  return[['items','list','Estimate',true],['claim','shield','Insurance claim',isIns(e)],['plan','plan','Floor plan',true],['kitchen','box','Kitchen design',kpShow(e)],['photos','camera','Photos',true],['mat','tag','Materials',true],['mit','drop','Drying',isMit(e)&&can('mitigation')],
     ['sched','cal','Schedule',approved&&P],['rem','bell','Reminders',approved&&P],['wo','clip','Work orders',approved&&P],['punch','check','Closeout',approved&&P],['bill','doc','Billing',approved&&can('billing')]].filter(s=>s[3])}
 function jobHome(e){const approved=e.status==='Approved',ph=(e.customer.phone||'').replace(/[^\d+]/g,''),addr=[e.address,e.city,[e.st,e.zip].filter(Boolean).join(' ')].filter(Boolean).join(', ');
   const p=e.project,pct=approved&&p?projPct(e):0,secs=jobSecs(e),run=secs.filter(s=>RUNTABS.includes(s[0])),job=secs.filter(s=>!RUNTABS.includes(s[0]));
@@ -2400,7 +2400,7 @@ function viewEst0(){
   const tabsH=`<div class="jnav ${grp?'hasgrp':''}">`+grpH+`<div class="tabs ibar ${grp?'grp-'+grp:''}"><button data-a="tab" data-v="home" class="${V.tab==='home'?'on':''}">${ICON.grid}Overview</button><button data-a="tab" data-v="items" class="${V.tab==='items'?'on':''}">${ICON.list}Estimate<span class="cnt">${nItems}</span></button>
    ${isIns(e)?`<button data-a="tab" data-v="claim" class="${V.tab==='claim'?'on':''}">${ICON.shield}Claim${(e.ins&&e.ins.sups||[]).some(x=>x.status==='Submitted')?'<span class="cnt">Supplement</span>':''}</button>`:''}
    <button data-a="tab" data-v="plan" class="${V.tab==='plan'?'on':''}">${ICON.plan}Floor plan${nPlan?`<span class="cnt">${e.plan.items.filter(i=>i.type==='room').length} rooms</span>`:''}</button>
-   ${addonOn('kitchen')&&can('estimates')?`<button data-a="tab" data-v="kitchen" class="${V.tab==='kitchen'?'on':''}">${ICON.box}Kitchen</button>`:''}
+   ${kpShow(e)?`<button data-a="tab" data-v="kitchen" class="${V.tab==='kitchen'?'on':''}">${ICON.box}Kitchen</button>`:''}
    <button data-a="tab" data-v="photos" class="${V.tab==='photos'?'on':''}">${ICON.camera}Photos${e.photos.length?`<span class="cnt">${e.photos.length}</span>`:''}</button>
    <button data-a="tab" data-v="mat" class="${V.tab==='mat'?'on':''}">${ICON.tag}Materials${e.materials.length?`<span class="cnt">${e.materials.filter(m=>m.status==='Picked up').length}/${e.materials.length}</span>`:''}</button>
    ${isMit(e)&&can('mitigation')?`<button data-a="tab" data-v="mit" class="${V.tab==='mit'?'on':''}">${ICON.drop}Drying${dryStat(e).due?'<span class="cnt cntred">!</span>':''}</button>`:''}
@@ -2482,7 +2482,7 @@ function viewEst0(){
 const hasMitOn=e=>e.mitJob===true||(e.mitJob!==false&&hasMitItems(e));
 function estCustBar(e){const c=e.customer||{},addr=[e.address,e.city,[e.st,e.zip].filter(Boolean).join(' ')].filter(Boolean).join(', '),has=!!(c.name||c.phone||c.email);
   const ini=(c.name||'').split(/\s+/).filter(Boolean).map(w=>w[0]).slice(0,2).join('').toUpperCase();
-  const tags=[isIns(e)&&'Insurance job',can('mitigation')&&hasMitOn(e)&&'Water / drying job'].filter(Boolean);
+  const tags=[isIns(e)&&'Insurance job',can('mitigation')&&hasMitOn(e)&&'Water / drying job',kpShow(e)&&'Kitchen job'].filter(Boolean);
   const extra=[e.title,e.claim&&'Claim #'+e.claim,e.carrier,e.date&&'Dated '+fdate(e.date)].filter(Boolean);
   const ok=has&&addr,ed=can('estimates');
   return`<div class="ecb"><span class="ecav">${ini?esc(ini):ICON.user}</span>
@@ -2506,7 +2506,8 @@ function jobDetDialog(e){custSync();const cu=e.custId&&custById(e.custId),c=e.cu
     ${f('date','Estimate date',e.date)}
     <div class="span2" style="display:flex;flex-direction:column;gap:8px">
      ${can('mitigation')?`<label class="ck2"><input type="checkbox" id="jd-mit" ${mitOn?'checked':''}> Water mitigation / drying job</label>`:''}
-     <label class="ck2"><input type="checkbox" id="jd-ins" ${isIns(e)?'checked':''} ${insLock?'disabled':''}> Insurance job${insLock?' <span class="muted">(on because there’s a claim # or carrier)</span>':''}</label></div></div>
+     <label class="ck2"><input type="checkbox" id="jd-ins" ${isIns(e)?'checked':''} ${insLock?'disabled':''}> Insurance job${insLock?' <span class="muted">(on because there’s a claim # or carrier)</span>':''}</label>
+     ${addonOn('kitchen')?`<label class="ck2"><input type="checkbox" id="jd-kit" ${e.kitchenJob===true||kpStarted(e)?'checked':''} ${kpStarted(e)?'disabled':''}> Kitchen job — adds Kitchen design to this job${kpStarted(e)?' <span class="muted">(stays on: a design has been started)</span>':''}</label>`:''}</div></div>
    <div class="mf"><button class="btn" data-dc>Cancel</button><button class="btn pri" id="jdOk">Save</button></div></div></div>`;
   if($('#jdProf'))$('#jdProf').onclick=()=>{$('#dialog').innerHTML='';V={view:'customer',id:cu.id,tab:'items',from:'customers'};window.scrollTo(0,0);render()};
   $('#jdOk').onclick=()=>{const g=k=>{const el=$('#jd-'+k);return el?el.value.trim():null};const oldZip=e.zip||'';
@@ -2516,6 +2517,7 @@ function jobDetDialog(e){custSync();const cu=e.custId&&custById(e.custId),c=e.cu
     let msg='Job details saved';if((e.zip||'')!==oldZip&&e.zip){const z=lookupZip(e.zip);e.factor=z;if(z.state&&!e.st)e.st=z.state;reprice(e);msg+=` — prices set for ${z.label}`}
     const m=$('#jd-mit');if(m&&m.checked!==mitOn)e.mitJob=m.checked;
     const ins=$('#jd-ins');if(ins&&!ins.disabled&&ins.checked!==isIns(e))e.insJob=ins.checked;
+    const kit=$('#jd-kit');if(kit&&!kit.disabled&&kit.checked!==(e.kitchenJob===true)){e.kitchenJob=kit.checked;if(kit.checked)msg+=' — Kitchen design is now on this job'}
     $('#dialog').innerHTML='';custSync();touch(e);save();render();toast(msg)};
   setTimeout(()=>{const el=$('#jd-cname')||$('#jd-address');el&&el.focus()},40)}
 function mHead(e){return`<div class="mhd"><button class="ib mbk" data-a="nav" data-v="${V.from||'list'}" aria-label="Back">${ICON.back}</button>
@@ -3272,6 +3274,9 @@ function viewPlan(e){
    along with its project so it reopens the same on any computer. Its lines can be added to the estimate as their own area. ---------- */
 const KURL='kitchen/kitchen-planner.html';
 const KP={ok:null,projAt:{}};
+// the Kitchen design section only shows on jobs marked as kitchen jobs, or once a design has been started
+const kpStarted=e=>!!(e&&e.kitchen&&(e.kitchen.lines||e.kitchen.project));
+const kpShow=e=>addonOn('kitchen')&&can('estimates')&&!!e&&(e.kitchenJob===true||kpStarted(e));
 const kpOrigin=()=>new URL(KURL,location.href).origin;
 const KPCAT={'Cabinets':'CAB','Accessories & trim':'CAB','Hardware':'CAB','Assembly':'CAB','Appliances':'APP','Countertops & backsplash':'CNT','Flooring & wall finishes':'CUS','Other':'CUS'};
 const KPLABOR=['Assembly'];
