@@ -481,6 +481,35 @@ body.authscreen main{padding:0}
 .hmsteps{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
 .hmst{all:unset;box-sizing:border-box;cursor:pointer;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:1px}.hmst:hover{border-color:var(--acc)}
 .hmst em{font-style:normal;font-size:12px;font-weight:800;color:var(--acc);letter-spacing:.06em}.hmst b{font-size:30px;line-height:1.15}.hmst strong{font-size:16.5px}.hmst small{font-size:14px;color:var(--ink2)}
+/* Job overview (new look) */
+.jov{font-size:16px;max-width:1100px}
+.jovtop{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:4px 0 14px}
+.jwho2{display:flex;flex-direction:column;gap:2px;min-width:0}.jwho2 b{font-size:20px}.jwho2 span{color:var(--ink2);font-size:15.5px}
+.jqas{display:flex;gap:8px;flex-wrap:wrap}
+.jqa{all:unset;box-sizing:border-box;cursor:pointer;min-width:92px;min-height:64px;padding:8px 12px;border-radius:14px;background:#fff;border:1.5px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-weight:700;font-size:14.5px;color:var(--ink);text-decoration:none}
+.jqa svg{width:22px;height:22px}.jqa:hover{border-color:var(--acc)}.jqa.off{opacity:.45;cursor:default}.jqa.off:hover{border-color:var(--line)}
+.jovcard{background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:18px}
+.jst{list-style:none;margin:0;padding:0;display:flex;gap:0}
+.jst li{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;position:relative;font-size:14px;font-weight:600;color:var(--ink2);min-width:0}
+.jst li:not(:first-child)::before{content:"";position:absolute;top:17px;right:50%;width:100%;height:3px;background:var(--line);z-index:0}
+.jst li.ok:not(:first-child)::before,.jst li.cur:not(:first-child)::before{background:var(--ok)}
+.jsd{position:relative;z-index:1;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:15px;background:#fff;border:2px solid #cfd5de;color:var(--ink2)}
+.jsd.ok{background:var(--ok);border-color:var(--ok);color:#fff}.jsd.ok svg{width:18px;height:18px}
+.jsd.cur{background:var(--acc);border-color:var(--acc);color:#fff;box-shadow:0 0 0 5px var(--accbg)}
+.jst li.cur{color:var(--ink);font-weight:800}.jst li.ok{color:var(--ink)}
+.jst em{display:block;font-style:normal;font-size:11px;font-weight:800;color:var(--acc);letter-spacing:.05em;text-transform:uppercase}
+.jnext{background:var(--accbg);border:2px solid var(--acc);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:6px}
+.jnext em{font-style:normal;font-size:12.5px;font-weight:800;color:var(--acc);letter-spacing:.06em}.jnext h3{margin:0;font-size:22px}.jnext p{margin:0;font-size:16.5px;color:var(--ink)}
+.jtls{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.jtl{all:unset;box-sizing:border-box;cursor:pointer;position:relative;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:2px;min-height:112px}.jtl:hover{border-color:var(--acc)}
+.jtl b{font-size:16.5px;margin-top:6px}.jtl small{font-size:14px;color:var(--ink2)}.jtl .jdot{position:absolute;top:14px;right:14px}
+.jtli{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--accbg);color:var(--acc)}.jtli svg{width:21px;height:21px}
+.jhist{list-style:none;margin:0;padding:4px 18px;background:#fff;border:1px solid var(--line);border-radius:16px}
+.jhist li{display:flex;gap:14px;align-items:baseline;padding:11px 0;border-top:1px solid var(--line2)}.jhist li:first-child{border-top:0}.jhist span{width:64px;flex:none;color:var(--ink2);font-size:14px;font-weight:600}.jhist b{font-weight:600}
+.jqa:focus-visible,.jtl:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media(max-width:760px){.jov{padding:0 2px}.jovtop{margin-top:0}.jqas{width:100%;display:grid;grid-template-columns:repeat(4,1fr)}.jqa{min-width:0}
+ .jst{flex-direction:column;gap:0}.jst li{flex-direction:row;text-align:left;gap:14px;min-height:46px;font-size:16px}.jst li:not(:first-child)::before{top:auto;bottom:50%;right:auto;left:17px;width:3px;height:100%}
+ .jovcard{padding:16px}.jnext{padding:16px}.jnext h3{font-size:20px}.jtls{grid-template-columns:1fr 1fr}.jtl{min-height:100px}}
 @media(max-width:760px){.hmhead{padding-top:0}.hmhead h1{font-size:27px}.hmts>span{display:none}.hmtools{width:100%}.hmtools .hmb.sm{flex:1}.hmb{flex:1}.hmsteps{grid-template-columns:1fr 1fr}.hmc{padding:16px}.hmc h3{font-size:20px}}
 .setup{margin-bottom:6px}.setup .jrow{border-top:1px solid var(--line2)}.setup .sdone{opacity:.55;cursor:default}.setup .sdone b{text-decoration:line-through}
 .jlay{display:grid;grid-template-columns:232px minmax(0,1fr);gap:18px;align-items:start}.jmain{min-width:0}
@@ -2097,6 +2126,47 @@ function jobHome(e){const approved=e.status==='Approved',ph=(e.customer.phone||'
    ${approved&&run.length?`<div class="jsec">Running the job</div><div class="jlist">${run.map(row).join('')}</div><div class="jsec">Job details</div>`:''}
    <div class="jlist">${job.map(row).join('')}</div>
    ${e.custId||e.customer.name?`<button class="jrow jcust" data-a="custOfEst"><span class="jri">${ICON.user}</span><span class="jrm"><b>Customer profile</b><small>Past jobs, documents, warranties</small></span>${ICON.chevR}</button>`:''}</div>`}
+/* ---------- Job overview (new look): where the job is ("You are here"), the one next step with one button, every section as a tile ---------- */
+function jobSteps(e){const ap=e.status==='Approved',nI=e.rooms.reduce((s,r)=>s+r.items.length,0),T=e.schedule||[],p=e.project||{},b=billSum(e),co=e.closeout||{};
+  const done=(T.length>0&&T.every(t=>t.status==='Done'))||p.status==='Complete';
+  return[['Estimate',nI>0],['Sent',['Sent','Approved'].includes(e.status)],['Signed',ap],['Scheduled',ap&&(done||(T.length>0&&T.every(t=>t.start)))],['Work',ap&&done],
+    ['Final walk',ap&&(!!co.signedAt||(p.status==='Complete'&&!(e.punch||[]).some(x=>!x.done)))],['Paid',ap&&e.invoices.length>0&&b.bal<=0.005]]}
+function jobNext(e,i,secs){const nm=e.customer.name||'the customer',first=nm.split(' ')[0],has=k=>secs.some(s=>s[0]===k),T=e.schedule||[],tel=(e.customer.phone||'').replace(/[^\d+]/g,'');
+  const tab=(k,l,pri)=>has(k)?`<button class="hmb ${pri?'pri':''}" data-a="tab" data-v="${k}">${l}</button>`:'';
+  const call=tel?`<a class="hmb" href="tel:${esc(tel)}">${ICON.phone}Call ${esc(first)}</a>`:'',ce=can('estimates');
+  if(e.status==='Declined')return['The customer said no','This estimate is marked Declined. If they change their mind, change the status back to Sent or Approved.',tab('items','Open the estimate',1)];
+  switch(i){
+  case 0:return['Write the estimate','Add each room or area and what it needs. The prices fill in for you.',tab('items','Open the estimate',1)];
+  case 1:return['Send the estimate',`Look it over, then send it to ${nm}. They can read it and sign it on their phone.`,(ce?`<button class="hmb pri" data-a="signSend">${ICON.send}Send to sign</button>`:'')+tab('items','Look it over',!ce)+(ce?`<button class="hmb" data-a="jobMark" data-v="Sent">I sent it another way</button>`:'')];
+  case 2:return['Wait for a yes',`${nm} has the estimate. Give them a call if you haven’t heard back. If they said yes in person, tap “They said yes”.`,(ce?`<button class="hmb pri" data-a="jobMark" data-v="Approved">${ICON.check}They said yes</button>`:'')+call+tab('items','Open the estimate')];
+  case 3:{const n=T.filter(t=>!t.start).length;return['Pick start dates',T.length?`${n} of ${T.length} trade${T.length===1?'':'s'} still need${n===1?'s':''} a start date. Then send the schedule to the subs and ${first}.`:'Add the trades for this job (drywall, paint…) and give each one a start date.',tab('sched','Open the schedule',1)]}
+  case 4:{const d=T.filter(t=>t.status==='Done').length,nx=T.filter(t=>t.status!=='Done').sort((a,b)=>(a.start||'9').localeCompare(b.start||'9'))[0];
+    return['The work is underway',`${d} of ${T.length} trade${T.length===1?'':'s'} done.${nx?` Next up: ${nx.name}${nx.start?' on '+fday(nx.start):''}${nx.subId?' with '+subLabel(nx.subId):''}.`:''}`,tab('sched','See the schedule',1)+tab('photos','Add photos')]}
+  case 5:{const o=(e.punch||[]).filter(x=>!x.done).length;return['Do the final walk',`Walk the job with ${first}. Write down anything left to fix, then get their sign-off.${o?` ${o} item${o===1?' is':'s are'} still open on the punch list.`:''}`,tab('punch','Start the final walk',1)]}
+  case 6:{const b=billSum(e);return['Get paid',e.invoices.length?`${money(Math.max(0,b.bal))} is still to collect.`:`Nothing has been billed yet. Make an invoice for ${money(b.c)}.`,tab('bill','Open billing',1)+call]}
+  default:return['All done','This job is finished and paid in full. Nice work.',tab('photos','See photos')]}}
+function jobOverview(e){const approved=e.status==='Approved',secs=jobSecs(e),st=jobSteps(e),cur=st.findIndex(s=>!s[1]),ci=cur<0?st.length:cur,[nt,np,nb]=jobNext(e,ci,secs);
+  const ph=(e.customer.phone||'').replace(/[^\d+]/g,''),addr=[e.address,e.city,[e.st,e.zip].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+  const q=(on,attrs,ic,l)=>on?`<${attrs.startsWith('href')?'a':'button'} class="jqa" ${attrs}>${ICON[ic]}<span>${l}</span></${attrs.startsWith('href')?'a':'button'}>`:`<span class="jqa off" title="Add the customer’s ${l==='Directions'?'address':'phone'} first">${ICON[ic]}<span>${l}</span></span>`;
+  const dot=(i,ok)=>ok?`<span class="jsd ok">${ICON.check}</span>`:`<span class="jsd ${i===ci?'cur':''}">${i+1}</span>`;
+  const track=`<ol class="jst" aria-label="Where this job is">${st.map(([l,ok],i)=>`<li class="${ok?'ok':''} ${i===ci?'cur':''}" ${i===ci?'aria-current="step"':''}>${dot(i,ok)}<span>${i===ci?'<em>You are here</em>':''}${l}</span></li>`).join('')}</ol>`;
+  const tile=([k,ic,l])=>{const{sum}=tabInfo(e,approved,k),hot=(k==='rem'&&remindersFor(e).some(r=>r.over||r.today))||(k==='mit'&&dryStat(e).due);
+    return`<button class="jtl" data-a="tab" data-v="${k}"><span class="jtli">${ICON[ic]}</span><b>${l}</b><small>${esc(sum||'Nothing yet')}</small>${hot?'<span class="jdot"></span>':''}</button>`};
+  // what's happened, newest first
+  const H=[];const L=activeLink(e,'estimate');if(e.created)H.push([e.created.slice(0,10),'Estimate started']);if(L&&L.signedAt)H.push([String(L.signedAt).slice(0,10),`Signed by ${L.name||'the customer'}`]);
+  (e.schedule||[]).filter(t=>t.status==='Done'&&(t.end||t.start)).forEach(t=>H.push([t.end||t.start,`${t.name} finished`]));
+  e.invoices.forEach(i=>(i.payments||[]).forEach(p=>H.push([p.date||'',`Payment received · ${money(+p.amount||0)}`])));
+  if(e.closeout&&e.closeout.signedAt)H.push([String(e.closeout.signedAt).slice(0,10),`Final walk signed by ${e.closeout.signedBy||'the customer'}`]);
+  const hist=H.filter(x=>x[0]).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,6);
+  return`<div class="jov">
+   <div class="jovtop"><div class="jwho2"><b>${esc(e.customer.name||'No customer yet')}</b><span>${esc(addr||'No address yet')} · ${money(totals(e).total)}</span></div>
+    <div class="jqas">${q(!!ph,`href="tel:${esc(ph)}"`,'phone','Call')}${q(!!ph,`href="sms:${esc(ph)}"`,'mail','Text')}${q(!!addr,`href="https://maps.google.com/?q=${encodeURIComponent(addr)}" target="_blank" rel="noopener"`,'pin','Directions')}${q(true,'data-a="tab" data-v="photos"','camera','Photos')}</div></div>
+   <section class="jovcard">${track}
+    <div class="jnext"><em>${ci<st.length&&e.status!=='Declined'?'NEXT STEP':'WHERE IT STANDS'}</em><h3>${esc(nt)}</h3><p>${esc(np)}</p>${nb?`<div class="hmbtns">${nb}</div>`:''}</div></section>
+   <h2 class="hmh2">Everything for this job</h2><div class="jtls">${secs.map(tile).join('')}
+    ${e.custId||e.customer.name?`<button class="jtl" data-a="custOfEst"><span class="jtli">${ICON.user}</span><b>Customer</b><small>Past jobs, documents</small></button>`:''}</div>
+   ${hist.length?`<h2 class="hmh2">What’s happened</h2><ol class="jhist">${hist.map(([d,t])=>`<li><span>${fshort(d)}</span><b>${esc(t)}</b></li>`).join('')}</ol>`:''}
+   <div style="height:28px"></div></div>`}
 function jobSubHead(e){const{name,sum}=tabInfo(e,e.status==='Approved',V.tab);
   return`<div class="mhd"><button class="ib mbk" data-a="tab" data-v="home" aria-label="Back to the job">${ICON.back}</button><div class="mt"><b>${esc(name||'Job')}</b><span>${esc(estName(e))}${sum?' · '+esc(sum):''}</span></div><button class="ib mdots" data-a="mSheet" data-v="menu" aria-label="More actions">${ICON.dots}</button></div>`}
 // Jobs tab: projects and estimates side by side
@@ -2213,7 +2283,7 @@ function viewEst(){const h=viewEst0();if(!h.includes('<!--JSPLIT-->'))return h;c
   const item=([k,ic,l])=>{const{sum}=tabInfo(e,approved,k),hot=(k==='rem'&&remindersFor(e).some(r=>r.over||r.today))||(k==='mit'&&dryStat(e).due);
     return`<button class="jsi ${V.tab===k?'on':''}" data-a="tab" data-v="${k}"><span class="jsic">${ICON[ic]}</span><span class="jsm"><b>${l}</b>${sum?`<small>${esc(sum)}</small>`:''}</span>${hot?'<span class="jdot"></span>':''}</button>`};
   const run=secs.filter(s=>RUNTABS.includes(s[0])),job=secs.filter(s=>!RUNTABS.includes(s[0]));
-  return top+`<div class="jlay"><aside class="jside">${approved&&run.length?`<div class="jsh">Job details</div>`:''}${job.map(item).join('')}${approved&&run.length?`<div class="jsh">Running the job</div>${run.map(item).join('')}`:''}
+  return top+`<div class="jlay"><aside class="jside"><button class="jsi ${V.tab==='home'?'on':''}" data-a="tab" data-v="home"><span class="jsic">${ICON.grid}</span><span class="jsm"><b>Overview</b><small>Where it is · next step</small></span></button>${approved&&run.length?`<div class="jsh">Job details</div>`:''}${job.map(item).join('')}${approved&&run.length?`<div class="jsh">Running the job</div>${run.map(item).join('')}`:''}
     ${e.customer.name||e.custId?`<button class="jsi jsc" data-a="custOfEst"><span class="jsic">${ICON.user}</span><span class="jsm"><b>Customer profile</b><small>Past jobs, documents</small></span></button>`:''}</aside><div class="jmain">${body}</div></div>`}
 function viewEst0(){
   if(techMode())return viewTechJob(curEst());
@@ -2232,7 +2302,7 @@ function viewEst0(){
   const RUN=RUNTABS,grp=approved&&(can('projects')||can('billing'))?(RUN.includes(V.tab)?'run':'job'):'';
   const rDue=approved&&can('projects')?remindersFor(e).filter(r=>r.over||r.today).length+Object.keys(e.project&&e.project.remFlag||{}).length:0;
   const grpH=grp?`<div class="ptabs jrtabs"><button data-a="jrGrp" data-v="job" class="${grp==='job'?'on':''}">${ICON.list}Job details</button><button data-a="jrGrp" data-v="run" class="${grp==='run'?'on':''}">${ICON.cal}Workflow${rDue?` <span class="red">${rDue}</span>`:''}</button></div>`:'';
-  const tabsH=`<div class="jnav ${grp?'hasgrp':''}">`+grpH+`<div class="tabs ibar ${grp?'grp-'+grp:''}"><button data-a="tab" data-v="items" class="${V.tab==='items'?'on':''}">${ICON.list}Estimate<span class="cnt">${nItems}</span></button>
+  const tabsH=`<div class="jnav ${grp?'hasgrp':''}">`+grpH+`<div class="tabs ibar ${grp?'grp-'+grp:''}"><button data-a="tab" data-v="home" class="${V.tab==='home'?'on':''}">${ICON.grid}Overview</button><button data-a="tab" data-v="items" class="${V.tab==='items'?'on':''}">${ICON.list}Estimate<span class="cnt">${nItems}</span></button>
    ${isIns(e)?`<button data-a="tab" data-v="claim" class="${V.tab==='claim'?'on':''}">${ICON.shield}Claim${(e.ins&&e.ins.sups||[]).some(x=>x.status==='Submitted')?'<span class="cnt">Supplement</span>':''}</button>`:''}
    <button data-a="tab" data-v="plan" class="${V.tab==='plan'?'on':''}">${ICON.plan}Floor plan${nPlan?`<span class="cnt">${e.plan.items.filter(i=>i.type==='room').length} rooms</span>`:''}</button>
    <button data-a="tab" data-v="photos" class="${V.tab==='photos'?'on':''}">${ICON.camera}Photos${e.photos.length?`<span class="cnt">${e.photos.length}</span>`:''}</button>
@@ -2244,8 +2314,9 @@ function viewEst0(){
    ${approved&&can('projects')?(()=>{const w=activeWOs(e),need=w.filter(s=>woPaid(s)>0&&r2((+s.wo.pay||0)-woPaid(s))>0.005&&!hasFinalWaiver(s)).length;return`<button data-a="tab" data-v="wo" class="${V.tab==='wo'?'on':''}">${ICON.clip}Work orders${w.length?`<span class="cnt">${w.length}</span>`:''}</button>`})():''}
    ${approved&&can('projects')?(()=>{const P=e.punch||[],open=P.filter(x=>!x.done).length,signed=e.closeout&&e.closeout.signedAt;return`<button data-a="tab" data-v="punch" class="${V.tab==='punch'?'on':''}">${ICON.check}Closeout${signed?'<span class="cnt" style="background:var(--okbg);color:var(--ok)">Signed</span>':P.length?`<span class="cnt">${P.length-open}/${P.length}</span>`:''}</button>`})():''}
    <button data-a="tab" data-v="bill" style="${can('billing')?'':'display:none'}" class="${V.tab==='bill'?'on':''}" ${approved?'':'disabled title="Available once the estimate is approved"'}>${ICON.doc}Billing${approved&&e.invoices.length?`<span class="cnt">${money0(billSum(e).paid)} paid</span>`:''}</button></div></div>`;
-  const np=NEWPH();if(V.tab==='home'&&!np)V.tab='items';
-  if(np&&V.tab==='home')return mHead(e)+(can('estimates')?signBar(e):'')+jobHome(e);
+  const np=NEWPH();if(V.tab==='home'&&PHONE()&&!np)V.tab='items';
+  if(np&&V.tab==='home')return mHead(e)+(can('estimates')?signBar(e):'')+jobOverview(e);
+  if(V.tab==='home')return headTop+(can('estimates')?signBar(e):'')+(JSIDE()?'<!--JSPLIT-->':tabsH)+jobOverview(e);
   const head=np?jobSubHead(e)+(can('estimates')&&(V.tab==='items'||V.tab==='claim')?signBar(e)+waBar(e):'')
     :(PHONE()?mHead(e):headTop)+(can('estimates')?signBar(e)+(V.tab==='items'||V.tab==='claim'?waBar(e):''):'')+(JSIDE()?'<!--JSPLIT-->':tabsH+tabSumH(e,approved));
   if(V.tab==='plan')return head+viewPlan(e);
@@ -5847,6 +5918,9 @@ const A={
  newEst:()=>{closeSheet();tplChooser()},
  newAny:()=>{closeSheet();tplChooser(true)},
  hmAll:()=>{ui.hmAll=!ui.hmAll;render()},
+ jobMark:async a=>{const e=curEst();if(!e||!can('estimates'))return;const v=a.dataset.v;
+   if(v==='Approved'&&!await ask({title:'Did the customer say yes?',msg:`This marks ${estName(e)} as Approved and adds it to Projects so you can schedule the work.`,ok:'Yes, mark it approved'}))return;
+   e.status=v;if(v==='Approved')initProject(e);touch(e);save();render();toast(v==='Approved'?'Approved — next, pick start dates':'Marked as sent')},
  tsSet:a=>{try{localStorage.setItem(TSKEY,a.dataset.v)}catch(e){}applyTS();render();toast(+a.dataset.v>1?'Bigger text on — it stays this way on this device':'Normal text size')},
  calTray:a=>{const id=a.dataset.id;CAL.open=CAL.open||{};const was=!!CAL.open[id];CAL.open={};if(!was)CAL.open[id]=true;CAL.focus=was?null:id;renderCal()},
  // schedule a job's undated trades back-to-back after its last scheduled trade — dated trades stay put
@@ -5887,7 +5961,7 @@ const A={
  tplSave:async a=>{const e=(a&&a.dataset&&a.dataset.id&&S.estimates.find(x=>x.id===a.dataset.id))||curEst();if(!e)return;
    const n=await ask({title:'Save as a job template',msg:'Its areas, sizes and line items are saved (not the customer). Start new estimates from it with New estimate.',input:e.title||estName(e),ok:'Save template'});if(n==null||n===false)return;const name=String(n).trim();if(!name)return;
    tplOwn().push(tplFromEst(e,name));save();toast(`Saved “${name}” — pick it under New estimate`)},
- open:a=>{TABSCROLL=null;closeSheet();ui.mCust=false;V={view:'est',id:a.dataset.id,tab:a.dataset.tab||(NEWPH()?'home':'items'),from:V.view==='projects'?'projects':V.view==='today'?'today':'list'};window.scrollTo(0,0);render()},
+ open:a=>{TABSCROLL=null;closeSheet();ui.mCust=false;V={view:'est',id:a.dataset.id,tab:a.dataset.tab||(PHONE()&&!NEWPH()?'items':'home'),from:V.view==='projects'?'projects':V.view==='today'?'today':'list'};window.scrollTo(0,0);render()},
  flt:a=>{ui.status=a.dataset.s;render()},
  addRoom:a=>{const e=curEst();const t=a.dataset.t;const n=e.rooms.filter(r=>r.type===t).length+1;e.rooms.push(newRoom(t,t==='int'?'Room '+n:t==='roof'?(n>1?'Roof '+n:'Roof'):(n>1?'General '+n:'General'))) ;touch(e);save();render();const last=e.rooms[e.rooms.length-1];if(PHONE()){ui.sheet={kind:'area',room:last.id,fresh:true};renderSheet()}setTimeout(()=>{const el=$('#r-'+last.id+'-name');if(el){el.focus();el.select()}},20)},
  delRoom:async a=>{const e=curEst();const r=e.rooms.find(x=>x.id===a.dataset.room);if(r.items.length&&!await ask({title:`Delete ${r.name}?`,msg:`Its ${r.items.length} line item${r.items.length>1?'s':''} will be removed too.`,ok:'Delete area',danger:true}))return;e.rooms=e.rooms.filter(x=>x!==r);e.plan.items.forEach(p=>{if(p.areaId===r.id)delete p.areaId});touch(e);save();render()},
