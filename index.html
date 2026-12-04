@@ -1797,10 +1797,12 @@ async function startSupa(user,resume){
   // the online copy, then on top of it anything changed on this device that hadn't been sent yet
   const snap=await offLoad(user.id),pend=snap&&snap.owner===me?(snap.pending||[]):[];
   PLAT.LAST={};if(a.data&&a.data.data)applyMain(a.data.data);else PLAT.LAST['app/main']=undefined;
+  // a kitchen catalog saved as an estimate by an older copy of the app: put it back with the catalogs
+  const strays=(b.data||[]).filter(r=>isKCat(r.data));if(strays.length){b.data=b.data.filter(r=>!isKCat(r.data));kcRescue(me,strays)}
   S.estimates=(b.data||[]).map(row=>{const s=stable(row.data);PLAT.LAST['estimates/'+row.id]=s;return normEst(JSON.parse(s))});
   PLAT.pending=new Set(pend);
   pend.forEach(p=>{if(p==='app/main'){const keep=PLAT.LAST['app/main'];applyMain(snap.main);PLAT.LAST['app/main']=keep;return}
-    const id=p.slice(10),loc=(snap.estimates||[]).find(x=>x.id===id),i=S.estimates.findIndex(x=>x.id===id);
+    const id=p.slice(10),loc=(snap.estimates||[]).find(x=>x.id===id&&!isKCat(x)),i=S.estimates.findIndex(x=>x.id===id);
     if(loc){const e=normEst(JSON.parse(JSON.stringify(loc)));if(i>=0)S.estimates[i]=e;else S.estimates.push(e)}else if(i>=0)S.estimates.splice(i,1)});
   if(pend.includes('app/main'))invalidate();
   const wasOff=PLAT.offBoot;PLAT.offline=false;PLAT.offBoot=false;PLAT.starting=false;
@@ -1819,7 +1821,7 @@ async function startSupa(user,resume){
   // live updates from your other devices
   const onEst=pl=>{if(String(((pl.new&&pl.new.id)||(pl.old&&pl.old.id)||'')).startsWith('kcat:'))return; // kitchen catalogs, not estimates
     if(pl.eventType==='DELETE'){const o=pl.old||{};if(o.user_id&&o.user_id!==me)return;if(S.estimates.some(e=>e.id===o.id)){delete PLAT.LAST['estimates/'+o.id];S.estimates=S.estimates.filter(e=>e.id!==o.id);afterRemote()}return}
-    const row=pl.new;if(!row||row.user_id!==me)return;const p='estimates/'+row.id,s=stable(row.data);if(s===PLAT.LAST[p])return;PLAT.LAST[p]=s;
+    const row=pl.new;if(!row||row.user_id!==me||isKCat(row.data))return;const p='estimates/'+row.id,s=stable(row.data);if(s===PLAT.LAST[p])return;PLAT.LAST[p]=s;
     const e=normEst(JSON.parse(s)),i=S.estimates.findIndex(x=>x.id===row.id);if(i>=0)S.estimates[i]=e;else S.estimates.push(e);afterRemote()};
   PLAT.chan=SB.channel('estimator-sync')
     .on('postgres_changes',{event:'INSERT',schema:'public',table:'estimates',filter:`user_id=eq.${me}`},onEst)
@@ -3340,6 +3342,14 @@ async function kcPut(cats){cats=(cats||[]).filter(c=>c&&c.id&&!c.demo);if(!cats.
   if(kcOnline()){const r=await SB.from('estimates').upsert(cats.map(c=>({user_id:PLAT.owner,id:'kcat:'+c.id,data:c})));if(r.error)throw r.error}
   else{const m=kcLocal();cats.forEach(c=>m[c.id]=c);localStorage.setItem('estimator-kcats',JSON.stringify(m))}
   const fresh=cats.filter(c=>!KC.ids||!KC.ids.has(c.id));KC.ids=new Set([...(KC.ids||[]),...cats.map(c=>c.id)]);return fresh}
+// a supplier catalog (never an estimate: no customer, has items + price levels)
+function isKCat(d){return!!(d&&typeof d==='object'&&!d.customer&&Array.isArray(d.items)&&Array.isArray(d.levels))}
+// move catalogs that were saved as estimates back to "kcat:" rows (keeps an existing kcat copy), then remove the stray rows
+async function kcRescue(me,rows){try{const ids=rows.map(r=>'kcat:'+r.data.id),have=await SB.from('estimates').select('id').eq('user_id',me).in('id',ids);if(have.error)throw have.error;
+    const got=new Set((have.data||[]).map(x=>x.id)),put=rows.filter(r=>!got.has('kcat:'+r.data.id)).map(r=>{const c={};['id','name','levels','items','updated','finishes','source'].forEach(k=>{if(r.data[k]!==undefined)c[k]=r.data[k]});return{user_id:me,id:'kcat:'+c.id,data:c}});
+    if(put.length){const u=await SB.from('estimates').upsert(put);if(u.error)throw u.error}
+    const d=await SB.from('estimates').delete().eq('user_id',me).in('id',rows.map(r=>r.id));if(d.error)throw d.error;
+    if(put.length)toast(`Kitchen catalog${put.length>1?'s':''} restored: ${put.map(x=>x.data.name||x.data.id).join(', ')}`)}catch(e){console.warn('kcat rescue',e)}}
 async function kcDel(ids){ids=(ids||[]).filter(Boolean);if(!ids.length)return;
   if(kcOnline()){const r=await SB.from('estimates').delete().eq('user_id',PLAT.owner).in('id',ids.map(i=>'kcat:'+i));if(r.error)throw r.error}
   else{const m=kcLocal();ids.forEach(i=>delete m[i]);localStorage.setItem('estimator-kcats',JSON.stringify(m))}
@@ -4478,7 +4488,7 @@ function custSync(){S.customers=S.customers||[];const by={},put=c=>[...custKeys(
     if(!c){c={id:uid(),name:(n||'').trim(),phone:(p||'').trim(),email:(m||'').trim(),address:a.address||'',city:a.city||'',st:a.st||'',zip:a.zip||'',notes:'',created:new Date().toISOString()};S.customers.push(c)}
     else{if(!c.name&&n)c.name=n.trim();if(!c.phone&&p)c.phone=p.trim();if(!c.email&&m)c.email=m.trim();if(!c.address&&a.address){c.address=a.address;c.city=a.city||'';c.st=a.st||'';c.zip=a.zip||''}}
     put(c);o.custId=c.id;ch=true};
-  S.estimates.slice().sort((x,y)=>(x.created||'').localeCompare(y.created||'')).forEach(e=>link(e,e.customer.name,e.customer.phone,e.customer.email,e));
+  S.estimates.slice().sort((x,y)=>(x.created||'').localeCompare(y.created||'')).forEach(e=>{const cu=e.customer||{};link(e,cu.name,cu.phone,cu.email,e)});
   (S.leads||[]).forEach(L=>link(L,L.name,L.phone,L.email,L));if(ch)save();return ch}
 const custById=id=>(S.customers||[]).find(c=>c.id===id);
 const custEsts=c=>S.estimates.filter(e=>e.custId===c.id).sort((a,b)=>(b.created||'').localeCompare(a.created||''));
