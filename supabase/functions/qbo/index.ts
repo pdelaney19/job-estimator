@@ -96,7 +96,7 @@ async function qb(c: any, method: string, path: string, body?: unknown) {
   const sep = path.includes("?") ? "&" : "?";
   const r = await fetch(`${API}/v3/company/${c.realm_id}/${path}${sep}${MV}`, {
     method,
-    headers: { Authorization: `Bearer ${c.access_token}`, Accept: "application/json", ...(body ? { "Content-Type": "application/json" } : {}) },
+    headers: { Authorization: `Bearer ${c.access_token}`, Accept: "application/json", ...(body ? { "Content-Type": "application/json; charset=utf-8" } : {}) },
     body: body ? JSON.stringify(body) : undefined,
   });
   const d = await r.json().catch(() => ({}));
@@ -104,7 +104,8 @@ async function qb(c: any, method: string, path: string, body?: unknown) {
     const f = d?.Fault?.Error?.[0];
     // what was sent (business data only — never tokens) so a rejected request can be diagnosed in the function logs
     console.error("QuickBooks rejected", method, path.split("?")[0], r.status, JSON.stringify(d?.Fault ?? d).slice(0, 800), body ? JSON.stringify(body).slice(0, 1500) : "");
-    throw new Error(f ? `${f.Message}${f.Detail ? " — " + f.Detail : ""} (${method} ${path.split("?")[0]})` : `QuickBooks error ${r.status}`);
+    // the owner/admin sees what was sent (business data only) so a rejection can be fixed
+    throw new Error(f ? `${f.Message}${f.Detail ? " — " + f.Detail : ""} (${method} ${path.split("?")[0]})${body ? " · sent " + JSON.stringify(body).slice(0, 700) : ""}` : `QuickBooks error ${r.status}`);
   }
   return d;
 }
