@@ -1791,7 +1791,7 @@ async function startSupa(user,resume){
   PLAT.role=acc.role||'pending';PLAT.legacy=!!acc.legacy;PLAT.me.isOwner=PLAT.role==='owner';
   if(!acc.owner||PLAT.role==='pending'||PLAT.role==='declined'){PLAT.state='pending';PLAT.starting=false;render();return}
   const me=acc.owner;PLAT.owner=me;setupDb(me);
-  let a,b;try{[a,b]=await Promise.all([SB.from('app_state').select('data').eq('user_id',me).maybeSingle(),SB.from('estimates').select('id,data').eq('user_id',me)]);
+  let a,b;try{[a,b]=await Promise.all([SB.from('app_state').select('data').eq('user_id',me).maybeSingle(),SB.from('estimates').select('id,data').eq('user_id',me).not('id','like','kcat:%')]);
     if(a.error||b.error)throw(a.error||b.error)}
   catch(e){if(isNetErr(e))return offline("Couldn't load your saved data. Check your connection and reload.");PLAT.state='error';PLAT.starting=false;PLAT.err=/relation|does not exist|schema/i.test(e.message||'')?'The database tables are missing. Run the files in supabase/migrations in the Supabase SQL Editor, then reload.':"Couldn't load your saved data. Check your connection and reload.";render();return}
   // the online copy, then on top of it anything changed on this device that hadn't been sent yet
@@ -1817,7 +1817,8 @@ async function startSupa(user,resume){
   if(S.settings.lastMonth!==CUR){const prev=S.settings.lastMonth;S.settings.lastMonth=CUR;save();toast(`New monthly price list active: ${monTag(CUR)} (was ${monTag(prev)})`)}
   if(PLAT.chan)return;
   // live updates from your other devices
-  const onEst=pl=>{if(pl.eventType==='DELETE'){const o=pl.old||{};if(o.user_id&&o.user_id!==me)return;if(S.estimates.some(e=>e.id===o.id)){delete PLAT.LAST['estimates/'+o.id];S.estimates=S.estimates.filter(e=>e.id!==o.id);afterRemote()}return}
+  const onEst=pl=>{if(String(((pl.new&&pl.new.id)||(pl.old&&pl.old.id)||'')).startsWith('kcat:'))return; // kitchen catalogs, not estimates
+    if(pl.eventType==='DELETE'){const o=pl.old||{};if(o.user_id&&o.user_id!==me)return;if(S.estimates.some(e=>e.id===o.id)){delete PLAT.LAST['estimates/'+o.id];S.estimates=S.estimates.filter(e=>e.id!==o.id);afterRemote()}return}
     const row=pl.new;if(!row||row.user_id!==me)return;const p='estimates/'+row.id,s=stable(row.data);if(s===PLAT.LAST[p])return;PLAT.LAST[p]=s;
     const e=normEst(JSON.parse(s)),i=S.estimates.findIndex(x=>x.id===row.id);if(i>=0)S.estimates[i]=e;else S.estimates.push(e);afterRemote()};
   PLAT.chan=SB.channel('estimator-sync')
@@ -3325,17 +3326,43 @@ function kdListH(recent,list,row){
    <h2 class="hmh2">All customers <span>${list.length}</span></h2>${list.length?`<div class="jlist">${list.map(x=>row(x,[x.phone,custAddr(x)].filter(Boolean).join(' · ')||'No contact info')).join('')}</div>`
    :`<div class="jlist"><div class="jrow jnone"><span class="jri tn">${ICON.users}</span><span class="jrm"><b>No customers found</b><small>Add one with New customer</small></span></div></div>`}`}
 function kpPost(msg){const f=$('#kpFrame');if(f&&f.contentWindow)f.contentWindow.postMessage(msg,kpOrigin())}
+/* company-wide supplier catalogs (J&K, Faircrest…): imported once in the designer, kept privately in the company's Supabase
+   (rows "kcat:<catalog id>" next to the estimates, same login protection), and handed to the planner every time it opens.
+   With no Supabase (this device only) they're kept in this browser. Demo catalogs are never stored. */
+const KC={ids:null};
+const kcLocal=()=>{try{return JSON.parse(localStorage.getItem('estimator-kcats')||'{}')||{}}catch(e){return{}}};
+const kcOnline=()=>SUPA&&typeof SB!=='undefined'&&SB&&PLAT.owner;
+async function kcList(){let cats;
+  if(kcOnline()){const r=await SB.from('estimates').select('id,data').eq('user_id',PLAT.owner).like('id','kcat:%');if(r.error)throw r.error;cats=(r.data||[]).map(x=>x.data)}
+  else cats=Object.values(kcLocal());
+  cats=cats.filter(c=>c&&c.id&&!c.demo);KC.ids=new Set(cats.map(c=>c.id));return cats}
+async function kcPut(cats){cats=(cats||[]).filter(c=>c&&c.id&&!c.demo);if(!cats.length)return 0;
+  if(kcOnline()){const r=await SB.from('estimates').upsert(cats.map(c=>({user_id:PLAT.owner,id:'kcat:'+c.id,data:c})));if(r.error)throw r.error}
+  else{const m=kcLocal();cats.forEach(c=>m[c.id]=c);localStorage.setItem('estimator-kcats',JSON.stringify(m))}
+  const fresh=cats.filter(c=>!KC.ids||!KC.ids.has(c.id));KC.ids=new Set([...(KC.ids||[]),...cats.map(c=>c.id)]);return fresh}
+async function kcDel(ids){ids=(ids||[]).filter(Boolean);if(!ids.length)return;
+  if(kcOnline()){const r=await SB.from('estimates').delete().eq('user_id',PLAT.owner).in('id',ids.map(i=>'kcat:'+i));if(r.error)throw r.error}
+  else{const m=kcLocal();ids.forEach(i=>delete m[i]);localStorage.setItem('estimator-kcats',JSON.stringify(m))}
+  if(KC.ids)ids.forEach(i=>KC.ids.delete(i))}
 window.addEventListener('message',ev=>{const d=ev.data;if(!d||typeof d!=='object'||d.source!=='kitchen-planner'||ev.origin!==kpOrigin())return;
   const f=$('#kpFrame');if(!f||ev.source!==f.contentWindow)return;const c=kdCust();if(!c||f.dataset.cust!==c.id)return;const e=kdEst();
   if(d.type==='kp:ready'){kpPost({type:'kp:init',license:{active:addonOn('kitchen')},lead:kpLead(c)});
-    if(e&&e.kitchen&&e.kitchen.project)kpPost({type:'kp:loadProject',project:e.kitchen.project,catalogs:e.kitchen.catalogs||undefined});else kpPost({type:'kp:openLead',lead:kpLead(c)});return}
+    // the company's catalogs first (after init), then the design
+    const openIt=()=>{if(e&&e.kitchen&&e.kitchen.project)kpPost({type:'kp:loadProject',project:e.kitchen.project,catalogs:e.kitchen.catalogs||undefined});else kpPost({type:'kp:openLead',lead:kpLead(c)})};
+    kcList().then(cats=>kpPost({type:'kp:setCatalogs',catalogs:cats,requestId:'company'})).catch(err=>{console.warn('catalogs',err);toast('Couldn’t load the company’s cabinet catalogs — check your connection','bad')}).then(openIt);return}
+  // a catalog was imported, edited or removed in the planner (or this computer had one the company copy didn't): update the company copy
+  if(d.type==='kp:catalogsChanged'){const rm=Array.isArray(d.removed)?d.removed:[],ids=(Array.isArray(d.ids)?d.ids:[]).filter(i=>!rm.includes(i));
+    if(rm.length)kcDel(rm).then(()=>toast(`Catalog removed for everyone in your company`)).catch(()=>toast('Couldn’t remove that catalog for everyone — check your connection','bad'));
+    if(ids.length)kpPost({type:'kp:getCatalogs',ids,requestId:'sync'});return}
+  if(d.type==='kp:catalogs'&&Array.isArray(d.catalogs)){kcPut(d.catalogs).then(fresh=>{if(fresh&&fresh.length)toast(`${fresh.map(x=>x.name||x.id).join(', ')} saved for everyone in your company`)}).catch(()=>toast('Couldn’t save the catalog for your company — check your connection','bad'));return}
   if(d.type==='kp:estimate'){KD.quote={projectId:d.projectId,projectName:d.projectName,quoteNo:d.quoteNo,totals:d.totals||{},lines:Array.isArray(d.lines)?d.lines:[],updated:new Date().toISOString()};
     if(e){e.kitchen=Object.assign({},e.kitchen,KD.quote,{custId:c.id});touch(e);save();
       // the full project is big: save it on "Send to lead" and at most every 45 s while editing
       const last=KP.projAt[e.id]||0;if(d.reason==='send'||!e.kitchen.project||Date.now()-last>45e3){KP.projAt[e.id]=Date.now();kpPost({type:'kp:getProject',requestId:'save'})}}
     const s=$('#kpSum');if(s)s.innerHTML=kpSumH();if(d.reason==='send')toast('Design updated — tap “'+(e?'Update the estimate':'Add to an estimate')+'” to put it on the estimate');return}
   if(d.type==='kp:project'&&d.project){if(KD.projWait){const w=KD.projWait;KD.projWait=null;w(d)}
-    if(e){e.kitchen=Object.assign({},e.kitchen,{project:d.project,catalogs:d.catalogs||e.kitchen&&e.kitchen.catalogs||null});touch(e);save()}if(KP.flushDone)KP.flushDone()}});
+    // catalogs live company-wide now, so the estimate keeps just the design
+    if(e){e.kitchen=Object.assign({},e.kitchen,{project:d.project});delete e.kitchen.catalogs;touch(e);save()}if(KP.flushDone)KP.flushDone()}});
 // ask the planner for its whole project (waits up to 2 s)
 const kdGetProject=()=>new Promise(res=>{const t=setTimeout(()=>{KD.projWait=null;res(null)},2000);KD.projWait=d=>{clearTimeout(t);res(d)};kpPost({type:'kp:getProject',requestId:'attach'})});
 // leaving the designer: grab the latest project first (if it's on an estimate), then switch screens. Staying: never rebuild (that reloads the planner)
@@ -3350,7 +3377,7 @@ function kdNewEst(c){const s=S.settings;const e={id:uid(),num:s.nextNum++,status
   e.factor=lookupZip(e.zip);if(e.factor.state&&!e.st)e.st=e.factor.state;normEst(e);S.estimates.push(e);touch(e);return e}
 // put the design on an estimate: keep the design there and add its lines as their own area
 async function kdAttach(e){const c=kdCust(),q=kdQuote();if(!c||!q)return;KD.estId=e.id;
-  e.kitchen=Object.assign({},e.kitchen,q,{custId:c.id});const p=await kdGetProject();if(p&&p.project){e.kitchen.project=p.project;e.kitchen.catalogs=p.catalogs||e.kitchen.catalogs||null}
+  e.kitchen=Object.assign({},e.kitchen,q,{custId:c.id});const p=await kdGetProject();if(p&&p.project){e.kitchen.project=p.project;delete e.kitchen.catalogs}
   KP.projAt[e.id]=Date.now();kpImport(e)}
 // the planner's lines become their own area on the estimate; doing it again replaces that area's lines
 function kpImport(e){const k=e.kitchen;if(!k||!k.lines||!k.lines.length){toast('No kitchen design to add yet','bad');return}

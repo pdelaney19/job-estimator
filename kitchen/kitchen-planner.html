@@ -881,7 +881,7 @@ $('#impBody').addEventListener('click', e => {
       cat = {id:uid(), name: existing ? name+' (2)' : name, levels:built.levels, items:built.items};
       catalogs.push(cat);
     }
-    updateKnownItems(cat); indexCat(cat); saveCats();
+    updateKnownItems(cat); indexCat(cat); catChanged([cat.id]);
     activeCat = cat.id; project.activeCat = cat.id;
     $('#impDlg').close();
     renderCatControls(); renderList(); refresh();
@@ -897,6 +897,22 @@ const find = id => project.items.find(i => i.id===id);
 const catById = id => catalogs.find(c => c.id===id);
 const indexCat = c => { c.index = new Map(c.items.map(i => [i.sku.toUpperCase(), i])); };
 const saveCats = () => { try { localStorage.setItem('kp.catalogs', JSON.stringify(catalogs.map(({index, ...c}) => c))); } catch(e){ alert('Could not save the catalogs: browser storage is full.'); } };
+// a catalog was imported, edited or removed here: stamp it and tell the host so the company-wide copy stays current
+const CATQ = {ids:new Set(), removed:new Set(), timer:null};
+function catChanged(ids, removed, stamp){
+  const now = Date.now();
+  (ids||[]).forEach(id => { const c = catById(id); if (!c || c.demo) return; if (stamp!==false) c.updated = now; CATQ.ids.add(id); CATQ.removed.delete(id); });
+  (removed||[]).forEach(id => { CATQ.removed.add(id); CATQ.ids.delete(id); });
+  saveCats();
+  if (typeof HOST==='undefined' || !HOST.connected){ CATQ.ids.clear(); CATQ.removed.clear(); return; }
+  clearTimeout(CATQ.timer);
+  CATQ.timer = setTimeout(() => {
+    const ids2 = [...CATQ.ids].filter(id => catById(id)), rem = [...CATQ.removed];
+    CATQ.ids.clear(); CATQ.removed.clear();
+    if (ids2.length || rem.length) hostPost({type:'kp:catalogsChanged', ids:ids2, removed:rem});
+  }, 800);
+}
+const catOut = ({index, ...c}) => c;
 const selItems = () => project.items.filter(i => sel.has(i.id));
 const selOne = () => sel.size===1 ? (find([...sel][0]) || null) : null;
 const isOpen = it => it.kind==='door' || it.kind==='window';
@@ -2233,7 +2249,7 @@ $('#catSel').addEventListener('change', e => { activeCat = e.target.value; rende
 $('#lvlSel').addEventListener('change', e => { commit(() => { project.priceLevel[activeCat] = e.target.value; }); renderCatControls(); renderList(); });
 $('#finSel').addEventListener('change', e => {
   const c = catById(activeCat), v = e.target.value; if (!c) return;
-  if (v.startsWith('__lib:') || v==='__none'){ c.finishLib = v==='__none' ? 'none' : v.slice(6); saveCats(); renderCatControls(); refresh(); return; }
+  if (v.startsWith('__lib:') || v==='__none'){ c.finishLib = v==='__none' ? 'none' : v.slice(6); catChanged([c.id]); renderCatControls(); refresh(); return; }
   const f = finishesFor(c.id).find(x => x.code===v); if (!f) return;
   commit(() => {
     project.finishSel[c.id] = f.code;
@@ -2250,8 +2266,11 @@ $('#catFile').addEventListener('change', async e => {
 });
 $('#delCat').onclick = () => {
   const c = catById(activeCat); if (!c) return;
-  if (!confirm(`Remove the line "${c.name}" from this computer? Cabinets already placed from it will show as "not in catalog".`)) return;
-  catalogs = catalogs.filter(x => x!==c); saveCats();
+  const shared = HOST.connected && !c.demo;
+  if (!confirm(shared ? `Remove the line "${c.name}" for everyone in your company? It disappears from every computer the next time the designer opens, and cabinets already placed from it will show as "not in catalog".`
+    : `Remove the line "${c.name}" from this computer? Cabinets already placed from it will show as "not in catalog".`)) return;
+  catalogs = catalogs.filter(x => x!==c);
+  if (shared) catChanged([], [c.id]); else saveCats();
   activeCat = catalogs[0]?.id || null; renderCatControls(); renderList(); refresh();
 };
 $('#addItemBtn').onclick = () => { if (!catById(activeCat)){ alert('Import or pick a cabinet line first.'); return; } openItemEditor(activeCat, null); };
@@ -2296,7 +2315,7 @@ $('#itemBody').addEventListener('click', e => {
   if (e.target.id==='ieCancel'){ $('#itemDlg').close(); return; }
   if (e.target.id==='ieDel'){
     if (!confirm(`Delete ${editing.sku} from "${c.name}"? Cabinets already placed with it will show as "not in catalog".`)) return;
-    c.items = c.items.filter(i => i.sku!==editing.sku); indexCat(c); saveCats(); $('#itemDlg').close(); renderList(); refresh(); return;
+    c.items = c.items.filter(i => i.sku!==editing.sku); indexCat(c); catChanged([c.id]); $('#itemDlg').close(); renderList(); refresh(); return;
   }
   if (e.target.id!=='ieSave') return;
   const sku = $('#ieSku').value.trim();
@@ -2314,7 +2333,7 @@ $('#itemBody').addEventListener('click', e => {
     if (i>=0) c.items[i] = Object.assign(c.items[i], rec);
     if (sku!==editing.sku) renameSkuEverywhere(c.id, editing.sku, sku);
   } else c.items.push(rec);
-  indexCat(c); saveCats();
+  indexCat(c); catChanged([c.id]);
   project.items.forEach(it => { if (it.kind==='cab' && it.cat===c.id) refit(it); });
   $('#itemDlg').close(); renderCatControls(); renderList(); refresh();
 });
@@ -2457,8 +2476,9 @@ $('#projFile').addEventListener('change', async e => {
   try {
     const data = JSON.parse(await f.text());
     if (!data.project) throw new Error('Not a kitchen project file');
-    (data.catalogs||[]).forEach(c => { if (!catById(c.id)){ indexCat(c); catalogs.push(c); } });
-    saveCats();
+    const added = [];
+    (data.catalogs||[]).forEach(c => { if (c && c.id && Array.isArray(c.items) && !catById(c.id)){ indexCat(c); catalogs.push(c); added.push(c.id); } });
+    catChanged(added, [], false);
     const p = data.project;
     if (!p.id || libGet(p.id)){ if (p.id && !confirm('This project is already in your Projects list. Replace the saved copy with the file? (Cancel opens it as a new copy.)')) p.id = uid(); }
     openProject(p);
@@ -3662,10 +3682,40 @@ window.addEventListener('message', e => {
       break;
     case 'kp:loadProject':
       if (!HOST.connected || !m.project) break;
-      (m.catalogs||[]).forEach(c => { if (c && c.id && Array.isArray(c.items) && !catById(c.id)){ indexCat(c); catalogs.push(c); } });
-      saveCats(); openProject(m.project);
+      { const added = [];
+        (m.catalogs||[]).forEach(c => { if (c && c.id && Array.isArray(c.items) && !catById(c.id)){ updateKnownItems(c); indexCat(c); catalogs.push(c); added.push(c.id); } });
+        catChanged(added, [], false); }
+      openProject(m.project);
       reply({type:'kp:status', connected:true, projectId:project.id, leadId:project.leadId});
       break;
+    case 'kp:setCatalogs': {
+      // the company-wide catalogs: add new ones, take a newer copy of ones we have, and with replace:true drop the rest
+      if (!HOST.connected || !Array.isArray(m.catalogs)) break;
+      const inc = m.catalogs.filter(c => c && c.id && Array.isArray(c.items) && !c.demo), incIds = new Set(inc.map(c => String(c.id))), localNewer = [];
+      inc.forEach(c => {
+        const i = catalogs.findIndex(x => String(x.id)===String(c.id));
+        if (i < 0){ updateKnownItems(c); indexCat(c); catalogs.push(c); return; }
+        const mine = catalogs[i];
+        if ((+c.updated || 0) > (+mine.updated || 0)){ updateKnownItems(c); indexCat(c); catalogs[i] = c; }
+        else if ((+mine.updated || 0) > (+c.updated || 0)) localNewer.push(mine.id);
+      });
+      if (m.replace) catalogs = catalogs.filter(c => incIds.has(String(c.id)) || (c.demo && !inc.length));
+      // the demo line goes once real ones arrive, unless a saved project here still uses it
+      if (inc.length && !libIndex().some(e => { const p = e.id===project.id ? project : libGet(e.id); return p && (p.items||[]).some(it => it.cat==='sample'); }))
+        catalogs = catalogs.filter(c => !c.demo);
+      // lines this computer has that the company copy doesn't (or has an older copy of) go up to the host
+      const missing = m.replace ? [] : catalogs.filter(c => !c.demo && !incIds.has(String(c.id))).map(c => c.id);
+      catChanged(localNewer.concat(missing), [], false);
+      if (!catById(activeCat)) activeCat = catalogs[0]?.id || null;
+      renderCatControls(); renderList(); refresh();
+      reply({type:'kp:status', connected:true, projectId:project.id, leadId:project.leadId,
+        catalogs: catalogs.map(c => ({id:c.id, name:c.name, updated:c.updated || 0, items:c.items.length, demo:!!c.demo}))});
+      break; }
+    case 'kp:getCatalogs': {
+      if (!HOST.connected) break;
+      const want = Array.isArray(m.ids) ? new Set(m.ids.map(String)) : null;
+      reply({type:'kp:catalogs', catalogs: catalogs.filter(c => want ? want.has(String(c.id)) : !c.demo).map(catOut)});
+      break; }
   }
 });
 
@@ -3779,9 +3829,11 @@ function updateKnownItems(c){
 function init(){
   const saved = store.get('kp.catalogs');
   catalogs = Array.isArray(saved) ? saved.filter(c => c && Array.isArray(c.items)) : [];
-  if (!catalogs.length){
+  catalogs.forEach(c => { if (c.id==='sample') c.demo = true; });
+  // first run with no catalogs: a small demo line, except inside the Estimator, which sends the company's catalogs
+  if (!catalogs.length && window.parent===window){
     const rows = parseCSV(SAMPLE_CSV), b = buildItems(rows[0], rows.slice(1), autoMap(rows[0], rows.slice(1)));
-    catalogs.push({id:'sample', name:'Sample Line (demo)', levels:b.levels, items:b.items});
+    catalogs.push({id:'sample', name:'Sample Line (demo)', demo:true, levels:b.levels, items:b.items});
     saveCats();
   }
   if (catalogs.reduce((n, c) => n + updateKnownItems(c), 0)) saveCats();
