@@ -135,7 +135,7 @@ async function serviceItem(c: any, owner: string, maps: Map<string, any>) {
 }
 
 async function sync(c: any, owner: string, body: any) {
-  const res = { customers: 0, invoices: 0, updated: 0, payments: 0, skipped: 0, errors: [] as { what: string; msg: string }[] };
+  const res = { customers: 0, invoices: 0, updated: 0, payments: 0, skipped: 0, errors: [] as { what: string; msg: string }[], notes: [] as string[], pulled: [] as any[] };
   const rows = await dbGet("qbo_map", `owner_id=eq.${owner}&select=kind,app_id,qbo_id,hash`);
   const maps = new Map<string, any>(rows.map((r: any) => [`${r.kind}:${r.app_id}`, r]));
   const save = async (kind: string, app_id: string, qbo_id: string, hash: string | null) => {
@@ -171,7 +171,7 @@ async function sync(c: any, owner: string, body: any) {
     try {
       const cust = maps.get(`customer:${iv.custKey}`);
       if (!cust) { res.skipped++; continue; }
-      const h = await hashOf([iv.num, iv.date, iv.due, iv.amount, iv.desc, cust.qbo_id]);
+      const h = await hashOf([iv.num, iv.date, iv.due, iv.amount, iv.desc, cust.qbo_id, !!iv.sent]);
       const m = maps.get(`invoice:${iv.key}`);
       if (m && m.hash === h) continue;
       item = item ?? (await serviceItem(c, owner, maps));
@@ -179,13 +179,23 @@ async function sync(c: any, owner: string, body: any) {
       const o: any = { CustomerRef: { value: cust.qbo_id }, TxnDate: iv.date, Line: line, PrivateNote: String(iv.memo || "").slice(0, 4000) };
       if (iv.due) o.DueDate = iv.due;
       if (iv.num) o.DocNumber = String(iv.num).slice(0, 21);
+      // sent from the app → shows as sent in QuickBooks (QuickBooks doesn't email it again)
+      if (iv.sent) { o.EmailStatus = "EmailSent"; if (iv.email) o.BillEmail = { Address: String(iv.email).slice(0, 100) }; }
+      const put = async (body: any) => {
+        try { return await qb(c, "POST", "invoice", body); }
+        catch (e) { // some companies won't take the sent status from outside QuickBooks — keep the invoice, drop the status
+          if (!body.EmailStatus || !/EmailStatus|BillEmail/i.test(String((e as Error).message))) throw e;
+          const b = { ...body }; delete b.EmailStatus; delete b.BillEmail; res.notes.push(`${iv.num}: QuickBooks wouldn't take the "sent" status`);
+          return await qb(c, "POST", "invoice", b);
+        }
+      };
       if (m) {
         const cur = (await qb(c, "GET", `invoice/${m.qbo_id}`)).Invoice;
-        await qb(c, "POST", "invoice", { ...o, Id: m.qbo_id, SyncToken: cur.SyncToken, sparse: true });
+        await put({ ...o, Id: m.qbo_id, SyncToken: cur.SyncToken, sparse: true });
         res.updated++;
         await save("invoice", iv.key, m.qbo_id, h);
       } else {
-        const id = (await qb(c, "POST", "invoice", o)).Invoice.Id;
+        const id = (await put(o)).Invoice.Id;
         res.invoices++;
         await save("invoice", iv.key, id, h);
       }
@@ -206,6 +216,23 @@ async function sync(c: any, owner: string, body: any) {
       await save("payment", p.key, id, null);
     } catch (e) { res.errors.push({ what: `Payment ${p.date} ${p.amount}`, msg: String((e as Error).message) }); }
   }
+  // payments recorded in QuickBooks itself (a deposited check, QuickBooks Payments…) on invoices that came from the app:
+  // send them back so the app can record them. The app skips any it already has, so repeats are harmless.
+  try {
+    const invOf = new Map<string, string>(), ours = new Set<string>();
+    for (const [k, v] of maps) { if (k.startsWith("invoice:")) invOf.set(String(v.qbo_id), k.slice(8)); if (k.startsWith("payment:")) ours.add(String(v.qbo_id)); }
+    if (invOf.size) {
+      const since = new Date(Date.now() - 120 * 864e5).toISOString().slice(0, 10);
+      const list = (await query(c, `select * from Payment where TxnDate >= '${since}' maxresults 1000`)).Payment ?? [];
+      for (const p of list) {
+        if (ours.has(String(p.Id))) continue;
+        for (const ln of p.Line ?? []) for (const lt of ln.LinkedTxn ?? []) {
+          const invKey = lt.TxnType === "Invoice" ? invOf.get(String(lt.TxnId)) : undefined;
+          if (invKey && +ln.Amount > 0) res.pulled.push({ qbo: `${p.Id}:${lt.TxnId}`, invKey, amount: +ln.Amount, date: p.TxnDate, ref: p.PaymentRefNum || "", method: p.PaymentMethodRef?.name || "" });
+        }
+      }
+    }
+  } catch (e) { res.errors.push({ what: "Payments from QuickBooks", msg: String((e as Error).message).slice(0, 300) }); }
   await dbPatch("qbo_conn", `owner_id=eq.${owner}`, { last_sync: new Date().toISOString() });
   return res;
 }
