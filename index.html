@@ -451,7 +451,8 @@ body.authscreen main{padding:0}
 .tdcols{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;align-items:start}.tdwd{width:34px;flex:none;text-align:center;line-height:1.1}.tdwd b{display:block;font-size:16px}.tdwd small{font-size:12px;color:var(--ink2);text-transform:uppercase}
 @media(max-width:1000px){.tdcols{grid-template-columns:1fr}}
 /* Home (new look) */
-.hm{font-size:16px;max-width:1240px}
+.hm{font-size:16px;max-width:1800px}
+@media(min-width:1280px){.hmgrid{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr)!important}.hmside{display:contents}.hmsteps{grid-template-columns:1fr 1fr!important}}
 .hmhead{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:4px 2px 14px}
 .hmhead small{font-size:15px;color:var(--ink2);font-weight:600}.hmhead h1{margin:2px 0 0;font-size:31px;line-height:1.15;letter-spacing:-.01em}
 .hmtools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -1248,6 +1249,8 @@ label.f{font-size:14.5px;font-weight:600}
 @media(min-width:761px){.hmts{display:none}}
 /* in-page menus and helper text: easy to read and easy to hit */
 .ptabs button{font-size:15px;min-height:42px;white-space:nowrap}
+/* stacked cards never touch */
+#view > .card + .card,#view > .card + .cardrow,#view .cucols > div > .card + .card{margin-top:14px}
 .calchip{font-size:14.5px;min-height:38px;padding-left:14px;padding-right:14px}
 .seg button{font-size:15px;min-height:40px;text-align:center;justify-content:center;font-weight:700;color:var(--ink);box-sizing:border-box}
 .seg{background:#fff;border:1.5px solid var(--line);border-radius:12px;gap:3px}
@@ -2341,8 +2344,8 @@ function viewHome(){const{L,act}=todayItems(),t0=todayL(),me=meTeam(),hr=new Dat
    <div class="hmgrid"><div><h2 class="hmh2">Do these next ${L.length?`<span>${L.length}</span>`:''}</h2>
     ${top.length?top.map(hmCard).join(''):`<article class="hmc hmdone"><span class="jri tg">${ICON.check}</span><div><h3>You’re all caught up</h3><p>Nothing needs you right now. New calls, reminders and money due will show up here.</p></div></article>`}
     ${rest.length?(ui.hmAll?`<h2 class="hmh2">Also today <span>${rest.length}</span></h2><div class="jlist">${rest.map(row).join('')}</div><button class="hmlink" data-a="hmAll">Show less</button>`:`<button class="hmmore" data-a="hmAll">See ${rest.length} more thing${rest.length===1?'':'s'} to do ›</button>`):''}</div>
-    <div class="hmside">${crews}${money}</div></div>
-   ${hmSteps()}<div style="height:28px"></div></div>`}
+    <div class="hmside"><div class="hmcol">${crews}</div><div class="hmcol">${money}${hmSteps()}</div></div></div>
+   <div style="height:28px"></div></div>`}
 // wide screens: the job's sections down the left with a one-line status each, the open section on the right
 const JSIDE=()=>!PHONE()&&innerWidth>=1180;
 function viewEst(){const h=viewEst0();if(!h.includes('<!--JSPLIT-->'))return h;const[top,body]=h.split('<!--JSPLIT-->'),e=curEst(),approved=e.status==='Approved',secs=jobSecs(e);
