@@ -2095,7 +2095,7 @@ ICON.user='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="c
 ICON.spark='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>';
 ICON.box='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>';
 // side menu: default order; each person can drag it into their own order (saved with the company data, per login)
-const NAVDEF=[['today','Home','home'],['calendar','Calendar','cal'],['leads','Leads','phone'],['list','Estimates','list'],['projects','Jobs','briefcase'],['mitigation','Drying jobs','drop'],['kitchen','Kitchen designer','box'],['customers','Customers','user'],['subs','Subs','users'],['finance','Money','money']];
+const NAVDEF=[['today','Home','home'],['calendar','Calendar','cal'],['leads','Leads','phone'],['list','Estimates','list'],['projects','Jobs','briefcase'],['mitigation','Drying jobs','drop'],['kitchen','Kitchen Designer','box'],['customers','Customers','user'],['subs','Subs','users'],['finance','Money','money']];
 // pinned to the bottom of the side menu, not part of the drag order
 const NAVPIN=[['company','Settings','gear'],['help','Help','bulb']];
 // group headings in the side menu (only while the menu is in its normal order)
@@ -2284,7 +2284,7 @@ function viewMenu(){const np=canTeam()&&PLAT.members?PLAT.members.filter(m=>m.ro
   const work=[can('estimates')&&row('leads','phone','Leads',(n=>n?n+' waiting to hear back':'People who called, before there’s an estimate')((S.leads||[]).filter(L=>['New','Contacted','Appointment set','Estimating'].includes(leadStat(L))).length),'ta'),
     can('estimates')&&row('customers','user','Customers','Everyone you’ve worked for, with their jobs','tb'),
     can('mitigation')&&row('mitigation','drop','Drying jobs',(n=>n?n+' drying now · equipment':'Water jobs, equipment and readings')(mitJobs().filter(e=>dryStat(e).active).length),'tb'),
-    can('estimates')&&addonOn('kitchen')&&row('kitchen','box','Kitchen designer','Lay out a kitchen for a customer','tb'),
+    can('estimates')&&addonOn('kitchen')&&row('kitchen','box','Kitchen Designer','Lay out a kitchen for a customer','tb'),
     can('subs')&&row('subs','users','Subs','Phone numbers, insurance, pay terms','tb')].filter(Boolean);
   const money=[can('finance')&&row('finance','money','Money','Who owes you, what you owe, what’s left','tg')].filter(Boolean);
   return`<div class="ph"><div><h1>More</h1></div></div>
@@ -3277,7 +3277,7 @@ function viewPlan(e){
    <span class="sp"></span><label class="tool" for="planFile" title="Upload a Houzz scan PDF or a floor plan image to trace over">${ICON.doc}Import plan</label><input type="file" id="planFile" accept="application/pdf,image/*" hidden><button class="ib" data-a="pzoom" data-v="0.8" title="Zoom in">${ICON.zin}</button><button class="ib" data-a="pzoom" data-v="1.25" title="Zoom out">${ICON.zout}</button><button class="ib" data-a="pfit" title="Fit to drawing">${ICON.fit}</button></div>
    <div class="plbody"><div class="plcanvas"><svg id="planSvg" xmlns="http://www.w3.org/2000/svg"></svg><div class="plhint">${PHINT[PL.tool]}</div></div><aside class="plside" id="planSide"></aside></div></div>`;
 }
-/* ---------- Kitchen designer add-on: its own page in the main menu.
+/* ---------- Kitchen Designer add-on: its own page in the main menu.
    Pick a customer → design in the Kitchen Planner (a separate single-file app; we talk over postMessage, kp:* messages)
    → add the design to one of that customer's estimates, or a new one. From then on the design (project + the catalog lines it
    uses) is kept on that estimate, so it reopens the same on any computer. Its lines go on the estimate as their own area. ---------- */
@@ -3305,14 +3305,14 @@ function kpSumH(){const k=kdQuote(),e=kdEst(),onEst=!!(e&&e.rooms.some(r=>r.kp))
   const n=k.lines.length,unp=k.lines.filter(l=>l.each==null).length;
   return`<div class="kpsum"><div><b>${k.quoteNo?'Quote '+esc(k.quoteNo)+' · ':''}${money((k.totals&&k.totals.subtotal)||0)} before tax</b>
     <small>${n} item${n===1?'':'s'}${unp?` (${unp} by owner)`:''}${e?` · on EST-${e.num}${onEst?'':' (not added yet)'}`:' · not on an estimate yet'}</small></div><div class="kpbtns">${btns}</div></div>`}
-const kpAddonCard=()=>`<div class="card"><div class="empty"><div class="ic">${ICON.box}</div><h3>Kitchen designer is an add-on</h3><p>Lay out cabinets, appliances and countertops for a customer, and turn the design into estimate lines. Turn it on under Settings → Plan &amp; billing.</p>${canTeam()?`<button class="btn pri" data-a="nav" data-v="plan">Plan &amp; billing</button>`:''}</div></div>`;
-// the Kitchen designer page: first pick the customer, then the planner fills the screen
+const kpAddonCard=()=>`<div class="card"><div class="empty"><div class="ic">${ICON.box}</div><h3>Kitchen Designer is an add-on</h3><p>Lay out cabinets, appliances and countertops for a customer, and turn the design into estimate lines. Turn it on under Settings → Plan &amp; billing.</p>${canTeam()?`<button class="btn pri" data-a="nav" data-v="plan">Plan &amp; billing</button>`:''}</div></div>`;
+// the Kitchen Designer page: first pick the customer, then the planner fills the screen
 function viewKitchenDesigner(){
-  if(!addonOn('kitchen')||!can('estimates'))return`<div class="ph"><div><h1>Kitchen designer</h1></div></div>`+kpAddonCard();
-  if(KP.ok===false)return`<div class="ph"><div><h1>Kitchen designer</h1></div></div><div class="card"><div class="empty"><div class="ic">${ICON.box}</div><h3>The kitchen planner isn’t installed yet</h3><p>The add-on is on, but the planner program hasn’t been put on this site yet.</p></div></div>`;
-  if(KP.ok==null){fetch(KURL,{method:'HEAD',cache:'no-store'}).then(r=>{KP.ok=r.ok}).catch(()=>{KP.ok=false}).then(()=>{if(V.view==='kitchen')render()});return`<div class="card" style="margin-top:20px"><div class="remnone">Opening the kitchen designer…</div></div>`}
+  if(!addonOn('kitchen')||!can('estimates'))return`<div class="ph"><div><h1>Kitchen Designer</h1></div></div>`+kpAddonCard();
+  if(KP.ok===false)return`<div class="ph"><div><h1>Kitchen Designer</h1></div></div><div class="card"><div class="empty"><div class="ic">${ICON.box}</div><h3>The kitchen planner isn’t installed yet</h3><p>The add-on is on, but the planner program hasn’t been put on this site yet.</p></div></div>`;
+  if(KP.ok==null){fetch(KURL,{method:'HEAD',cache:'no-store'}).then(r=>{KP.ok=r.ok}).catch(()=>{KP.ok=false}).then(()=>{if(V.view==='kitchen')render()});return`<div class="card" style="margin-top:20px"><div class="remnone">Opening the Kitchen Designer…</div></div>`}
   const c=kdCust();
-  if(c)return`<div class="kpbar"><button class="setback" data-a="kdClose">${ICON.back}Customers</button><div class="kpbt"><b>Kitchen designer</b><small>${esc(c.name||c.phone||'Customer')}</small></div><div id="kpSum" class="kpsumbar">${kpSumH()}</div></div>
+  if(c)return`<div class="kpbar"><button class="setback" data-a="kdClose">${ICON.back}Customers</button><div class="kpbt"><b>Kitchen Designer</b><small>${esc(c.name||c.phone||'Customer')}</small></div><div id="kpSum" class="kpsumbar">${kpSumH()}</div></div>
     <div class="kpwrap"><iframe id="kpFrame" data-cust="${c.id}" src="${KURL}" title="Kitchen planner" allow="clipboard-write"></iframe></div>`;
   // customer picker
   const q=(ui.kdQ||'').trim().toLowerCase(),d=q.replace(/\D/g,''),all=(S.customers||[]).filter(x=>x.name||x.phone||x.email);
@@ -3320,7 +3320,7 @@ function viewKitchenDesigner(){
   const recent=[...new Map(S.estimates.filter(e=>e.custId&&e.kitchen&&(e.kitchen.lines||e.kitchen.project)).sort((a,b)=>(b.kitchen.updated||'').localeCompare(a.kitchen.updated||'')).map(e=>[e.custId,e])).values()].map(e=>({c:custById(e.custId),e})).filter(x=>x.c&&hit(x.c)).slice(0,6);
   const row=(x,sub)=>`<button class="jrow" data-a="kdPick" data-id="${x.id}"><span class="jri tb">${ICON.user}</span><span class="jrm"><b>${esc(x.name||x.phone||'Customer')}</b><small>${esc(sub)}</small></span>${ICON.chevR}</button>`;
   const list=all.filter(hit).sort((a,b)=>(a.name||'').localeCompare(b.name||'')).slice(0,60);
-  return`<div class="ph"><div><h1>Kitchen designer</h1><p class="sub">Pick the customer this kitchen is for. When the design is ready, add it to one of their estimates or start a new one.</p></div><button class="btn pri" style="flex:none" data-a="kdNewCust">${ICON.plus}New customer</button></div>
+  return`<div class="ph"><div><h1>Kitchen Designer</h1><p class="sub">Pick the customer this kitchen is for. When the design is ready, add it to one of their estimates or start a new one.</p></div><button class="btn pri" style="flex:none" data-a="kdNewCust">${ICON.plus}New customer</button></div>
    <div class="hmsearch" style="max-width:720px"><label>${ICON.search}<input id="kdQ" type="search" autocomplete="off" placeholder="Find a customer by name, address or phone" value="${esc(ui.kdQ||'')}"></label></div>
    <div id="kdList" style="max-width:720px">${kdListH(recent,list,row)}</div>`}
 function kdListH(recent,list,row){
@@ -3683,7 +3683,7 @@ const techMode=()=>!can('estimates')&&!can('projects')&&can('mitigation');
 // add-ons on top of the base license: a feature that's off is hidden for everyone, owner included
 const ADDONS=[['mitigation','Mitigation','Water mitigation jobs: drying tab, moisture readings, dry checks, equipment inventory, drying logs, and technician logins',99],
   ['ai','AI estimate builder','Describe a job by typing or talking and get a draft estimate from your price list',29],
-  ['kitchen','Kitchen designer','Design the kitchen right from the job: cabinet layout, appliances and countertops, ready to show the customer',49]];
+  ['kitchen','Kitchen Designer','Design the kitchen right from the job: cabinet layout, appliances and countertops, ready to show the customer',49]];
 // subscription plans (draft prices until billing launches) — per company, by tier
 const PLANS=[['starter','Starter',79,'Up to 3 users',['Estimates priced by zip code','Leads and customer profiles','E-signatures and work authorizations','Invoices and online payments','Phone app']],
   ['pro','Pro',179,'Up to 10 users',['Everything in Starter','Projects and trade scheduling','Subcontractors, scopes and work orders','Team calendar, sharing and invites','Materials, finances and QuickBooks']],
@@ -6271,7 +6271,7 @@ const A={
  newEst:()=>{closeSheet();tplChooser()},
  newAny:()=>{closeSheet();tplChooser(true)},
  hmAll:()=>{ui.hmAll=!ui.hmAll;render()},
- // Kitchen designer page
+ // Kitchen Designer page
  kdPick:a=>{const c=custById(a.dataset.id);if(!c)return;KD.custId=c.id;const e=kdEstOf(c);KD.estId=e?e.id:null;KD.quote=null;window.scrollTo(0,0);render()},
  kdClose:()=>{KD.custId=null;KD.estId=null;KD.quote=null;render()},
  kdNewCust:()=>{custDialog(null);const ok=$('#cuOk');if(!ok)return;const orig=ok.onclick;ok.onclick=()=>{const before=new Set((S.customers||[]).map(c=>c.id));orig();const c=(S.customers||[]).find(x=>!before.has(x.id));
