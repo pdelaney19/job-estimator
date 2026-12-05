@@ -1542,7 +1542,7 @@ function ePull(cx, cy, horiz, knob){
   return horiz ? `<rect x="${cx-L/2}" y="${cy-0.25}" width="${L}" height="0.5" rx="0.25" fill="${c}" style="stroke:none"/>` : `<rect x="${cx-0.25}" y="${cy-L/2}" width="0.5" height="${L}" rx="0.25" fill="${c}" style="stroke:none"/>`;
 }
 function eCab(r, w){
-  const it = r.it, cat = cabKind(it), col = esc(finishOf(it.cat)), A = r.u1-r.u0, h = r.v1-r.v0, style = doorStyleOf(it);
+  const it = r.it, cat = cabKind(it), col = esc(cabColor(it)), A = r.u1-r.u0, h = r.v1-r.v0, style = doorStyleOf(it);
   const floorCab = layersOf(it).includes('floor') && cat!=='filler' && cat!=='panel', toe = floorCab ? 4.5 : 0;
   const isUp = cat==='wall' || r.v0 > 0, fy0 = r.v0+toe, fh = h-toe;
   let s = `<g class="ecab${r.role==='side' ? ' eside' : ''}" data-id="${it.id}">`;
@@ -1821,7 +1821,8 @@ function renderProps(){
     const run = wall ? boxes.filter(i => layersOf(i).includes(layersOf(boxes[0])[0])).reduce((a,i) => a + (horizWall(wall) ? i.bw : i.bh), 0) : 0;
     el.innerHTML = `<h3>${n} items selected</h3><div class="kv"><span>Cabinets</span><span>${its.filter(i=>i.kind==='cab').length}</span><span>Appliances</span><span>${its.filter(i=>i.kind==='appl').length}</span>
       ${wall ? `<span>Run width</span><span>${fmtIn(run)} (${wall} wall)</span>` : ''}</div>
-      <p class="muted" style="font-size:12px">Drag any of them to move them together. Arrow keys nudge them.</p>
+      ${cabLookFields(its.filter(i => i.kind==='cab'))}
+      <p class="muted" style="font-size:12px">Drag any of them to move them together. Arrow keys nudge them.${its.some(i => i.kind==='cab') ? ' Door style and color change every selected cabinet.' : ''}</p>
       <div class="btns">${its.some(i => i.kind==='cab' && cabKind(i)==='base') ? '<button data-a="ctmake">Make countertop editable</button>' : ''}${boxes.length?'<button data-a="rot">Rotate each 90°</button>':''}<button data-a="clear">Clear selection</button><button data-a="del" class="danger">Delete ${n}</button></div>`;
     return;
   }
@@ -1838,8 +1839,8 @@ function renderProps(){
       <label>Mod charge ($)<input data-f="mod" type="number" step="0.01" value="${it.mod||''}"></label>
       <div class="grid3"><label>Countertop on top (3D)<select data-f="counter">${[['','Auto'],['yes','Yes'],['no','No']].map(([k,l]) => `<option value="${k}"${(it.counter||'')===k?' selected':''}>${l}</option>`).join('')}</select></label>
         <label>Door pulls (3D)<select data-f="ppos">${[['auto','Auto'],['top','Top'],['middle','Middle'],['bottom','Bottom']].map(([k,l]) => `<option value="${k}"${((it.pull||{}).pos||'auto')===k?' selected':''}>${l}</option>`).join('')}</select></label>
-        <label>Door style (3D)<select data-f="door"><option value="">Line default (${DOOR_STYLES[doorStyleLine(it.cat)]})</option>${Object.entries(DOOR_STYLES).map(([k,l]) => `<option value="${k}"${it.door===k?' selected':''}>${l}</option>`).join('')}</select></label>
         <label>Pull side<select data-f="pside">${[['auto','Auto'],['left','Left'],['right','Right']].map(([k,l]) => `<option value="${k}"${((it.pull||{}).side||'auto')===k?' selected':''}>${l}</option>`).join('')}</select></label></div>
+      ${cabLookFields([it])}
       <div class="btns"><button data-a="dup">Duplicate</button><button data-a="rot">Rotate 90°</button>${cabKind(it)==='base' && it.counter!=='no' ? '<button data-a="ctmake">Make countertop editable</button>' : ''}${it.rotLock?'<button data-a="unlock">Snap back to wall</button>':''}${shapeOf(it)!=='box'?'<button data-a="flip">Flip corner side</button>':''}${def?'<button data-a="editdef">Edit catalog item</button>':''}<button data-a="del" class="danger">Delete</button></div>`;
   } else if (it.kind==='appl'){
     el.innerHTML = `<h3>${esc(it.label)}</h3><div class="muted">${it.grp==='other' ? 'Item' : 'Appliance'} · ${it.wall ? it.wall+' wall' : 'free-standing'}</div>
@@ -1900,7 +1901,7 @@ function calcQuote(){
   const rows = new Map();
   project.items.forEach(it => {
     if (it.kind!=='cab') return;
-    const def = getDef(it), lvl = levelFor(it.cat), mod = +it.mod || 0, note = (it.note||'').trim();
+    const def = getDef(it), lvl = levelFor(it.cat), mod = +it.mod || 0, note = [(it.note||'').trim(), cabLookNote(it)].filter(Boolean).join(' · ');
     const key = [it.cat, String(it.sku).toUpperCase(), note, mod].join('|');
     const r = rows.get(key) || {kind:'cab', catId:it.cat, sku:it.sku, desc: def ? def.desc : '(not in catalog)', note, mod, list: def ? def.prices[lvl] : undefined, qty:0, k:mult};
     r.qty++; rows.set(key, r);
@@ -2357,6 +2358,16 @@ $('#props').addEventListener('change', e => {
   if (e.target.dataset.wallH){
     const w = e.target.dataset.wallH, v = e.target.value.trim(), nv = parseLen(v);
     commit(() => { project.room.wallH = Object.assign({}, project.room.wallH); if (!v || isNaN(nv) || nv <= 0) delete project.room.wallH[w]; else project.room.wallH[w] = nv; });
+    return;
+  }
+  if (t.dataset.m){
+    const k = t.dataset.m, v = t.value, cabs = selItems().filter(i => i.kind==='cab');
+    if (!cabs.length || v==='__keep' || v==='__custom') return;
+    commit(() => cabs.forEach(i => {
+      if (k==='door'){ if (v) i.door = v; else delete i.door; }
+      else if (k==='fin'){ delete i.color; if (v) i.fin = v; else delete i.fin; }
+      else if (k==='color') i.color = v;
+    }));
     return;
   }
   const f = e.target.dataset.f, it = selOne(); if (!f || !it) return;
@@ -2853,6 +2864,37 @@ function finishSelOf(catId){
 const finishLabel = catId => { const f = finishSelOf(catId); return f ? `${f.code} ${f.name}` : ''; };
 const finishKey = catId => catId + '|' + (levelFor(catId) || '');
 const finishOf = catId => project.colors[finishKey(catId)] || (finishSelOf(catId) || {}).color || guessColor(levelFor(catId));
+// one cabinet's own color: a custom color, else a finish picked just for it, else its line's finish
+const itemFin = it => it && it.fin ? (finishesFor(it.cat).find(f => f.code===it.fin) || null) : null;
+const cabColor = it => it.color || (itemFin(it) || {}).color || finishOf(it.cat);
+const cabTex = it => it.color ? null : itemFin(it) || (project.colors[finishKey(it.cat)] ? null : finishSelOf(it.cat));
+// what makes a cabinet look different from the rest of its line (shown on the quote)
+function cabLookNote(it){
+  const out = [];
+  if (it.door && DOOR_STYLES[it.door] && it.door!==doorStyleLine(it.cat)) out.push(DOOR_STYLES[it.door] + ' door');
+  if (it.color) out.push('custom color ' + it.color);
+  else { const f = itemFin(it), lf = finishSelOf(it.cat); if (f && (!lf || lf.code!==f.code)) out.push(f.code + ' ' + f.name); }
+  return out.join(' · ');
+}
+// door style and color for the selected cabinets (one or several)
+function cabLookFields(cabs){
+  if (!cabs.length) return '';
+  const same = fn => cabs.every(i => fn(i)===fn(cabs[0])), n = cabs.length;
+  const dCur = same(i => i.door||'') ? (cabs[0].door||'') : '__keep';
+  const lib = same(i => finishLibOf(i.cat)||'') ? finishesFor(cabs[0].cat) : [], oneCat = same(i => i.cat);
+  const fKey = i => i.color ? '__custom' : (i.fin||'');
+  const fCur = same(fKey) ? fKey(cabs[0]) : '__keep', lvl = oneCat ? levelFor(cabs[0].cat) : '';
+  const dOpts = (dCur==='__keep' ? '<option value="__keep" selected>Mixed — leave as is</option>' : '') +
+    `<option value=""${dCur===''?' selected':''}>Line default${oneCat ? ' ('+DOOR_STYLES[doorStyleLine(cabs[0].cat)]+')' : ''}</option>` +
+    Object.entries(DOOR_STYLES).map(([k,l]) => `<option value="${k}"${dCur===k?' selected':''}>${l}</option>`).join('');
+  const fOpts = (fCur==='__keep' ? '<option value="__keep" selected>Mixed — leave as is</option>' : '') +
+    `<option value=""${fCur===''?' selected':''}>Line color${oneCat && finishLabel(cabs[0].cat) ? ' ('+esc(finishLabel(cabs[0].cat))+')' : ''}</option>` +
+    lib.map(f => `<option value="${esc(f.code)}"${fCur===f.code?' selected':''}>${esc(f.code)} — ${esc(f.name)}${lvl && !levelHas(lvl, f.code) ? ' (other price level)' : ''}</option>`).join('') +
+    (fCur==='__custom' ? '<option value="__custom" selected>Custom color</option>' : '');
+  return `<label>Door style${n>1 ? ' — all '+n+' cabinets' : ''}<select data-m="door">${dOpts}</select></label>
+    <div class="grid2" style="grid-template-columns:1fr auto;align-items:end"><label>Color / finish<select data-m="fin">${fOpts}</select></label>
+    <label>Custom<input type="color" data-m="color" value="${esc(cabColor(cabs[0]))}" title="Pick any color for ${n>1 ? 'these cabinets' : 'this cabinet'}" style="width:56px;height:34px;padding:2px"></label></div>`;
+}
 async function setView(v){
   const prev = view;
   if (v==='elev'){
@@ -3451,10 +3493,10 @@ function build3D(resetCam, keepBar){
     const sideOff = (u, fwd) => (fz!==0) ? {x: cx + u*fz, z: cz + fwd*fz} : {x: cx + fwd*fx, z: cz - u*fx};
     const alongRy = (fz!==0) ? (fz>0 ? 0 : Math.PI) : (fx>0 ? Math.PI/2 : -Math.PI/2);
     if (it.kind==='cab'){
-      const def = getDef(it), cat = cabKind(it), col = finishOf(it.cat);
+      const def = getDef(it), cat = cabKind(it), col = cabColor(it);
       let elev = 0;
       if (lay.length===1 && lay[0]==='upper') elev = it.elev!=null ? +it.elev : /^DV\d/i.test(coreCode(it.sku)) ? 34.5 : /^AG\d/i.test(coreCode(it.sku)) ? 36 : (h>=30 ? 54 : 84-h);
-      const fin = finishSelOf(it.cat), useTex = fin && !project.colors[finishKey(it.cat)];
+      const fin = cabTex(it), useTex = !!fin;
       const bodyPlain = mat('#' + shade(col, 0.88).getHexString());
       const body = useTex ? texMat(fin, 0.86) : bodyPlain, face = useTex ? texMat(fin, 1) : mat(col), dstyle = doorStyleOf(it);
       const floorCab = lay.includes('floor') && cat!=='filler' && cat!=='panel';

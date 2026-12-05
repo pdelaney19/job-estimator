@@ -364,6 +364,7 @@ body.authscreen main{padding:0}
 .acctcard{display:flex;flex-direction:column;gap:12px}
 .acctrow{display:flex;gap:12px;align-items:center}
 .acctrow img,.acctph{width:44px;height:44px;border-radius:50%;object-fit:cover;flex:none}
+.avbig{width:84px;height:84px;border-radius:50%;object-fit:cover;flex:none;border:3px solid #fff;box-shadow:0 0 0 1px var(--line)}
 .acctph{background:var(--accbg);color:var(--acc);display:grid;place-items:center}.acctph svg{width:20px;height:20px}
 .acctstats{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;color:var(--ink2)}.acctstats b{color:var(--ink)}
 .savepill{font-size:13.5px;color:var(--ink2);background:#fff;border:1px solid var(--line);border-radius:99px;padding:5px 12px}
@@ -1739,7 +1740,15 @@ async function bootCloud(){
     if(changed&&PLAT.state==='ready'){if(V.view==='est'&&!curEst())V={view:'list',tab:'items',from:'list'};render()}},fail);
 }
 if(!S.settings.homeZip&&!S.estimates.length)S.settings.homeZip='43215';
-function normEst(e){if(e.name==null)e.name='';if(!e.printMode)e.printMode='full';if(e.printPlan==null)e.printPlan=false;if(!e.plan)e.plan={items:[]};if(!e.schedule)e.schedule=[];if(!e.photos)e.photos=[];if(!e.materials)e.materials=[];if(!e.invoices)e.invoices=[];if(!e.changeOrders)e.changeOrders=[];if(!e.punch)e.punch=[];if(!e.closeout)e.closeout={wy:1};if(e.status==='Approved'&&!e.project)initProject(e);return e}
+function normEst(e){if(e.name==null)e.name='';if(!e.printMode)e.printMode='full';if(e.printPlan==null)e.printPlan=false;if(!e.plan)e.plan={items:[]};if(!e.schedule)e.schedule=[];if(!e.photos)e.photos=[];if(!e.materials)e.materials=[];if(!e.invoices)e.invoices=[];if(!e.changeOrders)e.changeOrders=[];if(!e.punch)e.punch=[];if(!e.closeout)e.closeout={wy:1};if(e.status==='Approved'&&!e.project)initProject(e);if(e.signed&&!e.signed.fp&&Array.isArray(e.rooms))e.signed.fp=estSigFp(e);return e}
+// what the customer signed: the priced lines (not change orders, which are signed on their own), markups, tax and terms
+function estSigFp(e){const rooms=(e.rooms||[]).filter(r=>!r.coArea).map(r=>[r.name||'',(r.items||[]).filter(li=>!li.co).map(li=>[li.code,li.cat,li.desc,li.unit,+li.qty||0,+li.pu||0,+li.pm||0,li.ovUnit==null?null:+li.ovUnit,li.ovTotal==null?null:+li.ovTotal,!!li.taxable])]);
+  return strHash(JSON.stringify([rooms,+e.oh||0,+e.pr||0,+e.tax||0,e.terms||'']))}
+// a signed estimate that changes needs a new signature: the old one is kept on record but no longer applies
+function sigCheck(e){const s=e&&e.signed;if(!s||!s.fp||!Array.isArray(e.rooms)||estSigFp(e)===s.fp)return false;
+  const L=(e.esign||[]).filter(x=>x.kind==='estimate'&&x.status==='signed'&&!x.superseded).slice(-1)[0];if(L)L.superseded=true;
+  (e.sigOld=e.sigOld||[]).push(Object.assign({},s,{voidAt:new Date().toISOString(),token:L?L.token:null}));delete e.signed;e.resign=true;
+  setTimeout(()=>toast('This estimate changed after the customer signed it — their signature no longer applies. Send it to be signed again.','bad'),0);return true}
 const estName=e=>e.name||e.customer.name||'Untitled estimate';
 /* ---------- Supabase: your own login, database and photo storage ---------- */
 let SB=null;
@@ -2016,7 +2025,7 @@ function meas(r){
   return null;
 }
 const curEst=()=>S.estimates.find(e=>e.id===V.id);
-const touch=e=>{e.updated=new Date().toISOString()};
+const touch=e=>{e.updated=new Date().toISOString();sigCheck(e)};
 
 /* ============================================================
    RENDER
@@ -2131,7 +2140,7 @@ function renderNav(){
   if(!NAV_DRAG)$('#nav').innerHTML=(can('estimates')||can('mitigation')?`<button class="navnew" data-a="newAny" ${ready0?'':'disabled'}>${ICON.plus}New</button>`:'')+it.filter(([k])=>(!VPERM[k]||can(VPERM[k]))&&(k!=='kitchen'||addonOn('kitchen'))).map(([k,l,i])=>`${!custom&&NAVGRP[k]?`<div class="navh">${NAVGRP[k]}</div>`:''}<button data-a="nav" data-v="${k}" data-nk="${k}" class="${cv===k?'on':''}" title="Drag to move it up or down the menu">${ICON[i]}<span>${l}</span>${k==='projects'?badge:k==='calendar'?cbadge:''}</button>`).join('')
     +`<div class="navpin">${NAVPIN.map(([k,l,i])=>`<button data-a="nav" data-v="${k}" class="${cv===k?'on':''}">${ICON[i]}<span>${l}</span>${k==='company'?sbadge:''}</button>`).join('')}</div>`;
   $('#brandName').innerHTML=`${esc(S.settings.company||'Estimator')}<small>Estimates &amp; jobs</small>`;
-  $('#sideFoot').innerHTML=`${PLAT.me?`<button class="acct" data-a="nav" data-v="profile" title="Your profile"><img src="${esc(PLAT.me.avatarUrl)}" alt=""><span><b>${esc(PLAT.me.name||'Signed in')}</b><small>Claude account</small></span></button>`:''}<div class="syncState" id="syncState">${syncLabel()}</div><div class="fpl">Price list active<b>${monTag(CUR)} · ${monLong(CUR)}</b>Next update ${new Date(new Date().getFullYear(),new Date().getMonth()+1,1).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</div>`;
+  $('#sideFoot').innerHTML=`${PLAT.me?`<button class="acct" data-a="nav" data-v="profile" title="Your profile"><img src="${esc(meAvatar())}" alt=""><span><b>${esc(PLAT.me.name||'Signed in')}</b><small>Claude account</small></span></button>`:''}<div class="syncState" id="syncState">${syncLabel()}</div><div class="fpl">Price list active<b>${monTag(CUR)} · ${monLong(CUR)}</b>Next update ${new Date(new Date().getFullYear(),new Date().getMonth()+1,1).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</div>`;
   const more=['prices','subs','company'].includes(cv),ready=PLAT.state==='ready'||PLAT.state==='local';
   if(NEWPH()){const jv=ui.jobsV&&can(ui.jobsV==='list'?'estimates':'projects')?ui.jobsV:can('projects')?'projects':'list',ev=V.view==='est'&&V.from!=='customers'&&V.from!=='leads'&&V.from!=='mitigation'&&V.from!=='today',
       onJobs=['projects','list'].includes(cv)||ev,onMenu=['menu','help','leads','lead','mitigation','kitchen','subs','prices','finance','company','customers','customer'].includes(cv),T=(v,ic,l,on,extra)=>`<button data-a="nav" data-v="${v}" class="${on?'on':''}" style="position:relative">${ICON[ic]}<span>${l}</span>${extra||''}</button>`;
@@ -2955,6 +2964,16 @@ function preview(title,html,sow){PVT=title;PVSOW=sow||null;
   setTimeout(hydratePhotos,0);
 }
 // logo is stored small, right in your settings, so it prints and goes into PDFs everywhere
+// your headshot: cropped square, kept small, saved with the company's settings (by login email) so it follows you to every device
+const myAvKey=()=>(PLAT.me&&PLAT.me.email||'').toLowerCase()||'me';
+const myAvatar=()=>(S.settings.avatars||{})[myAvKey()]||'';
+const meAvatar=()=>myAvatar()||(PLAT.me&&PLAT.me.avatarUrl)||initialsAvatar('?');
+async function setHeadshot(file){try{const url=URL.createObjectURL(file);const img=new Image();await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src=url});
+  const s=Math.min(img.naturalWidth,img.naturalHeight),N=192,c=document.createElement('canvas');c.width=c.height=N;
+  // keep the top of a tall photo (that's where the face usually is)
+  const sx=(img.naturalWidth-s)/2,sy=img.naturalHeight>img.naturalWidth?Math.min((img.naturalHeight-s)/2,img.naturalHeight*.08):(img.naturalHeight-s)/2;
+  c.getContext('2d').drawImage(img,sx,sy,s,s,0,0,N,N);URL.revokeObjectURL(url);
+  S.settings.avatars=Object.assign({},S.settings.avatars,{[myAvKey()]:c.toDataURL('image/jpeg',.85)});save();render();toast('Profile photo saved')}catch(err){toast('Couldn’t read that image — try a JPG or PNG','bad')}}
 async function setLogo(file){try{const url=URL.createObjectURL(file);const img=new Image();await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src=url});
   const sc=Math.min(1,600/img.naturalWidth,240/img.naturalHeight),c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.naturalWidth*sc));c.height=Math.max(1,Math.round(img.naturalHeight*sc));c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
   let d=c.toDataURL('image/png');if(d.length>300000)d=c.toDataURL('image/jpeg',.9);S.settings.logo=d;save();render();toast('Logo saved — it will show on your documents')}catch(err){toast('Couldn’t read that image — try a PNG or JPG','bad')}}
@@ -3141,7 +3160,7 @@ function viewProfile(){const me=PLAT.me,nPh=S.estimates.reduce((n,e)=>n+(e.photo
   return`${coHead('profile','Your login, your password and how the app looks for you.')}
   <div class="grid" style="gap:16px;max-width:980px">
   <div class="card"><div class="ch"><h3>Account</h3>${online?`<button class="btn sm" data-a="saveNow">Save now</button>`:''}</div><div class="cb acctcard">
-   ${online?`<div class="acctrow">${me?`<img src="${esc(me.avatarUrl)}" alt="">`:`<div class="acctph">${ICON.users}</div>`}<div><div style="font-weight:650;font-size:15px">${me&&me.name?'Signed in as '+esc(me.name)+(SUPA&&PLAT.role&&!PLAT.legacy?' · '+roleLabel(PLAT.role):''):'Signed in with your Claude account'}</div>
+   ${online?`<div class="acctrow">${me?`<img src="${esc(meAvatar())}" alt="">`:`<div class="acctph">${ICON.users}</div>`}<div><div style="font-weight:650;font-size:15px">${me&&me.name?'Signed in as '+esc(me.name)+(SUPA&&PLAT.role&&!PLAT.legacy?' · '+roleLabel(PLAT.role):''):'Signed in with your Claude account'}</div>
      <div class="muted" style="font-size:14px">${SUPA?'Everything below is saved in your Supabase database, so it\'s the same on your phone and computer.':(me&&me.isOwner?'Owner · ':'')+"Everything below is saved to your claude.ai account, so it's the same on your phone and computer."}</div></div></div>
     <div class="acctstats"><span><b>${S.estimates.length}</b> estimates</span><span><b>${S.estimates.filter(e=>e.status==='Approved').length}</b> projects</span><span><b>${S.subs.filter(s=>s.company||s.name).length}</b> subcontractors</span><span><b>${nPh}</b> photos</span><span><b>${Object.keys(S.edits).length+S.custom.length}</b> price list changes</span></div>
     <div class="muted" style="font-size:13.5px">${PLAT.lastSaved?'Last saved '+PLAT.lastSaved.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})+'. ':''}${SUPA?'':'To sign out or switch accounts, sign out of claude.ai.'}</div>
@@ -3149,6 +3168,9 @@ function viewProfile(){const me=PLAT.me,nPh=S.estimates.reduce((n,e)=>n+(e.photo
    :`<div class="acctrow"><div class="acctph">${ICON.users}</div><div><div style="font-weight:650;font-size:15px">Not signed in — this copy saves on this device only</div>
      <div class="muted" style="font-size:14px">Open your Job Estimator link and sign in to claude.ai to save to your account and use it on your phone.</div></div></div>`}
   </div></div>
+  <div class="card"><div class="ch"><h3>${ICON.user}Profile photo</h3></div><div class="cb" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+   <img class="avbig" src="${esc(meAvatar())}" alt="Your profile photo"><div style="flex:1 1 220px"><div class="muted" style="font-size:14.5px">Upload a headshot for your profile icon. It's cropped to a circle — a photo of your face from the shoulders up works best.</div>
+   <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><label class="btn sm pri" for="avFile">${ICON.camera||''}${myAvatar()?'Change photo':'Upload a headshot'}</label><input type="file" id="avFile" accept="image/*" hidden>${myAvatar()?'<button class="btn sm ghost danger" data-a="avDel">Remove</button>':''}</div></div></div></div>
   <div class="card"><div class="ch"><h3>${ICON.text}Text size</h3></div><div class="cb" style="display:flex;gap:14px;flex-wrap:wrap;align-items:center"><span class="muted" style="flex:1 1 240px;font-size:14.5px">Make all the words and buttons bigger. It stays this way on this device.</span>
    <div class="tsset" role="group" aria-label="Text size">${[[1,'Normal',15],[1.12,'Bigger',18],[1.25,'Biggest',21]].map(([v,l,fs])=>`<button data-a="tsSet" data-v="${v}" class="${Math.abs(tsGet()-v)<.01?'on':''}" aria-pressed="${Math.abs(tsGet()-v)<.01}"><b style="font-size:${fs}px">A</b><span>${l}</span></button>`).join('')}</div></div></div>
   <div class="card"><div class="ch"><h3>${ICON.bulb}Tips</h3></div><div class="cb" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
@@ -4497,6 +4519,7 @@ const custAddr=c=>[c.address,c.city,[c.st,c.zip].filter(Boolean).join(' ')].filt
 // everything signed or issued for this customer, newest first
 function custDocs(c){const out=[];custEsts(c).forEach(e=>{const j=`EST-${e.num} · ${estName(e)}`;
   if(e.signed)out.push({at:e.signed.at,t:'Signed estimate',j,by:e.signed.name,via:e.signed.via,eid:e.id,k:'est'});
+  (e.sigOld||[]).forEach(s=>out.push({at:s.at,t:'Signed estimate — earlier version (changed '+fshort(locD(s.voidAt))+', no longer applies)',j,by:s.name,eid:e.id,k:'estold',r:s.token||''}));
   if(e.wa&&e.wa.signed)out.push({at:e.wa.signed.at,t:'Work authorization',j,by:e.wa.signed.name,via:e.wa.signed.via,eid:e.id,k:'wa'});
   (e.changeOrders||[]).forEach(co=>{if(co.signed)out.push({at:co.signed.at,t:'Change order '+co.num,j,by:co.signed.name,via:co.signed.via,eid:e.id,k:'co',r:co.id})});
   if(e.closeout&&e.closeout.signedAt)out.push({at:e.closeout.signedAt,t:'Closeout & punch list sign-off',j,by:e.closeout.name||'',eid:e.id,k:'close'});
@@ -5663,7 +5686,7 @@ async function sendSign(e,kind,co){
   if(PLAT.legacy){toast('Turn on e-signature by running the database update (supabase/migrations) in Supabase','bad');return}
   if(!canESign()||!navigator.onLine){toast('Connect to the internet to create a signing link','bad');return}
   const old=activeLink(e,kind,co&&co.id);
-  if(old&&old.status==='signed'){toast('This was already signed','bad');return}
+  if(old&&old.status==='signed'&&!(kind==='estimate'&&!e.signed)){toast('This was already signed','bad');return}
   if(co&&!co.sentAt)co.sentAt=new Date().toISOString();
   const html=kind==='co'?coDoc(e,co):kind==='wa'?waDoc(e,techMode()):estDoc(e),total=kind==='co'?coTotals(e,co).total:totals(e).total,h=strHash(html+'|'+total);
   if(old&&old.h===h&&old.status!=='declined'){signShareDialog(e,old,kind,co);return}
@@ -5671,8 +5694,8 @@ async function sendSign(e,kind,co){
     customer:e.customer.name||'',total:kind==='wa'&&(techMode()||!e.rooms.some(r=>r.items.length))?0:total,accept:kind==='co'?'I approve this change order and the new contract total.':kind==='wa'?'I have read and agree to this work authorization.':'I accept this estimate and authorize the work.'};
   const token=newToken(),r=await SB.from('sign_links').insert({token,owner_id:PLAT.owner,est_id:e.id,kind,ref_id:co?co.id:null,doc});
   if(r.error){toast(/sign_links|relation|schema|does not exist/i.test(r.error.message)?'Turn on e-signature by running the database update (supabase/migrations) in Supabase':"Couldn't create the link — "+r.error.message,'bad');return}
-  if(old){old.revoked=true;SB.from('sign_links').update({revoked:true}).eq('token',old.token).then(()=>{},()=>{})}
-  const L={token,kind,ref:co?co.id:null,h,created:new Date().toISOString(),by:meLabel(),status:'sent'};(e.esign=e.esign||[]).push(L);
+  if(old&&old.status!=='signed'){old.revoked=true;SB.from('sign_links').update({revoked:true}).eq('token',old.token).then(()=>{},()=>{})}
+  const L={token,kind,ref:co?co.id:null,h,created:new Date().toISOString(),by:meLabel(),status:'sent'};if(kind==='estimate')L.fp=estSigFp(e);(e.esign=e.esign||[]).push(L);
   if(kind==='estimate'&&e.status==='Draft')e.status='Sent';if(co&&co.status==='Draft'){co.status='Sent';co.sentAt=new Date().toISOString()}
   touch(e);save();render();if(co&&ui.co)renderCO();signShareDialog(e,L,kind,co)}
 function signShareDialog(e,L,kind,co){const url=signUrl(L.token),first=(e.customer.name||'').trim().split(/\s+/)[0],what=kind==='co'?'change order '+co.num:kind==='wa'?'work authorization':'estimate',
@@ -5687,7 +5710,10 @@ function signShareDialog(e,L,kind,co){const url=signUrl(L.token),first=(e.custom
      ${navigator.share?'<button class="btn" data-a="signShare">Share…</button>':''}</div>
     <p class="muted" style="font-size:13.5px;margin:0">The link works for 60 days. If you change the ${kind==='co'?'change order':'estimate'}, send it again — the old link stops working.</p></div>
    <div class="mf"><button class="btn" data-dc>Done</button></div></div></div>`}
-function signBar(e){if(!SUPA)return'';const L=activeLink(e,'estimate');if(!L)return'';const d=x=>x?fshort(locD(x)):'';
+function signBar(e){const L=SUPA?activeLink(e,'estimate'):null,d=x=>x?fshort(locD(x)):'';
+  if(e.resign&&!e.signed&&(!L||L.status==='signed'||L.status==='declined')){const o=(e.sigOld||[]).slice(-1)[0];
+    return`<div class="signbar sbad">${ICON.flag}<span><b>Needs a new signature</b> · changed after ${esc(o&&o.name||'the customer')} signed${o&&o.at?' on '+d(o.at):''} — that signature no longer applies</span>${SUPA?'<button class="btn sm" data-a="signSend">Send for signature</button>':''}</div>`}
+  if(!L)return'';
   if(L.status==='signed')return''; // signed copies live in the customer's profile → Documents
   if(L.status==='declined')return`<div class="signbar sbad">${ICON.flag}<span><b>Customer declined</b> · ${d(L.declinedAt)}${L.note?' — “'+esc(L.note)+'”':''}</span><button class="btn sm ghost" data-a="signSend">Send again</button></div>`;
   return`<div class="signbar">${ICON.link}<span><b>Waiting for signature</b> · sent ${d(L.created)}${L.viewedAt?' · opened '+d(L.viewedAt):' · not opened yet'}</span><button class="btn sm ghost" data-a="signSend">Link</button><button class="btn sm ghost" data-a="signCancel">Cancel</button></div>`}
@@ -5710,7 +5736,8 @@ function signApply(e,L,row){L.status='signed';L.signedAt=row.signed_at;L.name=ro
       if(e.status==='Approved'){const have=new Set(e.schedule.map(x=>x.trade));tradesIn(e).filter(c=>!have.has(c)).forEach(c=>e.schedule.push(newTask(c)))}}
     toast(`${row.signed_name} signed ${co.num} — contract is now ${money(totals(e).total)}`)}
   else if(L.kind==='wa'){e.wa=Object.assign(e.wa||{},{signed:sg});toast(`${row.signed_name} signed the work authorization for ${estName(e)}`)}
-  else{e.signed=sg;if(e.status!=='Approved'){e.status='Approved';initProject(e)}toast(`${row.signed_name} signed ${estName(e)} — it's now a project`)}
+  // stamped with the version they were sent; if it was changed after sending, touch() below asks for a new signature
+  else{sg.fp=L.fp||estSigFp(e);e.signed=sg;delete e.resign;const was=e.status==='Approved';if(!was){e.status='Approved';initProject(e)}toast(`${row.signed_name} signed ${estName(e)}${was?' again':' — it\'s now a project'}`)}
   touch(e)}
 /* ---------- work authorization: the customer authorizes the work (and, on insurance jobs, payment to you) ---------- */
 const WA_DEFAULT='I am the owner of the property above, or am authorized by the owner to approve work there. I authorize {company} to perform the work described in estimate {estimate}, including any emergency or temporary repairs needed to protect the property, and any changes I approve later in writing (change orders).\n\nI agree to pay for the work as described in the estimate and any approved change orders, under the payment terms on the estimate.\n\n{insurance}I understand that work not described in the estimate or an approved change order is not included.';
@@ -6306,7 +6333,10 @@ const A={
  custDoc:a=>{const e=S.estimates.find(x=>x.id===a.dataset.id);if(!e)return;const k=a.dataset.v,nm=e.customer.name||estName(e);
    if(k==='est')preview(`Estimate ${nm}`,estDoc(e));else if(k==='wa')preview(`Work authorization ${nm}`,waDoc(e));
    else if(k==='co'){const co=(e.changeOrders||[]).find(x=>x.id===a.dataset.r);if(co)preview(`${co.num} ${nm}`,coDoc(e,co))}
-   else if(k==='close')preview(`Closeout ${nm}`,closeDoc(e));else if(k==='warr')A.warrView(a)},
+   else if(k==='close')preview(`Closeout ${nm}`,closeDoc(e));else if(k==='warr')A.warrView(a);
+   else if(k==='estold'){const tk=a.dataset.r;if(!tk||!SB){toast('Only the record of that signature is kept — this version was signed before copies were saved','bad');return}
+     SB.from('sign_links').select('doc,signature,signed_name,signed_at').eq('token',tk).maybeSingle().then(r=>{const d=r&&r.data;if(!d||!d.doc||!d.doc.html){toast('Couldn’t find the copy they signed','bad');return}
+       preview(`Estimate ${nm} (earlier signed version)`,d.doc.html+(d.signature?signedSigsH({name:d.signed_name,at:d.signed_at,sig:d.signature,via:'e-signature'},'Customer — accepted this earlier version (replaced after changes)'):''))},()=>toast('Couldn’t load it — check your connection','bad'))}},
  aiNew:()=>{closeModal();closeSheet();aiDialog(null)},
  aiAdd:()=>{closeSheet();const e=curEst();if(e)aiDialog(e)},
  navReset:()=>{const o=Object.assign({},S.settings.navOrder||{});delete o[navKey()];S.settings.navOrder=o;save();render();toast('Menu is back in the original order')},
@@ -6372,6 +6402,7 @@ const A={
  signCopy:async()=>{const u=ui.signMsg&&ui.signMsg.url;if(!u)return;try{await navigator.clipboard.writeText(u);toast('Link copied')}catch(e){const i=$('#sgUrl');if(i){i.focus();i.select()}toast('Select the link and copy it','bad')}},
  signShare:()=>{const m=ui.signMsg;if(m&&navigator.share)navigator.share({title:m.subj,text:m.msg}).catch(()=>{})},
  phReport:()=>{const e=curEst(),f=ui.photoRoom||'',list=f?photoList(e).filter(p=>p.inReport!==false):reportPhotos(e);if(!list.length){toast('No photos are checked for reports','bad');return}const rn=f&&f!=='general'?(e.rooms.find(r=>r.id===f)||{}).name:f==='general'?'General':'';preview(`Photo report ${estName(e)}${rn?' '+rn:''}`,photoDoc(e,list,rn?rn+' photos':''))},
+ avDel:async()=>{if(!await ask({title:'Remove your profile photo?',msg:'Your initial shows instead.',ok:'Remove',danger:true}))return;const a=Object.assign({},S.settings.avatars);delete a[myAvKey()];S.settings.avatars=a;save();render()},
  logoDel:async()=>{if(!await ask({title:'Remove your logo?',ok:'Remove',danger:true}))return;S.settings.logo='';save();render()},
  sowModal:()=>sowModal(),
  tab:a=>{if(a.disabled)return;V.tab=a.dataset.v;if(RUNTABS.includes(V.tab))ui.lastRun=V.tab;else if(V.tab!=='home')ui.lastJob=V.tab;PL.sel=null;if(NEWPH())window.scrollTo(0,0);render()},
@@ -6839,6 +6870,7 @@ document.addEventListener('change',ev=>{const t=ev.target;const c=t.dataset&&t.d
   if(c&&H[c])H[c](t,t.type==='checkbox'?t.checked:t.value);
   if(t.id==='plCat'){ui.plCat=t.value;$('#plBody').innerHTML=plRows()}
   if(t.id==='logoFile'&&t.files&&t.files[0]){const fl=t.files[0];t.value='';setLogo(fl)}
+  if(t.id==='avFile'&&t.files&&t.files[0]){const fl=t.files[0];t.value='';setHeadshot(fl)}
   if(t.id==='pmFilter'){ui.pmF=t.value;render()}
   if(t.id==='finPer'){ui.finP=t.value;render()}
   if(t.id==='expCat'){ui.expCat=t.value;render()}
