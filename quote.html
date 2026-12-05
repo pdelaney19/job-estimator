@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Request a free quote</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<style>
+:root{--bg:#f3f5f9;--card:#fff;--ink:#0f172a;--ink2:#475569;--line:#e2e8f0;--acc:#2457d6;--acc2:#1d47b3;--accbg:#e8efff;--bad:#c62828;--ok:#15803d}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,-apple-system,Segoe UI,sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:640px;margin:0 auto;padding:20px 16px 48px}
+.top{display:flex;align-items:center;gap:14px;margin:6px 0 18px}
+.top img{max-height:56px;max-width:160px;object-fit:contain}
+.top .co b{display:block;font-size:19px;font-weight:800;letter-spacing:-.01em}
+.top .co a{color:var(--ink2);text-decoration:none;font-weight:600}
+h1{font-size:28px;line-height:1.15;margin:0 0 6px;letter-spacing:-.02em}
+.lead{color:var(--ink2);margin:0 0 20px;font-size:16.5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:14px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+.card h2{font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink2);margin:0 0 14px;font-weight:700}
+label.f{display:block;font-weight:600;font-size:15px;margin-bottom:14px}
+label.f:last-child{margin-bottom:0}
+label.f span.opt{color:var(--ink2);font-weight:500}
+input,textarea,select{display:block;width:100%;margin-top:6px;font:inherit;color:inherit;background:#fff;border:1.5px solid var(--line);border-radius:11px;padding:12px 13px;min-height:48px;outline:none;transition:border-color .12s,box-shadow .12s}
+textarea{min-height:110px;resize:vertical}
+input:focus,textarea:focus,select:focus{border-color:#8fb0f7;box-shadow:0 0 0 3px var(--accbg)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.row3{display:grid;grid-template-columns:2fr 1fr;gap:12px}
+@media(max-width:480px){.row{grid-template-columns:1fr}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:10px 16px;font:inherit;font-weight:600;font-size:15px;color:var(--ink);cursor:pointer;min-height:44px}
+.chip[aria-pressed="true"]{background:var(--accbg);border-color:var(--acc);color:var(--acc)}
+.seg{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.send{width:100%;border:0;border-radius:13px;background:var(--acc);color:#fff;font:inherit;font-weight:700;font-size:18px;padding:16px;min-height:56px;cursor:pointer;margin-top:4px}
+.send:hover{background:var(--acc2)}.send:disabled{opacity:.6;cursor:default}
+.err{color:var(--bad);font-weight:600;margin:10px 0 0;display:none}
+.small{color:var(--ink2);font-size:13.5px;margin-top:12px;text-align:center}
+.done{text-align:center;padding:36px 22px}
+.done .ck{width:64px;height:64px;border-radius:50%;background:#dcfce7;color:var(--ok);display:grid;place-items:center;margin:0 auto 14px}
+.done h1{font-size:26px}
+.callbtn{display:inline-block;margin-top:16px;background:var(--acc);color:#fff;text-decoration:none;font-weight:700;border-radius:12px;padding:13px 22px}
+.msg{padding:40px 20px;text-align:center;color:var(--ink2)}
+.prev{background:#fff7e6;border:1px solid #f5d08a;color:#8a5a00;border-radius:12px;padding:10px 14px;font-size:14.5px;margin-bottom:14px}
+.req{color:var(--bad)}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><div class="msg">Loading…</div></div>
+<script>
+(function(){
+const CFG = window.ESTIMATOR_CONFIG || {}, Q = new URLSearchParams(location.search);
+const OWNER = (Q.get('c') || '').trim(), PREVIEW = Q.get('preview') === '1';
+const DEF_SERVICES = ['Water or storm damage','Roofing','Siding','Kitchen','Bathroom','Basement','Other'];
+const $ = s => document.querySelector(s), app = $('#app');
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const telHref = p => 'tel:' + String(p || '').replace(/[^\d+]/g, '');
+const started = Date.now();
+
+async function rpc(fn, body){
+  const r = await fetch(CFG.supabaseUrl + '/rest/v1/rpc/' + fn, {method:'POST',
+    headers:{'Content-Type':'application/json', apikey:CFG.supabaseKey}, body:JSON.stringify(body)});
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return r.json();
+}
+
+function header(F){
+  const phone = F.phone ? `<a href="${esc(telHref(F.phone))}">${esc(F.phone)}</a>` : '';
+  return `<div class="top">${F.logo && /^data:image\/|^https:\/\//.test(F.logo) ? `<img src="${esc(F.logo)}" alt="">` : ''}<div class="co"><b>${esc(F.company || '')}</b>${phone}</div></div>`;
+}
+
+function form(F){
+  const services = Array.isArray(F.services) && F.services.length ? F.services : DEF_SERVICES;
+  const sources = ['Google','Houzz','Facebook / social','A friend or neighbor','Saw your truck or sign','Insurance agent','Other'];
+  document.title = 'Request a free quote' + (F.company ? ' — ' + F.company : '');
+  app.innerHTML = `${PREVIEW ? '<div class="prev"><b>Preview</b> — this is what customers see. Requests sent from this preview are not saved.</div>' : ''}${header(F)}
+  <h1>${esc(F.title || 'Request a free quote')}</h1>
+  <p class="lead">${esc(F.intro || 'Tell us a little about your project and we’ll get back to you quickly.')}</p>
+  <form id="qf" novalidate autocomplete="on">
+   <div class="card"><h2>Your contact info</h2>
+    <label class="f">Your name <span class="req">*</span><input name="name" autocomplete="name" required maxlength="120"></label>
+    <div class="row"><label class="f">Phone <span class="req">*</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="30"></label>
+     <label class="f">Email <span class="opt">(optional)</span><input name="email" type="email" inputmode="email" autocomplete="email" maxlength="160"></label></div>
+   </div>
+   <div class="card"><h2>The property</h2>
+    <label class="f">Street address<input name="address" autocomplete="street-address" maxlength="200"></label>
+    <div class="row3"><label class="f">City<input name="city" autocomplete="address-level2" maxlength="80"></label>
+     <label class="f">Zip<input name="zip" inputmode="numeric" autocomplete="postal-code" maxlength="10"></label></div>
+   </div>
+   <div class="card"><h2>Your project</h2>
+    <div class="f" style="font-weight:600;margin-bottom:14px">What do you need help with?
+     <div class="chips" id="svc">${services.map(s => `<button type="button" class="chip" aria-pressed="false" data-v="${esc(s)}">${esc(s)}</button>`).join('')}</div></div>
+    <div class="f" style="font-weight:600;margin-bottom:14px">Is this an insurance claim?
+     <div class="seg" id="ins">${['Yes','No','Not sure'].map(s => `<button type="button" class="chip" aria-pressed="false" data-v="${s}">${s}</button>`).join('')}</div></div>
+    <label class="f">Tell us about it <span class="opt">(optional)</span><textarea name="details" maxlength="3000" placeholder="What happened or what you’d like done, rough size, timing…"></textarea></label>
+   </div>
+   <div class="card"><h2>Almost done</h2>
+    <div class="row"><label class="f">Best time to reach you<select name="best"><option value="">Anytime</option><option>Morning</option><option>Afternoon</option><option>Evening</option></select></label>
+     <label class="f">How did you hear about us?<select name="heard"><option value="">—</option>${sources.map(s => `<option>${esc(s)}</option>`).join('')}</select></label></div>
+   </div>
+   <div class="hp" aria-hidden="true"><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
+   <button class="send" id="send" type="submit">Send my request</button>
+   <p class="err" id="err" role="alert"></p>
+   <p class="small">We only use your info to reply about your project.</p>
+  </form>`;
+  const toggle = (box, multi) => box.addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return;
+    if (!multi) box.querySelectorAll('.chip').forEach(x => { if (x !== b) x.setAttribute('aria-pressed','false'); });
+    b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); });
+  toggle($('#svc'), true); toggle($('#ins'), false);
+  $('#qf').addEventListener('submit', e => { e.preventDefault(); send(F); });
+}
+
+function fail(msg, el){ const er = $('#err'); er.textContent = msg; er.style.display = 'block'; if (el) el.focus(); }
+
+async function send(F){
+  const f = $('#qf'), v = n => (f.elements[n].value || '').trim();
+  $('#err').style.display = 'none';
+  const name = v('name'), phone = v('phone'), email = v('email');
+  if (!name) return fail('Please add your name.', f.elements.name);
+  if (phone.replace(/\D/g,'').length < 10) return fail('Please add a phone number we can reach you at (10 digits).', f.elements.phone);
+  if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return fail('That email doesn’t look right — check it or leave it blank.', f.elements.email);
+  const picked = sel => [...document.querySelectorAll(sel + ' .chip[aria-pressed="true"]')].map(b => b.dataset.v);
+  const data = {name, phone, email, address:v('address'), city:v('city'), zip:v('zip'), services:picked('#svc'), insurance:picked('#ins')[0] || '',
+    details:v('details'), best:v('best'), heard:v('heard'), page:document.referrer ? String(document.referrer).slice(0,200) : ''};
+  const btn = $('#send'); btn.disabled = true; btn.textContent = 'Sending…';
+  // bots fill hidden fields and submit instantly: pretend it worked
+  if (v('website') || Date.now() - started < 2500 || PREVIEW) return thanks(F);
+  try {
+    const r = await rpc('quote_submit', {p_owner: OWNER, p_data: data});
+    if (r === 'ok') return thanks(F);
+    if (r === 'invalid') fail('Please check your name and phone number.');
+    else if (r === 'busy') fail('We’re getting a lot of requests right now — please call us' + (F.phone ? ' at ' + F.phone : '') + '.');
+    else fail('This form isn’t taking requests right now' + (F.phone ? ' — please call ' + F.phone : '') + '.');
+  } catch (err) { fail('Couldn’t send — check your connection and try again' + (F.phone ? ', or call ' + F.phone : '') + '.'); }
+  btn.disabled = false; btn.textContent = 'Send my request';
+}
+
+function thanks(F){
+  window.scrollTo(0,0);
+  app.innerHTML = `${header(F)}<div class="card done"><div class="ck"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
+    <h1>Thanks — we got it!</h1><p class="lead" style="margin:0">${esc(F.thanks || 'We’ll reach out shortly to talk about your project.')}</p>
+    ${F.phone ? `<a class="callbtn" href="${esc(telHref(F.phone))}">Need us sooner? Call ${esc(F.phone)}</a>` : ''}</div>`;
+}
+
+async function start(){
+  if (!CFG.supabaseUrl || !CFG.supabaseKey || !/^[0-9a-f-]{36}$/i.test(OWNER)){ app.innerHTML = '<div class="msg">This quote form link isn’t complete. Please contact the company directly.</div>'; return; }
+  try {
+    const r = await rpc('quote_form', {p_owner: OWNER});
+    if (r && r.status === 'open') return form(r.form || {});
+    app.innerHTML = '<div class="msg">This quote form isn’t taking requests right now. Please contact the company directly.</div>';
+  } catch (e) { app.innerHTML = '<div class="msg">Couldn’t load the form — check your connection and refresh the page.</div>'; }
+}
+start();
+})();
+</script>
+</body>
+</html>

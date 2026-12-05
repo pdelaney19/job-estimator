@@ -364,6 +364,7 @@ body.authscreen main{padding:0}
 .acctcard{display:flex;flex-direction:column;gap:12px}
 .acctrow{display:flex;gap:12px;align-items:center}
 .acctrow img,.acctph{width:44px;height:44px;border-radius:50%;object-fit:cover;flex:none}
+.qfpill{background:var(--line2);color:var(--ink2)}.qfpill.on{background:#dcfce7;color:#15803d}.qfwarn{background:#fff7e6;border-color:#f5d08a}.qfwarn code{font-size:13.5px;background:#fff;padding:1px 5px;border-radius:5px}
 .avbig{width:84px;height:84px;border-radius:50%;object-fit:cover;flex:none;border:3px solid #fff;box-shadow:0 0 0 1px var(--line)}
 .acctph{background:var(--accbg);color:var(--acc);display:grid;place-items:center}.acctph svg{width:20px;height:20px}
 .acctstats{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;color:var(--ink2)}.acctstats b{color:var(--ink)}
@@ -1824,7 +1825,7 @@ async function startSupa(user,resume){
   // back from connecting QuickBooks
   try{const qp=new URLSearchParams(location.search),qv=qp.get('qbo');if(qv){const why=qp.get('why')||'';history.replaceState(null,'',location.pathname);V={view:'settings',id:null,tab:'items',from:'settings'};ui.qbo=null;render();
     toast(qv==='connected'?'QuickBooks connected — tap Sync now to send your invoices and payments':`QuickBooks wasn't connected${why==='cancelled'||why==='access_denied'?' (cancelled)':why?' ('+why+')':''}`,qv==='connected'?'':'bad')}}catch(e){}
-  if(!PLAT.legacy){setTimeout(()=>{checkSigns();checkPays()},800);if(!PLAT.signChan)try{PLAT.signChan=SB.channel('estimator-sign').on('postgres_changes',{event:'UPDATE',schema:'public',table:'sign_links',filter:`owner_id=eq.${me}`},()=>setTimeout(checkSigns,300)).on('postgres_changes',{event:'UPDATE',schema:'public',table:'pay_links',filter:`owner_id=eq.${me}`},()=>setTimeout(checkPays,300)).subscribe()}catch(e){}}
+  if(!PLAT.legacy){setTimeout(()=>{checkSigns();checkPays();checkWebLeads();qfSync()},800);if(!PLAT.webChan)try{PLAT.webChan=SB.channel('estimator-web').on('postgres_changes',{event:'INSERT',schema:'public',table:'web_leads',filter:`owner_id=eq.${me}`},()=>setTimeout(checkWebLeads,300)).subscribe()}catch(e){}if(!PLAT.signChan)try{PLAT.signChan=SB.channel('estimator-sign').on('postgres_changes',{event:'UPDATE',schema:'public',table:'sign_links',filter:`owner_id=eq.${me}`},()=>setTimeout(checkSigns,300)).on('postgres_changes',{event:'UPDATE',schema:'public',table:'pay_links',filter:`owner_id=eq.${me}`},()=>setTimeout(checkPays,300)).subscribe()}catch(e){}}
   if(S.settings.lastMonth!==CUR){const prev=S.settings.lastMonth;S.settings.lastMonth=CUR;save();toast(`New monthly price list active: ${monTag(CUR)} (was ${monTag(prev)})`)}
   if(PLAT.chan)return;
   // live updates from your other devices
@@ -2078,7 +2079,7 @@ function render(){
   renderNav();
   const v=$('#view');
   const auth=PLAT.state==='login'||PLAT.state==='newpass'||PLAT.state==='pending';document.body.classList.toggle('authscreen',auth);
-  v.innerHTML=auth?viewLogin():PLAT.state==='loading'||PLAT.state==='error'?viewLoading():V.view==='est'&&curEst()?viewEst():V.view==='today'?(finFocus()?viewToday():viewHome()):V.view==='projects'?viewProjects():V.view==='finance'?viewFinance():V.view==='leads'?viewLeads():V.view==='files'?viewFiles():V.view==='mitigation'||V.view==='drying'||V.view==='equipment'?viewMitigation():V.view==='prices'?viewPrices():V.view==='company'?viewSetHome():V.view==='settings'?viewSettings():V.view==='profile'?viewProfile():V.view==='menu'?(NEWPH()?viewMenu():viewToday()):V.view==='calendar'?viewMyCal():V.view==='lead'?viewLead():V.view==='help'?viewHelp():V.view==='kitchen'?viewKitchenDesigner():V.view==='plan'?viewPlanBilling():V.view==='customers'?viewCustomers():V.view==='customer'?viewCustomer():V.view==='subs'?viewSubs():viewList();
+  v.innerHTML=auth?viewLogin():PLAT.state==='loading'||PLAT.state==='error'?viewLoading():V.view==='est'&&curEst()?viewEst():V.view==='today'?(finFocus()?viewToday():viewHome()):V.view==='projects'?viewProjects():V.view==='finance'?viewFinance():V.view==='leads'?viewLeads():V.view==='files'?viewFiles():V.view==='mitigation'||V.view==='drying'||V.view==='equipment'?viewMitigation():V.view==='prices'?viewPrices():V.view==='company'?viewSetHome():V.view==='settings'?viewSettings():V.view==='quoteform'?viewQuoteForm():V.view==='profile'?viewProfile():V.view==='menu'?(NEWPH()?viewMenu():viewToday()):V.view==='calendar'?viewMyCal():V.view==='lead'?viewLead():V.view==='help'?viewHelp():V.view==='kitchen'?viewKitchenDesigner():V.view==='plan'?viewPlanBilling():V.view==='customers'?viewCustomers():V.view==='customer'?viewCustomer():V.view==='subs'?viewSubs():viewList();
   const ready=PLAT.state==='ready'||PLAT.state==='local';
   if(ready&&V.view==='est'&&V.tab==='plan'&&curEst())initPlan();
   if(ui.sheet)renderSheet();
@@ -2109,7 +2110,7 @@ const NAVDEF=[['today','Home','home'],['calendar','Calendar','cal'],['leads','Le
 const NAVPIN=[['company','Settings','gear'],['help','Help','bulb']];
 // group headings in the side menu (only while the menu is in its normal order)
 const NAVGRP={leads:'Work',customers:'People',finance:'Office'};
-const COVIEWS=['settings','prices','plan','files','profile'];
+const COVIEWS=['settings','prices','plan','files','profile','quoteform'];
 const navKey=()=>PLAT.uid||'local';
 function navOrdered(){const o=((S.settings.navOrder||{})[navKey()])||[],ix=k=>{const i=o.indexOf(k);return i<0?100+NAVDEF.findIndex(n=>n[0]===k):i};return NAVDEF.slice().sort((a,b)=>ix(a[0])-ix(b[0]))}
 // drag the side menu into your own order: mouse — press and drag; touch — press and hold, then drag
@@ -3140,7 +3141,7 @@ function viewPlanBilling(){if(!canTeam())return coHead('plan','')+`<div class="c
    <div class="card"><div class="ch"><h3>Billing history</h3></div>${(sub.invoices||[]).length?`<table class="tbl"><thead><tr><th>Date</th><th>Description</th><th class="r">Amount</th><th>Status</th><th></th></tr></thead><tbody>${sub.invoices.map(i=>`<tr><td>${fdate(i.date)}</td><td>${esc(i.desc)}</td><td class="r">${money(i.amount)}</td><td><span class="pill ${i.paid?'s-Approved':'s-Sent'}">${i.paid?'Paid':'Due'}</span></td><td>${i.url&&/^https:\/\//.test(i.url)?`<a class="btn sm ghost" href="${esc(i.url)}" target="_blank" rel="noopener">Receipt</a>`:''}</td></tr>`).join('')}</tbody></table>`:'<div class="remnone" style="color:var(--ink2)">No invoices yet. Monthly receipts will show here once billing starts.</div>'}</div>
    ${sub.status!=='founder'&&sub.status!=='canceled'?`<p style="margin:14px 2px 0"><button class="linkbtn danger" data-a="planCancel">Cancel subscription</button></p>`:''}`}
 // every settings page: a big "‹ Settings" back button and the section's own name (no tabs)
-function coHead(cur,sub){const t=cur==='settings'?(SETSECS.find(s=>s[0]===(ui.setSec||'co'))||[,'Settings'])[1]:{prices:'Price list',plan:'Plan & billing',files:'Company files',profile:'You & text size'}[cur]||'Settings';
+function coHead(cur,sub){const t=cur==='settings'?(SETSECS.find(s=>s[0]===(ui.setSec||'co'))||[,'Settings'])[1]:{prices:'Price list',plan:'Plan & billing',files:'Company files',profile:'You & text size',quoteform:'Website quote form'}[cur]||'Settings';
   return`<button class="setback" data-a="nav" data-v="company">${ICON.back}Settings</button>
   <div class="ph"><div><h1>${t}</h1>${sub&&!PHONE()?`<p class="sub">${sub}</p>`:''}</div><div class="syncState savepill">${syncLabel()}</div></div>`}
 // Settings home: one big tile per area, each says what's inside
@@ -3149,6 +3150,7 @@ function viewSetHome(){const np=canTeam()&&PLAT.members?PLAT.members.filter(m=>m
     [can('settings'),'money','Prices & estimates','Markup, tax, home zip code, suppliers and monthly pricing','data-a="setGo" data-v="est"'],
     [can('prices'),'tag','Price list',`Every line item and its price · ${monTag(CUR)} list`,'data-a="nav" data-v="prices"'],
     [can('settings')||canTeam(),'users','Team & logins',np?`${np} waiting for your approval`:'Add people and choose what each one can see and do','data-a="setGo" data-v="team"',np],
+    [can('estimates'),'link','Website quote form',(S.settings.qform||{}).on?'On — requests from your website land in Leads':'A form for your website — requests land in Leads','data-a="nav" data-v="quoteform"'],
     [can('settings'),'doc','Invoices & paperwork','Payment terms, warranty, work authorization, QuickBooks and online payments','data-a="setGo" data-v="bill"'],
     [canTeam(),'briefcase','Plan & billing','Your subscription and add-ons','data-a="nav" data-v="plan"'],
     [can('estimates'),'folder','Company files',cdw?`${cdw} document${cdw>1?'s':''} expiring soon`:'Licenses, insurance, W-9s and templates','data-a="nav" data-v="files"',cdw],
@@ -3725,7 +3727,7 @@ const APERM={techWa:'mitigation',techWaSign:'mitigation',techWaSend:'mitigation'
  insPay:'estimates',insPayDel:'estimates',insSup:'estimates',woDoc:'billing',woDocDel:'billing',subDocs:'subs',puAdd:'projects',warrDocV:'projects',warrAttach:'projects',warrReset:'settings',lwGen:'projects',puNew:'projects',puGo:'projects',puTog:'projects',puEdit:'projects',cloSign:'projects',cloComplete:'projects',cloUnsign:'projects',cloClr:'projects',cloEditSign:'projects',cloReopen:'projects',tplSave:'estimates',tplDel:'estimates',tplUse:'estimates',coNew:'estimates',coAdd:'estimates',coCustom:'estimates',coDelLine:'estimates',coApprove:'estimates',coDecline:'estimates',coUndo:'estimates',coDelete:'estimates',lpDup:'estimates',lpUnapprove:'estimates',lpDel:'delete',expAdd:'finance',expEdit:'finance',expCsv:'finance',payLink:'billing',pvPay:'billing',payCancel:'billing',payOnT:'settings',payPing:'settings',qboGoSet:'finance',qboRefresh:'finance',qboSync:'finance',qboConnect:'settings',qboOff:'settings',pvSign:'estimates',waReset:'settings',waView:'estimates',waSend:'estimates',waInPerson:'estimates',waUnsign:'estimates',signSend:'estimates',coSign:'estimates',signCancel:'estimates',qbOpen:'finance',finCalGo:'finance',finGo:'billing',qbDl:'finance',matCycle:'estimates',matAdd:'estimates',matDel:'estimates',matBuild:'estimates',importCSV:'prices',newItem:'prices',saveItem:'prices',resetItem:'prices',delItem:'prices',addZip:'prices',delZip:'prices',addSub:'subs',delSub:'subs',
  supAdd:'settings',supDel:'settings',logoDel:'settings',teamAdd:'settings',teamDel:'settings',teamInv:'settings',projWknd:'projects',custWknd:'projects',puSheet:'projects',inAdd:'estimates',inDel:'estimates',matCmp:'estimates',matUseBest:'estimates',restore:'settings'};
 const HPERM={pays:'estimates',ins:'estimates',clo:'projects',co:'estimates',coln:'estimates',est:'estimates',room:'estimates',item:'estimates',set:'settings',sup:'settings',team:'settings',pl:'prices',zip:'prices',sub:'subs',pm:'projects',proj:'projects',task:'projects',mat:'estimates',photo:'estimates'};
-const VPERM={kitchen:'estimates',lead:'estimates',customers:'estimates',customer:'estimates',files:'estimates',mitigation:'mitigation',drying:'mitigation',equipment:'mitigation',leads:'estimates',list:'estimates',projects:'projects',finance:'finance',prices:'prices',subs:'subs'};
+const VPERM={kitchen:'estimates',quoteform:'estimates',lead:'estimates',customers:'estimates',customer:'estimates',files:'estimates',mitigation:'mitigation',drying:'mitigation',equipment:'mitigation',leads:'estimates',list:'estimates',projects:'projects',finance:'finance',prices:'prices',subs:'subs'};
 function denied(){toast("Your role doesn't allow that — ask the owner or an admin",'bad')}
 async function loadMembers(){if(!SB||PLAT.legacy||!canTeam())return;const r=await SB.from('members').select('user_id,email,name,role,created_at').order('created_at');
   if(!r.error){PLAT.members=r.data||[];PLAT.membersAt=Date.now();renderNav();if(V.view==='settings')render()}}
@@ -4432,7 +4434,7 @@ function viewLeads(){const all=S.leads||[],lt=['pipe','won','lost'].includes(ui.
   const list=grp[lt].slice().sort((a,b)=>{const na=leadNext(a),nb=leadNext(b);return((na&&na.date)||'9').localeCompare((nb&&nb.date)||'9')||(SO[leadStat(a)]-SO[leadStat(b)])||(b.created||'').localeCompare(a.created||'')});
   const tabs=`<div class="ptabs">${[['pipe','Pipeline',grp.pipe.length],['won','Won',grp.won.length],['lost','Lost',grp.lost.length]].map(([k,l,n])=>`<button data-a="ldT" data-v="${k}" class="${lt===k?'on':''}">${l}${n?` <span>${n}</span>`:''}</button>`).join('')}</div>`;
   const conv=all.length?Math.round(grp.won.length/Math.max(1,grp.won.length+grp.lost.length)*100):0;
-  return`<div class="ph" style="flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px"><div><h1>Leads</h1>${PHONE()?'':'<p class="sub">Everyone who reaches out — by phone, text, email or a referral — before there’s an estimate. When they’re ready, turn the lead into an estimate with one tap.</p>'}</div><button class="btn pri" style="flex:none" data-a="ldNew">${ICON.plus}New lead</button></div>
+  return`<div class="ph" style="flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px"><div><h1>Leads</h1>${PHONE()?'':'<p class="sub">Everyone who reaches out — by phone, text, email or a referral — before there’s an estimate. When they’re ready, turn the lead into an estimate with one tap.</p>'}</div><div style="display:flex;gap:8px;flex:none;flex-wrap:wrap">${SUPA&&can('estimates')?`<button class="btn" data-a="nav" data-v="quoteform">${ICON.link}${(S.settings.qform||{}).on?'Website form':'Get leads from your website'}</button>`:''}<button class="btn pri" data-a="ldNew">${ICON.plus}New lead</button></div></div>
   ${tip('leads','Leads','Add the caller’s name, number, address and what they need. Set an appointment or a follow-up date and it shows on Today. When you go out to look at the job, tap <b>Create estimate</b> — everything carries over.')}
   ${tabs}
   ${lt==='lost'&&list.length?(()=>{const c={};list.forEach(Ld=>{const k=Ld.lostReason||'No reason given';c[k]=(c[k]||0)+1});return`<div class="lostsum">${Object.entries(c).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`<span>${esc(k)} <b>${n}</b></span>`).join('')}</div>`})():''}
@@ -5774,8 +5776,52 @@ function waSignDialog(e){
     e.wa=Object.assign(e.wa||{},{signed:{name:n,at:new Date().toISOString(),sig:pad.png(),via:'in person'}});
     const L=SUPA&&activeLink(e,'wa');if(L&&L.status==='sent'){L.revoked=true;if(SB)SB.from('sign_links').update({revoked:true}).eq('token',L.token).then(()=>{},()=>{})}
     $('#dialog').innerHTML='';touch(e);save();render();toast('Work authorization signed')}}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkSigns()});
-setInterval(()=>{if(document.visibilityState==='visible')checkSigns()},60000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){checkSigns();checkWebLeads()}});
+setInterval(()=>{if(document.visibilityState==='visible'){checkSigns();checkWebLeads();qfSync()}},60000);
+/* ---------- website quote form: quote.html sends requests to web_leads; they're moved into Leads here ----------
+   The form's public details (company name, phone, logo, services, wording) are copied to quote_forms. */
+const QF_SERVICES=['Water or storm damage','Roofing','Siding','Kitchen','Bathroom','Basement','Other'];
+const qfCfg=()=>Object.assign({on:false,title:'',intro:'',thanks:'',services:QF_SERVICES.slice()},S.settings.qform||{});
+const qfUrl=()=>PLAT.owner?location.origin+location.pathname.replace(/[^/]*$/,'')+'quote.html?c='+PLAT.owner:'';
+const qfReady=()=>SUPA&&!!SB&&!PLAT.legacy&&PLAT.state==='ready'&&!!PLAT.owner;
+function qfPublic(){const s=S.settings,q=qfCfg();return{company:s.company||'',phone:s.phone||'',logo:s.logo||'',title:q.title||'',intro:q.intro||'',thanks:q.thanks||'',services:(q.services||[]).filter(Boolean)}}
+// copy the form's details to the database when they change (owner and admins only)
+async function qfSync(force){if(!qfReady()||!can('settings'))return;const q=qfCfg();if(!S.settings.qform&&!force)return;
+  const d=qfPublic(),h=strHash(JSON.stringify(d)+'|'+!!q.on);if(!force&&q.pub===h)return;
+  const r=await SB.from('quote_forms').upsert({owner_id:PLAT.owner,enabled:!!q.on,data:d,updated_at:new Date().toISOString()});
+  if(r.error){PLAT.qfErr=/quote_forms|relation|schema|does not exist/i.test(r.error.message)?'setup':r.error.message;if(force)render();return false}
+  PLAT.qfErr=null;S.settings.qform=Object.assign(qfCfg(),{pub:h});save();return true}
+// pick up new requests: claim each one first so two devices never both add it
+async function checkWebLeads(){if(!qfReady()||!can('estimates')||!navigator.onLine||PLAT.chkWeb)return;PLAT.chkWeb=true;let added=[];
+  try{const r=await SB.from('web_leads').select('id,data,created_at').eq('owner_id',PLAT.owner).is('imported_at',null).order('created_at').limit(50);
+    if(!r.error)for(const row of r.data||[]){const L=webLead(row);
+      const c=await SB.from('web_leads').update({imported_at:new Date().toISOString(),lead_id:L.id}).eq('id',row.id).is('imported_at',null).select('id');
+      if(c.error||!c.data||!c.data.length)continue;
+      if((S.leads||[]).some(x=>x.web===row.id))continue;(S.leads=S.leads||[]).push(L);added.push(L)}}
+  catch(e){}PLAT.chkWeb=false;
+  if(added.length){custSync();save();render();toast(added.length===1?`New website request: ${added[0].name||added[0].phone} — it’s in Leads`:`${added.length} new website requests — they’re in Leads`)}}
+function webLead(row){const d=row.data||{},t=v=>String(v==null?'':v).trim().slice(0,3000),sv=Array.isArray(d.services)?d.services.map(t).filter(Boolean):[];
+  const notes=[t(d.details),d.best?'Best time to reach: '+t(d.best):'',d.heard?'Heard about us: '+t(d.heard):'',d.insurance==='Not sure'?'Insurance claim: not sure':''].filter(Boolean).join('\n');
+  return{id:uid(),name:t(d.name),phone:t(d.phone),email:t(d.email),address:t(d.address),city:t(d.city),st:'',zip:t(d.zip),need:sv.join(', '),source:'Website',ins:d.insurance==='Yes',
+    notes,status:'New',appt:'',follow:'',created:row.created_at||new Date().toISOString(),by:'Website form',web:row.id}}
+function viewQuoteForm(){const q=qfCfg(),url=qfUrl(),ed=can('settings'),online=qfReady(),setup=PLAT.qfErr==='setup',s=S.settings,
+    nWeb=(S.leads||[]).filter(L=>L.web).length,f=(k,l,ph,ta)=>`<label class="f">${l}${ta?`<textarea class="in" id="qf-${k}" ${ed?'':'disabled'} placeholder="${esc(ph)}" style="min-height:64px">${esc(q[k]||'')}</textarea>`:`<input class="in" id="qf-${k}" value="${esc(q[k]||'')}" ${ed?'':'disabled'} placeholder="${esc(ph)}">`}</label>`;
+  return`${coHead('quoteform','A quote request form for your website. Every request lands in Leads by itself.')}
+  <div class="grid" style="gap:16px;max-width:980px">
+  ${!SUPA?`<div class="card"><div class="cb">The website form works with your online account. Open your Job Estimator link and sign in to set it up.</div></div>`:setup?`<div class="card qfwarn"><div class="cb"><b>One-time setup needed.</b> Run <code>supabase/migrations/0004_quote_form.sql</code> in Supabase → SQL Editor, then come back and tap Turn on.</div></div>`:''}
+  <div class="card"><div class="ch"><h3>${ICON.link}Your form</h3>${q.on?'<span class="pill qfpill on">On — taking requests</span>':'<span class="pill qfpill">Off</span>'}</div><div class="cb stackf">
+   ${q.on&&url?`<div class="signlink"><input class="in" id="qfUrl" value="${esc(url)}" readonly><button class="btn sm" data-a="qfCopy">${ICON.copy}Copy link</button><a class="btn sm" href="${esc(url)}&preview=1" target="_blank" rel="noopener">Preview</a></div>
+    <div class="muted" style="font-size:14px"><b>Put it on your website:</b> in Houzz Pro go to Company → Website → Edit Site, and point your “Request a quote” or “Contact us” button to this link. The same link works on your Google Business Profile, Facebook page, emails and a QR code on your truck.</div>`
+   :`<div class="muted" style="font-size:14.5px">Customers fill out a short form — name, phone, address, what they need, insurance claim or not — and it shows up in <b>Leads</b> on every phone and computer within a minute, marked “Website.”</div>`}
+   ${ed&&online?`<div style="display:flex;gap:8px;flex-wrap:wrap">${q.on?`<button class="btn ghost danger" data-a="qfOff">Turn off</button>`:`<button class="btn pri" data-a="qfOn">Turn on the form</button>`}</div>`:!ed?'<div class="muted" style="font-size:13.5px">The owner or an admin can turn the form on and change its wording.</div>':''}
+   ${nWeb?`<div class="muted" style="font-size:13.5px">${nWeb} request${nWeb===1?'':'s'} from the form so far.</div>`:''}
+  </div></div>
+  <div class="card"><div class="ch"><h3>${ICON.doc}What it says</h3>${ed?`<button class="btn sm pri" data-a="qfSave">Save</button>`:''}</div><div class="cb stackf">
+   <div class="muted" style="font-size:14px">Your company name${s.logo?', logo':''} and phone come from <a href="#" data-a="setGo" data-v="co">Company info</a>${s.company&&s.phone?'':' — add them there so customers know who they’re contacting'}.</div>
+   ${f('title','Heading','Request a free quote')}${f('intro','Intro line','Tell us a little about your project and we’ll get back to you quickly.','ta')}
+   <label class="f">Services customers can pick (one per line)<textarea class="in" id="qf-services" ${ed?'':'disabled'} style="min-height:150px">${esc((q.services||[]).join('\n'))}</textarea></label>
+   ${f('thanks','Thank-you message','We’ll reach out shortly to talk about your project.','ta')}
+  </div></div></div><div style="height:24px"></div>`}
 // signature block on the documents once signed
 // signature sits on the line, with the name and date underneath
 const sigBlockH=(img,above,below)=>`<div class="sig sigd"><div class="sigup">${img?`<img src="${esc(img)}" alt="Signature">`:above||''}</div><div class="sigln">${below}</div></div>`;
@@ -6399,6 +6445,15 @@ const A={
    if(!await ask({title:'Cancel the signing link?',msg:'The customer won\'t be able to open or sign it anymore. You can send a new one later.',ok:'Cancel link',cancel:'Keep it',danger:true}))return;
    if(SB){const r=await SB.from('sign_links').update({revoked:true}).eq('token',L.token);if(r.error){toast("Couldn't cancel the link — check your connection",'bad');return}}
    L.revoked=true;touch(e);save();render();if(ui.co)renderCO();toast('Signing link cancelled')},
+ qfCopy:async()=>{const u=qfUrl();try{await navigator.clipboard.writeText(u);toast('Link copied — paste it into your website’s button')}catch(e){const i=$('#qfUrl');if(i){i.focus();i.select()}toast('Select the link and copy it','bad')}},
+ qfSave:async()=>{if(!can('settings'))return;const g=k=>{const el=$('#qf-'+k);return el?el.value.trim():''};
+   S.settings.qform=Object.assign(qfCfg(),{title:g('title'),intro:g('intro'),thanks:g('thanks'),services:g('services').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,20)});save();
+   const ok=await qfSync(true);render();toast(ok===false?'Saved here — couldn’t update the form online yet':'Saved — the form shows the new wording')},
+ qfOn:async()=>{if(!can('settings'))return;const prev=qfCfg();S.settings.qform=Object.assign(prev,{on:true});const ok=await qfSync(true);
+   if(ok===false){S.settings.qform=Object.assign(qfCfg(),{on:false});save();render();if(PLAT.qfErr!=='setup')toast('Couldn’t turn it on — '+PLAT.qfErr,'bad');return}
+   render();toast('Your quote form is on — copy the link to your website')},
+ qfOff:async()=>{if(!can('settings'))return;if(!await ask({title:'Turn off the quote form?',msg:'Anyone who opens the link sees a note to contact you directly. You can turn it back on anytime — the link stays the same.',ok:'Turn off',danger:true}))return;
+   S.settings.qform=Object.assign(qfCfg(),{on:false});await qfSync(true);render()},
  signCopy:async()=>{const u=ui.signMsg&&ui.signMsg.url;if(!u)return;try{await navigator.clipboard.writeText(u);toast('Link copied')}catch(e){const i=$('#sgUrl');if(i){i.focus();i.select()}toast('Select the link and copy it','bad')}},
  signShare:()=>{const m=ui.signMsg;if(m&&navigator.share)navigator.share({title:m.subj,text:m.msg}).catch(()=>{})},
  phReport:()=>{const e=curEst(),f=ui.photoRoom||'',list=f?photoList(e).filter(p=>p.inReport!==false):reportPhotos(e);if(!list.length){toast('No photos are checked for reports','bad');return}const rn=f&&f!=='general'?(e.rooms.find(r=>r.id===f)||{}).name:f==='general'?'General':'';preview(`Photo report ${estName(e)}${rn?' '+rn:''}`,photoDoc(e,list,rn?rn+' photos':''))},
