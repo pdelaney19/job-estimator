@@ -646,6 +646,7 @@ a.btn{text-decoration:none;color:var(--ink)}
 .finstats{margin-bottom:16px}
 .fingrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .signbar{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:9px 14px;border-radius:10px;background:#eef4ff;border:1px solid #d6e2fb;font-size:14.5px}
+.qlock{display:flex;gap:12px;align-items:flex-start;margin:0 0 10px;padding:12px 14px;border-radius:12px;background:#fff7e6;border:1px solid #f5d08a;color:#6b4700}.qlock svg{flex:none;width:20px;height:20px;margin-top:2px}.qlock b{display:block;color:#5a3b00}.qlock small{display:block;font-size:13.5px;margin-top:2px}
 .signbar>svg{width:17px;height:17px;flex:none;color:var(--acc)}.signbar span{flex:1;min-width:0}.signbar .btn{flex:none}
 .signbar.sok{background:var(--okbg);border-color:#bfe3cc}.signbar.sok>svg{color:var(--ok)}.signbar.sbad{background:#fff3f2;border-color:#f6d0cc}.signbar.sbad>svg{color:var(--bad)}
 .paysetup summary{cursor:pointer;font-weight:600;font-size:14.5px}.paysetup ol{margin:8px 0 0;padding-left:20px;font-size:14.5px;line-height:1.55;color:var(--ink2)}.paysetup li{margin-bottom:6px}
@@ -2522,9 +2523,11 @@ function viewEst0(){
    <button data-a="tab" data-v="bill" style="${can('billing')?'':'display:none'}" class="${V.tab==='bill'?'on':''}" ${approved?'':'disabled title="Available once the estimate is approved"'}>${ICON.doc}Billing${approved&&e.invoices.length?`<span class="cnt">${money0(billSum(e).paid)} paid</span>`:''}</button></div></div>`;
   const np=NEWPH();if(V.tab==='home'&&PHONE()&&!np)V.tab='items';
   if(np&&V.tab==='home')return mHead(e)+(can('estimates')?signBar(e):'')+jobOverview(e);
-  if(V.tab==='home')return headTop+(can('estimates')?signBar(e):'')+(JSIDE()?'<!--JSPLIT-->':tabsH)+jobOverview(e);
-  const head=np?jobSubHead(e)+(can('estimates')&&(V.tab==='items'||V.tab==='claim')?signBar(e)+waBar(e):'')
-    :(PHONE()?mHead(e):headTop)+(can('estimates')?signBar(e)+(V.tab==='items'||V.tab==='claim'?waBar(e):''):'')+(JSIDE()?'<!--JSPLIT-->':tabsH+tabSumH(e,approved));
+  // quick jobs have no estimate to sign: the work authorization bar shows on every tab until it's signed
+  const qb=e.quick?quickBar(e):'';
+  if(V.tab==='home')return headTop+qb+(can('estimates')&&!e.quick?signBar(e):'')+(JSIDE()?'<!--JSPLIT-->':tabsH)+jobOverview(e);
+  const head=np?jobSubHead(e)+qb+(can('estimates')&&!e.quick&&(V.tab==='items'||V.tab==='claim')?signBar(e)+waBar(e):'')
+    :(PHONE()?mHead(e):headTop)+qb+(can('estimates')&&!e.quick?signBar(e)+(V.tab==='items'||V.tab==='claim'?waBar(e):''):'')+(JSIDE()?'<!--JSPLIT-->':tabsH+tabSumH(e,approved));
   if(V.tab==='plan')return head+viewPlan(e);
   if(V.tab==='photos')return head+viewPhotos(e);
   if(V.tab==='mat')return head+viewMaterials(e);
@@ -4647,6 +4650,43 @@ function dryJobDialog(){const f=(k,l,cls,type,ph)=>`<label class="f ${cls||''}">
     e.dryNew=true;e.mitJob=true;e.dryBy=meLabel();if(e.carrier||e.claim)e.insJob=true;mitOf(e).wet=rooms.slice();
     S.estimates.push(e);$('#dialog').innerHTML='';V={view:'est',id:e.id,tab:'mit',from:'mitigation'};save();render();window.scrollTo(0,0);toast('Drying job started')};
   setTimeout(()=>{const el=$('#ld-name');el&&el.focus()},40)}
+// Quick job: start a job without an estimate. The customer's signed work authorization (what you'll do + how it's billed)
+// is the paper that protects you; scheduling and starting work stay locked until it's signed.
+const QBILL={tm:'Time and materials',nte:'Time and materials, not to exceed',fixed:'Fixed price'};
+function qBillText(e){const q=e.quick||{},amt=money(+q.amount||0),r=(q.rates||'').trim();
+  return q.bill==='fixed'?`Fixed price of ${amt} for the work described above.`
+    :q.bill==='nte'?`Time and materials${r?' ('+r+')':''}, not to exceed ${amt} without my written approval.`
+    :`Time and materials${r?': '+r:''}.`}
+const quickLock=e=>!!(e&&e.quick&&!(e.wa&&e.wa.signed));
+async function quickNeedSig(e){const ok=await ask({title:'Get the work authorization signed first',msg:'This quick job has no estimate, so the customer’s signed work authorization is what protects you. Get it signed before scheduling or starting work.',ok:SUPA?'Send for signature':'Sign here'});
+  if(ok){if(SUPA)sendSign(e,'wa',null);else waSignDialog(e)}}
+function quickJobDialog(){const s=S.settings,f=(k,l,cls,type,ph)=>`<label class="f ${cls||''}">${l}<input class="in" id="qj-${k}" type="${type||'text'}" ${ph?`placeholder="${ph}"`:''} ${k==='address'?'autocomplete="off"':''}></label>`;
+  $('#dialog').innerHTML=`<div class="mback" style="z-index:80"><div class="modal" style="width:580px;height:auto"><div class="mh"><div><h3>Quick job</h3><p>No estimate needed — the customer signs a short work authorization instead</p></div><button class="ib" data-dc title="Close">${ICON.x}</button></div>
+   <div class="mbd grid g2">${f('name','Customer','span2','text','Customer name')}${f('phone','Phone','','tel')}${f('email','Email','','email')}
+    ${f('address','Job address','span2','text','Start typing — suggestions appear')}<div class="grid g3 span2" style="gap:10px">${f('city','City')}${f('st','State')}${f('zip','Zip')}</div>
+    ${f('title','Job name','span2','text','e.g. Replace water heater')}
+    <label class="f span2">What you’ll do<textarea class="in" id="qj-scope" style="min-height:90px" placeholder="e.g. Remove the leaking 50-gal water heater, install a new 50-gal gas unit, haul away the old one"></textarea></label>
+    <label class="f span2">How it’s billed<select class="in" id="qj-bill"><option value="tm">Time and materials</option><option value="nte">Time and materials, not to exceed an amount</option><option value="fixed">Fixed price</option></select></label>
+    <label class="f" id="qj-amtL" hidden><span id="qj-amtT">Amount</span><input class="in num" id="qj-amount" inputmode="decimal" placeholder="$"></label>
+    <label class="f span2" id="qj-ratesL">Your rates<input class="in" id="qj-rates" value="${esc(s.tmRates||'')}" placeholder="e.g. Labor $85/hr per worker, materials at cost + 15%"></label>
+    <p class="muted span2" style="margin:0;font-size:13.5px">The job is created right away. Scheduling and starting work unlock once the customer signs — by text or email, or on your phone. Anything extra later goes on a change order.</p></div>
+   <div class="mf"><button class="btn" data-dc>Cancel</button><button class="btn pri" id="qjOk">${ICON.flag}Create job</button></div></div></div>`;
+  const sync=()=>{const b=$('#qj-bill').value;$('#qj-amtL').hidden=b==='tm';$('#qj-amtT').textContent=b==='fixed'?'Price':'Not to exceed';$('#qj-ratesL').hidden=b==='fixed'};$('#qj-bill').onchange=sync;sync();
+  $('#qjOk').onclick=()=>{const v=k=>$('#qj-'+k).value.trim(),bill=v('bill'),amount=num(v('amount'));
+    if(!v('name')){toast('Add the customer’s name','bad');return}
+    if(!v('scope')){toast('Describe the work — it’s what the customer signs','bad');return}
+    if(bill!=='tm'&&!(amount>0)){toast(bill==='fixed'?'Enter the price':'Enter the not-to-exceed amount','bad');return}
+    if(bill!=='fixed'&&!v('rates')){toast('Add your rates — the customer is agreeing to them','bad');return}
+    const zip=v('zip')||s.homeZip||'',e={id:uid(),num:s.nextNum++,status:'Approved',created:today(),date:today(),updated:new Date().toISOString(),customer:{name:v('name'),phone:v('phone'),email:v('email')},address:v('address'),city:v('city'),st:v('st'),zip,claim:'',carrier:'',title:v('title')||'Quick job',notes:'',terms:s.terms,oh:+s.oh,pr:+s.pr,tax:+s.tax,plMonth:CUR,factor:null,rooms:[],sows:[]};
+    e.factor=lookupZip(zip);if(!e.st&&e.factor.state)e.st=e.factor.state;normEst(e);
+    e.quick={scope:v('scope'),bill,amount:bill==='tm'?0:amount,rates:bill==='fixed'?'':v('rates'),by:meLabel(),at:new Date().toISOString()};
+    const rm=newRoom('gen','Job');e.rooms.push(rm);
+    if(bill==='fixed'){e.oh=0;e.pr=0;e.tax=0;rm.items.push({id:uid(),code:'CUS',cat:'CUS',desc:e.title,unit:'LS',act:'+',qty:1,note:v('scope'),pu:r2(amount),pm:0,taxable:false,ovUnit:null,ovTotal:null})}
+    if(bill!=='fixed')s.tmRates=v('rates');
+    initProject(e);S.estimates.push(e);try{custSync()}catch(x){}
+    $('#dialog').innerHTML='';V={view:'est',id:e.id,tab:NEWPH()?'home':'items',from:'projects'};save();render();window.scrollTo(0,0);
+    toast('Job created — get the work authorization signed before work starts')};
+  setTimeout(()=>{const el=$('#qj-name');el&&el.focus()},40)}
 function dryPtDialog(e,p,area){const isNew=!p;p=p||{id:uid(),area:area||'',mat:'Drywall',loc:'',goal:''};const areas=[...new Set(e.rooms.map(r=>r.name).filter(Boolean))];
   $('#dialog').innerHTML=`<div class="mback" style="z-index:80"><div class="modal" style="width:440px;height:auto"><div class="mh"><div><h3>${isNew?'New moisture point':'Moisture point'}</h3><p>${esc(estName(e))}</p></div><button class="ib" data-dc title="Close">${ICON.x}</button></div>
    <div class="mbd grid g2"><label class="f span2">Area<input class="in" id="mpA" list="mpAreas" value="${esc(p.area)}" placeholder="e.g. Basement family room"><datalist id="mpAreas">${areas.map(a=>`<option value="${esc(a)}">`).join('')}</datalist></label>
@@ -6116,17 +6156,22 @@ function signApply(e,L,row){L.status='signed';L.signedAt=row.signed_at;L.name=ro
 /* ---------- work authorization: the customer authorizes the work (and, on insurance jobs, payment to you) ---------- */
 const WA_DEFAULT='I am the owner of the property above, or am authorized by the owner to approve work there. I authorize {company} to perform the work described in estimate {estimate}, including any emergency or temporary repairs needed to protect the property, and any changes I approve later in writing (change orders).\n\nI agree to pay for the work as described in the estimate and any approved change orders, under the payment terms on the estimate.\n\n{insurance}I understand that work not described in the estimate or an approved change order is not included.';
 const WA_INS='This is an insurance claim (claim # {claim}{carrier}). I authorize {company} to discuss the scope and cost of repairs with my insurance company and adjuster, and I direct that payment for this work be made to {company} (or include {company} as a payee). I remain responsible for my deductible, for any depreciation not recovered, and for any work I request that insurance does not cover.\n\n';
+const WA_QUICK='I am the owner of the property above, or am authorized by the owner to approve work there. I authorize {company} to perform this work:\n\n{scope}\n\nBilling: {billing}\n\nI agree to pay for the work under {company}’s payment terms. Work not described above is not included unless I approve it later in writing (a change order).';
 function waText(e){const st=S.settings,co=st.company||'the contractor';
+  if(e.quick)return WA_QUICK.replace(/\{company\}/g,co).replace(/\{scope\}/g,e.quick.scope||'').replace(/\{billing\}/g,qBillText(e));
   return(st.waTerms||WA_DEFAULT).replace(/\{insurance\}/g,isIns(e)?WA_INS:'').replace(/\{company\}/g,co).replace(/\{estimate\}/g,`EST-${e.num}`).replace(/\{claim\}/g,e.claim||'pending').replace(/\{carrier\}/g,e.carrier?' with '+e.carrier:'')}
 function waDoc(e,noPrice){const t=totals(e),has=!noPrice&&e.rooms.some(r=>r.items.length),wa=e.wa||{};
   return`<div class="doc"><div class="dh">${coHeader()}<div><div class="dtitle">WORK AUTHORIZATION</div><table class="dmeta">
-   <tr><td>Estimate #</td><td><b>EST-${e.num}</b></td></tr><tr><td>Date</td><td>${fdate(wa.signed?locD(wa.signed.at):today())}</td></tr>${e.claim?`<tr><td>Claim #</td><td>${esc(e.claim)}</td></tr>`:''}</table></div></div>
+   <tr><td>${e.quick?'Job #':'Estimate #'}</td><td><b>${e.quick?'JOB':'EST'}-${e.num}</b></td></tr><tr><td>Date</td><td>${fdate(wa.signed?locD(wa.signed.at):today())}</td></tr>${e.claim?`<tr><td>Claim #</td><td>${esc(e.claim)}</td></tr>`:''}</table></div></div>
   <div class="dparties"><div><div class="lb">Property owner</div><b>${esc(e.customer.name||'—')}</b><br>${[e.customer.phone,e.customer.email].filter(Boolean).map(esc).join('<br>')}</div>
    <div><div class="lb">Property</div>${esc(e.address||'—')}<br>${esc([e.city,[e.st,e.zip].filter(Boolean).join(' ')].filter(Boolean).join(', '))}</div>
-   <div><div class="lb">Project</div><b>${esc(estName(e))}</b>${e.carrier?`<br>Insurance: ${esc(e.carrier)}`:''}${has?`<br>Estimate total: <b>${money(t.total)}</b>`:''}</div></div>
+   <div><div class="lb">Project</div><b>${esc(estName(e))}</b>${e.carrier?`<br>Insurance: ${esc(e.carrier)}`:''}${e.quick?`<br>${esc(QBILL[e.quick.bill]||'')}${e.quick.bill!=='tm'?`: <b>${money(+e.quick.amount||0)}</b>`:''}`:has?`<br>Estimate total: <b>${money(t.total)}</b>`:''}</div></div>
   <div class="dnotes box"><div class="lb">Authorization</div>${waText(e).split(/\n{2,}/).map(p=>`<p>${esc(p).replace(/\n/g,'<br>')}</p>`).join('')}</div>
   ${wa.signed&&wa.signed.sig?signedSigsH(wa.signed,'Property owner / authorized agent'):'<div class="sigs"><div class="sig">Property owner / authorized agent — signature</div><div class="sig">Date</div></div>'}
   <div class="sigs" style="margin-top:28px"><div class="sig">${esc(S.settings.company||'Contractor')} — representative</div><div class="sig">Date</div></div></div>`}
+function quickBar(e){const q=e.quick,wa=e.wa||{};
+  if(wa.signed)return`<div class="signbar">${ICON.check}<span><b>Quick job · work authorization signed</b> by ${esc(wa.signed.name||'the customer')} · ${fshort(locD(wa.signed.at))} · ${esc(qBillText(e))}</span><button class="btn sm ghost" data-a="waView">View</button></div>`;
+  return`<div class="qlock">${ICON.shield}<div><b>Quick job — waiting for the customer’s signature</b><small>${esc(QBILL[q.bill]||'')}${q.bill!=='tm'?' · '+money(+q.amount||0):''}. Scheduling and starting work unlock once the work authorization is signed.</small></div></div>`+waBar(e)}
 function waBar(e){if(!can('estimates'))return'';const wa=e.wa||{},L=SUPA?activeLink(e,'wa'):null,d=x=>x?fshort(locD(x)):'';
   if(wa.signed)return'';
   const st=L?(L.status==='declined'?`<b>Work authorization declined</b> · ${d(L.declinedAt)}`:`<b>Work authorization sent</b> · ${d(L.created)}${L.viewedAt?' · opened '+d(L.viewedAt):''}`):'<b>Work authorization</b> · not signed yet';
@@ -6510,7 +6555,11 @@ function invMessage(e,inv){const due=r2(inv.amount-invPaid(inv)),first=(e.custom
   return`Hi${first?' '+first:''}, attached is invoice ${inv.num} for ${estName(e)}: ${inv.desc||inv.type} — ${money(due)} due${inv.due?' by '+fshort(inv.due):''}.${pl} ${S.settings.payInstr||''} Thank you! ${S.settings.company||''}`.replace(/\s+/g,' ').trim()}
 // the invoice goes out with the original estimate and every approved change order behind it, so everyone is looking at the same numbers
 function estOrigDoc(e){return estDoc(Object.assign({},e,{rooms:e.rooms.filter(r=>!r.coArea).map(r=>Object.assign({},r,{items:r.items.filter(li=>!li.co)}))}))}
-function invPackDoc(e,inv){const cos=(e.changeOrders||[]).filter(c=>c.status==='Approved'),pg=h=>h.replace('<div class="doc"','<div class="doc newpage"'),
+function invPackDoc(e,inv){const cos=(e.changeOrders||[]).filter(c=>c.status==='Approved'),pg=h=>h.replace('<div class="doc"','<div class="doc newpage"');
+  if(e.quick){const lines=e.rooms.some(r=>r.items.length)&&e.quick.bill!=='fixed',
+      note=`<div class="dnotes"><div class="lb">Included with this invoice</div><p>${e.wa&&e.wa.signed?'Signed work authorization':'Work authorization'}${lines?', time and materials detail':''}${cos.length?' and approved change order'+(cos.length>1?'s ':' ')+cos.map(c=>esc(c.num)).join(', '):''} — on the following pages.</p></div>`;
+    return invDoc(e,inv).replace(/<\/div>\s*$/,note+'</div>')+pg(waDoc(e))+(lines?pg(estOrigDoc(e)):'')+cos.map(c=>pg(coDoc(e,c))).join('')}
+  const
     note=`<div class="dnotes"><div class="lb">Included with this invoice</div><p>Original estimate EST-${e.num}${cos.length?' and approved change order'+(cos.length>1?'s ':' ')+cos.map(c=>esc(c.num)).join(', '):''} — on the following pages.</p></div>`;
   return invDoc(e,inv).replace(/<\/div>\s*$/,note+'</div>')+pg(estOrigDoc(e))+cos.map(c=>pg(coDoc(e,c))).join('')}
 function openInvoice(e,inv){preview(`${inv.num} ${estName(e)}`,invPackDoc(e,inv),{est:e.id,inv:inv.id})}
@@ -6766,6 +6815,7 @@ function tplChooser(start){const est=can('estimates'),dry=can('mitigation'),L=es
   $('#modal').innerHTML=`<div class="mback" data-a="bg"><div class="modal" style="width:560px"><div class="mh"><div><h3>${start?'New':'New estimate'}</h3><p>${start?'What do you want to start?':'Start blank or from one of your job templates.'}</p></div><button class="ib" data-a="closeModal">${ICON.x}</button></div>
    <div class="mbd"><div class="tpllist">
     ${est?`<button class="tplrow" data-a="tplUse" data-id="blank"><span class="tplic" style="background:var(--ink)">${ICON.plus}</span><span class="tplm"><b>${start?'New estimate':'Blank estimate'}</b><small>${start?'Blank — one empty room, priced for your home zip':'One empty room · priced for your home zip'}</small></span></button>`:''}
+    ${est?`<button class="tplrow" data-a="quickNew"><span class="tplic" style="background:#059669">${ICON.flag}</span><span class="tplm"><b>Quick job — no estimate</b><small>Small, urgent or time-and-materials work. The customer signs a short work authorization before you start</small></span></button>`:''}
     ${est&&addonOn('ai')?`<button class="tplrow" data-a="aiNew"><span class="tplic" style="background:linear-gradient(135deg,#7c3aed,#2457d6)">${ICON.spark}</span><span class="tplm"><b>Build an estimate with AI</b><small>Type or talk through the rooms, sizes and work — get a draft to check and finish</small></span></button>`:''}
     ${start&&est?lead:''}${start&&dry?dryRow:''}${start&&L.length?`<div class="dcsec" style="margin:10px 2px 2px">Or start an estimate from a template</div>`:''}${L.map(t=>{const ni=(t.rooms||[]).reduce((n,r)=>n+(r.items||[]).length,0);return`<div class="tplrow" data-a="tplUse" data-id="${t.id}"><span class="tplic" style="background:${t.color||'#2457d6'}">${esc((t.name||'?').split(/\s+/).map(w=>w[0]).join('').slice(0,3).toUpperCase())}</span><span class="tplm"><b>${esc(t.name)}</b><small>${esc(t.desc||'')}${t.desc?' · ':''}${(t.rooms||[]).length} area${(t.rooms||[]).length===1?'':'s'} · ${ni} items</small></span><button class="ib del" data-a="tplDel" data-id="${t.id}" title="Remove this template">${ICON.trash}</button></div>`}).join('')}</div>
     ${start?'':lead}
@@ -6829,6 +6879,7 @@ const A={
  aiAdd:()=>{closeSheet();const e=curEst();if(e)aiDialog(e)},
  navReset:()=>{const o=Object.assign({},S.settings.navOrder||{});delete o[navKey()];S.settings.navOrder=o;save();render();toast('Menu is back in the original order')},
  dryNew:()=>{closeModal();closeSheet();dryJobDialog()},
+ quickNew:()=>{closeModal();closeSheet();quickJobDialog()},
  tplUse:(a,ev)=>{if(ev.target.closest('[data-a="tplDel"]'))return;const id=a.dataset.id;closeModal();if(id==='blank'){newEst();return}const t=tplList().find(x=>x.id===id);newEst(t)},
  tplDel:async(a,ev)=>{ev.stopPropagation();const t=tplList().find(x=>x.id===a.dataset.id);if(!t)return;closeModal();if(!await ask({title:`Remove the “${t.name}” template?`,msg:"Estimates already started from it aren't affected.",ok:'Remove',danger:true})){tplChooser();return}
    S.templates=tplOwn().filter(x=>x.id!==t.id);save();tplChooser();toast('Template removed')},
@@ -7342,7 +7393,7 @@ const H={
    touch(e);save();render()},
  sup:(t,v)=>{S.settings.suppliers=suppliers().map(s=>s.id===t.dataset.id?Object.assign({},s,{[t.dataset.k]:v.trim()}):s);save();render()},
  photo:(t,v)=>{const e=curEst(),p=e.photos.find(x=>x.id===t.dataset.id);if(!p)return;p[t.dataset.k]=t.dataset.k==='caption'?v.trim():v;touch(e);save();render()},
- proj:(t,v)=>{const e=curEst();e.project[t.dataset.k]=v;touch(e);save();render()},
+ proj:(t,v)=>{const e=curEst();if(t.dataset.k==='status'&&v!=='Not started'&&quickLock(e)){render();quickNeedSig(e);return}e.project[t.dataset.k]=v;touch(e);save();render()},
  task:async(t,v)=>{const e=wkFor(curEst()),tk=e.schedule.find(x=>x.id===t.dataset.id),k=t.dataset.k,oldSub=tk.subId||'';
    if(k==='subId'&&v==='__new'){const n=((await ask({title:'New subcontractor',msg:'Company name',input:'',ok:'Save'}))||'').trim();if(n){const s={id:uid(),name:'',company:n,trade:CATS[tk.trade]||'',phone:'',email:''};S.subs.push(s);tk.subId=s.id;toast('Saved to Subs — add their phone & email there')}}
    else if(k==='start'){tk.start=v;tk.end=v?addWD(v,Math.max(1,tk.days)-1):'';if(v&&tk.status==='Pending')tk.status='Scheduled'}
@@ -7377,7 +7428,10 @@ document.addEventListener('click',ev=>{if(LPS&&Date.now()-LPS<900&&ev.target.clo
   const dc=ev.target.closest('[data-dc]');if(dc&&!dc.dataset.a&&!dc.disabled){$('#dialog').innerHTML='';return}
   const a=ev.target.closest('[data-a]');if(!a||a.disabled)return;const k=a.dataset.a;
   if((APERM[k]&&!can(APERM[k]))||(k==='tradeScopeSel'&&a.dataset.wo&&!can('workorders'))){ev.preventDefault();denied();return}
+  // quick job without a signed work authorization: no scheduling or sending work out yet
+  if(QLOCK.includes(k)&&V.view==='est'&&quickLock(curEst())){ev.preventDefault();closeSheet();quickNeedSig(curEst());return}
   if(a.dataset.mc)closeSheet();if(a.dataset.dc)$('#dialog').innerHTML='';const f=A[k];if(f)f(a,ev)});
+const QLOCK=['addTask','autoSched','syncTrades','tsAssign','tradeScopeSel','schedSend','jobSendSched','openCal','taskLog'];
 // phones: a tap that blurs a field fires "change" before the tap lands — hold the re-render until the finger lifts
 document.addEventListener('touchstart',()=>{mouseIsDown=true},{capture:true,passive:true});
 document.addEventListener('touchend',()=>{mouseIsDown=false;if(pendingRender)setTimeout(()=>{if(pendingRender&&!mouseIsDown)render()},350)},{capture:true,passive:true});
