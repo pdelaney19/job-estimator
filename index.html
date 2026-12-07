@@ -648,6 +648,9 @@ a.btn{text-decoration:none;color:var(--ink)}
 .card .bad,.qbrow .bad{color:var(--bad)}.okc{color:var(--ok)}.qblive{background:var(--accbg);border-radius:10px;padding:11px 12px!important;margin-bottom:6px;border-top:0!important}.qbrow small.bad,.qbrow small.okc{margin-top:5px}.inv .signbar{margin:10px 0 0}
 .signlink{display:flex;gap:8px}.signlink .in{flex:1;min-width:0;font-size:14px}.signsend{display:flex;gap:8px;flex-wrap:wrap}.signsend .btn{flex:1 1 140px;justify-content:center;text-decoration:none}
 body.signpage{background:#f3f5f9}body.signpage .app{display:block}body.signpage main{padding:0}
+/* home-screen app on a phone: if iOS leaves a strip under the bottom bar, it is painted the bar's color so the bar reaches the bottom */
+@media (max-width:760px) and (display-mode:standalone){html,body{background:var(--side)}.app{background:var(--bg)}body.signpage .app{background:#f3f5f9}.mnav{box-shadow:0 60px 0 var(--side)}
+  html:has(body.ph2),body.ph2{background:#fff}body.ph2 .mnav{box-shadow:0 -4px 16px rgba(15,23,42,.06),0 60px 0 #fff}}
 .sgwrap{max-width:880px;margin:0 auto;padding:18px 16px 40px;display:flex;flex-direction:column;gap:14px}
 .sghead{display:flex;align-items:center;gap:10px}.sghead b{font-size:17px;display:block}.sghead small{color:var(--ink2);font-size:13.5px}
 .sgtop{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}.sgtop h1{margin:0;font-size:22px}.sgtop p{margin:3px 0 0;color:var(--ink2)}
