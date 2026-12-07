@@ -7494,6 +7494,8 @@ var SCRDIAG='';
       sab=probe.offsetHeight,gap=Math.round(full-innerHeight),use=0;  // measuring only for now: shifting by the full gap pushed the bar off the screen
     if(innerHeight>maxH)maxH=innerHeight;
     document.documentElement.style.setProperty('--vgap',use+'px');
+    // iOS already keeps the strip under the screen for the home-indicator line: don't pad for it again
+    document.documentElement.style.setProperty('--sab',sab>0&&gap>=sab-2&&gap<=sab+80?'0px':'');
     const ios=(navigator.userAgent.match(/OS (\d+)_(\d+)/)||[]).slice(1).join('.');
     SCRDIAG=`iOS ${ios} · screen ${screen.width}×${screen.height} · app ${innerWidth}×${innerHeight} · doc ${document.documentElement.clientHeight} · vv ${window.visualViewport?Math.round(visualViewport.height):'-'} · home bar ${sab} · gap ${gap} · top ${Math.round(document.querySelector(".mnav")?document.querySelector(".mnav").getBoundingClientRect().bottom:0)}`;}
   function heal(){if(document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName))return;
