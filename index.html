@@ -2470,7 +2470,7 @@ function viewHome(){const{L,act}=todayItems(),t0=todayL(),me=meTeam(),hr=new Dat
   return`<div class="hm"><div class="hmhead"><div><small>${new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}</small><h1>${hr<12?'Good morning':hr<17?'Good afternoon':'Good evening'}${name?', '+esc(name):''}</h1></div>
    <div class="hmtools"><button class="hmb sm" data-a="nav" data-v="help">${ICON.bulb}Show me how</button>
     ${(can('estimates')||can('mitigation'))&&!np?`<button class="hmb pri sm" data-a="newAny">${ICON.plus}New</button>`:''}</div></div>
-   <div class="hmsearch"><label>${ICON.search}<input id="hq" type="search" autocomplete="off" placeholder="Find a customer, job, address or phone" aria-label="Search" value="${esc(ui.hq||'')}"></label><div class="hmres" id="hqRes" ${homeFind(ui.hq)?'':'hidden'}>${homeFind(ui.hq)}</div></div>
+   ${barCardH()}<div class="hmsearch"><label>${ICON.search}<input id="hq" type="search" autocomplete="off" placeholder="Find a customer, job, address or phone" aria-label="Search" value="${esc(ui.hq||'')}"></label><div class="hmres" id="hqRes" ${homeFind(ui.hq)?'':'hidden'}>${homeFind(ui.hq)}</div></div>
    ${setupH()}
    <div class="hmgrid"><div><h2 class="hmh2">Do these next ${L.length?`<span>${L.length}</span>`:''}</h2>
     ${top.length?top.map(hmCard).join(''):`<article class="hmc hmdone"><span class="jri tg">${ICON.check}</span><div><h3>You’re all caught up</h3><p>Nothing needs you right now. New leads, reminders and money due will show up here.</p></div></article>`}
@@ -3396,7 +3396,7 @@ function bkCardH(){if(!bkCan())return'';const st=ui.bkState,last=(()=>{try{retur
    <div class="abbtns">${st==='ask'?'<button class="btn sm pri" data-a="bkAllow">Allow</button>':''}<button class="btn sm ${!ui.bkName?'pri':''}" data-a="bkPick">${ui.bkName?'Change folder':'Choose folder'}</button>${ui.bkName?'<button class="btn sm ghost" data-a="bkStop">Stop</button>':''}</div></div>`}
 // app problems: errors people ran into, recorded so they can be fixed (owner and admins)
 function errCardH(){if(ui.errs===undefined){ui.errs=null;errLoad()}const L=ui.errs;
-  return`<div class="card"><div class="ch"><h3>App problems</h3>${L&&L.length?`<button class="btn sm ghost" data-a="errClear">Clear</button>`:''}</div><div class="cb">${SCRDIAG?`<div class="muted" style="font-size:13px;margin-bottom:8px">Screen check: ${esc(SCRDIAG)}</div>`:""}
+  return`<div class="card"><div class="ch"><h3>App problems</h3>${L&&L.length?`<button class="btn sm ghost" data-a="errClear">Clear</button>`:''}</div><div class="cb">${SCRDIAG?`<div class="muted" style="font-size:13px;margin-bottom:8px">Screen check: ${esc(SCRDIAG)} <button class="btn sm" data-a="barAgain" style="margin-top:6px">Adjust bottom bar</button></div>`:""}
    ${L===null?'<span class="muted" style="font-size:14px">Loading…</span>':L==='off'?'<span class="muted" style="font-size:14px">Turn this on by running database change 0002 (supabase/migrations/0002_error_log.sql) in Supabase.</span>'
     :L.length?`<div class="errl">${L.map(x=>`<div class="errr"><b>${esc(x.message)}</b><small>${new Date(x.at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})} · ${esc(x.screen||'')}${x.browser?' · '+esc(x.browser.slice(0,60)):''}</small></div>`).join('')}</div><p class="muted" style="font-size:13.5px;margin:8px 0 0">These are sent automatically when something breaks. Share them with whoever maintains the app.</p>`
     :'<span class="muted" style="font-size:14px">No problems reported in the last 30 days.</span>'}</div></div>`}
@@ -6775,6 +6775,9 @@ const A={
  nav:a=>{if(NAV_SUPPRESS)return;let v=a.dataset.v;if(COVIEWS.includes(v))ui.coT=v;if(v==='projects'||v==='list')ui.jobsV=v;if(v==='projects')ui.pTab='list';if(v==='list')ui.lTab='list';V={view:v,id:null,tab:'items',from:v};closeModal();closeSheet();window.scrollTo(0,0);render()},
  newEst:()=>{closeSheet();tplChooser()},
  newAny:()=>{closeSheet();tplChooser(true)},
+ barMove:a=>{try{localStorage.setItem('barNudge',String(Math.max(0,Math.min(120,barNudge()+(+a.dataset.v)))))}catch(e){}if(BARFIT)BARFIT();render()},
+ barDone:()=>{try{localStorage.setItem('barSet','1')}catch(e){}render();toast('Saved for this phone. To change it again: Settings → Backup & data → App problems')},
+ barAgain:()=>{try{localStorage.removeItem('barSet')}catch(e){}A.nav({dataset:{v:'today'}})},
  hmAll:()=>{ui.hmAll=!ui.hmAll;render()},
  // Kitchen Designer page
  kdPick:a=>{const c=custById(a.dataset.id);if(!c)return;KD.custId=c.id;const e=kdEstOf(c);KD.estId=e?e.id:null;KD.quote=null;window.scrollTo(0,0);render()},
@@ -7485,13 +7488,20 @@ window.addEventListener('popstate',()=>{if(ovSkip){ovSkip--;return}
 // 1) iOS can tell the app its screen is shorter than the phone's screen really is, so "the bottom" sits too high.
 //    Measure the difference and move the bottom bar (and sheets, buttons, full-screen windows) down by it.
 // 2) After the keyboard closes, iOS sometimes leaves the screen shorter; nudge it to measure again.
-var SCRDIAG='';
+var SCRDIAG='',BARFIT=null;
+function barNudge(){try{return Math.max(0,Math.min(120,+localStorage.getItem('barNudge')||0))}catch(e){return 0}}
+function barSet(){try{return localStorage.getItem('barSet')==='1'}catch(e){return true}}
+// Home card, iPhone home-screen app only: move the bottom bar down until it sits on the bottom edge
+function barCardH(){if(!SCRDIAG||barSet())return'';
+  return`<div class="card barcard" style="margin:0 0 16px"><div class="cb"><b>Bottom bar position</b><p class="muted" style="margin:4px 0 10px;font-size:14px">Tap <b>Lower</b> until the bar at the bottom sits on the bottom edge of your screen, then tap <b>Done</b>. Moved down: ${barNudge()} pts.</p>
+   <div style="display:flex;gap:8px"><button class="btn" data-a="barMove" data-v="-6" style="flex:1;justify-content:center">Higher</button><button class="btn" data-a="barMove" data-v="6" style="flex:1;justify-content:center">Lower</button><button class="btn pri" data-a="barDone" style="flex:1;justify-content:center">Done</button></div>
+   <div class="muted" style="font-size:11.5px;margin-top:8px">${esc(SCRDIAG)}</div></div></div>`}
 (function(){const SA=()=>navigator.standalone||matchMedia('(display-mode: standalone)').matches;if(!SA()||!/iPhone|iPad|iPod/.test(navigator.userAgent))return;
   const probe=document.createElement('div');probe.style.cssText='position:fixed;left:0;bottom:0;width:0;visibility:hidden;pointer-events:none;height:env(safe-area-inset-bottom,0px)';document.body.appendChild(probe);
   let maxH=0;
   function fit(){const ae=document.activeElement;if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))return;  // keyboard up: leave it
     const land=innerWidth>innerHeight,full=land?Math.min(screen.width,screen.height):Math.max(screen.width,screen.height),
-      sab=probe.offsetHeight,gap=Math.round(full-innerHeight),use=0;  // measuring only for now: shifting by the full gap pushed the bar off the screen
+      sab=probe.offsetHeight,gap=Math.round(full-innerHeight),use=barNudge();  // how far down this phone's owner set the bar (Home → Bottom bar position)
     if(innerHeight>maxH)maxH=innerHeight;
     document.documentElement.style.setProperty('--vgap',use+'px');
     // iOS already keeps the strip under the screen for the home-indicator line: don't pad for it again
@@ -7500,7 +7510,7 @@ var SCRDIAG='';
     SCRDIAG=`iOS ${ios} · screen ${screen.width}×${screen.height} · app ${innerWidth}×${innerHeight} · doc ${document.documentElement.clientHeight} · vv ${window.visualViewport?Math.round(visualViewport.height):'-'} · home bar ${sab} · gap ${gap} · top ${Math.round(document.querySelector(".mnav")?document.querySelector(".mnav").getBoundingClientRect().bottom:0)}`;}
   function heal(){if(document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName))return;
     if(innerHeight<maxH-4){const y=scrollY,h=document.documentElement;h.style.display='none';void h.offsetHeight;h.style.display='';scrollTo(0,y)}fit()}
-  fit();setTimeout(fit,600);addEventListener('resize',fit);addEventListener('orientationchange',()=>{maxH=0;setTimeout(fit,300)});
+  BARFIT=fit;fit();setTimeout(()=>{const had=!!SCRDIAG;fit();if(had!==!!SCRDIAG||V.view==='today')render()},600);addEventListener('resize',fit);addEventListener('orientationchange',()=>{maxH=0;setTimeout(fit,300)});
   document.addEventListener('focusout',()=>setTimeout(heal,140));document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(fit,200)});})();
 function toast(msg,kind){const d=document.createElement('div');d.className='t '+(kind||'');d.textContent=msg;$('#toast').appendChild(d);setTimeout(()=>d.remove(),3400)}
 async function download(name,data,type){
