@@ -4058,7 +4058,7 @@ function inviteDialog(m){const url=location.origin+location.pathname,co=S.settin
     <div class="signsend">${ph?`<a class="btn pri" id="ivText" href="#">Text ${esc(m.phone)}</a>`:''}<a class="btn ${ph?'':'pri'}" id="ivMail" href="#">Email ${esc(m.email)}</a><button class="btn" id="ivCopy" type="button">${ICON.copy}Copy</button></div></div>
    <div class="mf"><button class="btn" data-dc>Done</button></div></div></div>`;
   const mark=()=>{m.invited=new Date().toISOString();save();render()},t=()=>$('#ivMsg').value;
-  if($('#ivText'))$('#ivText').onclick=ev=>{ev.preventDefault();mark();location.href=`sms:${ph}?&body=${encodeURIComponent(t())}`};
+  if($('#ivText'))$('#ivText').onclick=ev=>{ev.preventDefault();mark();smsGo(`sms:${ph}?&body=${encodeURIComponent(t())}`)};
   $('#ivMail').onclick=ev=>{ev.preventDefault();mark();location.href=`mailto:${encodeURIComponent(m.email)}?subject=${encodeURIComponent('Your login for '+co)}&body=${encodeURIComponent(t())}`};
   $('#ivCopy').onclick=async()=>{try{await navigator.clipboard.writeText(t());mark();toast('Copied — paste it into a text or email')}catch(err){$('#ivMsg').select()}}}
 /* ---------- logins, roles & permissions ---------- */
@@ -4376,7 +4376,7 @@ function schedSendDialog(e){const ph=(e.customer.phone||'').replace(/[^\d+]/g,''
    <div class="mf"><button class="btn" data-dc>Done</button></div></div></div>`;
   const msg=()=>$('#ssMsg').value,mark=via=>{const p=e.project;p.schedSent=p.schedSent||[];p.schedSent.push({at:new Date().toISOString(),via,h:schedHash(e),by:meLabel()});touch(e);save()};
   $('#ssSubs').onchange=ev=>{ui.ssSubs=ev.target.checked;$('#ssMsg').value=schedMsg(e,ui.ssSubs)};
-  if($('#ssText'))$('#ssText').onclick=ev=>{ev.preventDefault();mark('text');location.href=`sms:${ph}?&body=${encodeURIComponent(msg())}`;setTimeout(render,400)};
+  if($('#ssText'))$('#ssText').onclick=ev=>{ev.preventDefault();mark('text');smsGo(`sms:${ph}?&body=${encodeURIComponent(msg())}`);setTimeout(render,400)};
   if($('#ssMail'))$('#ssMail').onclick=ev=>{ev.preventDefault();mark('email');location.href=`mailto:${encodeURIComponent(em)}?subject=${encodeURIComponent('Your project schedule — '+estName(e))}&body=${encodeURIComponent(msg())}`;setTimeout(render,400)};
   $('#ssCopy').onclick=async()=>{try{await navigator.clipboard.writeText(msg());mark('copy');toast('Copied — paste it into a text or email');render()}catch(err){$('#ssMsg').select();toast('Select all and copy','bad')}}}
 // Schedule → Progress photos: every trade's photos in one place; new ones are filed under the trade you pick
@@ -6585,7 +6585,7 @@ function arRemindDialog(e,i){const ph=(e.customer.phone||'').replace(/[^\d+]/g,'
     ${(i.reminders||[]).length?`<p class="muted" style="margin:0;font-size:13.5px">Reminded ${i.reminders.map(r=>fshort(r.at.slice(0,10))+' ('+r.via+')').join(', ')}</p>`:''}</div>
    <div class="mf"><button class="btn" data-dc>Done</button></div></div></div>`;
   const mark=via=>{(i.reminders=i.reminders||[]).push({at:new Date().toISOString(),via,by:meLabel()});touch(e);save()},m=()=>$('#arMsg').value;
-  if($('#arText'))$('#arText').onclick=ev=>{ev.preventDefault();mark('text');location.href=`sms:${ph}?&body=${encodeURIComponent(m())}`;setTimeout(render,400)};
+  if($('#arText'))$('#arText').onclick=ev=>{ev.preventDefault();mark('text');smsGo(`sms:${ph}?&body=${encodeURIComponent(m())}`);setTimeout(render,400)};
   if($('#arMail'))$('#arMail').onclick=ev=>{ev.preventDefault();mark('email');location.href=`mailto:${encodeURIComponent(em)}?subject=${encodeURIComponent('Reminder: invoice '+i.num)}&body=${encodeURIComponent(m())}`;setTimeout(render,400)};
   $('#arCopy').onclick=async()=>{try{await navigator.clipboard.writeText(m());mark('copied');toast('Copied');render()}catch(err){$('#arMsg').select()}};
   $('#arInv').onclick=()=>{$('#dialog').innerHTML='';openInvoice(e,i)}}
@@ -7594,6 +7594,65 @@ function barCardH(){return'';  // retired: iOS covers anything moved below its r
   BARFIT=fit;fit();setTimeout(()=>{const had=!!SCRDIAG;fit();if(had!==!!SCRDIAG||V.view==='today')render()},600);addEventListener('resize',fit);addEventListener('orientationchange',()=>{maxH=0;setTimeout(fit,300)});
   document.addEventListener('focusout',()=>setTimeout(heal,140));document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(fit,200)});})();
 function toast(msg,kind){const d=document.createElement('div');d.className='t '+(kind||'');d.textContent=msg;$('#toast').appendChild(d);setTimeout(()=>d.remove(),3400)}
+/* ---- Text from a computer: the computer can't text from your cell, so show a code your iPhone camera opens in Messages ---- */
+const QR=(()=>{const EXP=[],LOG=[];for(let i=0,x=1;i<255;i++){EXP[i]=x;LOG[x]=i;x<<=1;if(x&256)x^=0x11D}for(let i=255;i<512;i++)EXP[i]=EXP[i-255];
+  const mul=(a,b)=>a&&b?EXP[LOG[a]+LOG[b]]:0;
+  const ECC=[-1,7,10,15,20,26,18,20,24,30,18,20,24,26,30,22,24,28,30,28,28,28,28,30,30,26,28,30,30,30,30,30,30,30,30,30,30,30,30,30,30];
+  const NB=[-1,1,1,1,1,1,2,2,2,2,4,4,4,4,4,6,6,6,6,7,8,8,9,9,10,12,12,12,13,14,15,16,17,18,19,19,20,21,22,24,25];
+  const rawMods=v=>{let r=(16*v+128)*v+64;if(v>=2){const n=Math.floor(v/7)+2;r-=(25*n-10)*n-55;if(v>=7)r-=36}return r};
+  const dataCw=v=>Math.floor(rawMods(v)/8)-ECC[v]*NB[v];
+  const bit=(x,i)=>((x>>>i)&1)!==0;
+  function rsDiv(d){const r=new Array(d).fill(0);r[d-1]=1;let root=1;for(let i=0;i<d;i++){for(let j=0;j<d;j++){r[j]=mul(r[j],root);if(j+1<d)r[j]^=r[j+1]}root=mul(root,2)}return r}
+  function rsRem(data,dv){const r=new Array(dv.length).fill(0);for(const b of data){const f=b^r.shift();r.push(0);dv.forEach((c,i)=>r[i]^=mul(c,f))}return r}
+  return function(text){const bytes=Array.from(new TextEncoder().encode(text));let v=1;
+    for(;v<=40;v++)if(4+(v<=9?8:16)+bytes.length*8<=dataCw(v)*8)break;if(v>40)return null;
+    const bb=[],put=(val,n)=>{for(let i=n-1;i>=0;i--)bb.push((val>>>i)&1)};
+    put(4,4);put(bytes.length,v<=9?8:16);bytes.forEach(b=>put(b,8));const cap=dataCw(v)*8;
+    put(0,Math.min(4,cap-bb.length));put(0,(8-bb.length%8)%8);for(let p=0xEC;bb.length<cap;p^=0xEC^0x11)put(p,8);
+    const data=[];for(let i=0;i<bb.length;i+=8){let b=0;for(let j=0;j<8;j++)b=b<<1|bb[i+j];data.push(b)}
+    const nb=NB[v],ecl=ECC[v],raw=Math.floor(rawMods(v)/8),nShort=nb-raw%nb,sLen=Math.floor(raw/nb),dv=rsDiv(ecl),blocks=[];
+    for(let i=0,k=0;i<nb;i++){const dat=data.slice(k,k+sLen-ecl+(i<nShort?0:1));k+=dat.length;const ec=rsRem(dat,dv);if(i<nShort)dat.push(0);blocks.push(dat.concat(ec))}
+    const cw=[];for(let i=0;i<blocks[0].length;i++)blocks.forEach((b,j)=>{if(i!==sLen-ecl||j>=nShort)cw.push(b[i])});
+    const N=v*4+17,M=[],F=[];for(let y=0;y<N;y++){M.push(new Array(N).fill(false));F.push(new Array(N).fill(false))}
+    const set=(x,y,d)=>{M[y][x]=d;F[y][x]=true};
+    for(let i=0;i<N;i++){set(6,i,i%2===0);set(i,6,i%2===0)}
+    [[3,3],[N-4,3],[3,N-4]].forEach(([cx,cy])=>{for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){const d=Math.max(Math.abs(dx),Math.abs(dy)),x=cx+dx,y=cy+dy;if(x>=0&&x<N&&y>=0&&y<N)set(x,y,d!==2&&d!==4)}});
+    if(v>1){const n=Math.floor(v/7)+2,step=v===32?26:Math.ceil((v*4+4)/(n*2-2))*2,pos=[6];for(let p=N-7;pos.length<n;p-=step)pos.splice(1,0,p);
+      for(let i=0;i<n;i++)for(let j=0;j<n;j++){if((i===0&&j===0)||(i===0&&j===n-1)||(i===n-1&&j===0))continue;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)set(pos[i]+dx,pos[j]+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1)}}
+    const fmt=mask=>{const d=1<<3|mask;let r=d;for(let i=0;i<10;i++)r=(r<<1)^((r>>>9)*0x537);const b=(d<<10|r)^0x5412;
+      for(let i=0;i<=5;i++)set(8,i,bit(b,i));set(8,7,bit(b,6));set(8,8,bit(b,7));set(7,8,bit(b,8));for(let i=9;i<15;i++)set(14-i,8,bit(b,i));
+      for(let i=0;i<8;i++)set(N-1-i,8,bit(b,i));for(let i=8;i<15;i++)set(8,N-15+i,bit(b,i));set(8,N-8,true)};
+    fmt(0);
+    if(v>=7){let r=v;for(let i=0;i<12;i++)r=(r<<1)^((r>>>11)*0x1F25);const b=v<<12|r;for(let i=0;i<18;i++){const a=N-11+i%3,c=Math.floor(i/3);set(a,c,bit(b,i));set(c,a,bit(b,i))}}
+    let k=0;for(let right=N-1;right>=1;right-=2){if(right===6)right=5;for(let vt=0;vt<N;vt++)for(let j=0;j<2;j++){const x=right-j,y=((right+1)&2)===0?N-1-vt:vt;
+      if(!F[y][x]&&k<cw.length*8){M[y][x]=bit(cw[k>>>3],7-(k&7));k++}}}
+    const MK=[(x,y)=>(x+y)%2===0,(x,y)=>y%2===0,(x,y)=>x%3===0,(x,y)=>(x+y)%3===0,(x,y)=>(Math.floor(x/3)+Math.floor(y/2))%2===0,(x,y)=>x*y%2+x*y%3===0,(x,y)=>(x*y%2+x*y%3)%2===0,(x,y)=>((x+y)%2+x*y%3)%2===0];
+    const flip=m=>{for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(!F[y][x]&&MK[m](x,y))M[y][x]=!M[y][x]};
+    const score=()=>{let s=0;for(let a=0;a<N;a++){let rx=1,ry=1;for(let b=1;b<N;b++){if(M[a][b]===M[a][b-1]){rx++;if(rx===5)s+=3;else if(rx>5)s++}else rx=1;
+        if(M[b][a]===M[b-1][a]){ry++;if(ry===5)s+=3;else if(ry>5)s++}else ry=1}}
+      for(let y=0;y<N-1;y++)for(let x=0;x<N-1;x++){const c=M[y][x];if(c===M[y][x+1]&&c===M[y+1][x]&&c===M[y+1][x+1])s+=3}return s};
+    let best=0,bs=1e9;for(let m=0;m<8;m++){flip(m);fmt(m);const s=score();if(s<bs){bs=s;best=m}flip(m)}
+    flip(best);fmt(best);return M}})();
+function qrSvg(text){const M=QR(text);if(!M)return'';const N=M.length,q=4;let p='';
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(M[y][x])p+=`M${x+q} ${y+q}h1v1h-1z`;
+  return `<svg viewBox="0 0 ${N+q*2} ${N+q*2}" shape-rendering="crispEdges" style="width:100%;height:auto;display:block;background:#fff"><path d="${p}" fill="#000"/></svg>`}
+const SMSDEV=()=>/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function smsGo(url){if(SMSDEV()){location.href=url;return}smsBox(url)}
+function smsBox(url){const m=/^sms:([^?]*)(?:\?&?body=(.*))?$/i.exec(url)||[];const ph=decodeURIComponent(m[1]||''),body=m[2]?decodeURIComponent(m[2]):'';
+  let el=$('#smsbox');if(!el){el=document.createElement('div');el.id='smsbox';document.body.appendChild(el)}
+  const nice=ph.replace(/^\+?1?(\d{3})(\d{3})(\d{4})$/,'($1) $2-$3');
+  const close=()=>{el.innerHTML='';document.removeEventListener('keydown',esc1,true)},esc1=ev=>{if(ev.key==='Escape'){ev.stopPropagation();close()}};
+  el.innerHTML=`<div class="mback" style="z-index:120"><div class="modal" style="width:440px;height:auto;max-height:94vh"><div class="mh"><div><h3>Text ${esc(nice||'a message')}</h3><p>Scan with your iPhone camera — Messages opens with everything filled in. Just tap send.</p></div><button class="ib" data-sx title="Close">${ICON.x}</button></div>
+   <div class="mbd stackf"><div style="max-width:260px;width:100%;margin:0 auto;padding:6px;background:#fff;border-radius:10px;border:1px solid var(--line)">${qrSvg('SMSTO:'+ph+':'+body)||'<p class="muted" style="padding:20px;text-align:center">This message is too long for a code — use Copy.</p>'}</div>
+    ${body?`<div class="muted" style="font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:120px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:8px 10px">${esc(body)}</div>`:''}
+    <div class="signsend"><button class="btn pri" type="button" data-sc>${ICON.copy}Copy message</button>${ph?`<button class="btn" type="button" data-sn>Copy number</button>`:''}<a class="btn" href="${esc(url)}" data-sp>Open in Phone Link</a></div></div>
+   <div class="mf"><button class="btn" data-sx>Done</button></div></div></div>`;
+  document.addEventListener('keydown',esc1,true);
+  const bg=el.querySelector('.mback');bg.addEventListener('click',async ev=>{const t=ev.target.closest('[data-sx],[data-sc],[data-sn],[data-sp]');
+    if(ev.target===bg||(t&&t.hasAttribute('data-sx'))){close();return}if(!t)return;
+    if(t.hasAttribute('data-sp')){ev.stopPropagation();setTimeout(close,300);return}
+    const txt=t.hasAttribute('data-sc')?body:nice||ph;try{await navigator.clipboard.writeText(txt);toast(t.hasAttribute('data-sc')?'Message copied':'Number copied')}catch(e){toast('Could not copy','bad')}})}
+document.addEventListener('click',ev=>{const a=ev.target.closest&&ev.target.closest('a[href^="sms:"]');if(!a||a.hasAttribute('data-sp')||SMSDEV())return;ev.preventDefault();smsBox(a.getAttribute('href'))},true);
 async function download(name,data,type){
   if(CLOUD){if(!PLAT.dl){toast("Saving files isn't available here — try on a computer",'bad');return false}
     try{await PLAT.dl.save({filename:name,data});return true}catch(e){if(e&&e.code==='host_unavailable')toast('This app can’t save files — open the link in a web browser to download','bad');else if(!e||e.code!=='declined')toast("Couldn't save the file",'bad');return false}}
