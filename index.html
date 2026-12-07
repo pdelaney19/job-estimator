@@ -19,7 +19,7 @@
 <!--/web-app-->
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
-:root{--sab:env(safe-area-inset-bottom,0px);
+:root{--sab:env(safe-area-inset-bottom,0px);--vgap:0px;
   --bg:#f4f5f7;--panel:#fff;--ink:#0f172a;--ink2:#475569;--ink3:#94a3b8;--line:#e6e8ec;--line2:#f1f3f6;
   --acc:#2457d6;--acc2:#1b45b0;--accbg:#eef3ff;--ok:#047857;--okbg:#e9f9f1;--warn:#a15c07;--warnbg:#fff6e5;
   --bad:#c62828;--badbg:#fdeeee;--side:#0e1525;--r:12px;
@@ -216,7 +216,7 @@ tr:hover .chips,tr:focus-within .chips{visibility:visible}
 /* toast */
 #offbar{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:85;display:flex;align-items:center;gap:8px;max-width:calc(100% - 24px);background:#334155;color:#fff;border-radius:99px;padding:7px 14px;font-size:13.5px;box-shadow:0 4px 14px rgba(0,0,0,.2)}
 #offbar .dot{width:8px;height:8px;border-radius:50%;background:#fbbf24;flex:none}#offbar span:last-child{opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-@media (max-width:760px){#offbar{top:auto;bottom:calc(70px + var(--sab));font-size:13px;padding:6px 12px}}
+@media (max-width:760px){#offbar{top:auto;bottom:calc(70px + var(--sab) - var(--vgap));font-size:13px;padding:6px 12px}}
 #toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:90;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
 .t{background:#0f172a;color:#fff;padding:10px 16px;border-radius:10px;font-size:14.5px;box-shadow:0 8px 24px rgba(0,0,0,.2);animation:up .2s}
 .t.bad{background:var(--bad)}
@@ -648,7 +648,6 @@ a.btn{text-decoration:none;color:var(--ink)}
 .card .bad,.qbrow .bad{color:var(--bad)}.okc{color:var(--ok)}.qblive{background:var(--accbg);border-radius:10px;padding:11px 12px!important;margin-bottom:6px;border-top:0!important}.qbrow small.bad,.qbrow small.okc{margin-top:5px}.inv .signbar{margin:10px 0 0}
 .signlink{display:flex;gap:8px}.signlink .in{flex:1;min-width:0;font-size:14px}.signsend{display:flex;gap:8px;flex-wrap:wrap}.signsend .btn{flex:1 1 140px;justify-content:center;text-decoration:none}
 body.signpage{background:#f3f5f9}body.signpage .app{display:block}body.signpage main{padding:0}
-html.nosab{--sab:0px}
 /* home-screen app on a phone: if iOS leaves a strip under the bottom bar, it is painted the bar's color so the bar reaches the bottom */
 @media (max-width:760px) and (display-mode:standalone){html,body{background:var(--side)}.app{background:var(--bg)}body.signpage .app{background:#f3f5f9}.mnav{box-shadow:0 60px 0 var(--side)}
   html:has(body.ph2),body.ph2{background:#fff}body.ph2 .mnav{box-shadow:0 -4px 16px rgba(15,23,42,.06),0 60px 0 #fff}}
@@ -842,7 +841,7 @@ html:has(#modal .mback) body,html:has(#dialog .mback) body,html:has(#msheet .msc
 [data-lp]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 /* phone: full-screen forms scroll in the middle, buttons stay on screen */
 @media (max-width:760px){
-  #modal .mback{height:100vh;height:100dvh}
+  #modal .mback{height:100vh;height:calc(100dvh + var(--vgap))}
   #modal .modal{height:100%;max-height:100%;display:flex;flex-direction:column;overflow:hidden}
   #modal .modal>.mh,#modal .modal>.mf,#modal .modal>.pk-top{flex:none}
   #modal .modal>.mbd{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
@@ -1095,7 +1094,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   .pvscroll .doc{margin:12px auto}
   .side{display:none}
   main{padding-top:calc(14px + env(safe-area-inset-top,0px));padding-bottom:calc(84px + var(--sab));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-  .mnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--side);padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + var(--sab)) max(8px,env(safe-area-inset-left,0px));justify-content:space-around}
+  .mnav{display:flex;position:fixed;left:0;right:0;bottom:calc(0px - var(--vgap));z-index:40;background:var(--side);padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + var(--sab)) max(8px,env(safe-area-inset-left,0px));justify-content:space-around}
   .mnav button{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:600;color:#8e9ab0;padding:6px 8px;border-radius:8px;min-width:54px}
   .mnav button.on{color:#fff;background:#1d2a47}
   .mnav svg{width:20px;height:20px}
@@ -1218,15 +1217,15 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   .madd{display:flex;border-top:1px solid var(--line2)}
   .madd button{all:unset;cursor:pointer;flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:12px 8px;color:var(--acc);font-weight:650;font-size:14px}
   .madd button+button{border-left:1px solid var(--line2);color:var(--ink2);flex:none;padding:12px 16px}.madd svg{width:16px;height:16px}
-  .mtot{all:unset;box-sizing:border-box;cursor:pointer;position:fixed;z-index:39;left:12px;right:12px;bottom:calc(66px + var(--sab));background:var(--side);color:#fff;border-radius:16px;padding:10px 16px;display:flex;align-items:center;gap:10px;box-shadow:0 10px 30px rgba(15,23,42,.3)}
+  .mtot{all:unset;box-sizing:border-box;cursor:pointer;position:fixed;z-index:39;left:12px;right:12px;bottom:calc(66px + var(--sab) - var(--vgap));background:var(--side);color:#fff;border-radius:16px;padding:10px 16px;display:flex;align-items:center;gap:10px;box-shadow:0 10px 30px rgba(15,23,42,.3)}
   .mtot span:first-child{flex:1}.mtot small{display:block;font-size:12.5px;color:#94a3b8}.mtot b{font-size:19px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
   .mtr{display:flex;align-items:center;gap:4px;font-size:14px;font-weight:650;color:#c7d2fe}.mtr svg{width:16px;height:16px;transform:rotate(180deg)}
-  .mfab{all:unset;cursor:pointer;position:fixed;z-index:39;right:18px;bottom:calc(134px + var(--sab));width:54px;height:54px;border-radius:18px;background:var(--acc);color:#fff;display:grid;place-items:center;box-shadow:0 10px 24px rgba(36,87,214,.45)}
+  .mfab{all:unset;cursor:pointer;position:fixed;z-index:39;right:18px;bottom:calc(134px + var(--sab) - var(--vgap));width:54px;height:54px;border-radius:18px;background:var(--acc);color:#fff;display:grid;place-items:center;box-shadow:0 10px 24px rgba(36,87,214,.45)}
   .mfab svg{width:26px;height:26px}
   .mnav .mnew i{display:grid;place-items:center;width:42px;height:26px;border-radius:9px;background:var(--acc);color:#fff}.mnav .mnew i svg{width:18px;height:18px}
   .mnav button[disabled]{opacity:.5}
   #msheet .mscrim{position:fixed;inset:0;z-index:45;background:rgba(15,23,42,.38)}
-  #msheet .msh{position:fixed;left:0;right:0;bottom:0;z-index:46;background:#fff;border-radius:20px 20px 0 0;max-height:88vh;display:flex;flex-direction:column;box-shadow:0 -10px 40px rgba(0,0,0,.18);padding-bottom:var(--sab)}
+  #msheet .msh{position:fixed;left:0;right:0;bottom:calc(0px - var(--vgap));z-index:46;background:#fff;border-radius:20px 20px 0 0;max-height:88vh;display:flex;flex-direction:column;box-shadow:0 -10px 40px rgba(0,0,0,.18);padding-bottom:var(--sab)}
   #msheet .msh.in{animation:mup .22s cubic-bezier(.2,.8,.2,1)}
   @keyframes mup{from{transform:translateY(100%)}to{transform:none}}
   .mgrab{width:40px;height:5px;border-radius:99px;background:#d1d5db;margin:8px auto 2px;flex:none}
@@ -3397,7 +3396,7 @@ function bkCardH(){if(!bkCan())return'';const st=ui.bkState,last=(()=>{try{retur
    <div class="abbtns">${st==='ask'?'<button class="btn sm pri" data-a="bkAllow">Allow</button>':''}<button class="btn sm ${!ui.bkName?'pri':''}" data-a="bkPick">${ui.bkName?'Change folder':'Choose folder'}</button>${ui.bkName?'<button class="btn sm ghost" data-a="bkStop">Stop</button>':''}</div></div>`}
 // app problems: errors people ran into, recorded so they can be fixed (owner and admins)
 function errCardH(){if(ui.errs===undefined){ui.errs=null;errLoad()}const L=ui.errs;
-  return`<div class="card"><div class="ch"><h3>App problems</h3>${L&&L.length?`<button class="btn sm ghost" data-a="errClear">Clear</button>`:''}</div><div class="cb">
+  return`<div class="card"><div class="ch"><h3>App problems</h3>${L&&L.length?`<button class="btn sm ghost" data-a="errClear">Clear</button>`:''}</div><div class="cb">${SCRDIAG?`<div class="muted" style="font-size:13px;margin-bottom:8px">Screen check: ${esc(SCRDIAG)}</div>`:""}
    ${L===null?'<span class="muted" style="font-size:14px">Loading…</span>':L==='off'?'<span class="muted" style="font-size:14px">Turn this on by running database change 0002 (supabase/migrations/0002_error_log.sql) in Supabase.</span>'
     :L.length?`<div class="errl">${L.map(x=>`<div class="errr"><b>${esc(x.message)}</b><small>${new Date(x.at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})} · ${esc(x.screen||'')}${x.browser?' · '+esc(x.browser.slice(0,60)):''}</small></div>`).join('')}</div><p class="muted" style="font-size:13.5px;margin:8px 0 0">These are sent automatically when something breaks. Share them with whoever maintains the app.</p>`
     :'<span class="muted" style="font-size:14px">No problems reported in the last 30 days.</span>'}</div></div>`}
@@ -7483,19 +7482,23 @@ window.addEventListener('popstate',()=>{if(ovSkip){ovSkip--;return}
   document.addEventListener('touchstart',ev=>{const t=ev.touches[0];x0=ev.touches.length===1&&t.clientX<28&&Object.values(ovOn).some(Boolean)?t.clientX:null;y0=t.clientY},{passive:true});
   document.addEventListener('touchend',ev=>{if(x0==null)return;const t=ev.changedTouches[0];if(t.clientX-x0>80&&Math.abs(t.clientY-y0)<60)history.back();x0=null},{passive:true})})();
 // iPhone home-screen app: the bottom bar must sit on the bottom edge.
-// 1) Some iOS versions already end the app's screen above the home-indicator line; then the app must not add that space again.
+// 1) iOS can tell the app its screen is shorter than the phone's screen really is, so "the bottom" sits too high.
+//    Measure the difference and move the bottom bar (and sheets, buttons, full-screen windows) down by it.
 // 2) After the keyboard closes, iOS sometimes leaves the screen shorter; nudge it to measure again.
+var SCRDIAG='';
 (function(){const SA=()=>navigator.standalone||matchMedia('(display-mode: standalone)').matches;if(!SA()||!/iPhone|iPad|iPod/.test(navigator.userAgent))return;
   const probe=document.createElement('div');probe.style.cssText='position:fixed;left:0;bottom:0;width:0;visibility:hidden;pointer-events:none;height:env(safe-area-inset-bottom,0px)';document.body.appendChild(probe);
   let maxH=0;
-  function fit(){const land=innerWidth>innerHeight,full=land?Math.min(screen.width,screen.height):Math.max(screen.width,screen.height),
-      sab=probe.offsetHeight,short=full-innerHeight;
+  function fit(){const ae=document.activeElement;if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))return;  // keyboard up: leave it
+    const land=innerWidth>innerHeight,full=land?Math.min(screen.width,screen.height):Math.max(screen.width,screen.height),
+      sab=probe.offsetHeight,gap=Math.round(full-innerHeight),use=gap>0&&gap<=120?gap:0;
     if(innerHeight>maxH)maxH=innerHeight;
-    // the screen already stops short of the home-indicator area → don't pad for it a second time
-    document.documentElement.classList.toggle('nosab',sab>0&&short>=sab-2&&short<=sab+80);}
+    document.documentElement.style.setProperty('--vgap',use+'px');
+    const ios=(navigator.userAgent.match(/OS (\d+)_(\d+)/)||[]).slice(1).join('.');
+    SCRDIAG=`iOS ${ios} · screen ${screen.width}×${screen.height} · app ${innerWidth}×${innerHeight} · doc ${document.documentElement.clientHeight} · vv ${window.visualViewport?Math.round(visualViewport.height):'-'} · home bar ${sab} · moved ${use}`;}
   function heal(){if(document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName))return;
     if(innerHeight<maxH-4){const y=scrollY,h=document.documentElement;h.style.display='none';void h.offsetHeight;h.style.display='';scrollTo(0,y)}fit()}
-  fit();addEventListener('resize',fit);addEventListener('orientationchange',()=>{maxH=0;setTimeout(fit,300)});
+  fit();setTimeout(fit,600);addEventListener('resize',fit);addEventListener('orientationchange',()=>{maxH=0;setTimeout(fit,300)});
   document.addEventListener('focusout',()=>setTimeout(heal,140));document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(fit,200)});})();
 function toast(msg,kind){const d=document.createElement('div');d.className='t '+(kind||'');d.textContent=msg;$('#toast').appendChild(d);setTimeout(()=>d.remove(),3400)}
 async function download(name,data,type){
