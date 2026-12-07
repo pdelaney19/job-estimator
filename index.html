@@ -370,6 +370,7 @@ body.authscreen main{padding:0}
 .cwho{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;font-size:13px;color:var(--ink3)}.cwho b{color:var(--ink);font-size:14px}.cwho em{font-style:normal;color:var(--ink2)}
 .cbody{font-size:15px;line-height:1.45;margin-top:3px;overflow-wrap:anywhere}.ctag{color:var(--acc,#2457d6)}.cfoot{display:flex;gap:12px;align-items:center;margin-top:6px;font-size:13px}.cfoot .linkbtn{display:inline-flex;gap:4px;align-items:center}.cfoot svg{width:14px;height:14px}.cdel{color:var(--ink3)}
 #tagpop{position:fixed;z-index:300;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(15,23,42,.18);padding:4px;display:grid}#tagpop button{all:unset;cursor:pointer;padding:10px 12px;border-radius:8px;display:flex;gap:8px;align-items:baseline;font-size:15px;min-height:26px}#tagpop button:hover{background:#f0f4ff}#tagpop small{color:var(--ink3);font-size:12.5px}
+.ablist{border:1px solid var(--line);border-radius:12px;max-height:360px;overflow-y:auto}.abrow{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 12px;flex-wrap:wrap}.abrow+.abrow{border-top:1px solid var(--line2)}.abrow small{display:block;color:var(--ink3);font-size:13px}.abbtns{display:flex;gap:6px}
 .drlist{display:grid;gap:4px;border:1px solid var(--line);border-radius:12px;padding:6px 12px}.drlist label{display:flex;gap:10px;align-items:flex-start;padding:8px 0;font-size:14.5px;cursor:pointer}.drlist label+label{border-top:1px solid var(--line2)}.drlist input{width:18px;height:18px;margin-top:2px;flex:0 0 auto}.drlist small{font-size:13px}
 .qfpill{background:var(--line2);color:var(--ink2)}.qfpill.on{background:#dcfce7;color:#15803d}.qfwarn{background:#fff7e6;border-color:#f5d08a}.qfwarn code{font-size:13.5px;background:#fff;padding:1px 5px;border-radius:5px}
 .avbig{width:84px;height:84px;border-radius:50%;object-fit:cover;flex:none;border:3px solid #fff;box-shadow:0 0 0 1px var(--line)}
@@ -1690,7 +1691,7 @@ const CFG=window.ESTIMATOR_CONFIG||null;
 const SUPA=!!(CFG&&CFG.supabaseUrl&&CFG.supabaseKey);
 const CLOUD=!SUPA&&!!(window.claude&&typeof window.claude.use==='function');
 const REMOTE=SUPA||CLOUD;
-const PLAT={db:null,assets:null,dl:null,state:REMOTE?'loading':'local',slow:false,LAST:{},chain:Promise.resolve(),timer:null,sync:'saved'};
+const PLAT={db:null,assets:null,dl:null,state:REMOTE?'loading':'local',slow:false,AT:{},BASE:{},LAST:{},chain:Promise.resolve(),timer:null,sync:'saved'};
 let S=REMOTE?defaults():load();
 const stable=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.keys(x).sort().reduce((o,kk)=>(o[kk]=x[kk],o),{}):x);
 const mainDoc=()=>({settings:S.settings,edits:S.edits,custom:S.custom,customZips:S.customZips,subs:S.subs,expenses:S.expenses||[],leads:S.leads||[],equipment:S.equipment||[],cdocs:S.cdocs||[],customers:S.customers||[],events:S.events||[],templates:S.templates==null?null:S.templates});
@@ -1805,11 +1806,44 @@ async function bootSupa(){
 }
 // open the last signed-in person's copy on this device (no signal and the sign-in can't be checked)
 async function offLast(){try{const lu=await IDB.get('kv','lastUser');const snap=lu&&await offLoad(lu.id);if(snap&&snap.owner){offStart(snap);return true}}catch(e){}return false}
+// Two devices saving at once: combine both sets of changes instead of the later save wiping out the earlier one.
+// b = the version both started from, m = this device's, t = the one already saved by someone else.
+// Records with an id (leads, customers, line items, tasks…) are matched by id; a value both changed keeps this device's edit.
+function merge3(b,m,t){const S_=stable,isO=x=>x&&typeof x==='object'&&!Array.isArray(x),sm=S_(m),st=S_(t),sb=b===undefined?undefined:S_(b);
+  if(sm===sb)return t;if(st===sb||sm===st)return m;
+  if(isO(m)&&isO(t)){const bb=isO(b)?b:{},out={};new Set([...Object.keys(t),...Object.keys(m)]).forEach(k=>{const inM=k in m,inT=k in t,inB=k in bb;
+      if(inM&&inT)out[k]=merge3(bb[k],m[k],t[k]);
+      else if(inM){if(!(inB&&S_(bb[k])===S_(m[k])))out[k]=m[k]}       // they removed it and I didn't change it: stays removed
+      else if(!(inB&&S_(bb[k])===S_(t[k])))out[k]=t[k]});return out}
+  const idA=x=>Array.isArray(x)&&x.every(y=>isO(y)&&y.id!=null);
+  if(idA(m)&&idA(t)){const bm=new Map((idA(b)?b:[]).map(y=>[y.id,y])),mm=new Map(m.map(y=>[y.id,y])),tm=new Map(t.map(y=>[y.id,y])),ord=a=>a.map(y=>y.id).filter(id=>bm.has(id)&&mm.has(id)&&tm.has(id));
+    const mineMoved=S_(ord(m))!==S_(ord(idA(b)?b:[])),ids=[];(mineMoved?[m,t]:[t,m]).forEach(a=>a.forEach(y=>{if(!ids.includes(y.id))ids.push(y.id)}));
+    const out=[];ids.forEach(id=>{const inM=mm.has(id),inT=tm.has(id),inB=bm.has(id);
+      if(inM&&inT)out.push(merge3(bm.get(id),mm.get(id),tm.get(id)));
+      else if(inM){if(!(inB&&S_(bm.get(id))===S_(mm.get(id))))out.push(mm.get(id))}
+      else if(!(inB&&S_(bm.get(id))===S_(tm.get(id))))out.push(tm.get(id))});return out}
+  return m}
+// after a merge: show the combined version here, keeping anything typed on this device while the save was going on
+function mergeApply(p,sent,merged){if(p==='app/main'){const now=JSON.parse(stable(mainDoc())),fin=stable(now)===stable(sent)?merged:merge3(sent,now,merged);applyMain(fin);PLAT.LAST[p]=stable(merged)}
+  else{const id=p.slice(10),i=S.estimates.findIndex(e=>e.id===id);if(i<0)return;const now=JSON.parse(stable(S.estimates[i])),fin=stable(now)===stable(sent)?merged:merge3(sent,now,merged);S.estimates[i]=normEst(fin);PLAT.LAST[p]=stable(merged)}
+  PLAT.merged=(PLAT.merged||0)+1;afterRemote()}
 // same small interface the claude.ai version uses, so saving works the same way
 function setupDb(me){
   PLAT.db={doc:p=>{const[c,id]=p.split('/');return{
-    set:async d=>{const r=c==='app'?await SB.from('app_state').upsert({user_id:me,data:d}):await SB.from('estimates').upsert({user_id:me,id,data:d});if(r.error)throw{code:/too large|payload/i.test(r.error.message)?'invalid_argument':'unavailable',message:r.error.message}},
-    delete:async()=>{const r=c==='app'?await SB.from('app_state').delete().eq('user_id',me):await SB.from('estimates').delete().eq('user_id',me).eq('id',id);if(r.error)throw{code:'unavailable',message:r.error.message}}}}};
+    // saves only if nobody else saved since this device last read it; otherwise reads theirs, combines both, and tries again
+    set:async d=>{const p=c==='app'?'app/main':'estimates/'+id,tbl=c==='app'?'app_state':'estimates',sent=d,bad=r=>({code:/too large|payload/i.test(r.error.message)?'invalid_argument':'unavailable',message:r.error.message});
+      for(let n=0;n<4;n++){const at=PLAT.AT[p];let r;
+        if(at){let q=SB.from(tbl).update({data:d}).eq('user_id',me);if(c!=='app')q=q.eq('id',id);r=await q.eq('updated_at',at).select('updated_at')}
+        else r=await SB.from(tbl).upsert(c==='app'?{user_id:me,data:d}:{user_id:me,id,data:d}).select('updated_at');
+        if(r.error)throw bad(r);
+        if(r.data&&r.data.length){PLAT.AT[p]=r.data[0].updated_at;PLAT.BASE[p]=d;if(d!==sent)mergeApply(p,sent,d);return}
+        let q2=SB.from(tbl).select('data,updated_at').eq('user_id',me);if(c!=='app')q2=q2.eq('id',id);const cur=await q2.maybeSingle();if(cur.error)throw bad(cur);
+        if(!cur.data){PLAT.AT[p]=null;continue}
+        // nothing changed there, yet the check refused: never get stuck — save the plain way
+        if(cur.data.updated_at===at){PLAT.AT[p]=null;if(!PLAT.casWarn){PLAT.casWarn=1;try{errReport('Save check refused with no change',p)}catch(e){}}continue}
+        d=merge3(PLAT.BASE[p],d,cur.data.data);PLAT.AT[p]=cur.data.updated_at;PLAT.BASE[p]=cur.data.data}
+      throw{code:'unavailable',message:'Someone else kept saving at the same time'}},
+    delete:async()=>{const r=c==='app'?await SB.from('app_state').delete().eq('user_id',me):await SB.from('estimates').delete().eq('user_id',me).eq('id',id);if(r.error)throw{code:'unavailable',message:r.error.message};const p=c==='app'?'app/main':'estimates/'+id;delete PLAT.AT[p];delete PLAT.BASE[p]}}}};
   PLAT.assets={
     upload:async(blob,o)=>{const type=(o&&o.type)||blob.type||'image/jpeg';const ext=type==='image/png'?'png':type==='image/webp'?'webp':type==='image/gif'?'gif':'jpg';const path=`${me}/${uid()}${uid()}.${ext}`;
       const keep=async()=>{await IDB.put('photos',path,{path,blob,type});PHURL[path]={url:URL.createObjectURL(blob),exp:9e15};PLAT.photoQ=(PLAT.photoQ||0)+1;PLAT.offline=true;offBar();return{id:path}};
@@ -1834,15 +1868,15 @@ async function startSupa(user,resume){
   PLAT.role=acc.role||'pending';PLAT.legacy=!!acc.legacy;PLAT.me.isOwner=PLAT.role==='owner';
   if(!acc.owner||PLAT.role==='pending'||PLAT.role==='declined'){PLAT.state='pending';PLAT.starting=false;render();return}
   const me=acc.owner;PLAT.owner=me;setupDb(me);
-  let a,b;try{[a,b]=await Promise.all([SB.from('app_state').select('data').eq('user_id',me).maybeSingle(),SB.from('estimates').select('id,data').eq('user_id',me).not('id','like','kcat:%')]);
+  let a,b;try{[a,b]=await Promise.all([SB.from('app_state').select('data,updated_at').eq('user_id',me).maybeSingle(),SB.from('estimates').select('id,data,updated_at').eq('user_id',me).not('id','like','kcat:%')]);
     if(a.error||b.error)throw(a.error||b.error)}
   catch(e){if(isNetErr(e))return offline("Couldn't load your saved data. Check your connection and reload.");PLAT.state='error';PLAT.starting=false;PLAT.err=/relation|does not exist|schema/i.test(e.message||'')?'The database tables are missing. Run the files in supabase/migrations in the Supabase SQL Editor, then reload.':"Couldn't load your saved data. Check your connection and reload.";render();return}
   // the online copy, then on top of it anything changed on this device that hadn't been sent yet
   const snap=await offLoad(user.id),pend=snap&&snap.owner===me?(snap.pending||[]):[];
-  PLAT.LAST={};if(a.data&&a.data.data)applyMain(a.data.data);else PLAT.LAST['app/main']=undefined;
+  PLAT.LAST={};PLAT.AT={};PLAT.BASE={};if(a.data&&a.data.data){applyMain(a.data.data);PLAT.AT['app/main']=a.data.updated_at;PLAT.BASE['app/main']=a.data.data}else PLAT.LAST['app/main']=undefined;
   // a kitchen catalog saved as an estimate by an older copy of the app: put it back with the catalogs
   const strays=(b.data||[]).filter(r=>isKCat(r.data));if(strays.length){b.data=b.data.filter(r=>!isKCat(r.data));kcRescue(me,strays)}
-  S.estimates=(b.data||[]).map(row=>{const s=stable(row.data);PLAT.LAST['estimates/'+row.id]=s;return normEst(JSON.parse(s))});
+  S.estimates=(b.data||[]).map(row=>{const s=stable(row.data),p='estimates/'+row.id;PLAT.LAST[p]=s;PLAT.AT[p]=row.updated_at;PLAT.BASE[p]=row.data;return normEst(JSON.parse(s))});
   PLAT.pending=new Set(pend);
   pend.forEach(p=>{if(p==='app/main'){const keep=PLAT.LAST['app/main'];applyMain(snap.main);PLAT.LAST['app/main']=keep;return}
     const id=p.slice(10),loc=(snap.estimates||[]).find(x=>x.id===id&&!isKCat(x)),i=S.estimates.findIndex(x=>x.id===id);
@@ -1858,19 +1892,24 @@ async function startSupa(user,resume){
   // back from connecting QuickBooks
   try{const qp=new URLSearchParams(location.search),qv=qp.get('qbo');if(qv){const why=qp.get('why')||'';history.replaceState(null,'',location.pathname);V={view:'settings',id:null,tab:'items',from:'settings'};ui.qbo=null;render();
     toast(qv==='connected'?'QuickBooks connected — tap Sync now to send your invoices and payments':`QuickBooks wasn't connected${why==='cancelled'||why==='access_denied'?' (cancelled)':why?' ('+why+')':''}`,qv==='connected'?'':'bad')}}catch(e){}
-  if(!PLAT.legacy){setTimeout(()=>{checkSigns();checkPays();checkWebLeads();qfSync();checkDocUploads();loadChat();loadMembers()},800);if(!PLAT.chatChan)try{PLAT.chatChan=SB.channel('estimator-chat').on('postgres_changes',{event:'INSERT',schema:'public',table:'team_messages',filter:`owner_id=eq.${me}`},p=>chatIn(p.new)).subscribe()}catch(e){}if(!PLAT.webChan)try{PLAT.webChan=SB.channel('estimator-web').on('postgres_changes',{event:'INSERT',schema:'public',table:'web_leads',filter:`owner_id=eq.${me}`},()=>setTimeout(checkWebLeads,300)).subscribe()}catch(e){}if(!PLAT.signChan)try{PLAT.signChan=SB.channel('estimator-sign').on('postgres_changes',{event:'UPDATE',schema:'public',table:'sign_links',filter:`owner_id=eq.${me}`},()=>setTimeout(checkSigns,300)).on('postgres_changes',{event:'UPDATE',schema:'public',table:'pay_links',filter:`owner_id=eq.${me}`},()=>setTimeout(checkPays,300)).subscribe()}catch(e){}}
+  if(!PLAT.legacy){setTimeout(()=>{checkSigns();checkPays();checkWebLeads();qfSync();checkDocUploads();loadChat();loadMembers();bkAuto()},800);if(!PLAT.chatChan)try{PLAT.chatChan=SB.channel('estimator-chat').on('postgres_changes',{event:'INSERT',schema:'public',table:'team_messages',filter:`owner_id=eq.${me}`},p=>chatIn(p.new)).subscribe()}catch(e){}if(!PLAT.webChan)try{PLAT.webChan=SB.channel('estimator-web').on('postgres_changes',{event:'INSERT',schema:'public',table:'web_leads',filter:`owner_id=eq.${me}`},()=>setTimeout(checkWebLeads,300)).subscribe()}catch(e){}if(!PLAT.signChan)try{PLAT.signChan=SB.channel('estimator-sign').on('postgres_changes',{event:'UPDATE',schema:'public',table:'sign_links',filter:`owner_id=eq.${me}`},()=>setTimeout(checkSigns,300)).on('postgres_changes',{event:'UPDATE',schema:'public',table:'pay_links',filter:`owner_id=eq.${me}`},()=>setTimeout(checkPays,300)).subscribe()}catch(e){}}
   if(S.settings.lastMonth!==CUR){const prev=S.settings.lastMonth;S.settings.lastMonth=CUR;save();toast(`New monthly price list active: ${monTag(CUR)} (was ${monTag(prev)})`)}
   if(PLAT.chan)return;
   // live updates from your other devices
   const onEst=pl=>{if(String(((pl.new&&pl.new.id)||(pl.old&&pl.old.id)||'')).startsWith('kcat:'))return; // kitchen catalogs, not estimates
     if(pl.eventType==='DELETE'){const o=pl.old||{};if(o.user_id&&o.user_id!==me)return;if(S.estimates.some(e=>e.id===o.id)){delete PLAT.LAST['estimates/'+o.id];S.estimates=S.estimates.filter(e=>e.id!==o.id);afterRemote()}return}
-    const row=pl.new;if(!row||row.user_id!==me||isKCat(row.data))return;const p='estimates/'+row.id,s=stable(row.data);if(s===PLAT.LAST[p])return;PLAT.LAST[p]=s;
-    const e=normEst(JSON.parse(s)),i=S.estimates.findIndex(x=>x.id===row.id);if(i>=0)S.estimates[i]=e;else S.estimates.push(e);afterRemote()};
+    const row=pl.new;if(!row||row.user_id!==me||isKCat(row.data))return;const p='estimates/'+row.id,s=stable(row.data);if(s===PLAT.LAST[p])return;
+    const i=S.estimates.findIndex(x=>x.id===row.id),loc=i>=0?stable(S.estimates[i]):null;
+    // changes made here that haven't been sent yet: combine them with the other device's instead of losing them (the save that follows checks again)
+    if(loc&&PLAT.LAST[p]&&loc!==PLAT.LAST[p]){S.estimates[i]=normEst(merge3(JSON.parse(PLAT.LAST[p]),JSON.parse(loc),row.data));afterRemote();save();return}
+    PLAT.LAST[p]=s;const e=normEst(JSON.parse(s));if(i>=0)S.estimates[i]=e;else S.estimates.push(e);afterRemote()};
   PLAT.chan=SB.channel('estimator-sync')
     .on('postgres_changes',{event:'INSERT',schema:'public',table:'estimates',filter:`user_id=eq.${me}`},onEst)
     .on('postgres_changes',{event:'UPDATE',schema:'public',table:'estimates',filter:`user_id=eq.${me}`},onEst)
     .on('postgres_changes',{event:'DELETE',schema:'public',table:'estimates'},onEst)
-    .on('postgres_changes',{event:'*',schema:'public',table:'app_state',filter:`user_id=eq.${me}`},pl=>{const row=pl.new;if(!row||!row.data)return;if(stable(row.data)===PLAT.LAST['app/main'])return;applyMain(row.data);afterRemote()})
+    .on('postgres_changes',{event:'*',schema:'public',table:'app_state',filter:`user_id=eq.${me}`},pl=>{const row=pl.new;if(!row||!row.data)return;const L0=PLAT.LAST['app/main'];if(stable(row.data)===L0)return;
+      const loc=stable(mainDoc());if(L0&&loc!==L0){applyMain(merge3(JSON.parse(L0),JSON.parse(loc),row.data));PLAT.LAST['app/main']=L0;afterRemote();save();return}
+      applyMain(row.data);afterRemote()})
     .subscribe();
 }
 function afterRemote(){if(PLAT.state!=='ready')return;if(V.view==='est'&&!curEst())V={view:'list',tab:'items',from:'list'};const typing=document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);if(typing){clearTimeout(PLAT.rt);PLAT.rt=setTimeout(afterRemote,1500);return}render()}
@@ -2353,7 +2392,8 @@ function todayItems(){const t0=todayL(),me=meTeam(),allP=can('all_projects'),min
   (S.events||[]).filter(ev=>ev.date>t0&&(ev.invitees||[]).includes(calMe())&&!(ev.rsvp||{})[calMe()]).forEach(ev=>add('ta','mail',`Invite: ${ev.title}`,`${fday(ev.date)} · from ${calName(ev.owner)}`,`data-a="evOpen" data-id="${ev.id}"`,ev.date));
   if(can('settings'))(S.cdocs||[]).forEach(d=>{const s=cdStat(d);if(s&&s.k!=='ok')add(s.k==='exp'?'tr':'ta','doc',`${d.name} — ${s.l.toLowerCase()}`,'Company document',`data-a="cdEdit" data-id="${d.id}"`)});
   // weekly backup nudge for whoever runs the account (the free database plan keeps no backups of its own)
-  if(can('settings')&&(S.estimates.length||(S.leads||[]).length)){const lb=S.settings.lastBackup;if(!lb||lb.slice(0,10)<=addDays(t0,-7))add('ta','doc','Download this week’s backup',lb?`Last one ${fshort(lb.slice(0,10))} — keep it somewhere safe`:'No backup yet — keep it somewhere safe','data-a="backup"')}
+  if(can('settings')&&(S.estimates.length||(S.leads||[]).length)){let abOn=false;try{abOn=SUPA&&localStorage.getItem('abOn')==='1'}catch(e){}if(ui.bkState==='ask')add('ta','doc','Allow today’s backup copy',`Saves to “${ui.bkName||'your folder'}” on this computer`,'data-a="bkAllow"');const lb=S.settings.lastBackup;if(!lb||lb.slice(0,10)<=addDays(t0,abOn?-30:-7))
+    add('ta','doc',abOn?'Download a backup to keep on your computer':'Download this week’s backup',lb?`Last one ${fshort(lb.slice(0,10))} — keep it somewhere safe`:'No backup yet — keep it somewhere safe','data-a="backup"')}
   if(can('subs'))[...new Set(act.flatMap(e=>e.schedule.filter(t=>t.status!=='Done'&&t.subId).map(t=>t.subId)))].map(id=>S.subs.find(s=>s.id===id)).filter(Boolean).forEach(s=>{const i=subIns(s);if(i.st==='soon'||i.st==='expired')add(i.st==='expired'?'tr':'ta','shield',`${s.company||s.name} — insurance ${i.label.toLowerCase()}`,'Sub on an active job · get a new certificate',`data-a="subDocs" data-id="${s.id}"`)});
   if(can('estimates')){S.estimates.forEach(e=>((e.ins&&e.ins.sups)||[]).filter(s=>s.status==='Submitted'&&s.date<=addDays(t0,-10)).forEach(s=>add('tb','doc',`Follow up on supplement ${s.num}`,`${estName(e)} · ${e.carrier||'insurance'} · ${Math.round((pD(t0)-pD(s.date))/864e5)} days, no answer`,`data-a="open" data-id="${e.id}" data-tab="claim"`)));
     S.estimates.forEach(e=>(e.changeOrders||[]).filter(c=>c.status==='Sent').forEach(c=>add('tb','doc',`${c.num} waiting for approval`,`${estName(e)} · ${(t=>(t>=0?'+':'')+money(t))(coTotals(e,c).total)}`,`data-a="open" data-id="${e.id}"`)))}
@@ -3308,10 +3348,45 @@ function viewSettingsCo(s,f,k){return`
    <p style="margin:0 0 12px;color:var(--ink2)">Built-in factors cover every state plus 50+ metro areas. Add your own for the markets you work in — your numbers override the built-in ones for that 3-digit zip prefix. 1.00 = national average.</p>
    ${Object.keys(S.customZips).length?`<table class="tbl mcards"><thead><tr><th>Zip prefix</th><th>Area name</th><th>Labor ×</th><th>Material ×</th><th>Built-in</th><th></th></tr></thead><tbody>${Object.entries(S.customZips).map(([p,z])=>{const b=METRO[p]||STATES[(ZR.find(r=>+p>=r[0]&&+p<=r[1])||[])[2]];return`<tr><td class="mono"><b>${p}</b>xx</td><td class="full" data-label="Area name"><input class="in" id="z-${p}-label" data-c="zip" data-p="${p}" data-k="label" value="${esc(z.label)}"></td><td data-label="Labor ×"><input class="in" style="width:80px" id="z-${p}-l" data-c="zip" data-p="${p}" data-k="l" value="${z.l}"></td><td data-label="Material ×"><input class="in" style="width:80px" id="z-${p}-m" data-c="zip" data-p="${p}" data-k="m" value="${z.m}"></td><td class="muted full" data-label="Built-in">${b?`${b[0]} · L×${b[1]} M×${b[2]}`:'—'}</td><td class="ra"><button class="ib del" data-a="delZip" data-p="${p}">${ICON.trash}</button></td></tr>`}).join('')}</tbody></table>`:'<div class="muted">No custom zip factors.</div>'}
   </div></div>
-  <div class="card"><div class="ch"><h3>Data &amp; backup</h3></div><div class="cb" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-   <button class="btn pri" data-a="backup">Download backup</button><button class="btn" data-a="restore">Restore from backup</button><span class="muted" style="font-size:13.5px;flex:1 1 260px">${s.lastBackup?`Last backup ${fdate(s.lastBackup.slice(0,10))}${s.lastBackupBy?' by '+esc(s.lastBackupBy):''}.`:'No backup downloaded yet.'} ${SUPA?'Your data is saved online, but the free database plan has no automatic backups — download one every week and keep it somewhere safe (it has customer information).':'Everything is saved in this browser on this computer. Download a backup regularly.'} Photos and files aren’t in the backup.</span></div></div>
+  ${abCardH()}
+  <div class="card"><div class="ch"><h3>Data &amp; backup</h3></div>${bkCardH()?`<div class="cb" style="padding-bottom:0">${bkCardH()}</div>`:""}<div class="cb" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+   <button class="btn pri" data-a="backup">Download backup</button><button class="btn" data-a="restore">Restore from backup</button><span class="muted" style="font-size:13.5px;flex:1 1 260px">${s.lastBackup?`Last backup ${fdate(s.lastBackup.slice(0,10))}${s.lastBackupBy?' by '+esc(s.lastBackupBy):''}.`:'No backup downloaded yet.'} ${SUPA?'Your data is saved online and backed up automatically every night (see Automatic backups). Also download a copy about once a month and keep it on your computer or OneDrive — it has customer information, so keep it private.':'Everything is saved in this browser on this computer. Download a backup regularly.'} Photos and files aren’t in the backup.</span></div></div>
   ${SUPA&&canTeam()?errCardH():''}`;
 }
+// automatic backups: Supabase copies everything every night (supabase/migrations/0006); owner and admins see, download and restore them here
+async function abLoad(){if(!SB||PLAT.legacy)return;let r;try{r=await SB.from('auto_backups').select('id,taken_at,kind,by_name,n_estimates,bytes').order('taken_at',{ascending:false}).limit(60)}catch(e){r={error:e}}
+  try{if(!r.error&&r.data&&r.data.length)localStorage.setItem('abOn','1')}catch(e){}
+  ui.abs=r.error?(/auto_backups|relation|schema|does not exist/i.test(r.error.message||'')?'off':'err'):r.data||[];if(V.view==='settings'||V.view==='company'||V.view==='today')render()}
+const abKind={nightly:'Nightly',manual:'Made by hand','before-restore':'Saved before a restore'};
+const abSize=b=>b>1048576?(b/1048576).toFixed(1)+' MB':Math.max(1,Math.round(b/1024))+' KB';
+const abWhen=x=>new Date(x).toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+function abCardH(){if(!SUPA||PLAT.legacy||!canTeam())return'';if(ui.abs===undefined){ui.abs=null;setTimeout(abLoad,0)}const L=ui.abs;
+  if(L===null)return`<div class="card"><div class="ch"><h3>Automatic backups</h3></div><div class="cb"><span class="muted">Loading…</span></div></div>`;
+  if(L==='off')return`<div class="card"><div class="ch"><h3>Automatic backups</h3><span class="pill s-Declined">Off</span></div><div class="cb"><div class="qfwarn" style="padding:12px 14px">Turn on nightly automatic backups: run database update 0006 (<b>supabase/migrations/0006_auto_backups.sql</b>) in Supabase → SQL Editor, then reload.</div></div></div>`;
+  if(L==='err')return`<div class="card"><div class="ch"><h3>Automatic backups</h3></div><div class="cb"><span class="muted">Couldn’t load the backup list — check your connection.</span> <button class="btn sm ghost" data-a="abReload">Try again</button></div></div>`;
+  const last=L[0],age=last?(Date.now()-Date.parse(last.taken_at))/864e5:99,ok=age<2;
+  return`<div class="card"><div class="ch"><h3>Automatic backups</h3><span class="pill ${ok?'s-Approved':'s-Declined'}">${ok?'On':'Check'}</span></div><div class="cb stackf">
+   <p style="margin:0;font-size:14px">Every night at about 2 am, Supabase copies everything — settings, price list, subs, team, leads, customers, every estimate and job. It runs even when nobody has the app open, and skips nights when nothing changed. Kept: the last 14 days, plus one a month for a year.${last?` <b>Last backup: ${abWhen(last.taken_at)}</b>.`:' <b>No backup yet.</b>'}</p>
+   ${!ok&&last?`<div class="qfwarn" style="padding:10px 12px">The last backup is ${Math.floor(age)} days old. That’s normal if nobody changed anything, otherwise tap Back up now.</div>`:''}
+   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" data-a="abNow">Back up now</button><button class="btn ghost" data-a="abReload">Refresh</button></div>
+   ${L.length?`<div class="ablist">${L.map(b=>`<div class="abrow"><div><b>${abWhen(b.taken_at)}</b><small>${abKind[b.kind]||b.kind}${b.by_name?' · '+esc(b.by_name):''} · ${b.n_estimates} estimate${b.n_estimates===1?'':'s'} &amp; jobs · ${abSize(b.bytes)}</small></div><div class="abbtns"><button class="btn sm" data-a="abGet" data-id="${b.id}">Download</button><button class="btn sm ghost" data-a="abRestore" data-id="${b.id}">Restore</button></div></div>`).join('')}</div>`:''}
+   <p class="muted" style="font-size:13px;margin:0">Photos and uploaded files are stored separately and aren’t touched by a restore. Restoring saves a copy of how things are right now first, so it can be undone.</p></div></div>`}
+// a copy on this computer, every day: pick a folder once (OneDrive works well) and the app saves a backup file into it
+// each day it's opened. Chrome and Edge on a computer only. Files older than 60 days are removed from that folder.
+const bkCan=()=>!!window.showDirectoryPicker&&!PHONE()&&(PLAT.state==='local'||canTeam()||can('settings'));
+async function bkDir(){try{return await IDB.get('kv','bkDir')}catch(e){return null}}
+async function bkPerm(h,ask){try{const o={mode:'readwrite'};let p=await h.queryPermission(o);if(p!=='granted'&&ask)p=await h.requestPermission(o);return p}catch(e){return'denied'}}
+async function bkWrite(h){const d=todayL(),name=`estimator-backup-${d}.json`;
+  const f=await h.getFileHandle(name,{create:true}),w=await f.createWritable();await w.write(JSON.stringify(S,null,1));await w.close();
+  try{const cut=addDays(d,-60);for await(const[n]of h.entries()){const m=/^estimator-backup-(\d{4}-\d\d-\d\d)\.json$/.exec(n);if(m&&m[1]<cut)await h.removeEntry(n)}}catch(e){}
+  try{localStorage.setItem('bkLast',d)}catch(e){}ui.bkState='ok';return name}
+async function bkAuto(){if(!bkCan()||!(PLAT.state==='ready'||PLAT.state==='local'))return;const h=await bkDir();if(!h){ui.bkState='none';return}ui.bkName=h.name;
+  let last='';try{last=localStorage.getItem('bkLast')||''}catch(e){}if(last===todayL()){ui.bkState='ok';return}
+  if(await bkPerm(h,false)!=='granted'){ui.bkState='ask';if(V.view==='today'||V.view==='settings')render();return}
+  try{await bkWrite(h)}catch(e){ui.bkState='fail'}if(V.view==='settings')render()}
+function bkCardH(){if(!bkCan())return'';const st=ui.bkState,last=(()=>{try{return localStorage.getItem('bkLast')||''}catch(e){return''}})();
+  return`<div class="bkrow"><div><b>Daily copy on this computer</b><small>${st==='none'||!ui.bkName?'Pick a folder (OneDrive is a good choice) and a backup file is saved there each day this app is opened on this computer.':st==='ask'?`Saving to “${esc(ui.bkName)}” — the browser needs your OK again.`:st==='fail'?`Couldn’t save to “${esc(ui.bkName)}” — choose the folder again.`:`Saving to “${esc(ui.bkName)}” every day${last?` · last ${fshort(last)}`:''}. Kept 60 days.`}</small></div>
+   <div class="abbtns">${st==='ask'?'<button class="btn sm pri" data-a="bkAllow">Allow</button>':''}<button class="btn sm ${!ui.bkName?'pri':''}" data-a="bkPick">${ui.bkName?'Change folder':'Choose folder'}</button>${ui.bkName?'<button class="btn sm ghost" data-a="bkStop">Stop</button>':''}</div></div>`}
 // app problems: errors people ran into, recorded so they can be fixed (owner and admins)
 function errCardH(){if(ui.errs===undefined){ui.errs=null;errLoad()}const L=ui.errs;
   return`<div class="card"><div class="ch"><h3>App problems</h3>${L&&L.length?`<button class="btn sm ghost" data-a="errClear">Clear</button>`:''}</div><div class="cb">
@@ -4004,7 +4079,7 @@ const canTeam=()=>{const r=PLAT.testRole||PLAT.role;return PLAT.testRole?['owner
 const APERM={techWa:'mitigation',techWaSign:'mitigation',techWaSend:'mitigation',wetArea:'mitigation',dryNew:'mitigation',mkMode:'mitigation',mkUndo:'mitigation',ldForm:'estimates',ldLog:'estimates',ldStep:'estimates',ldWinP:'estimates',finAR:'finance',arRemind:'billing',arOpen:'billing',arJob:'billing',aiNew:'estimates',aiAdd:'estimates',psAdd:'estimates',psDel:'estimates',psSaveDef:'estimates',cdNew:'settings',cdEdit:'settings',cdTpl:'settings',addonT:'settings',warrAct:'projects',warrCall:'projects',warrCallEdit:'projects',themeSet:'settings',subEdit:'subs',dryCheck:'mitigation',dryCheckEdit:'mitigation',dryEqAdd:'mitigation',dryEqOff:'mitigation',dryEqDel:'mitigation',dryPt:'mitigation',dryPtEdit:'mitigation',dryLog:'mitigation',eqNew:'mitigation',eqEdit:'mitigation',newEst:'estimates',ldNew:'estimates',ldEdit:'estimates',ldEst:'estimates',dupEst:'estimates',updPL:'estimates',delEst:'delete',sowModal:'workorders',genSow:'workorders',subSow:'workorders',taskSow:'workorders',
  tsAssign:'projects',autoSched:'projects',syncTrades:'projects',addTask:'projects',delTask:'projects',invNew:'billing',invEdit:'billing',invDel:'billing',invSent:'billing',payNew:'billing',payEdit:'billing',payDel:'billing',subPay:'billing',subPayDel:'billing',
  insPay:'estimates',insPayDel:'estimates',insSup:'estimates',woDoc:'billing',woDocDel:'billing',subDocs:'subs',puAdd:'projects',warrDocV:'projects',warrAttach:'projects',warrReset:'settings',lwGen:'projects',puNew:'projects',puGo:'projects',puTog:'projects',puEdit:'projects',cloSign:'projects',cloSend:'projects',cloComplete:'projects',cloUnsign:'projects',cloClr:'projects',cloEditSign:'projects',cloReopen:'projects',tplSave:'estimates',tplDel:'estimates',tplUse:'estimates',coNew:'estimates',coAdd:'estimates',coCustom:'estimates',coDelLine:'estimates',coApprove:'estimates',coDecline:'estimates',coUndo:'estimates',coDelete:'estimates',lpDup:'estimates',lpUnapprove:'estimates',lpDel:'delete',expAdd:'finance',expEdit:'finance',expCsv:'finance',payLink:'billing',pvPay:'billing',payCancel:'billing',payOnT:'settings',payPing:'settings',qboGoSet:'finance',qboRefresh:'finance',qboSync:'finance',qboConnect:'settings',qboOff:'settings',pvSign:'estimates',waReset:'settings',waView:'estimates',waSend:'estimates',waInPerson:'estimates',waUnsign:'estimates',signSend:'estimates',coSign:'estimates',signCancel:'estimates',qbOpen:'finance',finCalGo:'finance',finGo:'billing',qbDl:'finance',matCycle:'estimates',matAdd:'estimates',matDel:'estimates',matBuild:'estimates',importCSV:'prices',newItem:'prices',saveItem:'prices',resetItem:'prices',delItem:'prices',addZip:'prices',delZip:'prices',addSub:'subs',delSub:'subs',
- supAdd:'settings',supDel:'settings',logoDel:'settings',teamAdd:'settings',teamDel:'settings',teamInv:'settings',projWknd:'projects',custWknd:'projects',puSheet:'projects',inAdd:'estimates',inDel:'estimates',matCmp:'estimates',matUseBest:'estimates',restore:'settings'};
+ supAdd:'settings',supDel:'settings',logoDel:'settings',teamAdd:'settings',teamDel:'settings',teamInv:'settings',projWknd:'projects',custWknd:'projects',puSheet:'projects',inAdd:'estimates',inDel:'estimates',matCmp:'estimates',matUseBest:'estimates',restore:'settings',abNow:'settings',abGet:'settings',abRestore:'settings'};
 const HPERM={pays:'estimates',ins:'estimates',clo:'projects',co:'estimates',coln:'estimates',est:'estimates',room:'estimates',item:'estimates',set:'settings',sup:'settings',team:'settings',pl:'prices',zip:'prices',sub:'subs',pm:'projects',proj:'projects',task:'projects',mat:'estimates',photo:'estimates'};
 const VPERM={kitchen:'estimates',quoteform:'estimates',lead:'estimates',customers:'estimates',customer:'estimates',files:'estimates',mitigation:'mitigation',drying:'mitigation',equipment:'mitigation',leads:'estimates',list:'estimates',projects:'projects',finance:'finance',prices:'prices',subs:'subs'};
 function denied(){toast("Your role doesn't allow that — ask the owner or an admin",'bad')}
@@ -6060,7 +6135,7 @@ function waSignDialog(e){
     const L=SUPA&&activeLink(e,'wa');if(L&&L.status==='sent'){L.revoked=true;if(SB)SB.from('sign_links').update({revoked:true}).eq('token',L.token).then(()=>{},()=>{})}
     $('#dialog').innerHTML='';touch(e);save();render();toast('Work authorization signed')}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){checkSigns();checkWebLeads();checkDocUploads()}});
-setInterval(()=>{if(document.visibilityState==='visible'){checkSigns();checkWebLeads();qfSync();checkDocUploads()}},60000);
+setInterval(()=>{if(document.visibilityState==='visible'){checkSigns();checkWebLeads();qfSync();checkDocUploads();bkAuto()}},60000);
 /* ---------- website quote form: quote.html sends requests to web_leads; they're moved into Leads here ----------
    The form's public details (company name, phone, logo, services, wording) are copied to quote_forms. */
 const QF_SERVICES=['Water or storm damage','Roofing','Siding','Kitchen','Bathroom','Basement','Other'];
@@ -7174,6 +7249,23 @@ const A={
    const b=lookupZip(p+'00');S.customZips[p]={label:b.src==='national'?'':b.label.replace(' (statewide)',''),l:b.l,m:b.m};save();render()},
  delZip:a=>{delete S.customZips[a.dataset.p];save();render()},
  backup:()=>{S.settings.lastBackup=new Date().toISOString();S.settings.lastBackupBy=meLabel();save();download(`estimator-backup-${today()}.json`,JSON.stringify(S,null,1),'application/json');render()},
+ abReload:()=>{ui.abs=undefined;render()},
+ bkPick:async()=>{let h;try{h=await window.showDirectoryPicker({id:'estimator-backups',mode:'readwrite',startIn:'documents'})}catch(e){return}if(await bkPerm(h,true)!=='granted'){toast('The browser didn’t allow saving there','bad');return}
+   try{await IDB.put('kv','bkDir',h);ui.bkName=h.name;const n=await bkWrite(h);toast(`Saved ${n} in “${h.name}” — a new copy is saved there each day`)}catch(e){toast("Couldn't save there — pick another folder",'bad')}render()},
+ bkAllow:async()=>{const h=await bkDir();if(!h)return;if(await bkPerm(h,true)==='granted'){try{localStorage.removeItem('bkLast')}catch(e){}await bkAuto();toast('Today’s backup copy saved')}render()},
+ bkStop:async()=>{try{await IDB.del('kv','bkDir');localStorage.removeItem('bkLast')}catch(e){}ui.bkName='';ui.bkState='none';render();toast('Stopped saving daily copies on this computer')},
+ abNow:async a=>{a.disabled=true;let r;try{r=await SB.rpc('backup_now',{p_by:meLabel()})}catch(e){r={error:e}}a.disabled=false;const st=r.data&&r.data.status;
+   if(r.error)toast(/backup_now|function|schema/i.test(r.error.message||'')?'Run database update 0006 in Supabase first':"Couldn't back up — "+(r.error.message||'check your connection'),'bad');
+   else if(st==='recent')toast('A backup was just made — try again in a few minutes');else if(st==='denied')toast('Only the owner or an admin can make backups','bad');else{toast('Backup made');ui.abs=undefined;render()}},
+ abGet:async a=>{const id=+a.dataset.id;toast('Getting the backup…');const r=await SB.from('auto_backups').select('taken_at,app_state,estimates').eq('id',id).maybeSingle();
+   if(r.error||!r.data){toast("Couldn't download it — "+(r.error?r.error.message:'not found'),'bad');return}const d=r.data,rows=d.estimates||[];
+   const file=Object.assign({},d.app_state,{estimates:rows.filter(x=>!String(x.id).startsWith('kcat:')).map(x=>x.data),kitchenCatalogs:rows.filter(x=>String(x.id).startsWith('kcat:')).map(x=>x.data),backupTakenAt:d.taken_at});
+   S.settings.lastBackup=new Date().toISOString();S.settings.lastBackupBy=meLabel();save();download(`estimator-backup-${d.taken_at.slice(0,10)}.json`,JSON.stringify(file,null,1),'application/json');render()},
+ abRestore:async a=>{const id=+a.dataset.id,b=(Array.isArray(ui.abs)?ui.abs:[]).find(x=>x.id===id);if(!b)return;
+   if(!await ask({title:`Go back to ${abWhen(b.taken_at)}?`,msg:`Everything (settings, leads, customers, every estimate and job) goes back to how it was then, for everyone on your team. Anything changed since is replaced. A copy of how things are right now is saved first, so you can undo this. Everyone should reload the app afterward.`,ok:'Restore this backup',danger:true}))return;
+   toast('Restoring…');let r;try{r=await SB.rpc('backup_restore',{p_id:id,p_by:meLabel()})}catch(e){r={error:e}}
+   if(r.error||!r.data||r.data.status!=='ok'){toast("Couldn't restore — "+(r.error?r.error.message:r.data&&r.data.status==='denied'?'only the owner or an admin can':'try again'),'bad');return}
+   try{if(PLAT.pending&&PLAT.pending.clear)PLAT.pending.clear();else PLAT.pending=[]}catch(e){}PLAT.state='restoring';clearTimeout(PLAT.offT);clearTimeout(PLAT.timer);try{await IDB.del('kv','snap:'+PLAT.uid)}catch(e){}toast('Restored — reloading');setTimeout(()=>location.reload(),900)},
  errClear:async()=>{if(!SB)return;await SB.from('client_errors').delete().gte('id',0);ui.errs=undefined;render()},
  restore:()=>pickFile('.json',async txt=>{let d;try{d=JSON.parse(txt);if(!d.settings||!Array.isArray(d.estimates))throw 0}catch(e){toast('That file is not a valid backup','bad');return}
    if(!await ask({title:'Restore this backup?',msg:`All current data will be replaced with the backup (${d.estimates.length} estimate${d.estimates.length===1?'':'s'}).`,ok:'Replace and restore',danger:true}))return;
