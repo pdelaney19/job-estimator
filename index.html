@@ -16,6 +16,10 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Delkos Portal">
 <script src="config.js"></script>
+<script>/* show this company's colors from the first frame (saved by applyTheme), instead of the default blue until the data loads */
+try{var tc=JSON.parse(localStorage.getItem('themeCache')||'null'),ok=function(h){return/^#[0-9a-f]{6}$/i.test(h||'')};
+  if(tc&&ok(tc.acc)&&ok(tc.side)){var rs=document.documentElement.style;rs.setProperty('--acc',tc.acc);if(ok(tc.acc2))rs.setProperty('--acc2',tc.acc2);if(ok(tc.accbg))rs.setProperty('--accbg',tc.accbg);rs.setProperty('--side',tc.side);
+    var mt=document.querySelector('meta[name="theme-color"]');if(mt)mt.setAttribute('content',tc.side)}}catch(e){}</script>
 <!--/web-app-->
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
@@ -2141,8 +2145,11 @@ const hexMix=(a,b,t)=>{const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));co
 const okHex=h=>/^#[0-9a-f]{6}$/i.test(h||'');
 function customTheme(){const c=(S.settings&&S.settings.themeCustom)||{},acc=okHex(c.acc)?c.acc:'#2457d6',side=okHex(c.side)?c.side:'#0e1525';return{name:'Your colors',acc,acc2:hexMix(acc,'#000000',.2),accbg:hexMix(acc,'#ffffff',.92),side}}
 const curTheme=()=>{const k=(S.settings&&S.settings.theme)||'blue';return k==='custom'?customTheme():THEMES[k]||THEMES.blue};
-function applyTheme(){const t=curTheme(),r=document.documentElement.style;if(r.getPropertyValue('--acc')===t.acc&&r.getPropertyValue('--side')===t.side)return;
-  r.setProperty('--acc',t.acc);r.setProperty('--acc2',t.acc2);r.setProperty('--accbg',t.accbg);r.setProperty('--side',t.side);const m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',t.side)}
+function applyTheme(){if(!['ready','local','sign'].includes(PLAT.state))return;  // still loading: keep the colors saved on this device
+  const t=curTheme(),r=document.documentElement.style;if(r.getPropertyValue('--acc')===t.acc&&r.getPropertyValue('--side')===t.side)return;
+  r.setProperty('--acc',t.acc);r.setProperty('--acc2',t.acc2);r.setProperty('--accbg',t.accbg);r.setProperty('--side',t.side);const m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',t.side);
+  // remembered on this device so the next start shows these colors right away (see the script at the top of the page)
+  if(PLAT.state!=='sign')try{localStorage.setItem('themeCache',JSON.stringify({acc:t.acc,acc2:t.acc2,accbg:t.accbg,side:t.side}))}catch(e){}}
 function render(){
   if(PLAT.state==='sign')return;
   if(kpHold())return;
