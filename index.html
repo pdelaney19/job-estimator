@@ -7491,11 +7491,11 @@ var SCRDIAG='';
   let maxH=0;
   function fit(){const ae=document.activeElement;if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))return;  // keyboard up: leave it
     const land=innerWidth>innerHeight,full=land?Math.min(screen.width,screen.height):Math.max(screen.width,screen.height),
-      sab=probe.offsetHeight,gap=Math.round(full-innerHeight),use=gap>0&&gap<=120?gap:0;
+      sab=probe.offsetHeight,gap=Math.round(full-innerHeight),use=0;  // measuring only for now: shifting by the full gap pushed the bar off the screen
     if(innerHeight>maxH)maxH=innerHeight;
     document.documentElement.style.setProperty('--vgap',use+'px');
     const ios=(navigator.userAgent.match(/OS (\d+)_(\d+)/)||[]).slice(1).join('.');
-    SCRDIAG=`iOS ${ios} · screen ${screen.width}×${screen.height} · app ${innerWidth}×${innerHeight} · doc ${document.documentElement.clientHeight} · vv ${window.visualViewport?Math.round(visualViewport.height):'-'} · home bar ${sab} · moved ${use}`;}
+    SCRDIAG=`iOS ${ios} · screen ${screen.width}×${screen.height} · app ${innerWidth}×${innerHeight} · doc ${document.documentElement.clientHeight} · vv ${window.visualViewport?Math.round(visualViewport.height):'-'} · home bar ${sab} · gap ${gap} · top ${Math.round(document.querySelector(".mnav")?document.querySelector(".mnav").getBoundingClientRect().bottom:0)}`;}
   function heal(){if(document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName))return;
     if(innerHeight<maxH-4){const y=scrollY,h=document.documentElement;h.style.display='none';void h.offsetHeight;h.style.display='';scrollTo(0,y)}fit()}
   fit();setTimeout(fit,600);addEventListener('resize',fit);addEventListener('orientationchange',()=>{maxH=0;setTimeout(fit,300)});
