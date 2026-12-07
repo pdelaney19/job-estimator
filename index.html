@@ -1090,7 +1090,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   .li .in,.li select.in{padding:7px 8px}
   .pvscroll .doc{margin:12px auto}
   .side{display:none}
-  main{padding-top:14px;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  main{padding-top:calc(14px + env(safe-area-inset-top,0px));padding-bottom:calc(84px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
   .mnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--side);padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));justify-content:space-around}
   .mnav button{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:600;color:#8e9ab0;padding:6px 8px;border-radius:8px;min-width:54px}
   .mnav button.on{color:#fff;background:#1d2a47}
@@ -1166,6 +1166,10 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   .mback{padding:0;place-items:stretch}
   .modal,.modal.lg{width:100%;max-width:100%;height:100%;max-height:100%;border-radius:0}
   #dialog .mback{padding:16px;place-items:center}#dialog .modal{height:auto;border-radius:14px}
+  /* keep full-screen windows clear of the clock and notch; bigger close button */
+  #modal .mback{padding-top:env(safe-area-inset-top,0px);background:var(--side)}
+  .mh .ib{min-width:44px;min-height:44px}
+  .pvbar{padding-top:calc(10px + env(safe-area-inset-top,0px))!important}
   .pk-body{flex-direction:column}
   .pk-cats{width:auto;display:flex;gap:4px;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line2);flex:none}
   .pk-cats button{width:auto;white-space:nowrap;gap:6px}
@@ -6755,7 +6759,7 @@ function tplChooser(start){const est=can('estimates'),dry=can('mitigation'),L=es
     ${est&&addonOn('ai')?`<button class="tplrow" data-a="aiNew"><span class="tplic" style="background:linear-gradient(135deg,#7c3aed,#2457d6)">${ICON.spark}</span><span class="tplm"><b>Build an estimate with AI</b><small>Type or talk through the rooms, sizes and work — get a draft to check and finish</small></span></button>`:''}
     ${start&&est?lead:''}${start&&dry?dryRow:''}${start&&L.length?`<div class="dcsec" style="margin:10px 2px 2px">Or start an estimate from a template</div>`:''}${L.map(t=>{const ni=(t.rooms||[]).reduce((n,r)=>n+(r.items||[]).length,0);return`<div class="tplrow" data-a="tplUse" data-id="${t.id}"><span class="tplic" style="background:${t.color||'#2457d6'}">${esc((t.name||'?').split(/\s+/).map(w=>w[0]).join('').slice(0,3).toUpperCase())}</span><span class="tplm"><b>${esc(t.name)}</b><small>${esc(t.desc||'')}${t.desc?' · ':''}${(t.rooms||[]).length} area${(t.rooms||[]).length===1?'':'s'} · ${ni} items</small></span><button class="ib del" data-a="tplDel" data-id="${t.id}" title="Remove this template">${ICON.trash}</button></div>`}).join('')}</div>
     ${start?'':lead}
-    ${est?`<div class="tplhint">`:'<div class="tplhint" style="display:none">'}${ICON.bulb}<span>Save any estimate as a template from its menu. Measured lines (floor, walls, ceiling, roof) re-figure themselves when you change the room sizes.</span></div></div></div></div>`}
+    ${est?`<div class="tplhint">`:'<div class="tplhint" style="display:none">'}${ICON.bulb}<span>Save any estimate as a template from its menu. Measured lines (floor, walls, ceiling, roof) re-figure themselves when you change the room sizes.</span></div></div><div class="mf"><button class="btn" data-a="closeModal" style="flex:1;justify-content:center">Cancel</button></div></div></div>`}
 function newRoom(t,name){return{id:uid(),type:t,name:name||({int:'Room',roof:'Roof',gen:'General'}[t]),L:'',W:'',H:t==='int'?8:'',sq:'',eave:'',rake:'',ridge:'',items:[]}}
 function findLine(a){const e=curEst();const r=e.rooms.find(x=>x.id===a.dataset.room);return{e,r,li:r&&r.items.find(x=>x.id===a.dataset.item)}}
 const A={
@@ -7461,6 +7465,19 @@ document.addEventListener('drop',ev=>{if(!DRAG)return;ev.preventDefault();const 
 document.addEventListener('dragend',()=>{if(!DRAG)return;DRAG=null;clearDropMarks();mouseIsDown=false;render()});
 // prevent change firing twice after Enter (value unchanged → browser won't fire again)
 function closeModal(){if(R3.ren)r3Close(true);$('#modal').innerHTML='';ui.pick=null;ui.co=null}
+// Back button / back swipe closes the top window instead of leaving the app.
+// Each window that opens adds one step to the browser history; closing it by any button takes that step back.
+const OVL={preview:()=>A.closePv(),dialog:()=>{$('#dialog').innerHTML='';render()},modal:()=>closeModal(),msheet:()=>{closeSheet();render()}},ovOn={};let ovSkip=0,ovBack=0,ovT=0;
+function ovSync(id){const el=document.getElementById(id),on=!!(el&&el.firstElementChild);
+  if(on&&!ovOn[id]){ovOn[id]=1;history.pushState({ov:id},'')}
+  else if(!on&&ovOn[id]){ovOn[id]=0;ovBack++;clearTimeout(ovT);ovT=setTimeout(()=>{const n=ovBack;ovBack=0;if(n){ovSkip++;history.go(-n)}},0)}}
+Object.keys(OVL).forEach(id=>{const el=document.getElementById(id);if(el)new MutationObserver(()=>ovSync(id)).observe(el,{childList:true})});
+window.addEventListener('popstate',()=>{if(ovSkip){ovSkip--;return}
+  const top=['preview','dialog','modal','msheet'].find(id=>ovOn[id]);if(!top)return;ovOn[top]=0;try{OVL[top]()}catch(e){}});
+// the iPhone home-screen app has no back swipe of its own: swiping right from the left edge closes the top window
+(function(){if(!(navigator.standalone||matchMedia('(display-mode: standalone)').matches))return;let x0=null,y0=0;
+  document.addEventListener('touchstart',ev=>{const t=ev.touches[0];x0=ev.touches.length===1&&t.clientX<28&&Object.values(ovOn).some(Boolean)?t.clientX:null;y0=t.clientY},{passive:true});
+  document.addEventListener('touchend',ev=>{if(x0==null)return;const t=ev.changedTouches[0];if(t.clientX-x0>80&&Math.abs(t.clientY-y0)<60)history.back();x0=null},{passive:true})})();
 function toast(msg,kind){const d=document.createElement('div');d.className='t '+(kind||'');d.textContent=msg;$('#toast').appendChild(d);setTimeout(()=>d.remove(),3400)}
 async function download(name,data,type){
   if(CLOUD){if(!PLAT.dl){toast("Saving files isn't available here — try on a computer",'bad');return false}
