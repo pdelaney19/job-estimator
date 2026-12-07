@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Send your documents</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<style>
+:root{--bg:#f3f5f9;--card:#fff;--ink:#0f172a;--ink2:#475569;--line:#e2e8f0;--acc:#2457d6;--acc2:#1d47b3;--accbg:#e8efff;--bad:#c62828;--ok:#15803d;--okbg:#dcfce7}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,-apple-system,Segoe UI,sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:640px;margin:0 auto;padding:20px 16px 48px}
+.top{display:flex;align-items:center;gap:14px;margin:6px 0 18px}
+.top .co b{display:block;font-size:19px;font-weight:800}
+.top .co a{color:var(--ink2);text-decoration:none;font-weight:600}
+h1{font-size:27px;line-height:1.15;margin:0 0 6px;letter-spacing:-.02em}
+.lead{color:var(--ink2);margin:0 0 18px;font-size:16.5px}
+.note{background:#fff7e6;border:1px solid #f5d08a;color:#6b4700;border-radius:12px;padding:12px 14px;margin-bottom:14px;white-space:pre-wrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:12px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+.dh{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.dh b{font-size:17px}
+.st{font-size:13.5px;font-weight:700;border-radius:99px;padding:4px 10px;white-space:nowrap;background:#eef1f6;color:var(--ink2)}
+.st.ok{background:var(--okbg);color:var(--ok)}
+label.f{display:block;font-weight:600;font-size:15px;margin:12px 0 0}
+input[type=date]{display:block;width:100%;margin-top:6px;font:inherit;background:#fff;border:1.5px solid var(--line);border-radius:11px;padding:11px 12px;min-height:48px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{flex:1 1 140px;border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:12px;font:inherit;font-weight:700;padding:12px 14px;min-height:50px;cursor:pointer;text-align:center}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn:disabled{opacity:.6}
+.sent{margin-top:10px;font-size:14px;color:var(--ok);font-weight:600}
+.err{color:var(--bad);font-weight:600;margin-top:10px;font-size:14.5px}
+.small{color:var(--ink2);font-size:13.5px;margin-top:14px;text-align:center}
+.msg{padding:40px 20px;text-align:center;color:var(--ink2)}
+.alldone{text-align:center;background:var(--okbg);border:1px solid #bbf7d0;color:#14532d;border-radius:14px;padding:14px;font-weight:700;margin-bottom:12px}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><div class="msg">Loading…</div></div>
+<script>
+(function(){
+const CFG = window.ESTIMATOR_CONFIG || {}, TOKEN = (new URLSearchParams(location.search).get('t') || '').trim();
+const $ = s => document.querySelector(s), app = $('#app');
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const telHref = p => 'tel:' + String(p || '').replace(/[^\d+]/g, '');
+let R = null;
+
+async function rpc(fn, body){
+  const r = await fetch(CFG.supabaseUrl + '/rest/v1/rpc/' + fn, {method:'POST',
+    headers:{'Content-Type':'application/json', apikey:CFG.supabaseKey}, body:JSON.stringify(body)});
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return r.json();
+}
+
+// photos are made smaller (about 2000px, JPEG) so they send quickly on a phone; PDFs go as they are
+function shrink(file){
+  return new Promise(res => {
+    if (!/^image\//.test(file.type) || file.type === 'image/gif') return res(file);
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => { const k = Math.min(1, 2000 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url); c.toBlob(b => res(b || file), 'image/jpeg', 0.85); };
+    img.onerror = () => { URL.revokeObjectURL(url); res(file); };
+    img.src = url;
+  });
+}
+const b64 = blob => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1] || ''); r.onerror = rej; r.readAsDataURL(blob); });
+
+function render(){
+  const d = R.req || {}, sent = R.sent || [], docs = Array.isArray(d.docs) ? d.docs : [];
+  const has = k => sent.filter(s => s.kind === k);
+  const left = docs.filter(x => !has(x.k).length).length;
+  document.title = 'Send your documents' + (d.company ? ' — ' + d.company : '');
+  app.innerHTML = `<div class="top"><div class="co"><b>${esc(d.company || '')}</b>${d.phone ? `<a href="${esc(telHref(d.phone))}">${esc(d.phone)}</a>` : ''}</div></div>
+  <h1>Send your documents</h1>
+  <p class="lead">${esc(d.company || 'We')} ${d.company ? 'needs' : 'need'} these on file${d.sub ? ' for ' + esc(d.sub) : ''}. Take a photo or pick a PDF for each one — no account or password needed.</p>
+  ${d.note ? `<div class="note">${esc(d.note)}</div>` : ''}
+  ${docs.length && !left ? '<div class="alldone">All set — thank you! You can close this page.</div>' : ''}
+  ${docs.map(x => { const h = has(x.k); return `<div class="card" data-k="${esc(x.k)}"><div class="dh"><b>${esc(x.l)}</b><span class="st ${h.length ? 'ok' : ''}">${h.length ? 'Sent' : 'Needed'}</span></div>
+    ${x.exp ? `<label class="f">Expiration date <span style="font-weight:500;color:var(--ink2)">(on the document)</span><input type="date" class="exp"></label>` : ''}
+    <div class="btns"><button class="btn pri" data-pick="cam">Take a photo</button><button class="btn" data-pick="file">Choose a file</button></div>
+    ${h.length ? `<div class="sent">✓ Sent ${h.map(s => esc(s.name || 'file')).join(', ')}${h.length ? ' — send another if it has more pages' : ''}</div>` : ''}
+    <div class="err" hidden></div></div>`; }).join('')}
+  <div class="card" data-k="other"><div class="dh"><b>Anything else</b><span class="st">Optional</span></div>
+    <div class="btns"><button class="btn" data-pick="file">Choose a file</button></div>
+    ${has('other').length ? `<div class="sent">✓ Sent ${has('other').map(s => esc(s.name || 'file')).join(', ')}</div>` : ''}<div class="err" hidden></div></div>
+  <p class="small">Files go only to ${esc(d.company || 'the company that sent you this link')}. PDF, JPG or PNG, up to 8 MB each.</p>`;
+  app.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => pick(b));
+}
+
+function pick(btn){
+  const card = btn.closest('.card'), k = card.dataset.k, inp = document.createElement('input');
+  inp.type = 'file'; inp.accept = 'image/*,application/pdf';
+  if (btn.dataset.pick === 'cam') inp.capture = 'environment';
+  inp.onchange = () => { if (inp.files[0]) send(card, k, inp.files[0]); };
+  inp.click();
+}
+
+async function send(card, k, file){
+  const err = card.querySelector('.err'), btns = card.querySelectorAll('.btn'), exp = card.querySelector('.exp');
+  const show = t => { err.textContent = t; err.hidden = !t; };
+  show('');
+  const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+  if (!isPdf && !/^image\//.test(file.type)) return show('Please send a PDF or a photo (JPG or PNG).');
+  btns.forEach(b => { b.disabled = true; }); btns[0].textContent = 'Sending…';
+  try {
+    const blob = isPdf ? file : await shrink(file), mime = isPdf ? 'application/pdf' : (['image/png','image/webp','image/jpeg'].includes(blob.type) ? blob.type : 'image/jpeg');
+    if (blob.size > 8 * 1024 * 1024) { show('That file is over 8 MB. Try a photo of it instead.'); throw 0; }
+    const r = await rpc('docreq_upload', {p_token: TOKEN, p_kind: k, p_name: file.name || (k + (isPdf ? '.pdf' : '.jpg')), p_mime: mime, p_data: await b64(blob), p_expires: exp && exp.value ? exp.value : null});
+    if (r !== 'ok') { show(r === 'big' ? 'That file is too big. Try a photo of it instead.' : r === 'type' ? 'Please send a PDF or a photo (JPG or PNG).' : r === 'busy' ? 'That’s a lot of files — please call us instead.' : r === 'expired' || r === 'missing' ? 'This link has expired. Ask for a new one.' : 'That didn’t go through — try again.'); throw 0; }
+    await load(true);
+  } catch (e) { if (e !== 0) show('Couldn’t send — check your connection and try again.'); btns.forEach(b => { b.disabled = false; }); btns[0].textContent = btns[0].dataset.pick === 'cam' ? 'Take a photo' : 'Choose a file'; }
+}
+
+async function load(quiet){
+  try {
+    R = await rpc('docreq_get', {p_token: TOKEN});
+    if (R && R.status === 'open') return render();
+    app.innerHTML = `<div class="msg">${R && R.status === 'expired' ? 'This link has expired. Please ask ' + esc((R.req || {}).company || 'the company') + ' for a new one.' : 'This link isn’t valid anymore. Please ask the company that sent it for a new one.'}</div>`;
+  } catch (e) { if (!quiet) app.innerHTML = '<div class="msg">Couldn’t load the page — check your connection and refresh.</div>'; }
+}
+
+if (!CFG.supabaseUrl || !CFG.supabaseKey || TOKEN.length < 20) app.innerHTML = '<div class="msg">This link isn’t complete. Please ask the company that sent it for a new one.</div>';
+else load();
+})();
+</script>
+</body>
+</html>
