@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<title>Job Estimator</title>
+<title>Delkos Portal</title>
 <!--web-app-->
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Estimator">
+<meta name="apple-mobile-web-app-title" content="Delkos Portal">
 <script src="config.js"></script>
 <!--/web-app-->
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -1342,7 +1342,7 @@ body.kpfull #view>.card{margin:24px}
 <body>
 <div class="app">
   <aside class="side">
-    <div class="brand"><div class="lg"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg></div><div id="brandName">Estimator<small>Estimates &amp; scopes</small></div></div>
+    <div class="brand"><div class="lg"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg></div><div id="brandName">Delkos Portal<small>Estimates &amp; scopes</small></div></div>
     <nav class="nav" id="nav"></nav>
     <div class="foot" id="sideFoot"></div>
   </aside>
@@ -1920,7 +1920,7 @@ function hydratePhotos(){if(!SUPA||!SB)return;const imgs=[...document.querySelec
   const need=[...new Set(imgs.map(i=>i.dataset.asset).filter(a=>!ok(a)))];if(!need.length){apply();return}
   SB.storage.from('photos').createSignedUrls(need,3600).then(r=>{(r.data||[]).forEach(x=>{if(x.signedUrl)PHURL[x.path]={url:x.signedUrl,exp:Date.now()+3300e3}});apply()}).catch(()=>{})}
 function viewLogin(){const np=PLAT.state==='newpass',pend=PLAT.state==='pending',su=ui.lgMode==='signup';
-  const brand=`<div class="lgbrand"><div class="lg"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg></div><b>Job Estimator</b></div>`;
+  const brand=`<div class="lgbrand"><div class="lg"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg></div><b>Delkos Portal</b></div>`;
   if(pend){const dec=PLAT.role==='declined';return`<div class="loginwrap"><div class="card loginbox"><div class="cb">${brand}
    <h2>${dec?'Access not approved':'Waiting for approval'}</h2>
    <p class="muted" style="margin:0 0 14px">${dec?'Your account wasn\'t approved for this company. Ask the owner if you think this is a mistake.':`You're signed in as <b>${esc(PLAT.me&&PLAT.me.email||'')}</b>. The owner or an admin needs to approve your account and give you a role. Check back once they've done that.`}</p>
@@ -2213,7 +2213,7 @@ function renderNav(){
   const custom=(((S.settings.navOrder||{})[navKey()])||[]).length>0,ready0=PLAT.state==='ready'||PLAT.state==='local';
   if(!NAV_DRAG)$('#nav').innerHTML=(can('estimates')||can('mitigation')?`<button class="navnew" data-a="newAny" ${ready0?'':'disabled'}>${ICON.plus}New</button>`:'')+it.filter(([k])=>(!VPERM[k]||can(VPERM[k]))&&(k!=='kitchen'||addonOn('kitchen'))&&(k!=='chat'||(SUPA&&!PLAT.legacy))).map(([k,l,i])=>`${!custom&&NAVGRP[k]?`<div class="navh">${NAVGRP[k]}</div>`:''}<button data-a="nav" data-v="${k}" data-nk="${k}" class="${cv===k?'on':''}" title="Drag to move it up or down the menu">${ICON[i]}<span>${l}</span>${k==='projects'?badge:k==='calendar'?cbadge:k==='chat'?chbadge:''}</button>`).join('')
     +`<div class="navpin">${NAVPIN.map(([k,l,i])=>`<button data-a="nav" data-v="${k}" class="${cv===k?'on':''}">${ICON[i]}<span>${l}</span>${k==='company'?sbadge:''}</button>`).join('')}</div>`;
-  $('#brandName').innerHTML=`${esc(S.settings.company||'Estimator')}<small>Estimates &amp; jobs</small>`;
+  $('#brandName').innerHTML=`${esc(S.settings.company||'Delkos Portal')}<small>Estimates &amp; jobs</small>`;
   $('#sideFoot').innerHTML=`${PLAT.me?`<button class="acct" data-a="nav" data-v="profile" title="Your profile"><img src="${esc(meAvatar())}" alt=""><span><b>${esc(PLAT.me.name||'Signed in')}</b><small>Claude account</small></span></button>`:''}<div class="syncState" id="syncState">${syncLabel()}</div><div class="fpl">Price list active<b>${monTag(CUR)} · ${monLong(CUR)}</b>Next update ${new Date(new Date().getFullYear(),new Date().getMonth()+1,1).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</div>`;
   const more=['prices','subs','company'].includes(cv),ready=PLAT.state==='ready'||PLAT.state==='local';
   if(NEWPH()){const jv=ui.jobsV&&can(ui.jobsV==='list'?'estimates':'projects')?ui.jobsV:can('projects')?'projects':'list',ev=V.view==='est'&&V.from!=='customers'&&V.from!=='leads'&&V.from!=='mitigation'&&V.from!=='today',
@@ -3288,7 +3288,7 @@ function viewProfile(){const me=PLAT.me,nPh=S.estimates.reduce((n,e)=>n+(e.photo
     <div class="muted" style="font-size:13.5px">${PLAT.lastSaved?'Last saved '+PLAT.lastSaved.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})+'. ':''}${SUPA?'':'To sign out or switch accounts, sign out of claude.ai.'}</div>
     ${SUPA?`<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-a="acctEdit">${ICON.users}Name, email &amp; password</button><button class="btn sm danger" data-a="signOut">Sign out</button></div>`:''}`
    :`<div class="acctrow"><div class="acctph">${ICON.users}</div><div><div style="font-weight:650;font-size:15px">Not signed in — this copy saves on this device only</div>
-     <div class="muted" style="font-size:14px">Open your Job Estimator link and sign in to claude.ai to save to your account and use it on your phone.</div></div></div>`}
+     <div class="muted" style="font-size:14px">Open your Delkos Portal link and sign in to claude.ai to save to your account and use it on your phone.</div></div></div>`}
   </div></div>
   <div class="card"><div class="ch"><h3>${ICON.user}Profile photo</h3></div><div class="cb" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
    <img class="avbig" src="${esc(meAvatar())}" alt="Your profile photo"><div style="flex:1 1 220px"><div class="muted" style="font-size:14.5px">Upload a headshot for your profile icon. It's cropped to a circle — a photo of your face from the shoulders up works best.</div>
@@ -4163,14 +4163,14 @@ function upAgendaH(upAll){const t0=todayL(),tm=addDays(t0,1),sel=ui.upDay&&ui.up
 function icsTrade(e,t){const addr=[e.address,e.city,[e.st,e.zip].filter(Boolean).join(' ')].filter(Boolean).join(', '),stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,''),who=subLabel(t.subId),sp=(S.subs.find(s=>s.id===t.subId)||{}).phone;
   const desc=[`${t.name} — ${t.days} workday${t.days==1?'':'s'}`,`Job: ${estName(e)} (EST-${e.num})`,who?`Sub: ${who}${sp?' · '+sp:''}`:'No sub assigned yet',e.project&&e.project.pm?`PM: ${teamName(e.project.pm)}`:'',location.origin+location.pathname].filter(Boolean).join('\n');
   return['BEGIN:VEVENT',`UID:trade-${t.id}@job-estimator`,`DTSTAMP:${stamp}`,`DTSTART;VALUE=DATE:${t.start.replace(/-/g,'')}`,`DTEND;VALUE=DATE:${addDays(t.end||t.start,1).replace(/-/g,'')}`,`SUMMARY:${icsEsc(t.name+(who?' ('+who+')':'')+' — '+estName(e))}`,`DESCRIPTION:${icsEsc(desc)}`,addr?`LOCATION:${icsEsc(addr)}`:'','END:VEVENT'].filter(Boolean).join('\r\n')}
-const icsWrap=evs=>['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Job Estimator//Schedule//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH',...evs,'END:VCALENDAR'].join('\r\n');
+const icsWrap=evs=>['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Delkos Portal//Schedule//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH',...evs,'END:VCALENDAR'].join('\r\n');
 // calendar file (.ics) — opens in iPhone Calendar, Outlook and Google Calendar; all-day event with an 8 AM alert
 function icsEsc(s){return String(s||'').replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n')}
 function icsEvent(r){const e=r.e,t=r.t,d=(r.date<todayL()?todayL():r.date).replace(/-/g,''),d2=addDays(r.date<todayL()?todayL():r.date,1).replace(/-/g,''),addr=[e.address,e.city,[e.st,e.zip].filter(Boolean).join(' ')].filter(Boolean).join(', ');
   const stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
   const desc=[remShort(r),`Job: ${estName(e)} (EST-${e.num})`,t.subId?`Sub: ${subLabel(t.subId)}${(S.subs.find(s=>s.id===t.subId)||{}).phone?' · '+S.subs.find(s=>s.id===t.subId).phone:''}`:'',e.project.pm?`PM: ${teamName(e.project.pm)}`:'',location.origin+location.pathname].filter(Boolean).join('\n');
   return['BEGIN:VEVENT',`UID:${r.key.replace(/[^\w:-]/g,'')}@job-estimator`,`DTSTAMP:${stamp}`,`DTSTART;VALUE=DATE:${d}`,`DTEND;VALUE=DATE:${d2}`,`SUMMARY:${icsEsc(REMK[r.kind].tag+': '+remShort(r)+' — '+estName(e))}`,`DESCRIPTION:${icsEsc(desc)}`,addr?`LOCATION:${icsEsc(addr)}`:'','BEGIN:VALARM','TRIGGER;RELATED=START:PT8H','ACTION:DISPLAY',`DESCRIPTION:${icsEsc(remShort(r))}`,'END:VALARM','END:VEVENT'].filter(Boolean).join('\r\n')}
-function icsFile(rs){return['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Job Estimator//Reminders//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH',...rs.map(icsEvent),'END:VCALENDAR'].join('\r\n')}
+function icsFile(rs){return['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Delkos Portal//Reminders//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH',...rs.map(icsEvent),'END:VCALENDAR'].join('\r\n')}
 function findRem(eid,key){const e=S.estimates.find(x=>x.id===eid);return e?remindersFor(e).find(r=>r.key===key):null}
 function remRow(r,showProj){const pm=teamName(r.e.project.pm),t=r.t,who=subLabel(t.subId),k=REMK[r.kind],flag=(r.e.project.remFlag||{})[r.key];
   const what=r.kind==='warr'?remShort(r):r.kind==='pay'?`Pay ${who||r.sow.subCompany||r.sow.subName||'the sub'} — ${money(r.bal)} left on ${r.sow.num}`:r.kind==='pre'?(who?`Call ${who} to confirm they're starting ${t.name}`:`Assign a sub for ${t.name} — it starts soon`)
@@ -5181,7 +5181,7 @@ function calEdit(id,rk,isNew){const{e,t}=calFind(id);if(!t)return;
     <div class="span3 celog"><div class="celh"><b>Progress notes &amp; photos</b>${PLAT.assets?`<span><label class="btn sm" for="ceCam">${ICON.camera}Photo</label><label class="btn sm ghost" for="ceUp">Upload</label></span><input type="file" id="ceCam" accept="image/*" capture="environment" hidden><input type="file" id="ceUp" accept="image/*" multiple hidden>`:''}</div>
      <div class="cephotos" id="cePh"></div>
      <div class="cenote"><textarea class="in" id="ceNote" placeholder="Add a note — what you saw, what's left, issues..."></textarea><button class="btn sm pri" id="ceAdd" type="button">Add note</button></div>
-     <div id="ceLog"></div>${PLAT.assets?'':'<div class="muted" style="font-size:13px">Photos need your online account — open your Job Estimator link to add them.</div>'}</div>
+     <div id="ceLog"></div>${PLAT.assets?'':'<div class="muted" style="font-size:13px">Photos need your online account — open your Delkos Portal link to add them.</div>'}</div>
     ${V.view==='est'&&curEst()===e?(()=>{const sw=sowFor(e,t.trade),ix=e.schedule.indexOf(t);return`<div class="span3 ceacts">${sw?`<button class="btn sm" data-a="tradeView" data-sow="${sw.id}" data-trade="${t.trade}" data-dc="1">${ICON.doc}Scope ${esc(sw.num)}</button>`:`<button class="btn sm" data-a="taskPeek" data-id="${t.id}" data-dc="1">${ICON.doc}Preview scope</button>`}
      <button class="btn sm" data-a="taskSow" data-id="${t.id}" data-dc="1">${ICON.clip}Scope &amp; work order</button><span style="flex:1"></span>
      <button class="btn sm ghost" data-a="taskMv" data-id="${t.id}" data-v="-1" data-dc="1" ${ix?'':'disabled'} title="Move earlier in the list">▲</button><button class="btn sm ghost" data-a="taskMv" data-id="${t.id}" data-v="1" data-dc="1" ${ix<e.schedule.length-1?'':'disabled'} title="Move later in the list">▼</button>
@@ -6197,7 +6197,7 @@ function tagFromNote(text,e,where){if(!chatOn())return;const m=tagsIn(text).filt
   chatPost(text,{est:e&&e.id,ctx:where+(e?' · '+estName(e):''),mentions:m}).then(ok=>{if(ok)toast('Tagged '+m.map(x=>(tagPeople().find(p=>p.email===x)||{}).name||x).join(', '))})}
 function chatBody(t){let h=esc(t);tagPeople().concat([{name:'all'},{name:'everyone'}]).forEach(p=>{const k=esc('@'+p.name);if(k.length>1)h=h.split(k).join(`<b class="ctag">${k}</b>`)});return h.replace(/\n/g,'<br>')}
 function viewChat(){const head=`<div class="ph"><div><h1>Team chat</h1><p class="muted" style="margin:2px 0 0">Everyone on your team · type @ to tag someone</p></div></div>`;
-  if(!SUPA||PLAT.legacy)return head+`<div class="card"><div class="empty"><div class="ic">${ICON.chat}</div><h3>Team chat works with your online account</h3><p>Open your Job Estimator link and sign in.</p></div></div>`;
+  if(!SUPA||PLAT.legacy)return head+`<div class="card"><div class="empty"><div class="ic">${ICON.chat}</div><h3>Team chat works with your online account</h3><p>Open your Delkos Portal link and sign in.</p></div></div>`;
   if(PLAT.chatErr==='setup')return head+`<div class="card qfwarn" style="padding:16px"><b>One-time setup:</b> run database update 0005 (supabase/migrations/0005_signoff_and_sub_docs.sql) in Supabase → SQL Editor to turn on team chat. Then reload.</div>`;
   if(!PLAT.chat){setTimeout(loadChat,0);return head+`<div class="card"><div class="muted" style="padding:16px">${PLAT.chatErr?'Couldn’t load the chat — check your connection.':'Loading…'}</div></div>`}
   chatSeen();setTimeout(renderNav,0);const me=myEmail(),jobs=S.estimates.filter(e=>e.status!=='Declined').sort((a,b)=>String(b.updated||'').localeCompare(String(a.updated||''))).slice(0,60),
@@ -6228,7 +6228,7 @@ function viewQuoteForm(){const q=qfCfg(),url=qfUrl(),ed=can('settings'),online=q
     nWeb=(S.leads||[]).filter(L=>L.web).length,f=(k,l,ph,ta)=>`<label class="f">${l}${ta?`<textarea class="in" id="qf-${k}" ${ed?'':'disabled'} placeholder="${esc(ph)}" style="min-height:64px">${esc(q[k]||'')}</textarea>`:`<input class="in" id="qf-${k}" value="${esc(q[k]||'')}" ${ed?'':'disabled'} placeholder="${esc(ph)}">`}</label>`;
   return`${coHead('quoteform','A quote request form for your website. Every request lands in Leads by itself.')}
   <div class="grid" style="gap:16px;max-width:980px">
-  ${!SUPA?`<div class="card"><div class="cb">The website form works with your online account. Open your Job Estimator link and sign in to set it up.</div></div>`:setup?`<div class="card qfwarn"><div class="cb"><b>One-time setup needed.</b> Run <code>supabase/migrations/0004_quote_form.sql</code> in Supabase → SQL Editor, then come back and tap Turn on.</div></div>`:''}
+  ${!SUPA?`<div class="card"><div class="cb">The website form works with your online account. Open your Delkos Portal link and sign in to set it up.</div></div>`:setup?`<div class="card qfwarn"><div class="cb"><b>One-time setup needed.</b> Run <code>supabase/migrations/0004_quote_form.sql</code> in Supabase → SQL Editor, then come back and tap Turn on.</div></div>`:''}
   <div class="card"><div class="ch"><h3>${ICON.link}Your form</h3>${q.on?'<span class="pill qfpill on">On — taking requests</span>':'<span class="pill qfpill">Off</span>'}</div><div class="cb stackf">
    ${q.on&&url?`<div class="signlink"><input class="in" id="qfUrl" value="${esc(url)}" readonly><button class="btn sm" data-a="qfCopy">${ICON.copy}Copy link</button><a class="btn sm" href="${esc(url)}&preview=1" target="_blank" rel="noopener">Preview</a></div>
     <div class="muted" style="font-size:14px"><b>Put it on your website:</b> in Houzz Pro go to Company → Website → Edit Site, and point your “Request a quote” or “Contact us” button to this link. The same link works on your Google Business Profile, Facebook page, emails and a QR code on your truck.</div>`
@@ -6649,7 +6649,7 @@ function viewPhotos(e){
      <input type="file" id="phCam" accept="image/*" capture="environment" hidden><input type="file" id="phUp" accept="image/*" multiple hidden></div>`:''}${e.photos.length?`<button class="btn" data-a="phReport">${ICON.doc}Photo report${f?' (this area)':''}</button>`:''}</div>
    <div class="toolbar"><div class="seg segwrap">${chip('','All',e.photos.length)}${chip('general','General',cnt(''))}${e.rooms.map(r=>chip(r.id,r.name,cnt(r.id))).join('')}</div>
     ${can&&target?`<span class="muted" style="font-size:13.5px">New photos go to <b>${esc(target)}</b></span>`:''}</div>
-   ${!can?`<div class="infobar">${PLAT.state==='local'?'Photos are stored online. Open your Job Estimator link on your phone or computer to add them.':CLOUD&&PLAT.state==='ready'?'Only people who can edit this estimator can add photos.':'Connecting…'}</div>`:''}
+   ${!can?`<div class="infobar">${PLAT.state==='local'?'Photos are stored online. Open your Delkos Portal link on your phone or computer to add them.':CLOUD&&PLAT.state==='ready'?'Only people who can edit this estimator can add photos.':'Connecting…'}</div>`:''}
    ${PH.uploading?`<div class="infobar">Uploading ${PH.uploading} photo${PH.uploading>1?'s':''}…</div>`:''}
    ${list.length?`<div class="phgrid">${list.map(p=>`<div class="pcard">
      <button class="phimg" data-a="phView" data-id="${p.id}" title="Open full size"><img src="${photoSrc(p)}" data-asset="${esc(p.asset)}" alt="${esc(p.caption||'Site photo')}" loading="lazy"></button>
@@ -7163,7 +7163,7 @@ const A={
  payDel:async a=>{const e=curEst(),i=e.invoices.find(x=>x.id===a.dataset.inv);if(!await ask({title:'Remove this payment?',ok:'Remove',danger:true}))return;i.payments=i.payments.filter(p=>p.id!==a.dataset.id);touch(e);save();render()},
  markSent:a=>{const e=curEst(),s=e.sows.find(x=>x.id===a.dataset.id);s.sentAt=s.sentAt?'':today();touch(e);save();render()},
  delSow:async a=>{const e=curEst();if(!await ask({title:'Delete this scope of work?',ok:'Delete',danger:true}))return;e.sows=e.sows.filter(x=>x.id!==a.dataset.id);save();render()},
- closePv:()=>{$('#preview').innerHTML='';if(!CLOUD)document.title='Job Estimator'},
+ closePv:()=>{$('#preview').innerHTML='';if(!CLOUD)document.title='Delkos Portal'},
  doPrint:()=>window.print(),
  pdf:()=>makePdf(),
  pvZoom:()=>{PVFIT=!PVFIT;fitPreview()},

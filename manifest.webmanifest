@@ -1,6 +1,6 @@
 {
-  "name": "Job Estimator",
-  "short_name": "Estimator",
+  "name": "Delkos Portal",
+  "short_name": "Delkos Portal",
   "description": "Estimates priced by zip code, floor plans, site photos, projects and subcontractor scopes.",
   "id": "./",
   "start_url": "./",
