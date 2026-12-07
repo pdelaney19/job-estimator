@@ -422,6 +422,24 @@ body.authscreen main{padding:0}
 /* calendar */
 .ganttwrap{cursor:pointer;border-radius:0 0 var(--r) var(--r)}.ganttwrap:hover{background:#fafbff}
 .modal.calm{width:min(1180px,100%);height:calc(100vh - 40px);max-height:none}
+.modal.r3m{width:min(1400px,100%);height:calc(100vh - 40px);max-height:none;overflow:hidden}
+.r3b{flex:1;min-height:0;display:grid;grid-template-columns:1fr 320px;border-top:1px solid var(--line)}
+.r3v{position:relative;min-height:0;background:#eef1f5;overflow:hidden;border-bottom-left-radius:14px}.r3v canvas{display:block;width:100%;height:100%;touch-action:none}
+.r3bar{position:absolute;top:10px;left:10px;display:flex;gap:6px;flex-wrap:wrap}.r3bar .btn{box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.r3hint{position:absolute;left:10px;bottom:10px;right:10px;font-size:12.5px;color:#475569;pointer-events:none;text-shadow:0 1px 0 #fff}
+.r3msg{position:absolute;inset:0;display:grid;place-items:center;color:var(--ink2)}
+.r3s{overflow:auto;padding:12px 14px 20px;border-left:1px solid var(--line)}
+.r3sec{padding:10px 0;border-bottom:1px solid var(--line2)}.r3sec:last-child{border:0}.r3sec h4{margin:0 0 8px;font-size:13.5px;display:flex;align-items:center;gap:6px}.r3sec h4 small{color:var(--ink3);font-weight:500;margin-left:auto}.r3sec h4 svg{width:15px;height:15px}
+.r3sw{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.r3sw button{width:28px;height:28px;border-radius:50%;border:1px solid #cbd2db;cursor:pointer;padding:0}.r3sw button.on{outline:2px solid var(--acc,#2457d6);outline-offset:2px}
+.r3sw label{width:28px;height:28px;border-radius:50%;overflow:hidden;border:1px dashed #94a3b8;cursor:pointer;position:relative;background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red)}.r3sw label input{opacity:0;position:absolute;inset:0;cursor:pointer}
+.r3fl{display:grid;grid-template-columns:1fr 1fr;gap:6px}.r3fl button{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px;font-size:12.5px;cursor:pointer;text-align:left}.r3fl button.on{border-color:var(--acc,#2457d6);box-shadow:0 0 0 1px var(--acc,#2457d6)}.r3fl i{width:18px;height:18px;border-radius:4px;flex:none}
+.r3add{display:flex;flex-wrap:wrap;gap:5px}.r3add .btn svg{width:13px;height:13px}
+.r3it{margin-top:10px;padding:10px;border-radius:10px;background:#f4f7ff;display:flex;flex-direction:column;gap:6px}.r3it small{color:var(--ink2)}.r3it input[type=color]{width:36px;height:30px;border:0;padding:0;background:none}
+.r3ph p{margin:0 0 8px;font-size:12.5px}.r3ph .in{width:100%;margin-bottom:8px}.r3ph textarea{min-height:60px;font-size:13px}.r3ph .btn.pri{width:100%;justify-content:center}
+.r3err{margin-top:10px;padding:10px;border-radius:8px;background:#fff7ed;color:#9a3412;font-size:13px}
+.r3res{margin-top:10px;display:flex;flex-direction:column;gap:8px}.r3res img{width:100%;border-radius:8px}
+.r3sent{margin-top:10px;font-size:12px;color:var(--ink2)}.r3sent summary{cursor:pointer}.r3sent img{width:100%;border-radius:6px;margin:6px 0}.r3sent p{margin:0}
+@media (max-width:820px){.r3b{grid-template-columns:1fr;grid-template-rows:55% 45%}.r3s{border-left:0;border-top:1px solid var(--line)}.r3v{border-radius:0}}
 .calhd{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 18px;border-bottom:1px solid var(--line2)}
 .calt h3{margin:0;font-size:17px}.calt p{margin:2px 0 0;color:var(--ink2);font-size:13.5px}
 .calnav{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.calnav b{min-width:140px;text-align:center;font-size:15px}
@@ -3360,9 +3378,207 @@ function planStatic(plan){const bb=planBBox(plan.items)||{x:0,y:0,w:10,h:10};con
   return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${bb.x-p} ${bb.y-p} ${bb.w+2*p} ${bb.h+2*p}" style="height:auto">${HATCH}${planShapes(plan.items,null)}</svg>`}
 function viewPlan(e){
   return`<div class="card plwrap"><div class="pltools">${PTOOLS.map(([k,l,ic])=>`<button class="tool ${PL.tool===k?'on':''}" data-a="ptool" data-v="${k}">${ic}${l}</button>`).join('')}
-   <span class="sp"></span><label class="tool" for="planFile" title="Upload a Houzz scan PDF or a floor plan image to trace over">${ICON.doc}Import plan</label><input type="file" id="planFile" accept="application/pdf,image/*" hidden><button class="ib" data-a="pzoom" data-v="0.8" title="Zoom in">${ICON.zin}</button><button class="ib" data-a="pzoom" data-v="1.25" title="Zoom out">${ICON.zout}</button><button class="ib" data-a="pfit" title="Fit to drawing">${ICON.fit}</button></div>
+   <span class="sp"></span><label class="tool" for="planFile" title="Upload a Houzz scan PDF or a floor plan image to trace over">${ICON.doc}Import plan</label><input type="file" id="planFile" accept="application/pdf,image/*" hidden>${addonOn('render3d')?`<button class="tool" data-a="p3d" title="See this plan as a 3D room and make a photoreal picture">${ICON.box}3D view</button>`:''}<button class="ib" data-a="pzoom" data-v="0.8" title="Zoom in">${ICON.zin}</button><button class="ib" data-a="pzoom" data-v="1.25" title="Zoom out">${ICON.zout}</button><button class="ib" data-a="pfit" title="Fit to drawing">${ICON.fit}</button></div>
    <div class="plbody"><div class="plcanvas"><svg id="planSvg" xmlns="http://www.w3.org/2000/svg"></svg><div class="plhint">${PHINT[PL.tool]}</div></div><aside class="plside" id="planSide"></aside></div></div>`;
 }
+/* ---------- 3D room add-on ('render3d'): the floor plan as a 3D room — paint, flooring, doors, windows, simple furniture —
+   and "Make photoreal": a snapshot goes to our Edge Function render-photo, which calls an image API with a key kept in
+   Supabase secrets (never in this file). The 3D design lives on the estimate in e.plan.r3d; the 2D plan isn't changed. ---------- */
+const R3URL='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
+const R3T=.375,R3DOOR=6.67,R3SILL=3,R3HEAD=7; // feet: wall thickness 4½", door 6'8", window sill and head
+const R3PAINT=[['#f4f1ea','Warm white'],['#ffffff','Bright white'],['#dcd6cc','Greige'],['#c9cccd','Light gray'],['#b7c0ae','Sage'],['#a9bccb','Soft blue'],['#e3d3bb','Beige'],['#2f3e55','Navy'],['#4a4d50','Charcoal']];
+const R3FLOOR={oak:['Light oak','wood','#c49a68'],walnut:['Walnut','wood','#6b4a32'],lvp:['Gray LVP','wood','#9b968e'],tilew:['White tile 12×24','tile','#e9e8e3'],tiles:['Slate tile 12×24','tile','#5d6166'],carpet:['Beige carpet','carpet','#c9b9a1'],concrete:['Polished concrete','concrete','#a9a7a3']};
+const R3DOORC=[['#f7f7f5','White'],['#8a5a35','Stained wood'],['#26282b','Black'],['#7d858c','Gray']];
+const R3FURN={sofa:['Sofa',7,3,'#8b8f94'],chair:['Armchair',3,3,'#b49a7c'],bed:['Queen bed',5,6.8,'#7a6a5a'],table:['Dining table',6,3.5,'#7b5a3e'],rug:['Area rug',8,5,'#b9ad9c'],cab:['Base cabinets',6,2,'#f2f1ed'],vanity:['Vanity',4,1.75,'#2f3e55'],shelf:['Bookshelf',3,1.2,'#e9e6df']};
+const R3STYLE={day:'bright natural daylight through the windows',eve:'warm evening light from lamps and ceiling fixtures',soft:'soft overcast daylight, even and diffuse'};
+const R3={e:null};
+const r3Of=e=>{const p=e.plan;if(!p.r3d)p.r3d={};const d=p.r3d;
+  Object.entries({wall:'#f4f1ea',floor:'oak',door:'#f7f7f5',win:'#ffffff',trim:'#ffffff'}).forEach(([k,v])=>{if(d[k]==null)d[k]=v});if(!d.rooms)d.rooms={};if(!d.items)d.items=[];return d};
+const r3Fin=(d,rid,k)=>(rid&&d.rooms[rid]&&d.rooms[rid][k])||d[k];
+const r3Pts=i=>i.type==='poly'?i.pts:[[i.x,i.y],[i.x+i.w,i.y],[i.x+i.w,i.y+i.h],[i.x,i.y+i.h]];
+const r3Cen=pts=>{let x=0,y=0;pts.forEach(p=>{x+=p[0];y+=p[1]});return[x/pts.length,y/pts.length]};
+const r3Name=(L,v)=>{const f=L.find(x=>x[0].toLowerCase()===String(v).toLowerCase());return f?f[1]:'color '+v};
+function r3Rand(s){return()=>{s=(s*16807)%2147483647;return(s-1)/2147483646}}
+// floor textures drawn on a canvas; one canvas = 4 ft square of floor
+function r3Tex(key){const T=R3.tex;if(T[key])return T[key];const[,kind,base]=R3FLOOR[key]||R3FLOOR.oak,c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d'),R=r3Rand(key.length*7919+13),col=new THREE.Color(base);
+  const sh=(k)=>{const h=col.clone().offsetHSL(0,0,k);return'#'+h.getHexString()};
+  g.fillStyle=base;g.fillRect(0,0,512,512);
+  if(kind==='wood'){const rh=64;for(let r=0;r<8;r++){let x=-Math.floor(R()*300);while(x<512){const L=200+R()*260;g.fillStyle=sh((R()-.5)*.09);g.fillRect(x,r*rh,L,rh);
+      g.globalAlpha=.12;for(let k=0;k<7;k++){g.strokeStyle=sh(-.12);g.lineWidth=1+R()*1.5;g.beginPath();const y=r*rh+4+R()*(rh-8);g.moveTo(x,y);g.bezierCurveTo(x+L*.3,y+(R()-.5)*8,x+L*.7,y+(R()-.5)*8,x+L,y+(R()-.5)*6);g.stroke()}g.globalAlpha=1;
+      g.fillStyle=sh(-.2);g.fillRect(x,r*rh,2,rh);x+=L}g.fillStyle=sh(-.18);g.fillRect(0,r*rh,512,2)}}
+  else if(kind==='tile'){const tw=256,th=128;for(let r=0;r<4;r++)for(let k=-1;k<3;k++){const x=k*tw+(r%2?tw/2:0);g.fillStyle=sh((R()-.5)*.05);g.fillRect(x+2,r*th+2,tw-4,th-4)}
+    g.strokeStyle=sh(kind==='tile'&&col.getHSL({}).l>.5?-.16:.12);g.lineWidth=3;for(let r=0;r<=4;r++){g.beginPath();g.moveTo(0,r*th);g.lineTo(512,r*th);g.stroke()}
+    for(let r=0;r<4;r++)for(let k=0;k<=2;k++){const x=k*tw+(r%2?tw/2:0);g.beginPath();g.moveTo(x,r*th);g.lineTo(x,r*th+th);g.stroke()}}
+  else{const n=kind==='carpet'?26000:9000;for(let k=0;k<n;k++){g.fillStyle=sh((R()-.5)*(kind==='carpet'?.12:.07));const s=kind==='carpet'?2:4+R()*10;g.globalAlpha=kind==='carpet'?.7:.25;g.fillRect(R()*512,R()*512,s,s)}g.globalAlpha=1}
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(.25,.25);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return T[key]=t}
+// a door face with shaker-style panels, in the door's color
+function r3DoorTex(color){const k='door'+color;if(R3.tex[k])return R3.tex[k];const c=document.createElement('canvas');c.width=128;c.height=256;const g=c.getContext('2d'),col=new THREE.Color(color),sh=v=>'#'+col.clone().offsetHSL(0,0,v).getHexString();
+  g.fillStyle=color;g.fillRect(0,0,128,256);g.strokeStyle=sh(-.14);g.lineWidth=3;[[18,18,92,96],[18,132,92,106]].forEach(([x,y,w,h])=>{g.strokeRect(x,y,w,h);g.strokeStyle=sh(.08);g.strokeRect(x+3,y+3,w-6,h-6);g.strokeStyle=sh(-.14)});
+  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return R3.tex[k]=t}
+const r3Mat=(c,o)=>{const k='m'+c+JSON.stringify(o||{});if(R3.mats[k])return R3.mats[k];const m=new THREE.MeshStandardMaterial(Object.assign({color:new THREE.Color(c).convertSRGBToLinear(),roughness:.85,metalness:0},o||{}));return R3.mats[k]=m};
+// a box between two points along a wall line: t0..t1 along u, y0..y1 high, centered `off` from the line, `th` thick
+function r3Box(grp,a,u,n,t0,t1,y0,y1,off,th,mat,ud){if(t1-t0<.01||y1-y0<.01)return;const g=new THREE.BoxGeometry(t1-t0,y1-y0,th),m=new THREE.Mesh(g,mat),tc=(t0+t1)/2;
+  m.position.set(a[0]+u[0]*tc+n[0]*off,(y0+y1)/2,a[1]+u[1]*tc+n[1]*off);m.rotation.y=-Math.atan2(u[1],u[0]);m.castShadow=m.receiveShadow=true;if(ud)m.userData=ud;grp.add(m);return m}
+// where doors and windows sit on a wall line from a to b: [{t0,t1,type,it}]
+function r3Gaps(items,a,b){const L=Math.hypot(b[0]-a[0],b[1]-a[1]),u=[(b[0]-a[0])/L,(b[1]-a[1])/L],out=[];
+  items.forEach(it=>{if(it.type!=='door'&&it.type!=='window')return;const w=+it.w||3,r=(it.rot||0)*Math.PI/180,p0=[it.x,it.y],p1=[it.x+w*Math.cos(r),it.y+w*Math.sin(r)];
+    const pr=p=>{const dx=p[0]-a[0],dy=p[1]-a[1];return[dx*u[0]+dy*u[1],Math.abs(dx*u[1]-dy*u[0])]};const A=pr(p0),B=pr(p1);
+    if(A[1]>.45||B[1]>.45)return;let t0=Math.min(A[0],B[0]),t1=Math.max(A[0],B[0]);if(t1<.1||t0>L-.1)return;t0=Math.max(0,t0);t1=Math.min(L,t1);out.push({t0,t1,type:it.type,it})});
+  return out.sort((x,y)=>x.t0-y.t0)}
+// one wall line: solid pieces, a header over doors, sill and header around windows, baseboard on the room side
+function r3Wall(grp,e,d,a,b,n,off,H,rid,ins){const L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.2)return;const u=[(b[0]-a[0])/L,(b[1]-a[1])/L];
+  const wm=r3Mat(r3Fin(d,rid,'wall'),{roughness:.92}),tm=r3Mat(r3Fin(d,rid,'trim'),{roughness:.5}),ud={room:rid||null},gaps=r3Gaps(e.plan.items,a,b);let t=0;
+  const base=(t0,t1)=>{if(rid)r3Box(grp,a,u,n,t0,t1,0,.33,off+R3T/2+.03,.06,tm)};
+  gaps.forEach(g=>{if(g.t0>t){r3Box(grp,a,u,n,t,g.t0,0,H,off,R3T,wm,ud);base(t,g.t0)}
+    if(g.type==='door')r3Box(grp,a,u,n,g.t0,g.t1,Math.min(R3DOOR,H-.05),H,off,R3T,wm,ud);
+    else{r3Box(grp,a,u,n,g.t0,g.t1,0,Math.min(R3SILL,H),off,R3T,wm,ud);base(g.t0,g.t1);r3Box(grp,a,u,n,g.t0,g.t1,Math.min(R3HEAD,H-.05),H,off,R3T,wm,ud)}
+    const s=ins[g.it.id]||(ins[g.it.id]={g,u,a,c:[],H});s.c.push([a[0]+u[0]*(g.t0+g.t1)/2+n[0]*off,a[1]+u[1]*(g.t0+g.t1)/2+n[1]*off]);t=Math.max(t,g.t1)});
+  if(t<L){r3Box(grp,a,u,n,t,L,0,H,off,R3T,wm,ud);base(t,L)}}
+// a door slab or a window (glass, frame, sill), once per plan item even when two rooms share that wall
+function r3Insert(grp,d,s){const{g,u}=s,c=r3Cen(s.c),w=g.t1-g.t0,ang=-Math.atan2(u[1],u[0]),G=new THREE.Group();G.position.set(c[0],0,c[1]);G.rotation.y=ang;
+  const add=(geo,mat,x,y,z)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;G.add(m);return m};
+  if(g.type==='door'){const h=Math.min(R3DOOR,s.H-.05),dm=new THREE.MeshStandardMaterial({map:r3DoorTex(d.door),roughness:.55});add(new THREE.BoxGeometry(w-.08,h-.04,.14),dm,0,h/2,0);
+    const tm=r3Mat(d.trim,{roughness:.5}),cs=s.c.length>1?R3T*2+.1:R3T+.1;[-1,1].forEach(k=>add(new THREE.BoxGeometry(.25,h+.2,cs),tm,k*(w/2+.06),(h+.2)/2,0));add(new THREE.BoxGeometry(w+.6,.25,cs),tm,0,h+.12,0);
+    add(new THREE.SphereGeometry(.09,12,8),r3Mat('#b9b6ae',{metalness:.8,roughness:.3}),w/2-.35,3,s.c.length>1?.1:0)}
+  else{const y0=R3SILL,y1=Math.min(R3HEAD,s.H-.05),h=y1-y0,fm=r3Mat(d.win,{roughness:.45}),f=.18,dep=R3T*.6;
+    add(new THREE.BoxGeometry(w,f,dep),fm,0,y0+f/2,0);add(new THREE.BoxGeometry(w,f,dep),fm,0,y1-f/2,0);[-1,1].forEach(k=>add(new THREE.BoxGeometry(f,h,dep),fm,k*(w/2-f/2),y0+h/2,0));add(new THREE.BoxGeometry(.1,h,dep*.8),fm,0,y0+h/2,0);
+    add(new THREE.BoxGeometry(w+.4,.1,R3T+.35),r3Mat(d.trim,{roughness:.5}),0,y0-.05,0);
+    const gl=add(new THREE.PlaneGeometry(w-f,h-f),new THREE.MeshStandardMaterial({color:0xcfe3ee,transparent:true,opacity:.22,roughness:.05,metalness:.1,side:THREE.DoubleSide}),0,y0+h/2,0);gl.castShadow=false}
+  grp.add(G)}
+// furniture from boxes, sized in feet, facing the plan's "down" direction before rotation
+function r3Furn(it){const[,w0,d0,c0]=R3FURN[it.kind]||R3FURN.sofa,w=+it.w||w0,dp=+it.d||d0,G=new THREE.Group(),m=r3Mat(it.color||c0,{roughness:.8});
+  const b=(x,y,z,sx,sy,sz,mat)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),mat||m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;o.userData={fid:it.id};G.add(o)};
+  const k=it.kind,wood=r3Mat('#6e4e36',{roughness:.6}),white=r3Mat('#f3f1ec',{roughness:.7}),top=r3Mat('#e6e3dc',{roughness:.35});
+  if(k==='sofa'||k==='chair'){b(0,.75,.1,w-1.1,.6,dp-.7);b(0,.3,0,w,.6,dp);b(0,1.35,-dp/2+.3,w,1.5,.6);[-1,1].forEach(s=>b(s*(w/2-.28),.95,0,.56,1.3,dp))}
+  else if(k==='bed'){b(0,.55,0,w,.9,dp,wood);b(0,1.3,.1,w-.2,.7,dp-.4,white);b(0,2,-dp/2+.15,w+.2,4,.3);[-1,1].forEach(s=>b(s*w/4,1.8,-dp/2+.85,w/2-.4,.35,1,white))}
+  else if(k==='table'){b(0,2.45,0,w,.14,dp);[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([sx,sz])=>b(sx*(w/2-.3),1.2,sz*(dp/2-.3),.22,2.4,.22))}
+  else if(k==='rug')b(0,.02,0,w,.04,dp);
+  else if(k==='cab'||k==='vanity'){const h=k==='cab'?2.92:2.6;b(0,.25,.08,w,.33,dp-.16,r3Mat('#2b2b2b'));b(0,h/2+.2,0,w,h-.4,dp);b(0,h+.06,.04,w+.08,.12,dp+.08,top);
+    for(let x=-w/2+1;x<w/2;x+=2)b(x+.0,h/2+.2,dp/2+.005,.04,h-.5,.02,r3Mat('#000000',{transparent:true,opacity:.18}))}
+  else if(k==='shelf'){b(0,3,0,w,6,dp);[1.2,2.4,3.6,4.8].forEach(y=>b(0,y,.1,w-.2,.06,dp-.15,r3Mat('#cfcac0')))}
+  G.position.set(it.x,0,it.y);G.rotation.y=-(it.rot||0)*Math.PI/180;G.userData={fid:it.id};return G}
+// (re)build the scene from the plan
+function r3Build(){const e=R3.e,d=r3Of(e),sc=R3.scene;if(R3.grp){sc.remove(R3.grp);R3.grp.traverse(o=>{if(o.geometry)o.geometry.dispose()})}
+  const grp=R3.grp=new THREE.Group(),rooms=e.plan.items.filter(isRoom),ins={},walk=R3.mode==='walk';R3.fmesh=[];
+  rooms.forEach(r=>{const pts=r3Pts(r),H=+r.H||8;let s=0;pts.forEach((p,k)=>{const q=pts[(k+1)%pts.length];s+=p[0]*q[1]-q[0]*p[1]});const sg=s>0?1:-1;
+    const shp=new THREE.Shape(pts.map(p=>new THREE.Vector2(p[0],-p[1]))),fg=new THREE.ShapeGeometry(shp);fg.rotateX(-Math.PI/2);
+    const fk=r3Fin(d,r.id,'floor'),fl=new THREE.Mesh(fg,new THREE.MeshStandardMaterial({map:r3Tex(fk),roughness:(R3FLOOR[fk]||[])[1]==='tile'?.35:(R3FLOOR[fk]||[])[1]==='carpet'?1:.6}));
+    fl.receiveShadow=true;fl.userData={room:r.id,floor:1};grp.add(fl);R3.fmesh.push(fl);
+    if(R3.room===r.id&&!walk){const ol=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts.map(p=>new THREE.Vector3(p[0],.03,p[1]))),new THREE.LineBasicMaterial({color:0x2457d6}));grp.add(ol)}
+    if(walk){const cg=new THREE.ShapeGeometry(shp);cg.rotateX(-Math.PI/2);const ce=new THREE.Mesh(cg,new THREE.MeshStandardMaterial({color:0xf6f5f2,side:THREE.DoubleSide,roughness:.95}));ce.position.y=H;grp.add(ce)}
+    pts.forEach((p,k)=>{const q=pts[(k+1)%pts.length],L=Math.hypot(q[0]-p[0],q[1]-p[1]);if(L<.2)return;const n=[-(q[1]-p[1])/L*sg,(q[0]-p[0])/L*sg];r3Wall(grp,e,d,p,q,n,R3T/2,H,r.id,ins)})});
+  e.plan.items.filter(i=>i.type==='wall').forEach(w=>{const a=[w.x1,w.y1],b=[w.x2,w.y2],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.2)return;const n=[-(b[1]-a[1])/L,(b[0]-a[0])/L];
+    const near=rooms.find(r=>{const c=r3Cen(r3Pts(r));return Math.hypot(c[0]-(a[0]+b[0])/2,c[1]-(a[1]+b[1])/2)<30});r3Wall(grp,e,d,a,b,n,0,near?+near.H||8:8,null,ins)});
+  Object.values(ins).forEach(s=>r3Insert(grp,d,s));
+  d.items.forEach(it=>{const g=r3Furn(it);if(it.id===R3.sel){const bx=new THREE.BoxHelper(g,0x2457d6);grp.add(g);grp.add(bx)}else grp.add(g)});
+  sc.add(grp);const bb=planBBox(rooms.length?rooms:e.plan.items)||{x:0,y:0,w:20,h:20};R3.bb=bb;
+  const sl=R3.sun,S2=Math.max(bb.w,bb.h)*.9+10;sl.position.set(bb.x+bb.w/2-S2*.5,S2*1.2,bb.y+bb.h/2+S2*.8);sl.target.position.set(bb.x+bb.w/2,0,bb.y+bb.h/2);
+  Object.assign(sl.shadow.camera,{left:-S2,right:S2,top:S2,bottom:-S2,near:1,far:S2*4});sl.shadow.camera.updateProjectionMatrix();
+  R3.lamp.visible=walk;R3.sun.intensity=walk?.3:.6;r3Draw()}
+function r3Cam(){const c=R3.cam,bb=R3.bb||{x:0,y:0,w:20,h:20};
+  if(R3.mode==='walk'){c.fov=62;const p=R3.eye;c.position.set(p[0],5.2,p[1]);c.lookAt(p[0]+Math.sin(R3.yaw)*Math.cos(R3.pitch),5.2+Math.sin(R3.pitch),p[1]-Math.cos(R3.yaw)*Math.cos(R3.pitch));R3.lamp.position.set(p[0],7,p[1])}
+  else{c.fov=42;const t=[bb.x+bb.w/2+R3.pan[0],bb.y+bb.h/2+R3.pan[1]],D=R3.dist;c.position.set(t[0]+D*Math.sin(R3.ph)*Math.sin(R3.th),D*Math.cos(R3.ph),t[1]+D*Math.sin(R3.ph)*Math.cos(R3.th));c.lookAt(t[0],0,t[1])}
+  c.updateProjectionMatrix()}
+function r3Draw(){if(!R3.ren)return;const cv=R3.ren.domElement,box=cv.parentNode;if(!box||!cv.isConnected){r3Close(true);return}const w=box.clientWidth||600,h=box.clientHeight||400;
+  if(cv.width!==Math.round(w*R3.ren.getPixelRatio())||cv.height!==Math.round(h*R3.ren.getPixelRatio()))R3.ren.setSize(w,h,false);R3.cam.aspect=w/h;r3Cam();R3.ren.render(R3.scene,R3.cam)}
+function r3Fit(){const bb=R3.bb||{w:20,h:20};R3.dist=Math.max(bb.w,bb.h)*1.25+10;R3.pan=[0,0]}
+// walk-in starts in the chosen room (or the biggest), standing near one side looking across it
+function r3WalkStart(){const e=R3.e,rooms=e.plan.items.filter(isRoom);if(!rooms.length)return;const r=rooms.find(x=>x.id===R3.room)||rooms.slice().sort((a,b)=>roomArea(b)-roomArea(a))[0],bb=planBBox([r]),c=r3Cen(r3Pts(r));
+  R3.room=r.id;if(bb.w>=bb.h){R3.eye=[bb.x+Math.min(1.5,bb.w*.15),c[1]];R3.yaw=Math.PI/2}else{R3.eye=[c[0],bb.y+bb.h-Math.min(1.5,bb.h*.15)];R3.yaw=0}R3.pitch=-.08}
+function r3Hit(ev,list){const r=R3.ren.domElement.getBoundingClientRect(),v=new THREE.Vector2((ev.clientX-r.left)/r.width*2-1,-(ev.clientY-r.top)/r.height*2+1),rc=new THREE.Raycaster();rc.setFromCamera(v,R3.cam);return rc.intersectObjects(list||R3.grp.children,true)}
+function r3FloorPt(ev){const r=R3.ren.domElement.getBoundingClientRect(),v=new THREE.Vector2((ev.clientX-r.left)/r.width*2-1,-(ev.clientY-r.top)/r.height*2+1),rc=new THREE.Raycaster();rc.setFromCamera(v,R3.cam);const p=new THREE.Vector3();return rc.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),0),p)?p:null}
+const r3Save=()=>{const e=R3.e;touch(e);clearTimeout(R3.st);R3.st=setTimeout(save,500)};
+async function r3Open(e){if(!e.plan.items.some(i=>isRoom(i)||i.type==='wall')){toast('Draw at least one room on the floor plan first','bad');return}
+  R3.e=e;r3Of(e);Object.assign(R3,{mode:'orbit',th:-.65,ph:.72,pan:[0,0],sel:null,room:null,tex:{},mats:{},photo:null});
+  $('#modal').innerHTML=`<div class="mback"><div class="modal r3m"><div class="mh"><div><h3>${ICON.box}3D room — ${esc(estName(e))}</h3><p>Built from the floor plan. Pick finishes, add furniture, then make a photoreal picture.</p></div><button class="ib" id="r3X" title="Close">${ICON.x}</button></div>
+   <div class="r3b"><div class="r3v"><canvas id="r3C"></canvas><div class="r3bar"><button class="btn sm" data-r3v="orbit">Orbit</button><button class="btn sm" data-r3v="walk">Walk in</button><button class="btn sm" data-r3v="top">Top</button><button class="btn sm ghost" data-r3v="fit">Reset view</button></div>
+    <div class="r3hint" id="r3H"></div><div class="r3msg" id="r3M">Loading 3D…</div></div><aside class="r3s" id="r3S"></aside></div></div></div>`;
+  $('#r3X').onclick=()=>r3Close();
+  try{if(!window.THREE)await loadScript(R3URL)}catch(err){const m=$('#r3M');if(m)m.textContent='The 3D view needs an internet connection the first time it loads.';return}
+  if(!$('#r3C'))return;$('#r3M').remove();
+  const ren=R3.ren=new THREE.WebGLRenderer({canvas:$('#r3C'),antialias:true,preserveDrawingBuffer:true});ren.setPixelRatio(Math.min(2,devicePixelRatio||1));ren.outputEncoding=THREE.sRGBEncoding;ren.toneMapping=THREE.ACESFilmicToneMapping;ren.toneMappingExposure=.92;ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;
+  const sc=R3.scene=new THREE.Scene();sc.background=new THREE.Color(0xeef1f5);R3.cam=new THREE.PerspectiveCamera(42,1,.2,3000);
+  sc.add(new THREE.HemisphereLight(0xffffff,0xb9b0a2,.55));sc.add(new THREE.AmbientLight(0xffffff,.12));const sun=R3.sun=new THREE.DirectionalLight(0xfff4e6,.75);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0005;sc.add(sun);sc.add(sun.target);
+  const lamp=R3.lamp=new THREE.PointLight(0xfff1dd,.55,40,1.6);sc.add(lamp);
+  const gnd=new THREE.Mesh(new THREE.PlaneGeometry(4000,4000),new THREE.MeshStandardMaterial({color:0xe4e7ec,roughness:1}));gnd.rotation.x=-Math.PI/2;gnd.position.y=-.02;gnd.receiveShadow=true;sc.add(gnd);
+  r3Build();r3Fit();r3Side();r3Wire();r3Draw();R3.ro=new ResizeObserver(()=>r3Draw());R3.ro.observe($('#r3C').parentNode)}
+function r3Close(silent){if(R3.ro)R3.ro.disconnect();R3.ro=null;if(R3.ren){R3.grp&&R3.grp.traverse(o=>{if(o.geometry)o.geometry.dispose()});Object.values(R3.tex||{}).forEach(t=>t.dispose());Object.values(R3.mats||{}).forEach(m=>m.dispose());R3.ren.dispose();R3.ren=null}
+  document.removeEventListener('keydown',r3Key,true);clearTimeout(R3.st);if(R3.e)save();R3.e=null;if(!silent)closeModal()}
+function r3Key(ev){if(!R3.ren||/INPUT|TEXTAREA|SELECT/.test(ev.target.tagName))return;const d=r3Of(R3.e),it=d.items.find(x=>x.id===R3.sel);
+  if(ev.key==='Escape'){ev.stopPropagation();ev.preventDefault();if(it){R3.sel=null;r3Build();r3Side()}else r3Close();return}
+  if(!it)return;if(ev.key==='r'||ev.key==='R'){it.rot=((it.rot||0)+90)%360;r3Save();r3Build();ev.stopPropagation()}
+  if(ev.key==='Delete'||ev.key==='Backspace'){ev.preventDefault();ev.stopPropagation();d.items=d.items.filter(x=>x!==it);R3.sel=null;r3Save();r3Build();r3Side()}}
+function r3Wire(){const cv=$('#r3C');let g=null;document.addEventListener('keydown',r3Key,true);
+  cv.addEventListener('pointerdown',ev=>{cv.setPointerCapture(ev.pointerId);g={x:ev.clientX,y:ev.clientY,sx:ev.clientX,sy:ev.clientY,pan:ev.button===2||ev.shiftKey};
+    if(ev.button===0&&!g.pan){const h=r3Hit(ev).find(x=>x.object.userData.fid);if(h){const it=r3Of(R3.e).items.find(x=>x.id===h.object.userData.fid),p=r3FloorPt(ev);if(it&&p){g.f=it;g.off=[it.x-p.x,it.y-p.z];if(R3.sel!==it.id){R3.sel=it.id;r3Build();r3Side()}}}}});
+  cv.addEventListener('pointermove',ev=>{if(!g){if(ev.pointerType==='mouse')cv.style.cursor=r3Hit(ev).some(x=>x.object.userData.fid)?'move':'';return}const dx=ev.clientX-g.x,dy=ev.clientY-g.y;g.x=ev.clientX;g.y=ev.clientY;
+    if(g.f){const p=r3FloorPt(ev);if(p){g.f.x=Math.round((p.x+g.off[0])*4)/4;g.f.y=Math.round((p.z+g.off[1])*4)/4;g.moved=true;r3Build()}return}
+    if(R3.mode==='walk'){if(g.pan){R3.eye=[R3.eye[0]+Math.cos(R3.yaw)*dx*-.02,R3.eye[1]+Math.sin(R3.yaw)*dx*-.02]}else{R3.yaw-=dx*.005;R3.pitch=Math.max(-1.1,Math.min(1.1,R3.pitch-dy*.004))}}
+    else if(g.pan){const k=R3.dist/700,c=Math.cos(R3.th),s=Math.sin(R3.th);R3.pan[0]+=(-c*dx-s*dy)*k;R3.pan[1]+=(s*dx-c*dy)*k}
+    else{R3.th-=dx*.008;R3.ph=Math.max(.05,Math.min(1.5,R3.ph-dy*.008))}r3Draw()});
+  cv.addEventListener('pointerup',ev=>{const click=g&&!g.moved&&Math.abs(ev.clientX-g.sx)+Math.abs(ev.clientY-g.sy)<5&&ev.button===0,f=g&&g.f,mv=g&&g.moved;g=null;
+    if(f&&mv){r3Save();return}if(!click||f)return;
+    const h=r3Hit(ev).find(x=>x.object.userData.room!==undefined||x.object.userData.fid);
+    if(R3.sel){R3.sel=null}if(h&&h.object.userData.room){R3.room=h.object.userData.room}else if(!h)R3.room=null;
+    if(R3.mode==='walk'&&h&&h.object.userData.floor){R3.eye=[h.point.x,h.point.z]}r3Build();r3Side()});
+  cv.addEventListener('contextmenu',ev=>ev.preventDefault());
+  cv.addEventListener('wheel',ev=>{ev.preventDefault();if(R3.mode==='walk'){const s=ev.deltaY>0?-1:1;R3.eye=[R3.eye[0]+Math.sin(R3.yaw)*s*.8,R3.eye[1]-Math.cos(R3.yaw)*s*.8]}else R3.dist=Math.max(6,Math.min(600,R3.dist*(ev.deltaY>0?1.1:1/1.1)));r3Draw()},{passive:false});
+  $('.r3bar').addEventListener('click',ev=>{const v=ev.target.closest('[data-r3v]');if(!v)return;const k=v.dataset.r3v;
+    if(k==='walk'){R3.mode='walk';r3WalkStart()}else if(k==='orbit'){R3.mode='orbit';R3.ph=.72;R3.th=-.65}else if(k==='top'){R3.mode='orbit';R3.ph=.05;R3.th=0}else if(k==='fit'){if(R3.mode==='walk')r3WalkStart();else{r3Fit();R3.ph=.72;R3.th=-.65}}
+    r3Build();if(k!=='walk'&&k!=='fit')r3Fit();r3Side();r3Draw()})}
+function r3Side(){const e=R3.e,d=r3Of(e),S2=$('#r3S');if(!S2)return;const rooms=e.plan.items.filter(isRoom),rid=R3.room&&rooms.some(r=>r.id===R3.room)?R3.room:null,rm=rid&&rooms.find(r=>r.id===rid),ov=rid&&d.rooms[rid]||{};
+  const cur=R3.mode==='walk'?'walk':R3.ph<.1?'top':'orbit';$('.r3bar').querySelectorAll('[data-r3v]').forEach(b=>b.classList.toggle('pri',b.dataset.r3v===cur));
+  $('#r3H').textContent=R3.mode==='walk'?'Drag to look around · scroll to step forward or back · click a floor to stand there':'Drag to turn · right-drag or Shift-drag to move · scroll to zoom · click a room to give it its own finishes';
+  const sw=(k,L)=>`<div class="r3sw">${L.map(([c,n])=>`<button title="${n}" data-r3k="${k}" data-r3c="${c}" class="${r3Fin(d,rid,k).toLowerCase()===c?'on':''}" style="background:${c}"></button>`).join('')}<label title="Any color"><input type="color" data-r3k="${k}" value="${r3Fin(d,rid,k)}"></label></div>`;
+  const it=d.items.find(x=>x.id===R3.sel);
+  S2.innerHTML=`<div class="r3sec"><h4>Finishes for</h4><select class="in" id="r3Room"><option value="">Whole job</option>${rooms.map(r=>`<option value="${r.id}" ${r.id===rid?'selected':''}>${esc(r.name||'Room')}${d.rooms[r.id]&&Object.keys(d.rooms[r.id]).length?' (own finishes)':''}</option>`).join('')}</select>
+    ${rid&&Object.keys(ov).length?`<button class="btn sm ghost" id="r3Reset" style="margin-top:6px">Use the whole-job finishes here</button>`:''}</div>
+   <div class="r3sec"><h4>Wall paint <small>${esc(r3Name(R3PAINT,r3Fin(d,rid,'wall')))}</small></h4>${sw('wall',R3PAINT)}</div>
+   <div class="r3sec"><h4>Flooring</h4><div class="r3fl">${Object.entries(R3FLOOR).map(([k,[n,,c]])=>`<button data-r3k="floor" data-r3c="${k}" class="${r3Fin(d,rid,'floor')===k?'on':''}"><i style="background:${c}"></i>${n}</button>`).join('')}</div></div>
+   ${rid?'':`<div class="r3sec"><h4>Doors <small>${esc(r3Name(R3DOORC,d.door))}</small></h4>${sw('door',R3DOORC)}</div>
+   <div class="r3sec"><h4>Window frames</h4>${sw('win',[['#ffffff','White'],['#26282b','Black'],['#5b4a3a','Bronze']])}</div>`}
+   <div class="r3sec"><h4>Trim &amp; baseboard</h4>${sw('trim',[['#ffffff','White'],['#f4f1ea','Warm white'],['#26282b','Black'],['#8a5a35','Stained wood']])}</div>
+   <div class="r3sec"><h4>Add furniture <small>${rm?'to '+esc(rm.name||'room'):'to the middle'}</small></h4><div class="r3add">${Object.entries(R3FURN).map(([k,[n]])=>`<button class="btn sm" data-r3add="${k}">${ICON.plus}${n}</button>`).join('')}</div>
+    ${it?`<div class="r3it"><b>${esc((R3FURN[it.kind]||['Item'])[0])}</b><small>Drag it to move · R rotates · Delete removes</small><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><input type="color" id="r3IC" value="${it.color||R3FURN[it.kind][3]}" title="Color"><button class="btn sm" id="r3Rot">Rotate</button><button class="btn sm ghost danger" id="r3Del">Remove</button></div></div>`:d.items.length?`<small class="muted">Click a piece to move, turn, recolor or remove it.</small>`:''}</div>
+   <div class="r3sec r3ph"><h4>${ICON.spark}Photoreal picture</h4><p class="muted">Uses the view on screen. Walk in to a room for the most realistic result.</p>
+    <select class="in" id="r3St">${Object.entries({day:'Bright daylight',eve:'Warm evening',soft:'Soft overcast'}).map(([k,v])=>`<option value="${k}" ${R3.style===k?'selected':''}>${v}</option>`).join('')}</select>
+    <textarea class="in" id="r3N" placeholder="Anything else for the picture (optional): e.g. modern farmhouse, plants, art on the walls">${esc(R3.notes||'')}</textarea>
+    <button class="btn pri" id="r3Go">${ICON.spark}Make photoreal</button><div id="r3Out">${R3.photo||''}</div></div>`;
+  const fin=(k,v)=>{if(rid){d.rooms[rid]=Object.assign({},d.rooms[rid],{[k]:v})}else d[k]=v;r3Save();r3Build();r3Side()};
+  S2.querySelectorAll('button[data-r3k]').forEach(b=>b.onclick=()=>fin(b.dataset.r3k,b.dataset.r3c));
+  S2.querySelectorAll('input[type=color][data-r3k]').forEach(i=>{i.oninput=()=>{const k=i.dataset.r3k;if(rid)d.rooms[rid]=Object.assign({},d.rooms[rid],{[k]:i.value});else d[k]=i.value;r3Build()};i.onchange=()=>fin(i.dataset.r3k,i.value)});
+  $('#r3Room').onchange=ev=>{R3.room=ev.target.value||null;if(R3.mode==='walk'&&R3.room)r3WalkStart();r3Build();r3Side()};
+  if($('#r3Reset'))$('#r3Reset').onclick=()=>{delete d.rooms[rid];r3Save();r3Build();r3Side()};
+  S2.querySelectorAll('[data-r3add]').forEach(b=>b.onclick=()=>{const k=b.dataset.r3add,bb=R3.bb||{x:0,y:0,w:0,h:0},c=rm?r3Cen(r3Pts(rm)):[bb.x+bb.w/2,bb.y+bb.h/2];
+    const n={id:uid(),kind:k,x:Math.round(c[0]*4)/4,y:Math.round(c[1]*4)/4,rot:0,color:R3FURN[k][3]};d.items.push(n);R3.sel=n.id;r3Save();r3Build();r3Side()});
+  if(it){$('#r3IC').oninput=ev=>{it.color=ev.target.value;r3Build()};$('#r3IC').onchange=()=>r3Save();$('#r3Rot').onclick=()=>{it.rot=((it.rot||0)+90)%360;r3Save();r3Build()};$('#r3Del').onclick=()=>{d.items=d.items.filter(x=>x!==it);R3.sel=null;r3Save();r3Build();r3Side()}}
+  $('#r3St').onchange=ev=>{R3.style=ev.target.value};$('#r3N').oninput=ev=>{R3.notes=ev.target.value};$('#r3Go').onclick=r3Photo}
+// what the picture should show, in words: the snapshot gives the layout, this gives the materials (no customer details)
+function r3Prompt(){const e=R3.e,d=r3Of(e),rooms=e.plan.items.filter(isRoom),walk=R3.mode==='walk',r=walk&&rooms.find(x=>x.id===R3.room),show=r?[r]:rooms;
+  const fin=x=>`${x.name?x.name+': ':''}walls painted ${r3Name(R3PAINT,r3Fin(d,x.id,'wall'))} (${r3Fin(d,x.id,'wall')}), ${(R3FLOOR[r3Fin(d,x.id,'floor')]||R3FLOOR.oak)[0].toLowerCase()} flooring, ${r3Name([['#ffffff','white'],['#f4f1ea','warm white'],['#26282b','black'],['#8a5a35','stained wood']],r3Fin(d,x.id,'trim'))} baseboards, ${+x.H||8} ft ceiling`;
+  const inR=(p,P)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>p[1])!==(b[1]>p[1])&&p[0]<(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])+a[0])c=!c}return c};
+  const furn=[...new Set(d.items.filter(i=>!r||inR([i.x,i.y],r3Pts(r))).map(i=>(R3FURN[i.kind]||[''])[0].toLowerCase()))].filter(Boolean);
+  return[`Photorealistic ${walk?'interior photograph':'3D cutaway architectural render'} of a home, made from the input image. Keep the exact layout, camera angle, wall positions, doors, windows and furniture positions from the input image; do not add or remove walls, doors or windows.`,
+    show.map(fin).join('; ')+'.',`Doors: ${r3Name(R3DOORC,d.door).toLowerCase()} shaker-style. Window frames ${r3Name([['#ffffff','white'],['#26282b','black'],['#5b4a3a','bronze']],d.win).toLowerCase()}.`,
+    furn.length?`Furniture: ${furn.join(', ')}, with real fabrics and wood.`:'',`Lighting: ${R3STYLE[R3.style||'day']}. Realistic materials, soft natural shadows, professional real-estate photography, sharp focus.`,(R3.notes||'').trim()].filter(Boolean).join(' ')}
+function r3Snap(W){const ren=R3.ren,cv=ren.domElement,box=cv.parentNode,w=box.clientWidth,h=box.clientHeight,H=Math.round(W*h/w),pr=ren.getPixelRatio();
+  ren.setPixelRatio(1);ren.setSize(W,H,false);R3.cam.aspect=W/H;r3Cam();ren.render(R3.scene,R3.cam);const url=cv.toDataURL('image/jpeg',.88);ren.setPixelRatio(pr);ren.setSize(w,h,false);r3Draw();return url}
+const r3FnUrl=()=>String(CFG&&CFG.supabaseUrl||'').replace(/\/$/,'')+'/functions/v1/render-photo';
+async function r3Photo(){const out=$('#r3Out'),b=$('#r3Go');if(!out||!R3.ren)return;const snap=r3Snap(1280),prompt=r3Prompt(),pv=`<details class="r3sent"><summary>What gets sent</summary><img src="${snap}" alt="Snapshot of the 3D view"><p>${esc(prompt)}</p></details>`;
+  const show=h=>{R3.photo=h;const o=$('#r3Out');if(o)o.innerHTML=h};
+  if(!SUPA){show(`<div class="r3err">Photoreal pictures work with your online account — this copy of the app keeps data only in this browser.</div>`+pv);return}
+  if(!navigator.onLine){show(`<div class="r3err">Connect to the internet to make a photoreal picture.</div>`+pv);return}
+  b.disabled=true;b.innerHTML='Making the picture…';show(`<div class="aiwait"><span class="spin"></span>Sending the view to the image service — this usually takes 10 to 30 seconds.</div>`+pv);
+  let tok='';try{const s=SB&&(await SB.auth.getSession()).data.session;tok=s?s.access_token:''}catch(err){}
+  let r,j={};try{r=await fetch(r3FnUrl(),{method:'POST',headers:{'Content-Type':'application/json',apikey:CFG.supabaseKey,...(tok?{Authorization:'Bearer '+tok}:{})},body:JSON.stringify({image:snap,prompt})});try{j=await r.json()}catch(err){}}
+  catch(err){j={error:'Couldn’t reach the image service. Check your connection and try again.'}}
+  const g=$('#r3Go');if(g){g.disabled=false;g.innerHTML=`${ICON.spark}Make photoreal`}
+  if(r&&r.status===404&&!j.error)j.error='Photoreal pictures aren’t set up yet — deploy the render-photo function in Supabase (see docs/render-3d-plan.md).';
+  if(j.setup)j.error='Photoreal pictures aren’t set up yet: the image-service key still needs to be added in Supabase → Edge Functions → Secrets (RENDER_API_KEY).';
+  if(!j.image){show(`<div class="r3err">${esc(j.error||'The image service didn’t send a picture back'+(r?' ('+r.status+')':'')+'. Try again.')}</div>`+pv);return}
+  const name=`${estName(R3.e).replace(/[^\w\- ]+/g,'').trim()||'room'} - photoreal.jpg`;
+  show(`<div class="r3res"><img src="${esc(j.image)}" alt="Photoreal picture of the room"><div style="display:flex;gap:6px;flex-wrap:wrap"><a class="btn sm" href="${esc(j.image)}" download="${esc(name)}" target="_blank" rel="noopener">${ICON.down||''}Download</a><button class="btn sm ghost" id="r3Again">Make another</button></div><small class="muted">AI picture for showing the idea — check sizes and details against the plan.</small></div>`+pv);
+  const a=$('#r3Again');if(a)a.onclick=r3Photo}
 /* ---------- Kitchen Designer add-on: its own page in the main menu.
    Pick a customer → design in the Kitchen Planner (a separate single-file app; we talk over postMessage, kp:* messages)
    → add the design to one of that customer's estimates, or a new one. From then on the design (project + the catalog lines it
@@ -3769,7 +3985,8 @@ const techMode=()=>!can('estimates')&&!can('projects')&&can('mitigation');
 // add-ons on top of the base license: a feature that's off is hidden for everyone, owner included
 const ADDONS=[['mitigation','Mitigation','Water mitigation jobs: drying tab, moisture readings, dry checks, equipment inventory, drying logs, and technician logins',99],
   ['ai','AI estimate builder','Describe a job by typing or talking and get a draft estimate from your price list',29],
-  ['kitchen','Kitchen Designer','Design the kitchen right from the job: cabinet layout, appliances and countertops, ready to show the customer',49]];
+  ['kitchen','Kitchen Designer','Design the kitchen right from the job: cabinet layout, appliances and countertops, ready to show the customer',49],
+  ['render3d','3D room & photoreal pictures','See the floor plan as a 3D room: try paint colors, flooring, doors, windows and furniture, then make a photoreal picture for the customer',39]];
 // subscription plans (draft prices until billing launches) — per company, by tier
 const PLANS=[['starter','Starter',79,'Up to 3 users',['Estimates priced by zip code','Leads and customer profiles','E-signatures and work authorizations','Invoices and online payments','Phone app']],
   ['pro','Pro',179,'Up to 10 users',['Everything in Starter','Projects and trade scheduling','Subcontractors, scopes and work orders','Team calendar, sharing and invites','Materials, finances and QuickBooks']],
@@ -3777,7 +3994,7 @@ const PLANS=[['starter','Starter',79,'Up to 3 users',['Estimates priced by zip c
 const subOf=()=>Object.assign({plan:'pro',status:'founder',cycle:'month'},S.settings.sub||{});
 const BILLING_LIVE=false; // turns on with phase 4 (Stripe subscriptions)
 // add-ons that are off until a company turns them on (the rest are on unless turned off)
-const ADDON_OPTIN=['kitchen'];
+const ADDON_OPTIN=['kitchen','render3d'];
 const addonOn=k=>{const a=S.settings&&S.settings.addons;if(ADDON_OPTIN.includes(k))return!!(a&&a[k]===true);return!a||a[k]!==false};
 function can(p){if(p==='mitigation'&&!addonOn('mitigation'))return false;return can0(p)}
 function can0(p){const r=PLAT.testRole||PLAT.role;if(!PLAT.testRole&&(!SUPA||PLAT.legacy||!r||r==='owner'))return true;if(r==='owner')return true;
@@ -6605,6 +6822,7 @@ const A={
  pbgdel:async()=>{const e=curEst();if(!await ask({title:'Remove the plan image?',msg:'Your traced rooms stay. Only the background picture is removed.',ok:'Remove image',danger:true}))return;const bg=e.plan.bg;delete e.plan.bg;if(bg&&bg.asset&&PLAT.assets)PLAT.assets.delete(bg.asset).catch(()=>{});PL.tool='select';planCommit()},
  pzoom:a=>{const e=curEst(),vb=PL.vb[e.id];zoomAt({x:vb.x+vb.w/2,y:vb.y+vb.h/2},+a.dataset.v)},
  pfit:()=>{fitPlan(curEst());drawPlan()},
+ p3d:()=>{const e=curEst();if(e&&addonOn('render3d'))r3Open(e)},
  psel:a=>{PL.sel=a.dataset.id;drawPlan();renderPlanSide()},
  pdel:()=>{const e=curEst();e.plan.items=e.plan.items.filter(i=>i.id!==PL.sel);PL.sel=null;planCommit()},
  prot:()=>{const it=curEst().plan.items.find(i=>i.id===PL.sel);if(!it)return;if(it.type==='block'){const cx=it.x+it.w/2,cy=it.y+it.h/2;[it.w,it.h]=[it.h,it.w];it.x=snap(cx-it.w/2);it.y=snap(cy-it.h/2)}else it.rot=((it.rot||0)+90)%360;planCommit()},
@@ -7150,7 +7368,7 @@ document.addEventListener('drop',ev=>{if(!DRAG)return;ev.preventDefault();const 
   DRAG=null;clearDropMarks();mouseIsDown=false;render()});
 document.addEventListener('dragend',()=>{if(!DRAG)return;DRAG=null;clearDropMarks();mouseIsDown=false;render()});
 // prevent change firing twice after Enter (value unchanged → browser won't fire again)
-function closeModal(){$('#modal').innerHTML='';ui.pick=null;ui.co=null}
+function closeModal(){if(R3.ren)r3Close(true);$('#modal').innerHTML='';ui.pick=null;ui.co=null}
 function toast(msg,kind){const d=document.createElement('div');d.className='t '+(kind||'');d.textContent=msg;$('#toast').appendChild(d);setTimeout(()=>d.remove(),3400)}
 async function download(name,data,type){
   if(CLOUD){if(!PLAT.dl){toast("Saving files isn't available here — try on a computer",'bad');return false}

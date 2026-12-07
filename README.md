@@ -44,6 +44,12 @@ Type or dictate a job (rooms, sizes, scope) and Claude drafts areas and line ite
 3. Supabase secret: `ANTHROPIC_API_KEY`. Never put it in the app or on GitHub.
 4. In the app: **New → Build an estimate with AI**, or **Add with AI** inside an estimate.
 
+## 3D room and photoreal pictures (optional add-on)
+Turn it on in Settings → Plan & billing (**3D room & photoreal pictures**). A job's **Floor plan → 3D view** shows the drawn rooms, walls, doors and windows in 3D: pick paint, flooring, door, window and trim colors (whole job or per room) and add furniture. The design is saved on the estimate. The 3D view works without any setup. **Make photoreal** needs an image-API key (about $0.04 a picture). The plan and route comparison are in `docs/render-3d-plan.md`.
+1. Create an API key at the image provider (Replicate by default) and set a monthly spend limit there.
+2. Supabase → **Edge Functions** → deploy `render-photo` from `supabase/functions/render-photo/index.ts`. Leave "Enforce JWT verification" **on**.
+3. Supabase secret: `RENDER_API_KEY` (optional: `RENDER_MODEL`). Never put it in the app or on GitHub. Try it on the test project first.
+
 ## Hosting
 GitHub Pages serves the repository root (`main` branch). Push to `main` and the site updates in about a minute.
 
