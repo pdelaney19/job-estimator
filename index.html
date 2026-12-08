@@ -3248,7 +3248,7 @@ function viewSettings(){
 // Settings split into sections: each card belongs to one, by its heading; anything new lands under Company
 const SETSECS=[['co','Company info',['Company','Colors','Plan']],['est','Prices & estimates',['Estimate defaults','Material suppliers','Monthly pricing','Zip code']],['team','Team & logins',['Team','Logins','Permissions']],['pay','Payments & invoices',['Billing','Online payments','Customer financing','QuickBooks','Subcontractor pay']],['bill','Contracts & paperwork',['Workmanship warranty','Work authorization']],['data','Backup & data',['Data','Automatic backups','App problems']]];
 const setSecOf=h=>{for(const[k,,L]of SETSECS)if(L.some(p=>h.startsWith(p)))return k;return'co'};
-function setSecApply(){const cur=ui.setSec||'co';document.querySelectorAll('#view .setgrid > .card').forEach(c=>{const h=((c.querySelector('h3')||{}).textContent||'').trim();c.style.display=setSecOf(h)===cur?'':'none'})}
+function setSecApply(){const cur=ui.setSec||'co';document.querySelectorAll('#view .setgrid > .card').forEach(c=>{const h=((c.querySelector('h3')||{}).textContent||'').trim();c.style.display=setSecOf(h)===cur?'':'none';const L=(SETSECS.find(s=>s[0]===cur)||[,,[]])[2];c.style.order=String(Math.max(0,L.findIndex(p=>h.startsWith(p))))})}
 // Help & support: quick answers, and a way to reach whoever supports the app (set SUPPORT below)
 const SUPPORT={email:'',phone:'',hours:'Weekdays 8am–5pm Eastern'};
 const HELPQ=[['How do I add someone to my team?','Settings → Team & logins → Add person. Fill in their name, role and email, then tap Save & send invite. They create their own login from the link; you approve them under Logins & access.'],
