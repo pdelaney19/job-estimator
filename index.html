@@ -1909,6 +1909,8 @@ async function startSupa(user,resume){
   // back from connecting QuickBooks
   try{const qp=new URLSearchParams(location.search),qv=qp.get('qbo');if(qv){const why=qp.get('why')||'';history.replaceState(null,'',location.pathname);V={view:'settings',id:null,tab:'items',from:'settings'};ui.qbo=null;render();
     toast(qv==='connected'?'QuickBooks connected — tap Sync now to send your invoices and payments':`QuickBooks wasn't connected${why==='cancelled'||why==='access_denied'?' (cancelled)':why?' ('+why+')':''}`,qv==='connected'?'':'bad')}}catch(e){}
+  // back from connecting your email
+  try{const qp=new URLSearchParams(location.search),mv=qp.get('mail');if(mv){const why=qp.get('why')||'';history.replaceState(null,'',location.pathname);V={view:'profile',id:null,tab:'items',from:'profile'};ui.mail=null;ui.mailBoot=1;render();mailStatus(true);    toast(mv==='connected'?'Email connected — Email buttons now send from your address':`Your email wasn't connected${why==='cancelled'||why==='access_denied'?' (cancelled)':why?' ('+why+')':''}`,mv==='connected'?'':'bad')}}catch(e){}
   if(!PLAT.legacy){setTimeout(()=>{checkSigns();checkPays();checkWebLeads();qfSync();checkDocUploads();loadChat();loadMembers();bkAuto()},800);if(!PLAT.chatChan)try{PLAT.chatChan=SB.channel('estimator-chat').on('postgres_changes',{event:'INSERT',schema:'public',table:'team_messages',filter:`owner_id=eq.${me}`},p=>chatIn(p.new)).subscribe()}catch(e){}if(!PLAT.webChan)try{PLAT.webChan=SB.channel('estimator-web').on('postgres_changes',{event:'INSERT',schema:'public',table:'web_leads',filter:`owner_id=eq.${me}`},()=>setTimeout(checkWebLeads,300)).subscribe()}catch(e){}if(!PLAT.signChan)try{PLAT.signChan=SB.channel('estimator-sign').on('postgres_changes',{event:'UPDATE',schema:'public',table:'sign_links',filter:`owner_id=eq.${me}`},()=>setTimeout(checkSigns,300)).on('postgres_changes',{event:'UPDATE',schema:'public',table:'pay_links',filter:`owner_id=eq.${me}`},()=>setTimeout(checkPays,300)).subscribe()}catch(e){}}
   if(S.settings.lastMonth!==CUR){const prev=S.settings.lastMonth;S.settings.lastMonth=CUR;save();toast(`New monthly price list active: ${monTag(CUR)} (was ${monTag(prev)})`)}
   if(PLAT.chan)return;
@@ -2370,6 +2372,7 @@ function jobOverview(e){const approved=e.status==='Approved',secs=jobSecs(e),st=
   (e.schedule||[]).filter(t=>t.status==='Done'&&(t.end||t.start)).forEach(t=>H.push([t.end||t.start,`${t.name} finished`]));
   e.invoices.forEach(i=>(i.payments||[]).forEach(p=>H.push([p.date||'',`Payment received · ${money(+p.amount||0)}`])));
   if(e.closeout&&e.closeout.signedAt)H.push([String(e.closeout.signedAt).slice(0,10),`Final walk signed by ${e.closeout.signedBy||'the customer'}`]);
+  (e.mailLog||[]).forEach(m=>H.push([locD(m.at),`Emailed “${m.subject}” to ${m.to}${m.file?" (PDF attached)":""}`]));
   const hist=H.filter(x=>x[0]).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,6);
   return`<div class="jov">
    <div class="jovtop"><div class="jwho2"><b>${esc(e.customer.name||'No customer yet')}</b><span>${esc(addr||'No address yet')} · ${money(totals(e).total)}</span></div>
@@ -3056,6 +3059,7 @@ function preview(title,html,sow){PVT=title;PVSOW=sow||null;
    ${sow&&(sow.sow||sow.inv)?`<button class="btn" data-a="copyMsg">${ICON.copy}Copy message</button>`:''}
    ${sow&&sow.inv&&payOn()&&can('billing')&&(()=>{const e=S.estimates.find(x=>x.id===sow.est),i=e&&e.invoices.find(x=>x.id===sow.inv);return i&&invStatus(i)!=='Paid'})()?`<button class="btn" data-a="pvPay">${ICON.money}Pay online link</button>`:''}
    ${sow&&sow.sign&&SUPA&&can('estimates')&&(()=>{const e=S.estimates.find(x=>x.id===sow.est),co=e&&sow.co&&e.changeOrders.find(x=>x.id===sow.co);return e&&!(co?co.signed||co.status==='Approved':sow.sign==='wa'?e.wa&&e.wa.signed:e.signed)})()?`<button class="btn pri" data-a="pvSign">${ICON.link}Send for signature</button>`:''}
+   ${mailOn()&&sow&&sow.est?`<button class="btn" data-a="pvMail">${ICON.mail}Email</button>`:''}
    ${CLOUD?`<button class="btn pri" id="pdfBtn" data-a="pdf">${ICON.print}${sow&&sow.inv?'Send PDF to customer':sow&&sow.sow?'Send PDF to sub':'Download PDF'}</button>`
     :SUPA?`<button class="btn" data-a="doPrint">${ICON.print}Print</button><button class="btn ${sow&&sow.sign?'':'pri'}" id="pdfBtn" data-a="pdf">${ICON.doc}${sow&&sow.inv?'Send PDF to customer':sow&&sow.sow?'Send PDF to sub':'Download PDF'}</button>`
     :`<span class="muted pvtip" style="font-size:13.5px">Tip: choose “Save as PDF” in the print dialog to email it</span><button class="btn pri" data-a="doPrint">${ICON.print}Print / Save PDF</button>`}</div><div class="pvscroll">${html}</div>`;
@@ -3314,6 +3318,7 @@ function viewProfile(){const me=PLAT.me,nPh=S.estimates.reduce((n,e)=>n+(e.photo
    :`<div class="acctrow"><div class="acctph">${ICON.users}</div><div><div style="font-weight:650;font-size:15px">Not signed in — this copy saves on this device only</div>
      <div class="muted" style="font-size:14px">Open your Delkos Portal link and sign in to claude.ai to save to your account and use it on your phone.</div></div></div>`}
   </div></div>
+  ${SUPA&&!PLAT.legacy&&PLAT.state==='ready'?(mailStatus(),mailCardH()):''}
   <div class="card"><div class="ch"><h3>${ICON.user}Profile photo</h3></div><div class="cb" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
    <img class="avbig" src="${esc(meAvatar())}" alt="Your profile photo"><div style="flex:1 1 220px"><div class="muted" style="font-size:14.5px">Upload a headshot for your profile icon. It's cropped to a circle — a photo of your face from the shoulders up works best.</div>
    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><label class="btn sm pri" for="avFile">${ICON.camera||''}${myAvatar()?'Change photo':'Upload a headshot'}</label><input type="file" id="avFile" accept="image/*" hidden>${myAvatar()?'<button class="btn sm ghost danger" data-a="avDel">Remove</button>':''}</div></div></div></div>
@@ -4066,7 +4071,7 @@ function inviteDialog(m){const url=location.origin+location.pathname,co=S.settin
    <div class="mf"><button class="btn" data-dc>Done</button></div></div></div>`;
   const mark=()=>{m.invited=new Date().toISOString();save();render()},t=()=>$('#ivMsg').value;
   if($('#ivText'))$('#ivText').onclick=ev=>{ev.preventDefault();mark();smsGo(`sms:${ph}?&body=${encodeURIComponent(t())}`)};
-  $('#ivMail').onclick=ev=>{ev.preventDefault();mark();location.href=`mailto:${encodeURIComponent(m.email)}?subject=${encodeURIComponent('Your login for '+co)}&body=${encodeURIComponent(t())}`};
+  $('#ivMail').onclick=ev=>{ev.preventDefault();mark();mailGo(`mailto:${encodeURIComponent(m.email)}?subject=${encodeURIComponent("Your login for "+co)}&body=${encodeURIComponent(t())}`)};
   $('#ivCopy').onclick=async()=>{try{await navigator.clipboard.writeText(t());mark();toast('Copied — paste it into a text or email')}catch(err){$('#ivMsg').select()}}}
 /* ---------- logins, roles & permissions ---------- */
 const PROLES0=[['admin','Admin'],['accounting','Accounting'],['pm','Project manager'],['tech','Technician']];
@@ -4384,7 +4389,7 @@ function schedSendDialog(e){const ph=(e.customer.phone||'').replace(/[^\d+]/g,''
   const msg=()=>$('#ssMsg').value,mark=via=>{const p=e.project;p.schedSent=p.schedSent||[];p.schedSent.push({at:new Date().toISOString(),via,h:schedHash(e),by:meLabel()});touch(e);save()};
   $('#ssSubs').onchange=ev=>{ui.ssSubs=ev.target.checked;$('#ssMsg').value=schedMsg(e,ui.ssSubs)};
   if($('#ssText'))$('#ssText').onclick=ev=>{ev.preventDefault();mark('text');smsGo(`sms:${ph}?&body=${encodeURIComponent(msg())}`);setTimeout(render,400)};
-  if($('#ssMail'))$('#ssMail').onclick=ev=>{ev.preventDefault();mark('email');location.href=`mailto:${encodeURIComponent(em)}?subject=${encodeURIComponent('Your project schedule — '+estName(e))}&body=${encodeURIComponent(msg())}`;setTimeout(render,400)};
+  if($('#ssMail'))$('#ssMail').onclick=ev=>{ev.preventDefault();mark('email');mailGo(`mailto:${encodeURIComponent(em)}?subject=${encodeURIComponent('Your project schedule — '+estName(e))}&body=${encodeURIComponent(msg())}`);setTimeout(render,400)};
   $('#ssCopy').onclick=async()=>{try{await navigator.clipboard.writeText(msg());mark('copy');toast('Copied — paste it into a text or email');render()}catch(err){$('#ssMsg').select();toast('Select all and copy','bad')}}}
 // Schedule → Progress photos: every trade's photos in one place; new ones are filed under the trade you pick
 function progPhotosH(e){const L=e.schedule,ph=(e.photos||[]).filter(p=>p.task),def=ui.ppTask&&L.some(t=>t.id===ui.ppTask)?ui.ppTask:((L.find(t=>t.status==='In progress')||L.find(t=>t.status!=='Done')||L[0]||{}).id||'');
@@ -5806,6 +5811,69 @@ function qboAuto(){if(!qboCan()||!ui.qbo||!ui.qbo.connected)return;clearTimeout(
 // once the app is open and ready: check the connection, then pull anything new; again when it comes back to the front (at most every 10 minutes)
 async function qboBoot(){if(QB.boot||PLAT.state!=='ready'||!qboCan())return;QB.boot=true;await qboStatus(true);if(ui.qbo&&ui.qbo.connected)qboRun(true)}
 setInterval(qboBoot,5000);
+/* ---------- email from your own Microsoft 365 / Outlook address: connect once (Settings → You), then Email buttons send from the app ---------- */
+const mailFnUrl=()=>String(CFG&&CFG.supabaseUrl||'').replace(/\/$/,'')+'/functions/v1/mail';
+async function mailFn(body){let tok='';try{const s=SB&&(await SB.auth.getSession()).data.session;tok=s?s.access_token:''}catch(e){}
+  let r;try{r=await fetch(mailFnUrl(),{method:'POST',headers:{'Content-Type':'application/json',apikey:CFG.supabaseKey,...(tok?{Authorization:'Bearer '+tok}:{})},body:JSON.stringify(body)})}catch(e){return{error:'network'}}
+  let d={};try{d=await r.json()}catch(e){}if(!r.ok&&!d.error)d.error=r.status===404?'not_deployed':'http_'+r.status;return d}
+const mailErr=e=>({not_deployed:'The email helper isn’t set up on your server yet.',not_configured:'The Microsoft keys aren’t set in Supabase yet.',network:'Couldn’t reach your server — check your connection.',signin:'Sign in again, then retry.',not_connected:'Connect your email first: Settings → You & text size.',reconnect:'Your email connection needs renewing — reconnect it in Settings → You & text size.',server:'The email helper hit an error.',bad_return:'Open the app from its normal address, then try again.'}[e]||e||'Something went wrong');
+async function mailStatus(force){if(!SUPA||PLAT.legacy||PLAT.state!=='ready'||!navigator.onLine)return;if(ui.mail&&!force&&Date.now()-ui.mail.at<300000)return;
+  ui.mail=Object.assign({},ui.mail||{},{at:Date.now(),loading:true});const r=await mailFn({action:'status'});ui.mail=Object.assign({at:Date.now()},r);if(V.view==='profile')render()}
+const mailOn=()=>!!(SUPA&&ui.mail&&ui.mail.connected);
+setInterval(()=>{if(!ui.mailBoot&&SUPA&&!PLAT.legacy&&PLAT.state==='ready'){ui.mailBoot=1;mailStatus(true)}},5000);
+function mailCardH(){const m=ui.mail,adm=PLAT.role==='owner'||PLAT.role==='admin';
+  const st=!m||m.loading&&m.connected==null?'Checking…':m.connected?`Sending as <b>${esc(m.email||'your mailbox')}</b>${m.name?' ('+esc(m.name)+')':''}`:m.error&&m.error!=='not_deployed'&&m.error!=='not_configured'?esc(mailErr(m.error)):'Not connected — Email buttons open your email program instead';
+  const ready=m&&!m.error;
+  return`<div class="card"><div class="ch"><h3>${ICON.mail}Your email</h3>${m&&m.connected?'<span class="pill s-Approved">Connected</span>':''}</div><div class="cb stackf">
+   <div style="font-size:14px">${st}</div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap">${m&&m.connected?`<button class="btn sm" data-a="mailTest">Send me a test email</button><button class="btn sm ghost danger" data-a="mailOff">Disconnect</button>`:ready?`<button class="btn sm pri" data-a="mailConnect">Connect my Microsoft 365 email</button>`:''}<button class="btn sm ghost" data-a="mailRefresh">Refresh</button></div>
+   <p class="muted" style="margin:0;font-size:13.5px">Once connected, the app’s Email buttons send straight from your own address — no email window. You see the message first and can change it, and documents go out as a PDF attachment. Sent emails show in your Outlook Sent Items. Each person on your team connects their own email.</p>
+   ${adm&&!(m&&m.connected)?`<details class="paysetup"${m&&(m.error==='not_deployed'||m.error==='not_configured')?' open':''}><summary>One-time setup (owner)</summary><ol>
+    <li>Run <span class="mono">supabase/migrations/0008_email.sql</span> in Supabase → SQL Editor.</li>
+    <li>At <b>entra.microsoft.com</b> → App registrations → New registration. Redirect URI (Web): <span class="mono" style="word-break:break-all">${esc(mailFnUrl())}</span></li>
+    <li>In that app: API permissions → Microsoft Graph → Delegated: <span class="mono">Mail.Send</span>, <span class="mono">User.Read</span>, <span class="mono">offline_access</span>. Certificates &amp; secrets → New client secret.</li>
+    <li>In Supabase → Edge Functions → <b>Secrets</b>: <span class="mono">MS_CLIENT_ID</span> (the app’s Application ID) and <span class="mono">MS_CLIENT_SECRET</span> (the secret’s Value).</li>
+    <li>Deploy a function named <span class="mono">mail</span> with <span class="mono">supabase/functions/mail/index.ts</span>, and turn <b>off</b> JWT verification for it.</li></ol></details>`:''}
+  </div></div>`}
+// the PDF of what's open in the preview, small enough to email
+async function pvPdfBlob(){const wrap=document.querySelector('#preview .pvscroll');if(!wrap)return null;
+  await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js');hydratePhotos();await new Promise(r=>setTimeout(r,300));
+  await Promise.all([...wrap.querySelectorAll('img')].map(i=>i.complete&&i.naturalWidth?0:new Promise(r=>{i.addEventListener('load',r,{once:true});i.addEventListener('error',r,{once:true});setTimeout(r,10000)})));
+  const make=(sc,q)=>window.html2pdf().set({margin:[0.35,0,0.4,0],image:{type:'jpeg',quality:q},html2canvas:{scale:sc,backgroundColor:'#ffffff',useCORS:true},jsPDF:{unit:'in',format:'letter',orientation:'portrait'},pagebreak:{mode:['css','legacy'],before:'.newpage',avoid:['tr','figure','.droom h4','.dsum','.sigs','.dplan','.dnotes','.dparties']}}).from(wrap).outputPdf('blob');
+  wrap.classList.add('pdfing');try{let b=await make(2,.92);if(b.size>2.7e6)b=await make(1.4,.8);if(b.size>2.7e6)b=await make(1.1,.7);return b}finally{wrap.classList.remove('pdfing')}}
+const blob64=b=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]||'');r.readAsDataURL(b)});
+// the job an email belongs to: the document that's open, else the job on screen
+function mailJob(){const id=$('#preview').innerHTML&&PVSOW&&PVSOW.est||(V.view==='est'&&V.id);return id&&S.estimates.find(e=>e.id===id)||null}
+function mailCompose(o){const m=ui.mail||{},pv=!!$('#preview').innerHTML,fname=(PVT||'Document').replace(/[\\/:*?"<>|]+/g,'').trim()+'.pdf';
+  let el=$('#mailbox');if(!el){el=document.createElement('div');el.id='mailbox';document.body.appendChild(el)}
+  const close=()=>{el.innerHTML='';document.removeEventListener('keydown',k1,true)},k1=ev=>{if(ev.key==='Escape'){ev.stopPropagation();close()}};
+  el.innerHTML=`<div class="mback" style="z-index:125"><div class="modal" style="width:600px;height:auto;max-height:96vh"><div class="mh"><div><h3>Email</h3><p>From ${esc(m.email||'your email')}</p></div><button class="ib" data-mx title="Close">${ICON.x}</button></div>
+   <div class="mbd grid g2">
+    <label class="f span2">To<input class="in" id="mlTo" type="email" multiple value="${esc(o.to||'')}" placeholder="name@example.com"></label>
+    <label class="f span2">Subject<input class="in" id="mlSub" value="${esc(o.subject||'')}"></label>
+    <label class="f span2">Message<textarea class="in" id="mlTxt" style="min-height:170px;font-size:14px">${esc(o.text||'')}</textarea></label>
+    ${pv?`<label class="span2" style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" id="mlAtt" ${o.attach?'checked':''}> Attach PDF: <b style="font-weight:600">${esc(fname)}</b></label>`:''}
+    <div class="span2 muted" id="mlMsg" style="font-size:13.5px"></div></div>
+   <div class="mf"><a class="btn ghost" href="${esc(o.href||'mailto:')}" data-mo style="margin-right:auto">Use my email program</a><button class="btn" data-mx>Cancel</button><button class="btn pri" id="mlGo">${ICON.mail}Send</button></div></div></div>`;
+  document.addEventListener('keydown',k1,true);
+  const bg=el.querySelector('.mback');bg.addEventListener('click',ev=>{if(ev.target===bg||ev.target.closest('[data-mx]'))close();else if(ev.target.closest('[data-mo]'))setTimeout(close,300)});
+  setTimeout(()=>{const i=o.to?$('#mlTxt'):$('#mlTo');i&&i.focus()},40);
+  $('#mlGo').onclick=async()=>{const to=$('#mlTo').value.trim(),subject=$('#mlSub').value.trim(),text=$('#mlTxt').value,att=$('#mlAtt')&&$('#mlAtt').checked,msg=$('#mlMsg'),go=$('#mlGo');
+    if(!to){msg.textContent='Add who it goes to.';msg.style.color='var(--bad)';return}if(!subject){msg.textContent='Add a subject.';msg.style.color='var(--bad)';return}
+    if(!navigator.onLine){msg.textContent='You’re offline — connect to the internet, or use your email program.';msg.style.color='var(--bad)';return}
+    go.disabled=true;msg.style.color='';const attachments=[];
+    try{if(att){msg.textContent='Making the PDF…';const b=await pvPdfBlob();if(b){if(b.size>2.9e6){msg.textContent='That PDF is too big to email. Untick the attachment to send the message alone.';msg.style.color='var(--bad)';go.disabled=false;return}attachments.push({name:fname,type:'application/pdf',data:await blob64(b)})}}}
+    catch(e){msg.textContent='Couldn’t make the PDF. Untick the attachment to send the message alone.';msg.style.color='var(--bad)';go.disabled=false;return}
+    msg.textContent='Sending…';const r=await mailFn({action:'send',to,subject,text,attachments});
+    if(!r.ok){go.disabled=false;msg.textContent=mailErr(r.error);msg.style.color='var(--bad)';if(r.error==='reconnect'||r.error==='not_connected'){ui.mail=null;mailStatus(true)}return}
+    const e=mailJob();if(e){(e.mailLog=e.mailLog||[]).push({at:new Date().toISOString(),to,subject,by:meLabel(),from:r.from||m.email||'',file:att?fname:''});
+      const iv=att&&PVSOW&&PVSOW.inv&&e.invoices.find(x=>x.id===PVSOW.inv),sw=att&&PVSOW&&PVSOW.sow&&e.sows.find(x=>x.id===PVSOW.sow);if(iv&&!iv.sentAt)iv.sentAt=today();if(sw&&!sw.sentAt)sw.sentAt=today();touch(e);save()}
+    close();if(o.onSent)try{o.onSent()}catch(x){}toast(`Sent to ${to}`)}}
+// any mailto: button or link in the app → send from the app when the email is connected
+function mailFromHref(href){const u=String(href).replace(/^mailto:/i,''),[addr,qs]=u.split('?'),p=new URLSearchParams((qs||'').replace(/\+/g,'%2B'));
+  return{to:decodeURIComponent(addr||''),subject:p.get('subject')||'',text:p.get('body')||'',href}}
+function mailGo(href,extra){if(!mailOn()){location.href=href;return}mailCompose(Object.assign(mailFromHref(href),extra||{}))}
+document.addEventListener('click',ev=>{const a=ev.target.closest&&ev.target.closest('a[href^="mailto:"]');if(!a||a.hasAttribute('data-mo')||!mailOn())return;ev.preventDefault();mailCompose(mailFromHref(a.getAttribute('href')))},true);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&ui.qbo&&ui.qbo.connected&&qboCan()&&Date.now()-QB.last>6e5)qboRun(true)});
 // everything the books need: customers (one per name), invoices, and customer payments
 function qboPayload(){const cust=new Map(),invoices=[],payments=[];
@@ -6639,7 +6707,7 @@ function arRemindDialog(e,i){const ph=(e.customer.phone||'').replace(/[^\d+]/g,'
    <div class="mf"><button class="btn" data-dc>Done</button></div></div></div>`;
   const mark=via=>{(i.reminders=i.reminders||[]).push({at:new Date().toISOString(),via,by:meLabel()});touch(e);save()},m=()=>$('#arMsg').value;
   if($('#arText'))$('#arText').onclick=ev=>{ev.preventDefault();mark('text');smsGo(`sms:${ph}?&body=${encodeURIComponent(m())}`);setTimeout(render,400)};
-  if($('#arMail'))$('#arMail').onclick=ev=>{ev.preventDefault();mark('email');location.href=`mailto:${encodeURIComponent(em)}?subject=${encodeURIComponent('Reminder: invoice '+i.num)}&body=${encodeURIComponent(m())}`;setTimeout(render,400)};
+  if($('#arMail'))$('#arMail').onclick=ev=>{ev.preventDefault();mark('email');mailGo(`mailto:${encodeURIComponent(em)}?subject=${encodeURIComponent('Reminder: invoice '+i.num)}&body=${encodeURIComponent(m())}`);setTimeout(render,400)};
   $('#arCopy').onclick=async()=>{try{await navigator.clipboard.writeText(m());mark('copied');toast('Copied');render()}catch(err){$('#arMsg').select()}};
   $('#arInv').onclick=()=>{$('#dialog').innerHTML='';openInvoice(e,i)}}
 
@@ -7355,6 +7423,13 @@ const A={
  qboGoSet:()=>{$('#dialog').innerHTML='';V={view:'settings',id:null,tab:'items',from:'settings'};render();setTimeout(()=>{const c=[...document.querySelectorAll('.card h3')].find(h=>/QuickBooks/.test(h.textContent));c&&c.scrollIntoView({block:'start'})},50)},
  qboRefresh:()=>{qboStatus(true)},
  qboSync:()=>qboRun(false),
+ mailConnect:async()=>{if(!navigator.onLine){toast('Connect to the internet first','bad');return}const r=await mailFn({action:'connect',back:location.origin+location.pathname});if(r.url){location.href=r.url;return}toast(mailErr(r.error),'bad')},
+ mailOff:async()=>{if(!await ask({title:'Disconnect your email?',msg:'Email buttons go back to opening your email program. You can connect again any time.',ok:'Disconnect'}))return;const r=await mailFn({action:'disconnect'});if(r.error){toast(mailErr(r.error),'bad');return}ui.mail=null;await mailStatus(true);render();toast('Email disconnected')},
+ mailRefresh:async()=>{ui.mail=null;await mailStatus(true);render()},
+ mailTest:()=>{const m=ui.mail||{};mailCompose({to:m.email||'',subject:'Test from '+(S.settings.company||'Delkos Portal'),text:'This is a test email sent from the app. If you can read this, sending from your address works.'})},
+ pvMail:()=>{const e=PVSOW&&S.estimates.find(x=>x.id===PVSOW.est),s=e&&PVSOW.sow&&e.sows.find(x=>x.id===PVSOW.sow),i=e&&PVSOW.inv&&e.invoices.find(x=>x.id===PVSOW.inv),sub=s&&s.subId&&S.subs.find(x=>x.id===s.subId);
+   const to=s?(sub&&sub.email||''):(e&&e.customer.email||''),first=e?(e.customer.name||'').split(' ')[0]:'';
+   mailCompose({to,subject:`${PVT}${S.settings.company?' — '+S.settings.company:''}`,text:s?sowMessage(e,s):i?invMessage(e,i):`Hi${first?' '+first:''}, attached is ${PVT}. Let me know if you have any questions.\n\nThank you,\n${meLabel()||''}\n${S.settings.company||''}${S.settings.phone?'\n'+S.settings.phone:''}`,attach:true,href:`mailto:${encodeURIComponent(to)}`})},
  qboConnect:async()=>{if(!navigator.onLine){toast('Connect to the internet first','bad');return}const r=await qboFn({action:'connect',back:location.origin+location.pathname});if(r.url){location.href=r.url;return}toast(qboErr(r.error),'bad')},
  qboOff:async()=>{if(!await ask({title:'Disconnect QuickBooks?',msg:'The app stops sending to QuickBooks. Nothing already in QuickBooks is changed. You can connect again later.',ok:'Disconnect',danger:true}))return;
    const r=await qboFn({action:'disconnect'});if(r.error){toast(qboErr(r.error),'bad');return}ui.qboRes=null;toast('QuickBooks disconnected');qboStatus(true)},
