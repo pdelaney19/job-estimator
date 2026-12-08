@@ -3246,7 +3246,7 @@ function viewSettings(){
   ${membersCard()}${permsCard()}
   ${can('settings')?viewSettingsCo(s,f,k):''}</div>`}
 // Settings split into sections: each card belongs to one, by its heading; anything new lands under Company
-const SETSECS=[['co','Company info',['Company','Colors','Plan']],['est','Prices & estimates',['Estimate defaults','Material suppliers','Monthly pricing','Zip code']],['team','Team & logins',['Team','Logins','Permissions']],['bill','Invoices & paperwork',['Billing','Subcontractor pay','Workmanship warranty','Work authorization','QuickBooks','Online payments']],['data','Backup & data',['Data','App problems']]];
+const SETSECS=[['co','Company info',['Company','Colors','Plan']],['est','Prices & estimates',['Estimate defaults','Material suppliers','Monthly pricing','Zip code']],['team','Team & logins',['Team','Logins','Permissions']],['pay','Payments & invoices',['Billing','Online payments','Customer financing','QuickBooks','Subcontractor pay']],['bill','Contracts & paperwork',['Workmanship warranty','Work authorization']],['data','Backup & data',['Data','Automatic backups','App problems']]];
 const setSecOf=h=>{for(const[k,,L]of SETSECS)if(L.some(p=>h.startsWith(p)))return k;return'co'};
 function setSecApply(){const cur=ui.setSec||'co';document.querySelectorAll('#view .setgrid > .card').forEach(c=>{const h=((c.querySelector('h3')||{}).textContent||'').trim();c.style.display=setSecOf(h)===cur?'':'none'})}
 // Help & support: quick answers, and a way to reach whoever supports the app (set SUPPORT below)
@@ -3255,15 +3255,15 @@ const HELPQ=[['How do I add someone to my team?','Settings → Team & logins →
  ['A new person says sign-up isn’t working.','Make sure they use the exact email you invited and confirm it from the email they receive. If it still fails, contact support below.'],
  ['How do I get an estimate signed?','Open the job. On the Overview, the next step says “Send the estimate” — tap Send to sign. The customer signs on their phone; it moves to Jobs and their signed copy stays at the same link.'],
  ['How do I schedule trades?','Open the job → Schedule. Tap a trade to set dates, or use Line them up / Auto. Drag trades on the Schedule board (on the Jobs page); if a move bumps later trades the app asks whether to move them too.'],
- ['How do I make the words bigger?','Settings → You & text size (on a phone: More → Settings → You & text size). Pick Bigger or Biggest. It stays that way on that device.'],
- ['How does QuickBooks sync work?','Once connected (Settings → Invoices & paperwork → QuickBooks), it syncs by itself: invoices, sent status and payments go to QuickBooks, and payments entered in QuickBooks come back.'],
+ ['How do I make the words bigger?','Settings → My account (on a phone: More → Settings → My account). Pick Bigger or Biggest. It stays that way on that device.'],
+ ['How does QuickBooks sync work?','Once connected (Settings → Payments & invoices → QuickBooks), it syncs by itself: invoices, sent status and payments go to QuickBooks, and payments entered in QuickBooks come back.'],
  ['How do I back up my data?','Settings → Backup & data → Download backup. The app reminds you weekly on Home.'],
- ['Can I switch the phone layout back?','More → Phone layout, or Settings → You & text size → Phone layout → Classic.']];
+ ['Can I switch the phone layout back?','More → Phone layout, or Settings → My account → Phone layout → Classic.']];
 // the four ideas the whole app is built around, shown at the top of Show me how
 const HELPWAY=[['plus','The big New button','Starts anything: a new lead, an estimate, a water job or photos. It’s at the top of the menu on a computer and in the middle of the bottom bar on a phone.'],
  ['home','Home tells you what to do next','“Do these next” lists the most important things first, each with one button. Do the first card, then the next.'],
  ['check','Every job shows where it is','Open a job to see its steps — Estimate, Sent, Signed, Scheduled, Work, Final walk, Paid — with “You are here” and the one next step.'],
- ['text','Make the words bigger','Text size makes everything larger on this device. It’s under Settings → You & text size (on a phone: More → Settings).']];
+ ['text','Make the words bigger','Text size makes everything larger on this device. It’s under Settings → My account (on a phone: More → Settings).']];
 function viewHelp(){const diag=`App version ${APPV} · ${PHONE()?'phone':'computer'} · ${navigator.userAgent.slice(0,120)}`;
   const body=`Hi, I need help with:\n\n(describe what happened and what you expected)\n\n—\nCompany: ${S.settings.company||''}\nSigned in as: ${(PLAT.me&&PLAT.me.email)||''}\n${diag}`;
   return`<div class="ph"><div><h1>Show me how</h1>${PHONE()?'':'<p class="sub">How the app works, quick answers, and how to reach a person.</p>'}</div></div>
@@ -3298,21 +3298,22 @@ function viewPlanBilling(){if(!canTeam())return coHead('plan','')+`<div class="c
    <div class="card"><div class="ch"><h3>Billing history</h3></div>${(sub.invoices||[]).length?`<table class="tbl"><thead><tr><th>Date</th><th>Description</th><th class="r">Amount</th><th>Status</th><th></th></tr></thead><tbody>${sub.invoices.map(i=>`<tr><td>${fdate(i.date)}</td><td>${esc(i.desc)}</td><td class="r">${money(i.amount)}</td><td><span class="pill ${i.paid?'s-Approved':'s-Sent'}">${i.paid?'Paid':'Due'}</span></td><td>${i.url&&/^https:\/\//.test(i.url)?`<a class="btn sm ghost" href="${esc(i.url)}" target="_blank" rel="noopener">Receipt</a>`:''}</td></tr>`).join('')}</tbody></table>`:'<div class="remnone" style="color:var(--ink2)">No invoices yet. Monthly receipts will show here once billing starts.</div>'}</div>
    ${sub.status!=='founder'&&sub.status!=='canceled'?`<p style="margin:14px 2px 0"><button class="linkbtn danger" data-a="planCancel">Cancel subscription</button></p>`:''}`}
 // every settings page: a big "‹ Settings" back button and the section's own name (no tabs)
-function coHead(cur,sub){const t=cur==='settings'?(SETSECS.find(s=>s[0]===(ui.setSec||'co'))||[,'Settings'])[1]:{prices:'Price list',plan:'Plan & billing',files:'Company files',profile:'You & text size',quoteform:'Website quote form'}[cur]||'Settings';
+function coHead(cur,sub){const t=cur==='settings'?(SETSECS.find(s=>s[0]===(ui.setSec||'co'))||[,'Settings'])[1]:{prices:'Price list',plan:'Plan & billing',files:'Company files',profile:'My account',quoteform:'Website quote form'}[cur]||'Settings';
   return`<button class="setback" data-a="nav" data-v="company">${ICON.back}Settings</button>
   <div class="ph"><div><h1>${t}</h1>${sub&&!PHONE()?`<p class="sub">${sub}</p>`:''}</div><div class="syncState savepill">${syncLabel()}</div></div>`}
 // Settings home: one big tile per area, each says what's inside
 function viewSetHome(){const np=canTeam()&&PLAT.members?PLAT.members.filter(m=>m.role==='pending').length:0,cdw=(S.cdocs||[]).filter(d=>{const s=cdStat(d);return s&&s.k!=='ok'}).length;
   const T=[[can('settings'),'gear','Company info','Name, logo, phone, address and colors','data-a="setGo" data-v="co"'],
-    [can('settings'),'money','Prices & estimates','Markup, tax, home zip code, suppliers and monthly pricing','data-a="setGo" data-v="est"'],
-    [can('prices'),'tag','Price list',`Every line item and its price · ${monTag(CUR)} list`,'data-a="nav" data-v="prices"'],
     [can('settings')||canTeam(),'users','Team & logins',np?`${np} waiting for your approval`:'Add people and choose what each one can see and do','data-a="setGo" data-v="team"',np],
+    [can('settings'),'list','Prices & estimates','Markup, tax, home zip code, suppliers and monthly pricing','data-a="setGo" data-v="est"'],
+    [can('prices'),'tag','Price list',`Every line item and its price · ${monTag(CUR)} list`,'data-a="nav" data-v="prices"'],
+    [can('settings'),'money','Payments & invoices','Invoice terms, online payments, Zelle, card fee, financing, QuickBooks and paying subs','data-a="setGo" data-v="pay"'],
+    [can('settings'),'doc','Contracts & paperwork','Warranty and work authorization wording','data-a="setGo" data-v="bill"'],
     [can('estimates'),'link','Website quote form',(S.settings.qform||{}).on?'On — requests from your website land in Leads':'A form for your website — requests land in Leads','data-a="nav" data-v="quoteform"'],
-    [can('settings'),'doc','Invoices & paperwork','Payment terms, warranty, work authorization, QuickBooks and online payments','data-a="setGo" data-v="bill"'],
-    [canTeam(),'briefcase','Plan & billing','Your subscription and add-ons','data-a="nav" data-v="plan"'],
     [can('estimates'),'folder','Company files',cdw?`${cdw} document${cdw>1?'s':''} expiring soon`:'Licenses, insurance, W-9s and templates','data-a="nav" data-v="files"',cdw],
-    [can('settings'),'box','Backup & data','Download a copy of everything','data-a="setGo" data-v="data"'],
-    [true,'user','You & text size','Your login, password, text size and phone layout','data-a="nav" data-v="profile"']].filter(x=>x[0]);
+    [canTeam(),'briefcase','Plan & billing','Your subscription and add-ons','data-a="nav" data-v="plan"'],
+    [can('settings'),'box','Backup & data','Automatic backups, download a copy of everything, app problems','data-a="setGo" data-v="data"'],
+    [true,'user','My account','Your login, password, email, text size and phone layout','data-a="nav" data-v="profile"']].filter(x=>x[0]);
   return`<div class="ph"><div><h1>Settings</h1>${PHONE()?'':'<p class="sub">Pick what you want to change. Everything saves by itself.</p>'}</div><div class="syncState savepill">${syncLabel()}</div></div>
    <div class="settiles">${T.map(([,ic,t,d,attr,b])=>`<button class="jtl stl" ${attr}><span class="jtli">${ICON[ic]}</span><span class="stlm"><b>${t}</b><small>${esc(d)}</small></span>${b?'<span class="jdot"></span>':''}</button>`).join('')}</div><div style="height:24px"></div>`}
 function viewProfile(){const me=PLAT.me,nPh=S.estimates.reduce((n,e)=>n+(e.photos||[]).length,0),online=PLAT.state==='ready';
@@ -5819,7 +5820,7 @@ async function qboRun(auto){if(ui.qboBusy)return;if(!navigator.onLine){if(!auto)
   const pl=(n,w)=>n?`${n} ${w}${n>1?'s':''}`:'',parts=[pl(r.customers,'new customer'),pl(r.invoices,'invoice'),pl(r.payments,'payment')].filter(Boolean),up=r.updated?`Updated ${pl(r.updated,'invoice')}.`:'';
   ui.qboRes={bad:!!(r.errors||[]).length,auto,text:[parts.length?'Sent '+parts.join(', ')+'.':'',up,got?`Recorded ${pl(got,'payment')} from QuickBooks.`:''].filter(Boolean).join(' ')+((parts.length||up||got)?'':'Everything matches QuickBooks.')+((r.errors||[]).length?` ${r.errors.length} couldn't be sent:`:'')+((r.notes||[]).length?' '+r.notes.join('; ')+'.':''),errors:r.errors||[]};
   if(ui.qbo)ui.qbo.last_sync=new Date().toISOString();
-  if(!auto)toast(ui.qboRes.text.replace(/:$/,' — see details'),ui.qboRes.bad?'bad':'');else if(got)toast(`${pl(got,'payment')} recorded from QuickBooks`);else if((r.errors||[]).length)toast('QuickBooks sync had a problem — see Settings → Invoices & paperwork → QuickBooks','bad');
+  if(!auto)toast(ui.qboRes.text.replace(/:$/,' — see details'),ui.qboRes.bad?'bad':'');else if(got)toast(`${pl(got,'payment')} recorded from QuickBooks`);else if((r.errors||[]).length)toast('QuickBooks sync had a problem — see Settings → Payments & invoices → QuickBooks','bad');
   rr()}
 // after any save: if invoices or payments changed and QuickBooks is connected, sync a few seconds later
 function qboAuto(){if(!qboCan()||!ui.qbo||!ui.qbo.connected)return;clearTimeout(QB.t);QB.t=setTimeout(()=>{if(qboFp()!==QB.fp)qboRun(true)},5000)}
@@ -5831,7 +5832,7 @@ const mailFnUrl=()=>String(CFG&&CFG.supabaseUrl||'').replace(/\/$/,'')+'/functio
 async function mailFn(body){let tok='';try{const s=SB&&(await SB.auth.getSession()).data.session;tok=s?s.access_token:''}catch(e){}
   let r;try{r=await fetch(mailFnUrl(),{method:'POST',headers:{'Content-Type':'application/json',apikey:CFG.supabaseKey,...(tok?{Authorization:'Bearer '+tok}:{})},body:JSON.stringify(body)})}catch(e){return{error:'network'}}
   let d={};try{d=await r.json()}catch(e){}if(!r.ok&&!d.error)d.error=r.status===404?'not_deployed':'http_'+r.status;return d}
-const mailErr=e=>({not_deployed:'The email helper isn’t set up on your server yet.',not_configured:'The Microsoft keys aren’t set in Supabase yet.',network:'Couldn’t reach your server — check your connection.',signin:'Sign in again, then retry.',not_connected:'Connect your email first: Settings → You & text size.',reconnect:'Your email connection needs renewing — reconnect it in Settings → You & text size.',server:'The email helper hit an error.',bad_return:'Open the app from its normal address, then try again.'}[e]||e||'Something went wrong');
+const mailErr=e=>({not_deployed:'The email helper isn’t set up on your server yet.',not_configured:'The Microsoft keys aren’t set in Supabase yet.',network:'Couldn’t reach your server — check your connection.',signin:'Sign in again, then retry.',not_connected:'Connect your email first: Settings → My account.',reconnect:'Your email connection needs renewing — reconnect it in Settings → My account.',server:'The email helper hit an error.',bad_return:'Open the app from its normal address, then try again.'}[e]||e||'Something went wrong');
 async function mailStatus(force){if(!SUPA||PLAT.legacy||PLAT.state!=='ready'||!navigator.onLine)return;if(ui.mail&&!force&&Date.now()-ui.mail.at<300000)return;
   ui.mail=Object.assign({},ui.mail||{},{at:Date.now(),loading:true});const r=await mailFn({action:'status'});ui.mail=Object.assign({at:Date.now()},r);if(V.view==='profile')render()}
 const mailOn=()=>!!(SUPA&&ui.mail&&ui.mail.connected);
