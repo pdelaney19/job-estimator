@@ -77,8 +77,11 @@ async function syncSession(s: any) {
       method = t === "card" ? "Card (online)" : t === "us_bank_account" ? "Bank / ACH (online)" : t ? `${t} (online)` : method;
     } catch { /* keep generic method */ }
   }
+  // a card fee the customer paid isn't part of the invoice: record the invoice amount, note the fee with the method
+  const feeCents = Math.max(0, Number(s.metadata?.fee_cents) || 0);
+  if (feeCents > 0) method += ` + $${(feeCents / 100).toFixed(2)} card fee`;
   if (s.payment_status === "paid") {
-    await updateLink(token, { status: "paid", paid_at: new Date().toISOString(), paid_amount: (s.amount_total ?? 0) / 100, method, stripe_session: s.id, stripe_pi: pi ?? null });
+    await updateLink(token, { status: "paid", paid_at: new Date().toISOString(), paid_amount: ((s.amount_total ?? 0) - feeCents) / 100, method, stripe_session: s.id, stripe_pi: pi ?? null });
     return "paid";
   }
   if (s.status === "complete" && s.payment_status === "unpaid") {
@@ -141,11 +144,29 @@ Deno.serve(async (req) => {
       const sep = back.includes("?") ? "&" : "?";
       const doc = link.doc || {};
       const email = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(doc.cust_email || "") ? doc.cust_email : undefined;
-      const s = await stripe("checkout/sessions", "POST", form({
+      // card fee: the % is stamped on the link when the contractor makes it (never taken from the customer's page)
+      const pct = Math.max(0, Math.min(10, Number(doc.card_fee) || 0));
+      const pick = String(body.method || "");
+      const cents = Math.round(Number(link.amount) * 100);
+      const feeCents = pct > 0 && pick === "card" ? Math.round((cents * pct) / 100) : 0;
+      const methods: Record<string, string> = pct > 0 && pick === "card" ? { "payment_method_types[0]": "card" }
+        : pct > 0 && pick === "bank" ? { "payment_method_types[0]": "us_bank_account" } : {};
+      if (pct > 0 && pick !== "card" && pick !== "bank") return json({ error: "pick_method" }, 400);
+      const feeLine: Record<string, string | number> = feeCents > 0 ? {
+        "line_items[1][quantity]": 1,
+        "line_items[1][price_data][currency]": "usd",
+        "line_items[1][price_data][unit_amount]": feeCents,
+        "line_items[1][price_data][product_data][name]": `Card processing fee (${pct}%)`,
+      } : {};
+      let s;
+      try { s = await stripe("checkout/sessions", "POST", form({
         mode: "payment",
+        ...methods,
         client_reference_id: token,
         "metadata[token]": token,
+        "metadata[fee_cents]": String(feeCents),
         "payment_intent_data[metadata][token]": token,
+        "payment_intent_data[metadata][fee_cents]": String(feeCents),
         "payment_intent_data[description]": `${doc.inv_num || "Invoice"} — ${doc.project || ""}`.slice(0, 200),
         customer_email: email,
         "line_items[0][quantity]": 1,
@@ -153,9 +174,14 @@ Deno.serve(async (req) => {
         "line_items[0][price_data][unit_amount]": Math.round(Number(link.amount) * 100),
         "line_items[0][price_data][product_data][name]": `${doc.inv_num || "Invoice"}${doc.company ? " — " + doc.company : ""}`.slice(0, 200),
         "line_items[0][price_data][product_data][description]": `${doc.desc || ""}${doc.project ? " · " + doc.project : ""}`.slice(0, 300) || undefined,
+        ...feeLine,
         success_url: `${back}${sep}done=1`,
         cancel_url: back,
-      }));
+      })); } catch (e) {
+        // e.g. bank payments (ACH) not turned on in the Stripe account
+        if (pick && /payment method type|us_bank_account|not activated|not enabled/i.test(String((e as Error).message))) return json({ error: "method_off", message: String((e as Error).message).slice(0, 200) }, 400);
+        throw e;
+      }
       await updateLink(token, { stripe_session: s.id });
       return json({ url: s.url });
     }
