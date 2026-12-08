@@ -660,6 +660,8 @@ body.signpage{background:#f3f5f9}body.signpage .app{display:block}body.signpage 
   html:has(body.ph2),body.ph2{background:#fff}body.ph2 .mnav{box-shadow:0 -4px 16px rgba(15,23,42,.06),0 60px 0 #fff}}
 .sgwrap{max-width:880px;margin:0 auto;padding:18px 16px 40px;display:flex;flex-direction:column;gap:14px}
 .sghead{display:flex;align-items:center;gap:10px}.sghead b{font-size:17px;display:block}.sghead small{color:var(--ink2);font-size:13.5px}
+.pgor{display:flex;align-items:center;gap:10px;color:var(--ink2);font-size:13px;margin:6px 0 2px}.pgor:before,.pgor:after{content:"";flex:1;border-top:1px solid var(--line)}
+.pgzel{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:4px}.pgzel p{margin:0 0 8px}.pgzrow{display:grid;grid-template-columns:96px 1fr auto;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}.pgzrow span{color:var(--ink2);font-size:13.5px}.pgzrow b{word-break:break-all}
 .sgtop{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}.sgtop h1{margin:0;font-size:22px}.sgtop p{margin:3px 0 0;color:var(--ink2)}
 .sgtot{text-align:right}.sgtot small{display:block;color:var(--ink2);font-size:13px}.sgtot b{font-size:24px}
 .sgdoc{padding:4px;overflow:hidden}.sgdoc iframe{display:block;width:100%;height:70vh;border:0;background:#fff;pointer-events:none}
@@ -6514,7 +6516,7 @@ async function sendPay(e,inv){
   const old=activePay(e,inv);
   if(old&&old.status==='processing'){toast('A bank payment on this invoice is already processing','bad');return}
   if(old&&old.status==='open'&&Math.abs(old.amount-due)<.005){payShareDialog(e,inv,old);return}
-  const st=S.settings,doc={html:invPackDoc(e,inv),company:st.company||'',phone:st.phone||'',email:st.email||'',inv_num:inv.num,desc:inv.desc||inv.type,project:estName(e),customer:e.customer.name||'',cust_email:e.customer.email||'',due_date:inv.due||'',card_fee:Math.max(0,Math.min(10,+st.cardFee||0))};
+  const st=S.settings,doc={html:invPackDoc(e,inv),company:st.company||'',phone:st.phone||'',email:st.email||'',inv_num:inv.num,desc:inv.desc||inv.type,project:estName(e),customer:e.customer.name||'',cust_email:e.customer.email||'',due_date:inv.due||'',card_fee:Math.max(0,Math.min(10,+st.cardFee||0)),zelle_to:String(st.zelleTo||'').trim().slice(0,120),zelle_name:String(st.zelleName||'').trim().slice(0,120)};
   const token=newToken(),r=await SB.from('pay_links').insert({token,owner_id:PLAT.owner,est_id:e.id,inv_id:inv.id,amount:due,doc});
   if(r.error){toast(/pay_links|relation|schema|does not exist/i.test(r.error.message)?'Run the database update (supabase/migrations) in Supabase to turn on payment links':"Couldn't create the link — "+r.error.message,'bad');return}
   if(old){old.revoked=true;SB.from('pay_links').update({revoked:true}).eq('token',old.token).then(()=>{},()=>{})}
@@ -6561,6 +6563,8 @@ function payCardH(){const s=S.settings,res=ui.payPing;
   return`<div class="card"><div class="ch"><h3>${ICON.money}Online payments</h3>${s.payOn?'<span class="pill s-Approved">On</span>':''}</div><div class="cb stackf">
    <label class="ck2" style="margin:0"><input type="checkbox" id="payOn" data-a="payOnT" ${s.payOn?'checked':''}> Offer “Pay online” links on invoices (card and bank, through Stripe)</label>
    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><label class="f" style="max-width:190px;margin:0">Card fee the customer pays (%)<input class="in" type="number" min="0" max="10" step="0.1" id="st-cardFee" data-c="set" data-k="cardFee" value="${esc(s.cardFee??'')}" placeholder="0 = no fee"></label><span class="muted" style="font-size:13.5px;flex:1;min-width:220px">When this is above 0, the pay page offers <b>Pay by bank (no fee)</b> or <b>Pay by card (+fee)</b> and shows the fee before they pay. Applies to pay links made after you change it. Note: card rules allow fees only on credit cards and up to 3%; debit cards will be charged it too.</span></div>
+   <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap"><label class="f" style="flex:1;min-width:200px;margin:0">Zelle — email or phone customers send to<input class="in" id="st-zelleTo" data-c="set" data-k="zelleTo" value="${esc(s.zelleTo||'')}" placeholder="Leave empty for no Zelle option"></label><label class="f" style="flex:1;min-width:200px;margin:0">Name they'll see in Zelle<input class="in" id="st-zelleName" data-c="set" data-k="zelleName" value="${esc(s.zelleName||'')}" placeholder="${esc(s.company||'Your business name')}"></label></div>
+   <div class="muted" style="font-size:13.5px">With a Zelle address saved, pay links made after that also offer <b>Pay with Zelle (no fee)</b>: the customer sees your Zelle address, the amount and the invoice number to put in the memo. Zelle money goes straight to your bank, so add the payment to the invoice yourself when it arrives.</div>
    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn sm" data-a="payPing">Test connection</button>${res?`<span class="${res.ok?'':'bad'}" style="font-size:14px">${esc(res.text)}</span>`:''}</div>
    <details class="paysetup"${s.payOn?'':' open'}><summary>One-time setup (about 15 minutes)</summary><ol>
     <li>Create a <b>Stripe</b> account at stripe.com and finish its business and bank details. Stripe charges its own fees per payment; bank (ACH) payments cost less than cards.</li>
@@ -6596,9 +6600,18 @@ function payRender(){const v=$('#view'),D=PG.d||{},d=D.doc||{},co=esc(d.company|
    <div class="card sgpanel">${fee>0?`<button class="btn pri lgbtn pgGo" data-m="bank">Pay by bank — ${money(amt)}</button><div class="muted" style="font-size:13.5px;text-align:center;margin:-4px 0 6px">No fee · from your checking account · takes a few business days to clear</div>
     <button class="btn lgbtn pgGo" data-m="card">Pay by card — ${money(amt+feeAmt)}</button><div class="muted" style="font-size:13.5px;text-align:center">Includes a ${fee}% card processing fee (${money(feeAmt)})</div>`
     :`<button class="btn pri lgbtn pgGo" data-m="">Pay ${money(amt)}</button><div class="muted" style="font-size:13.5px;text-align:center">Card or bank account</div>`}
-    <div class="muted" style="font-size:12.5px;text-align:center;margin-top:4px">Secure checkout by Stripe</div><div class="lgerr" id="pgErr"></div></div>
+    <div class="muted" style="font-size:12.5px;text-align:center;margin-top:4px">Secure checkout by Stripe</div><div class="lgerr" id="pgErr"></div>
+    ${d.zelle_to?`<div class="pgor"><span>or</span></div><button class="btn lgbtn" id="pgZelle" type="button">Pay with Zelle — ${money(amt)}</button><div class="muted" style="font-size:13.5px;text-align:center">No fee · from your bank's app</div>
+    <div class="pgzel" id="pgZelBox" hidden><p>In your bank's app, send with <b>Zelle</b>:</p>
+     <div class="pgzrow"><span>Send to</span><b>${esc(d.zelle_to)}</b><button class="btn sm" type="button" data-cp="${esc(d.zelle_to)}">Copy</button></div>
+     ${d.zelle_name||d.company?`<div class="pgzrow"><span>Name shown</span><b>${esc(d.zelle_name||d.company)}</b><span></span></div>`:''}
+     <div class="pgzrow"><span>Amount</span><b>${money(amt)}</b><button class="btn sm" type="button" data-cp="${amt.toFixed(2)}">Copy</button></div>
+     <div class="pgzrow"><span>Memo</span><b>Invoice ${esc(d.inv_num||'')}</b><button class="btn sm" type="button" data-cp="Invoice ${esc(d.inv_num||'')}">Copy</button></div>
+     <p class="muted" style="font-size:13px;margin:8px 0 0">Zelle goes straight to ${co||'the contractor'}. They'll mark this invoice paid once it arrives.</p></div>`:''}</div>
    <div class="card sgdoc"><iframe id="pgFrame" sandbox="allow-same-origin" title="Invoice"></iframe></div></div>`;
   docFrame($('#pgFrame'),d.html);
+  if($('#pgZelle'))$('#pgZelle').onclick=()=>{const z=$('#pgZelBox');z.hidden=!z.hidden;if(!z.hidden)z.scrollIntoView({block:'nearest',behavior:'smooth'})};
+  document.querySelectorAll('#pgZelBox [data-cp]').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.cp);b.textContent='Copied'}catch(e){b.textContent='Copy failed'}setTimeout(()=>b.textContent='Copy',1600)});
   document.querySelectorAll('.pgGo').forEach(b=>b.onclick=async()=>{const all=[...document.querySelectorAll('.pgGo')],was=b.textContent;all.forEach(x=>x.disabled=true);b.textContent='Opening secure checkout…';
     const r=await payFn({action:'checkout',token:PAYTOK,method:b.dataset.m||'',back:location.origin+location.pathname+'?pay='+encodeURIComponent(PAYTOK)});
     if(r.url){location.href=r.url;return}
