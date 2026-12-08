@@ -149,8 +149,8 @@ Deno.serve(async (req) => {
       const pick = String(body.method || "");
       const cents = Math.round(Number(link.amount) * 100);
       const feeCents = pct > 0 && pick === "card" ? Math.round((cents * pct) / 100) : 0;
-      const methods: Record<string, string> = pct > 0 && pick === "card" ? { "payment_method_types[0]": "card" }
-        : pct > 0 && pick === "bank" ? { "payment_method_types[0]": "us_bank_account" } : {};
+      const methods: Record<string, string> = pct > 0 && pick === "card" ? { "allowed_payment_method_types[0]": "card" }
+        : pct > 0 && pick === "bank" ? { "allowed_payment_method_types[0]": "us_bank_account" } : {};
       if (pct > 0 && pick !== "card" && pick !== "bank") return json({ error: "pick_method" }, 400);
       const feeLine: Record<string, string | number> = feeCents > 0 ? {
         "line_items[1][quantity]": 1,
@@ -179,7 +179,7 @@ Deno.serve(async (req) => {
         cancel_url: back,
       })); } catch (e) {
         // e.g. bank payments (ACH) not turned on in the Stripe account
-        if (pick && /payment method type|us_bank_account|not activated|not enabled/i.test(String((e as Error).message))) return json({ error: "method_off", message: String((e as Error).message).slice(0, 200) }, 400);
+        if (pick && /payment method type|us_bank_account|not activated|not enabled|allowed_payment_method/i.test(String((e as Error).message))) return json({ error: "method_off", message: String((e as Error).message).slice(0, 200) }, 400);
         throw e;
       }
       await updateLink(token, { stripe_session: s.id });
