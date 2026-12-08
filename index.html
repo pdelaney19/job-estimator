@@ -2997,9 +2997,9 @@ function estDoc(e){
   ${e.printPlan&&e.plan.items.length?`<div class="dplan"><div class="dnotes" style="margin:0 0 6px"><div class="lb">Floor plan</div></div>${planStatic(e.plan)}</div>`:''}
   <table class="dsum">${CP.fold?`${t.tax?`<tr><td>Subtotal</td><td>${money(CP.sub)}</td></tr><tr><td>Sales tax (${e.tax}%)</td><td>${money(t.tax)}</td></tr>`:''}<tr class="gt"><td>Total</td><td>${money(t.total)}</td></tr>`:`<tr><td>Line item total</td><td>${money(t.sub)}</td></tr>${t.oh?`<tr><td>Overhead (${e.oh}%)</td><td>${money(t.oh)}</td></tr>`:''}${t.pr?`<tr><td>Profit (${e.pr}%)</td><td>${money(t.pr)}</td></tr>`:''}${t.tax?`<tr><td>Sales tax (${e.tax}%)</td><td>${money(t.tax)}</td></tr>`:''}<tr class="gt"><td>Total</td><td>${money(t.total)}</td></tr>`}</table>
   ${payDocH(e,t)}
-  ${finDocH(t.total)}
   ${e.notes?`<div class="dnotes"><div class="lb">Notes</div><p>${esc(e.notes)}</p></div>`:''}
   ${e.terms?`<div class="dnotes"><div class="lb">Terms &amp; conditions</div><p>${esc(e.terms)}</p></div>`:''}
+  ${finDocH(t.total)}
   ${e.signed&&e.signed.sig?signedSigsH(e.signed,'Customer — accepted this estimate and authorized the work'):'<div class="sigs"><div class="sig">Customer signature — I accept this estimate and authorize the work</div><div class="sig">Date</div></div>'}</div>`;
 }
 function sowDoc(e,s){
