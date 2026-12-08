@@ -2977,6 +2977,11 @@ function payDocH(e,t){if(!e.payShow||!Array.isArray(e.paySched)||!e.paySched.len
    ${e.paySched.map((r,i)=>Math.abs(am[i])<0.005?'':`<tr><td><b>${esc(r.label||'Payment')}</b></td><td>${esc(r.when||'')}</td><td class="r">${t.total?r2(am[i]/t.total*100)+'%':''}</td><td class="r">${money(am[i])}</td></tr>`).join('')}
    <tr class="rt"><td></td><td>Total</td><td></td><td class="r">${money(r2(am.reduce((s,v)=>s+v,0)))}</td></tr></tbody></table>
    ${S.settings.payInstr?`<div class="nt" style="margin-top:6px">${esc(S.settings.payInstr)}</div>`:''}</div>`}
+// customer financing (Settings → Customer financing): a line with the lender's apply link on estimates at or above the minimum
+function finUrl(){const u=String(S.settings.finLink||'').trim();return /^https:\/\/[^\s"'<>]+$/.test(u)?u:''}
+function finOk(total){return !!finUrl()&&+total>=(+S.settings.finMin||0)}
+function finDocH(total){if(!finOk(total))return'';const u=finUrl(),co=S.settings.company;
+  return`<div class="dnotes box"><div class="lb">Financing available</div><p>Prefer to pay over time? ${co?esc(co)+' offers':'We offer'} financing through ${esc(S.settings.finName||'our lending partner')}. See your monthly payment options in a few minutes — checking won't affect your credit score.<br><a href="${esc(u)}" target="_blank" rel="noopener">Apply here: ${esc(u.replace(/^https:\/\//,'').replace(/[?#].*$/,''))}</a></p></div>`}
 function estDoc(e){
   const t=totals(e);let n=0;const CP=custPrices(e,t);
   const dim=r=>r.type==='int'&&+r.fsf>0?fq(r.fsf)+' SF':r.type==='int'&&r.L&&r.W?`${r.L}' × ${r.W}'${r.H?' × '+r.H+"'":''}`:r.type==='roof'&&r.sq?`${r.sq} SQ`:'';
@@ -2992,6 +2997,7 @@ function estDoc(e){
   ${e.printPlan&&e.plan.items.length?`<div class="dplan"><div class="dnotes" style="margin:0 0 6px"><div class="lb">Floor plan</div></div>${planStatic(e.plan)}</div>`:''}
   <table class="dsum">${CP.fold?`${t.tax?`<tr><td>Subtotal</td><td>${money(CP.sub)}</td></tr><tr><td>Sales tax (${e.tax}%)</td><td>${money(t.tax)}</td></tr>`:''}<tr class="gt"><td>Total</td><td>${money(t.total)}</td></tr>`:`<tr><td>Line item total</td><td>${money(t.sub)}</td></tr>${t.oh?`<tr><td>Overhead (${e.oh}%)</td><td>${money(t.oh)}</td></tr>`:''}${t.pr?`<tr><td>Profit (${e.pr}%)</td><td>${money(t.pr)}</td></tr>`:''}${t.tax?`<tr><td>Sales tax (${e.tax}%)</td><td>${money(t.tax)}</td></tr>`:''}<tr class="gt"><td>Total</td><td>${money(t.total)}</td></tr>`}</table>
   ${payDocH(e,t)}
+  ${finDocH(t.total)}
   ${e.notes?`<div class="dnotes"><div class="lb">Notes</div><p>${esc(e.notes)}</p></div>`:''}
   ${e.terms?`<div class="dnotes"><div class="lb">Terms &amp; conditions</div><p>${esc(e.terms)}</p></div>`:''}
   ${e.signed&&e.signed.sig?signedSigsH(e.signed,'Customer — accepted this estimate and authorized the work'):'<div class="sigs"><div class="sig">Customer signature — I accept this estimate and authorize the work</div><div class="sig">Date</div></div>'}</div>`;
@@ -3363,6 +3369,11 @@ function viewSettingsCo(s,f,k){return`
   <div class="card"><div class="ch"><h3>Work authorization</h3>${s.waTerms?'<button class="btn sm ghost" data-a="waReset">Use the standard wording</button>':''}</div><div class="cb grid">
    <label class="f">Wording the customer signs<textarea class="in" id="st-waTerms" data-c="set" data-k="waTerms" style="min-height:190px">${esc(s.waTerms||WA_DEFAULT)}</textarea></label>
    <div class="muted" style="font-size:13.5px">Fill-ins: <span class="mono">{company}</span>, <span class="mono">{estimate}</span>, <span class="mono">{claim}</span>, <span class="mono">{carrier}</span>, and <span class="mono">{insurance}</span> — a paragraph that only appears on insurance jobs (claim # or carrier entered) authorizing you to work with the insurance company and directing payment to you. This is a starting point, not legal advice: have your attorney review it, including any cancellation notice your state requires for home-improvement contracts.</div></div></div>
+  <div class="card"><div class="ch"><h3>${ICON.money}Customer financing</h3>${finUrl()?'<span class="pill s-Approved">On</span>':''}</div><div class="cb grid">
+   <label class="f span2">Lender's apply link<input class="in" id="st-finLink" data-c="set" data-k="finLink" value="${esc(s.finLink||'')}" placeholder="https://…"></label>
+   <label class="f">Lender name<input class="in" id="st-finName" data-c="set" data-k="finName" value="${esc(s.finName||'')}" placeholder="Acorn Finance"></label>
+   <label class="f">Show on estimates from ($)<input class="in" type="number" min="0" step="100" id="st-finMin" data-c="set" data-k="finMin" value="${esc(s.finMin??'')}" placeholder="0 = every estimate"></label>
+   <div class="muted span4" style="font-size:13.5px">When a link is saved, estimates at or above that amount show <b>Financing available</b> with the link, and the customer's signing page gets a <b>See financing options</b> button. Leave the link empty to turn it off.</div></div></div>
   ${SUPA?payCardH():''}
   ${SUPA&&can('finance')?(qboStatus(),qboCardH()):''}
   <div class="card"><div class="ch"><h3>Material suppliers</h3><button class="btn sm" data-a="supAdd">${ICON.plus}Add supplier</button></div><div class="cb">
@@ -6221,7 +6232,7 @@ async function sendSign(e,kind,co){
   const html=kind==='co'?coDoc(e,co):kind==='wa'?waDoc(e,techMode()):kind==='close'?cloSendDoc(e):estDoc(e),total=kind==='co'?coTotals(e,co).total:kind==='close'?0:totals(e).total,h=strHash(html+'|'+total);
   if(old&&old.h===h&&old.status!=='declined'){signShareDialog(e,old,kind,co);return}
   const st=S.settings,doc={html,kind,title:kind==='co'?`Change order ${co.num}`:kind==='wa'?'Work authorization':kind==='close'?'Completion sign-off':`Estimate EST-${e.num}`,project:estName(e),company:st.company||'',phone:st.phone||'',email:st.email||'',
-    customer:e.customer.name||'',total:kind==='close'?0:kind==='wa'&&(techMode()||!e.rooms.some(r=>r.items.length))?0:total,accept:kind==='co'?'I approve this change order and the new contract total.':kind==='close'?'I confirm the work is complete as described above, except any open punch list items listed.':kind==='wa'?'I have read and agree to this work authorization.':'I accept this estimate and authorize the work.'};
+    customer:e.customer.name||'',total:kind==='close'?0:kind==='wa'&&(techMode()||!e.rooms.some(r=>r.items.length))?0:total,fin_link:kind==='estimate'&&finOk(total)?finUrl():'',fin_name:st.finName||'',accept:kind==='co'?'I approve this change order and the new contract total.':kind==='close'?'I confirm the work is complete as described above, except any open punch list items listed.':kind==='wa'?'I have read and agree to this work authorization.':'I accept this estimate and authorize the work.'};
   const token=newToken(),r=await SB.from('sign_links').insert({token,owner_id:PLAT.owner,est_id:e.id,kind,ref_id:co?co.id:null,doc});
   if(r.error){toast(/sign_links|relation|schema|does not exist/i.test(r.error.message)?'Turn on e-signature by running the database update (supabase/migrations) in Supabase':"Couldn't create the link — "+r.error.message,'bad');return}
   if(old&&old.status!=='signed'){old.revoked=true;SB.from('sign_links').update({revoked:true}).eq('token',old.token).then(()=>{},()=>{})}
@@ -6456,6 +6467,7 @@ function signRender(){const v=$('#view'),d=SG.d&&SG.d.doc||{},co=esc(d.company||
   v.innerHTML=`<div class="sgwrap">${head}
    <div class="sgtop"><div><h1>${esc(d.title||'Review & sign')}</h1><p>${esc(d.project||'')}${d.customer?' · for '+esc(d.customer):''}</p></div>${(d.kind==='wa'||d.kind==='close')&&!+d.total?'':`<div class="sgtot"><small>${d.kind==='co'?'This change':d.kind==='wa'?'Estimate total':'Total'}</small><b>${money(+d.total||0)}</b></div>`}</div>
    <div class="card sgdoc"><iframe id="sgFrame" sandbox="allow-same-origin" title="Document"></iframe></div>
+   ${/^https:\/\/[^\s"'<>]+$/.test(d.fin_link||'')?`<div class="card sgmsg"><h3 style="margin:0 0 4px">Financing available</h3><p style="margin:0 0 10px">Prefer to pay over time? See your monthly payment options${d.fin_name?' with '+esc(d.fin_name):''} in a few minutes — checking won't affect your credit score.</p><a class="btn" href="${esc(d.fin_link)}" target="_blank" rel="noopener">See financing options</a></div>`:''}
    <div class="card sgpanel" id="sgPanel"><h3>Sign</h3>
     <label class="f">Your full name<input class="in" id="sgName" autocomplete="name" value="${esc(d.customer||'')}"></label>
     <div><div class="f" style="margin-bottom:5px">Signature <span class="muted">— sign with your finger or mouse</span></div><canvas id="sgCan" class="sgpad"></canvas><button class="btn sm ghost" id="sgClear" type="button" style="margin-top:4px">Clear</button></div>
