@@ -646,6 +646,7 @@ a.btn{text-decoration:none;color:var(--ink)}
 .finstats{margin-bottom:16px}
 .fingrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .signbar{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:9px 14px;border-radius:10px;background:#eef4ff;border:1px solid #d6e2fb;font-size:14.5px}
+.viewed{display:inline-flex;align-items:center;gap:4px;color:#047857;font-weight:600;white-space:nowrap}.viewed svg{width:15px;height:15px}.vbadge{display:inline-flex;align-items:center;gap:3px;font-size:11.5px;font-weight:600;color:#047857;background:#ecfdf5;border-radius:999px;padding:1px 7px;margin-left:6px;vertical-align:1px}.vbadge svg{width:12px;height:12px}
 .qlock{display:flex;gap:12px;align-items:flex-start;margin:0 0 10px;padding:12px 14px;border-radius:12px;background:#fff7e6;border:1px solid #f5d08a;color:#6b4700}.qlock svg{flex:none;width:20px;height:20px;margin-top:2px}.qlock b{display:block;color:#5a3b00}.qlock small{display:block;font-size:13.5px;margin-top:2px}
 .signbar>svg{width:17px;height:17px;flex:none;color:var(--acc)}.signbar span{flex:1;min-width:0}.signbar .btn{flex:none}
 .signbar.sok{background:var(--okbg);border-color:#bfe3cc}.signbar.sok>svg{color:var(--ok)}.signbar.sbad{background:#fff3f2;border-color:#f6d0cc}.signbar.sbad>svg{color:var(--bad)}
@@ -1637,6 +1638,7 @@ const ACTL={'+':'Replace / install','-':'Remove only','&':'Remove & replace','R'
 const actsFor=it=>['+',...(it.r>0?['-','&']:[]),...(it.dr>0?['R']:[])];
 const defAct=it=>it.r>0?'&':'+';
 const ICON={
+ eye:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
  shield:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/></svg>',
  sun:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
  money:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 10v4M18 10v4"/></svg>',
@@ -2282,13 +2284,15 @@ function viewList(){
   <div class="seg">${['All','Draft','Sent','Approved','Declined'].map(s=>`<button data-a="flt" data-s="${s}" class="${ui.status===s?'on':''}">${s}</button>`).join('')}</div></div>
   <div id="estRows">${listRows()}</div></div>`;
 }
+// the customer opened the estimate's sign link (only while it's waiting for their answer)
+function viewBadge(e){if(e.status!=='Sent'||!SUPA)return'';const L=activeLink(e,'estimate');if(!L||L.status!=='sent'||!(L.views>0||L.viewedAt))return'';return`<span class="vbadge" title="The customer opened the link${L.views>1?' '+L.views+' times':''}">${ICON.eye}Opened${L.views>1?' ×'+L.views:''}</span>`}
 function listRows(){
   const q=ui.q.toLowerCase();
   const rows=S.estimates.filter(e=>(ui.status==='All'||e.status===ui.status)&&(!q||[e.num,e.name,e.customer.name,e.address,e.city,e.zip,e.claim].join(' ').toLowerCase().includes(q))).sort((a,b)=>(b.updated||'').localeCompare(a.updated||''));
   if(!S.estimates.length)return`<div class="empty"><div class="ic">${ICON.doc}</div><h3>No estimates yet</h3><p>Create your first estimate — pricing is pulled for the job's zip code automatically.</p><button class="btn pri" data-a="newEst">${ICON.plus}New estimate</button></div>`;
   if(!rows.length)return`<div class="empty"><p>No estimates match.</p></div>`;
   return`<table class="tbl estlist"><thead><tr><th>Estimate</th><th>Customer</th><th>Property</th><th>Price list</th><th>Status</th><th>Updated</th><th class="r">Total</th></tr></thead><tbody>
-  ${rows.map(e=>`<tr class="click" data-a="open" data-id="${e.id}" data-lp="est"><td><b>${esc(estName(e))}</b><div class="enum">EST-${e.num}</div></td><td>${esc(e.customer.name||'—')}</td><td class="muted">${esc([e.address,e.city].filter(Boolean).join(', ')||'—')}</td><td class="mono muted">${plName(e)}</td><td><span class="pill s-${e.status}">${e.status}</span></td><td class="muted">${fdate((e.updated||'').slice(0,10))}</td><td class="r"><b>${money(totals(e).total)}</b></td></tr>`).join('')}
+  ${rows.map(e=>`<tr class="click" data-a="open" data-id="${e.id}" data-lp="est"><td><b>${esc(estName(e))}</b><div class="enum">EST-${e.num}</div></td><td>${esc(e.customer.name||'—')}</td><td class="muted">${esc([e.address,e.city].filter(Boolean).join(', ')||'—')}</td><td class="mono muted">${plName(e)}</td><td><span class="pill s-${e.status}">${e.direct?"Invoice only":e.status}</span>${viewBadge(e)}</td><td class="muted">${fdate((e.updated||'').slice(0,10))}</td><td class="r"><b>${money(totals(e).total)}</b></td></tr>`).join('')}
   </tbody></table>`;
 }
 
@@ -2325,7 +2329,7 @@ function jobHome(e){const approved=e.status==='Approved',ph=(e.customer.phone||'
   const row=([k,ic,l])=>{const{sum}=tabInfo(e,approved,k),hot=(k==='rem'&&remindersFor(e).some(r=>r.over||r.today))||(k==='mit'&&dryStat(e).due);
     return`<button class="jrow" data-a="tab" data-v="${k}"><span class="jri">${ICON[ic]}</span><span class="jrm"><b>${l}</b>${sum?`<small>${esc(sum)}</small>`:''}</span>${hot?'<span class="jdot"></span>':''}${ICON.chevR}</button>`};
   return`<div class="jhome">
-   <div class="jsum">${approved&&p?`<span class="pill ps-${cls(p.status)}">${p.status}</span>`:`<span class="pill s-${e.status}">${e.status}</span>`}<span>${money(totals(e).total)}${approved&&p&&e.schedule.length?` · ${pct}% done`:''}</span></div>
+   <div class="jsum">${approved&&p?`<span class="pill ps-${cls(p.status)}">${p.status}</span>`:`<span class="pill s-${e.status}">${e.status}</span>${viewBadge(e)}`}<span>${money(totals(e).total)}${approved&&p&&e.schedule.length?` · ${pct}% done`:''}</span></div>
    ${e.customer.name||addr?`<div class="jwho">${esc([e.customer.name,addr].filter(Boolean).join(' · '))}</div>`:''}
    <div class="jbigs">${big(!!ph,`href="tel:${esc(ph)}"`,'phone','Call')}${big(!!addr,`href="https://maps.google.com/?q=${encodeURIComponent(addr)}" target="_blank" rel="noopener"`,'pin','Directions')}${big(true,'data-a="tab" data-v="photos"','camera','Photos')}
     ${approved&&can('projects')?big(true,'data-a="jobSendSched"','send','Send schedule'):big(can('estimates'),'data-a="signSend"','send','Send to sign')}</div>
@@ -2524,10 +2528,10 @@ function viewEst0(){
   const np=NEWPH();if(V.tab==='home'&&PHONE()&&!np)V.tab='items';
   if(np&&V.tab==='home')return mHead(e)+(can('estimates')?signBar(e):'')+jobOverview(e);
   // quick jobs have no estimate to sign: the work authorization bar shows on every tab until it's signed
-  const qb=e.quick?quickBar(e):'';
-  if(V.tab==='home')return headTop+qb+(can('estimates')&&!e.quick?signBar(e):'')+(JSIDE()?'<!--JSPLIT-->':tabsH)+jobOverview(e);
-  const head=np?jobSubHead(e)+qb+(can('estimates')&&!e.quick&&(V.tab==='items'||V.tab==='claim')?signBar(e)+waBar(e):'')
-    :(PHONE()?mHead(e):headTop)+qb+(can('estimates')&&!e.quick?signBar(e)+(V.tab==='items'||V.tab==='claim'?waBar(e):''):'')+(JSIDE()?'<!--JSPLIT-->':tabsH+tabSumH(e,approved));
+  const qb=e.quick?quickBar(e):e.direct?directBar(e):'';
+  if(V.tab==='home')return headTop+qb+(can('estimates')&&!(e.quick||e.direct)?signBar(e):'')+(JSIDE()?'<!--JSPLIT-->':tabsH)+jobOverview(e);
+  const head=np?jobSubHead(e)+qb+(can('estimates')&&!(e.quick||e.direct)&&(V.tab==='items'||V.tab==='claim')?signBar(e)+waBar(e):'')
+    :(PHONE()?mHead(e):headTop)+qb+(can('estimates')&&!(e.quick||e.direct)?signBar(e)+(V.tab==='items'||V.tab==='claim'?waBar(e):''):'')+(JSIDE()?'<!--JSPLIT-->':tabsH+tabSumH(e,approved));
   if(V.tab==='plan')return head+viewPlan(e);
   if(V.tab==='photos')return head+viewPhotos(e);
   if(V.tab==='mat')return head+viewMaterials(e);
@@ -2991,7 +2995,7 @@ function sowDoc(e,s){
   const dim=r=>r.type==='int'&&+r.fsf>0?fq(r.fsf)+' SF':r.type==='int'&&r.L&&r.W?`${r.L}' × ${r.W}'${r.H?' × '+r.H+"'":''}`:r.type==='roof'&&r.sq?`${r.sq} SQ`:'';
   let n=0;
   return`<div class="doc"><div class="dh">${coHeader()}<div><div class="dtitle">SCOPE OF WORK</div><table class="dmeta">
-   <tr><td>SOW #</td><td><b>${s.num}</b></td></tr><tr><td>Issued</td><td>${fdate(s.created.slice(0,10))}</td></tr><tr><td>Job ref</td><td>EST-${e.num}</td></tr></table></div></div>
+   <tr><td>SOW #</td><td><b>${s.num}</b></td></tr><tr><td>Issued</td><td>${fdate(s.created.slice(0,10))}</td></tr>${e.direct?'':`<tr><td>Job ref</td><td>EST-${e.num}</td></tr>`}</table></div></div>
   <div class="dparties"><div><div class="lb">Subcontractor</div><b>${esc(s.subCompany||s.subName||'Unassigned')}</b><br>${[s.subCompany?s.subName:'',s.subPhone,s.subEmail].filter(Boolean).map(esc).join('<br>')}</div>
    <div><div class="lb">Job site</div><b>${esc(e.customer.name||'')}</b><br>${esc(e.address||'—')}<br>${esc([e.city,[e.st,e.zip].filter(Boolean).join(' ')].filter(Boolean).join(', '))}</div>
    <div><div class="lb">Schedule</div>Start: <b>${s.start?fdate(s.start):'TBD'}</b><br>Complete by: <b>${s.end?fdate(s.end):'TBD'}</b>${e.title?`<br>${esc(e.title)}`:''}${s.wo?`<br>Materials: <b>${s.wo.type==='labor'?'supplied by contractor':'supplied by subcontractor'}</b>`:''}</div></div>
@@ -4094,7 +4098,7 @@ function can0(p){const r=PLAT.testRole||PLAT.role;if(!PLAT.testRole&&(!SUPA||PLA
 const canTeam=()=>{const r=PLAT.testRole||PLAT.role;return PLAT.testRole?['owner','admin'].includes(r):(!SUPA||PLAT.legacy||['owner','admin'].includes(r))};
 // actions and fields that need a permission
 const APERM={techWa:'mitigation',techWaSign:'mitigation',techWaSend:'mitigation',wetArea:'mitigation',dryNew:'mitigation',mkMode:'mitigation',mkUndo:'mitigation',ldForm:'estimates',ldLog:'estimates',ldStep:'estimates',ldWinP:'estimates',finAR:'finance',arRemind:'billing',arOpen:'billing',arJob:'billing',aiNew:'estimates',aiAdd:'estimates',psAdd:'estimates',psDel:'estimates',psSaveDef:'estimates',cdNew:'settings',cdEdit:'settings',cdTpl:'settings',addonT:'settings',warrAct:'projects',warrCall:'projects',warrCallEdit:'projects',themeSet:'settings',subEdit:'subs',dryCheck:'mitigation',dryCheckEdit:'mitigation',dryEqAdd:'mitigation',dryEqOff:'mitigation',dryEqDel:'mitigation',dryPt:'mitigation',dryPtEdit:'mitigation',dryLog:'mitigation',eqNew:'mitigation',eqEdit:'mitigation',newEst:'estimates',ldNew:'estimates',ldEdit:'estimates',ldEst:'estimates',dupEst:'estimates',updPL:'estimates',delEst:'delete',sowModal:'workorders',genSow:'workorders',subSow:'workorders',taskSow:'workorders',
- tsAssign:'projects',autoSched:'projects',syncTrades:'projects',addTask:'projects',delTask:'projects',invNew:'billing',invEdit:'billing',invDel:'billing',invSent:'billing',payNew:'billing',payEdit:'billing',payDel:'billing',subPay:'billing',subPayDel:'billing',
+ tsAssign:'projects',autoSched:'projects',syncTrades:'projects',addTask:'projects',delTask:'projects',invNew:'billing',impNew:'estimates',invOnlyNew:'billing',invOnlyEdit:'billing',invEdit:'billing',invDel:'billing',invSent:'billing',payNew:'billing',payEdit:'billing',payDel:'billing',subPay:'billing',subPayDel:'billing',
  insPay:'estimates',insPayDel:'estimates',insSup:'estimates',woDoc:'billing',woDocDel:'billing',subDocs:'subs',puAdd:'projects',warrDocV:'projects',warrAttach:'projects',warrReset:'settings',lwGen:'projects',puNew:'projects',puGo:'projects',puTog:'projects',puEdit:'projects',cloSign:'projects',cloSend:'projects',cloComplete:'projects',cloUnsign:'projects',cloClr:'projects',cloEditSign:'projects',cloReopen:'projects',tplSave:'estimates',tplDel:'estimates',tplUse:'estimates',coNew:'estimates',coAdd:'estimates',coCustom:'estimates',coDelLine:'estimates',coApprove:'estimates',coDecline:'estimates',coUndo:'estimates',coDelete:'estimates',lpDup:'estimates',lpUnapprove:'estimates',lpDel:'delete',expAdd:'finance',expEdit:'finance',expCsv:'finance',payLink:'billing',pvPay:'billing',payCancel:'billing',payOnT:'settings',payPing:'settings',qboGoSet:'finance',qboRefresh:'finance',qboSync:'finance',qboConnect:'settings',qboOff:'settings',pvSign:'estimates',waReset:'settings',waView:'estimates',waSend:'estimates',waInPerson:'estimates',waUnsign:'estimates',signSend:'estimates',coSign:'estimates',signCancel:'estimates',qbOpen:'finance',finCalGo:'finance',finGo:'billing',qbDl:'finance',matCycle:'estimates',matAdd:'estimates',matDel:'estimates',matBuild:'estimates',importCSV:'prices',newItem:'prices',saveItem:'prices',resetItem:'prices',delItem:'prices',addZip:'prices',delZip:'prices',addSub:'subs',delSub:'subs',
  supAdd:'settings',supDel:'settings',logoDel:'settings',teamAdd:'settings',teamDel:'settings',teamInv:'settings',projWknd:'projects',custWknd:'projects',puSheet:'projects',inAdd:'estimates',inDel:'estimates',matCmp:'estimates',matUseBest:'estimates',restore:'settings',abNow:'settings',abGet:'settings',abRestore:'settings'};
 const HPERM={pays:'estimates',ins:'estimates',clo:'projects',co:'estimates',coln:'estimates',est:'estimates',room:'estimates',item:'estimates',set:'settings',sup:'settings',team:'settings',pl:'prices',zip:'prices',sub:'subs',pm:'projects',proj:'projects',task:'projects',mat:'estimates',photo:'estimates'};
@@ -4687,6 +4691,46 @@ function quickJobDialog(){const s=S.settings,f=(k,l,cls,type,ph)=>`<label class=
     $('#dialog').innerHTML='';V={view:'est',id:e.id,tab:NEWPH()?'home':'items',from:'projects'};save();render();window.scrollTo(0,0);
     toast('Job created — get the work authorization signed before work starts')};
   setTimeout(()=>{const el=$('#qj-name');el&&el.focus()},40)}
+// Invoice only: bill a customer without an estimate or a job (a service call, a small repair, a material sale)
+function qiTotal(){let t=0;document.querySelectorAll('#qiLines .qiln').forEach(r=>{t+=num(r.querySelector('.qiA').value)||0});const tx=$('#qi-tax')&&$('#qi-tax').checked?r2(t*(+S.settings.tax||0)/100):0;
+  const o=$('#qiTot');if(o)o.textContent=money(r2(t+tx))+(tx?` (includes ${money(tx)} tax)`:'')}
+function qiLine(d,a){return`<div class="qiln" style="display:grid;grid-template-columns:1fr 120px 36px;gap:8px;align-items:center"><input class="in qiD" placeholder="e.g. Service call — replaced garbage disposal" value="${esc(d||'')}"><input class="in num qiA" inputmode="decimal" placeholder="$" value="${a!=null&&a!==''?fx(a):''}"><button type="button" class="ib qiX" title="Remove line">${ICON.x}</button></div>`}
+function quickInvDialog(e){const s=S.settings,ed=!!e,inv=ed?e.invoices[0]:null,c=ed?e.customer:{},items=ed?(e.rooms[0]||{items:[]}).items:[];
+  const f=(k,l,cls,type,ph,val)=>`<label class="f ${cls||''}">${l}<input class="in" id="qi-${k}" type="${type||'text'}" ${ph?`placeholder="${ph}"`:''} ${k==='address'?'autocomplete="off"':''} value="${esc(val||'')}"></label>`;
+  $('#dialog').innerHTML=`<div class="mback" style="z-index:80"><div class="modal" style="width:600px;height:auto"><div class="mh"><div><h3>${ed?'Edit invoice':'Invoice only'}</h3><p>${ed?esc(inv.num):'No estimate or job needed — bill the customer directly'}</p></div><button class="ib" data-dc title="Close">${ICON.x}</button></div>
+   <div class="mbd grid g2">${f('name','Customer','span2','text','Customer name',c.name)}${f('phone','Phone','','tel','',c.phone)}${f('email','Email','','email','',c.email)}
+    ${f('address','Address','span2','text','Start typing — suggestions appear',ed?e.address:'')}<div class="grid g3 span2" style="gap:10px">${f('city','City','','','',ed?e.city:'')}${f('st','State','','','',ed?e.st:'')}${f('zip','Zip','','','',ed?e.zip:'')}</div>
+    ${f('title','What it’s for','span2','text','e.g. Service call — kitchen sink',ed?e.title:'')}
+    <div class="span2"><div class="lb" style="font-size:13px;font-weight:600;margin-bottom:6px">Charges</div><div id="qiLines" class="stackf" style="gap:8px">${(items.length?items:[null]).map(li=>li?qiLine(li.desc,lineCalc(li).total):qiLine()).join('')}</div>
+     <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:10px;flex-wrap:wrap"><button type="button" class="btn sm ghost" id="qiAdd">${ICON.plus}Add a line</button>
+      <label style="display:flex;gap:6px;align-items:center;font-size:14px"><input type="checkbox" id="qi-tax" ${ed&&+e.tax>0?'checked':''}> Add sales tax (${+s.tax||0}%)</label><b id="qiTot"></b></div></div>
+    <label class="f">Invoice date<input type="date" class="in" id="qi-issued" value="${ed?inv.issued:today()}"></label>
+    <label class="f">Due date<input type="date" class="in" id="qi-due" value="${ed?inv.due||'':addDays(today(),+s.dueDays||7)}"></label>
+    <label class="f span2">Note on invoice (optional)<input class="in" id="qi-note" value="${esc(ed?inv.note||'':'')}" placeholder="e.g. Thanks for the quick call — 1-year warranty on parts"></label>
+   </div><div class="mf"><button class="btn" data-dc>Cancel</button><button class="btn pri" id="qiOk">${ed?'Save':'Create invoice'}</button></div></div></div>`;
+  const box=$('#qiLines');qiTotal();
+  box.addEventListener('input',qiTotal);$('#qi-tax').addEventListener('change',qiTotal);
+  box.addEventListener('click',ev=>{const x=ev.target.closest('.qiX');if(!x)return;const rows=box.querySelectorAll('.qiln');if(rows.length>1)x.closest('.qiln').remove();else{rows[0].querySelector('.qiD').value='';rows[0].querySelector('.qiA').value=''}qiTotal()});
+  $('#qiAdd').onclick=()=>{box.insertAdjacentHTML('beforeend',qiLine());box.lastElementChild.querySelector('.qiD').focus()};
+  $('#qiOk').onclick=()=>{const v=k=>$('#qi-'+k).value.trim(),tax=$('#qi-tax').checked;
+    if(!v('name')){toast('Add the customer’s name','bad');return}
+    const lines=[...box.querySelectorAll('.qiln')].map(r=>({d:r.querySelector('.qiD').value.trim(),a:num(r.querySelector('.qiA').value)})).filter(l=>l.d||l.a);
+    if(!lines.length){toast('Add at least one charge','bad');return}
+    if(lines.some(l=>!l.d)){toast('Describe each charge','bad');return}
+    if(lines.some(l=>l.a==null||isNaN(l.a))){toast('Enter an amount for each charge','bad');return}
+    const title=v('title')||lines[0].d,zip=v('zip')||s.homeZip||'';
+    if(!ed){e={id:uid(),num:s.nextNum++,status:'Approved',created:today(),date:today(),updated:new Date().toISOString(),customer:{},claim:'',carrier:'',notes:'',terms:s.terms,plMonth:CUR,factor:null,rooms:[],sows:[]}}
+    Object.assign(e.customer,{name:v('name'),phone:v('phone'),email:v('email')});Object.assign(e,{address:v('address'),city:v('city'),st:v('st'),zip,title,oh:0,pr:0,tax:tax?+s.tax||0:0,direct:true});
+    if(!ed){e.factor=lookupZip(zip);if(!e.st&&e.factor.state)e.st=e.factor.state;normEst(e)}
+    const rm=e.rooms[0]||newRoom('gen','Charges');if(!e.rooms.length)e.rooms.push(rm);
+    rm.items=lines.map(l=>({id:uid(),code:'CUS',cat:'CUS',desc:l.d,unit:'LS',act:'+',qty:1,note:'',pu:r2(l.a),pm:tax?r2(l.a):0,taxable:tax,ovUnit:null,ovTotal:null}));
+    const amt=totals(e).total,d={type:'Final',desc:title,amount:amt,pct:100,issued:v('issued')||today(),due:v('due'),note:v('note')};
+    let iv=inv;if(iv)Object.assign(iv,d);else{iv=Object.assign({id:uid(),num:`INV-${e.num}-1`,payments:[],sentAt:''},d);e.invoices.push(iv)}
+    if(!ed){initProject(e);e.project.status='Complete';S.estimates.push(e)}
+    try{custSync()}catch(x){}
+    $('#dialog').innerHTML='';touch(e);V={view:'est',id:e.id,tab:'bill',from:'projects'};save();render();window.scrollTo(0,0);
+    if(ed){toast('Invoice updated');if(invPaid(iv)>amt+.005)toast('Heads up: payments recorded are more than the new total','bad')}else{openInvoice(e,iv);toast('Invoice created — send it from here')}};
+  setTimeout(()=>{const el=$('#qi-name');el&&el.focus()},40)}
 function dryPtDialog(e,p,area){const isNew=!p;p=p||{id:uid(),area:area||'',mat:'Drywall',loc:'',goal:''};const areas=[...new Set(e.rooms.map(r=>r.name).filter(Boolean))];
   $('#dialog').innerHTML=`<div class="mback" style="z-index:80"><div class="modal" style="width:440px;height:auto"><div class="mh"><div><h3>${isNew?'New moisture point':'Moisture point'}</h3><p>${esc(estName(e))}</p></div><button class="ib" data-dc title="Close">${ICON.x}</button></div>
    <div class="mbd grid g2"><label class="f span2">Area<input class="in" id="mpA" list="mpAreas" value="${esc(p.area)}" placeholder="e.g. Basement family room"><datalist id="mpAreas">${areas.map(a=>`<option value="${esc(a)}">`).join('')}</datalist></label>
@@ -4948,7 +4992,7 @@ function viewCustomer(){custSync();const c=custById(V.id);if(!c){V={view:'custom
    <div class="cuacts">${ph?`<a class="btn" href="tel:${esc(ph)}">${ICON.phone}Call</a><a class="btn" href="sms:${esc(ph)}">Text</a>`:''}${c.email?`<a class="btn" href="mailto:${esc(c.email)}">${ICON.mail}Email</a>`:''}${addr?`<a class="btn" href="https://maps.google.com/?q=${encodeURIComponent(addr)}" target="_blank" rel="noopener">Directions</a>`:''}<button class="btn" data-a="custEdit" data-id="${c.id}">Edit</button><span style="flex:1"></span>${can('estimates')?`<button class="btn" data-a="custLead" data-id="${c.id}">${ICON.plus}New lead</button><button class="btn pri" data-a="custEst" data-id="${c.id}">${ICON.plus}New estimate</button>`:''}</div>
    <div class="stats custats"><div class="card stat"><div class="k">Estimates</div><div class="v">${es.length}</div><div class="h">${es.filter(e=>e.status==='Sent').length} waiting on them</div></div><div class="card stat"><div class="k">Jobs</div><div class="v">${won.length}</div><div class="h">${won.filter(e=>e.project&&e.project.status==='Complete').length} complete</div></div><div class="card stat"><div class="k">Won work</div><div class="v">${money0(won.reduce((s,e)=>s+totals(e).total,0))}</div><div class="h">lifetime</div></div>${can('billing')?`<div class="card stat"><div class="k">Owed now</div><div class="v">${money0(won.reduce((s,e)=>s+Math.max(0,billSum(e).owed||0),0))}</div><div class="h">open invoices</div></div>`:''}</div>
    <div class="card"><div class="ch"><h3>${ICON.list}Jobs &amp; estimates <span class="muted" style="font-weight:500">· ${es.length}</span></h3></div>
-    ${es.length?`<table class="tbl estlist"><thead><tr><th>Job</th><th>Property</th><th>Status</th><th>Date</th><th class="r">Total</th></tr></thead><tbody>${es.map(e=>`<tr class="click" data-a="open" data-id="${e.id}"><td><b>${esc(estName(e))}</b><div class="enum">EST-${e.num}</div></td><td class="muted">${esc([e.address,e.city].filter(Boolean).join(', ')||'—')}</td><td>${e.status==='Approved'&&e.project?`<span class="pill ps-${cls(e.project.status)}">${e.project.status}</span>`:`<span class="pill s-${e.status}">${e.status}</span>`}</td><td class="muted">${fshort((e.created||'').slice(0,10))}</td><td class="r"><b>${money0(totals(e).total)}</b></td></tr>`).join('')}</tbody></table>`:'<div class="remnone" style="color:var(--ink2)">No estimates yet. Tap <b>New estimate</b> to start one with their details filled in.</div>'}</div>
+    ${es.length?`<table class="tbl estlist"><thead><tr><th>Job</th><th>Property</th><th>Status</th><th>Date</th><th class="r">Total</th></tr></thead><tbody>${es.map(e=>`<tr class="click" data-a="open" data-id="${e.id}"><td><b>${esc(estName(e))}</b><div class="enum">EST-${e.num}</div></td><td class="muted">${esc([e.address,e.city].filter(Boolean).join(', ')||'—')}</td><td>${e.status==='Approved'&&e.project?`<span class="pill ps-${cls(e.project.status)}">${e.project.status}</span>`:`<span class="pill s-${e.status}">${e.direct?"Invoice only":e.status}</span>${viewBadge(e)}`}</td><td class="muted">${fshort((e.created||'').slice(0,10))}</td><td class="r"><b>${money0(totals(e).total)}</b></td></tr>`).join('')}</tbody></table>`:'<div class="remnone" style="color:var(--ink2)">No estimates yet. Tap <b>New estimate</b> to start one with their details filled in.</div>'}</div>
    ${ls.length?`<div class="card"><div class="ch"><h3>${ICON.users}Open leads</h3></div>${ls.map(L=>{const nx=leadNext(L);return`<div class="dryrow click" data-a="ldEdit" data-id="${L.id}"><div class="drym"><b>${esc(L.need||'Lead')}</b><small>${esc(leadStat(L))}${nx?' · '+esc(nx.text):''}</small></div><span class="agchev">${ICON.chevR}</span></div>`}).join('')}</div>`:''}
    <div class="card"><div class="ch"><h3>${ICON.doc}Documents <span class="muted" style="font-weight:500">· ${docs.length}</span></h3></div>
     ${docs.length?docs.map(d=>`<div class="dryrow"><span class="cdic">${d.k==='warr'?ICON.shield:ICON.doc}</span><div class="drym"><b>${esc(d.t)}</b><small>${esc(d.j)} · ${d.at?fdate(locD(d.at)):''}${d.by?' · signed by '+esc(d.by):''}${d.via?' ('+(d.via==='e-signature'?'e-signed':'in person')+')':''}</small></div>${d.via==='e-signature'&&['est','wa','co'].includes(d.k)?`<button class="btn sm ghost" data-a="custCopy" data-id="${d.eid}" data-v="${d.k}" data-r="${d.r||''}">${ICON.send}Send copy</button>`:''}<button class="btn sm" data-a="custDoc" data-id="${d.eid}" data-v="${d.k}" data-r="${d.r||''}">View</button></div>`).join(''):'<div class="remnone" style="color:var(--ink2)">Signed estimates, work authorizations, change orders, closeouts and warranties land here.</div>'}</div>
@@ -5422,7 +5466,7 @@ function viewMaterials(e){
 function matDoc(e,store){
   const list=e.materials.filter(m=>store==='*'||m.store===store),name=store==='*'?'All stores':supName(store),tot=r2(list.reduce((s,m)=>s+matCost(m),0));
   const short=u=>{try{const x=new URL(u);return x.hostname.replace(/^www\./,'')+x.pathname.slice(0,40)+(x.pathname.length>40?'…':'')}catch(err){return''}};
-  return`<div class="doc"><div class="dh">${coHeader()}<div><div class="dtitle">MATERIAL LIST</div><table class="dmeta"><tr><td>Store</td><td><b>${esc(name)}</b></td></tr><tr><td>Date</td><td>${fdate(today())}</td></tr><tr><td>Job ref</td><td>EST-${e.num}</td></tr></table></div></div>
+  return`<div class="doc"><div class="dh">${coHeader()}<div><div class="dtitle">MATERIAL LIST</div><table class="dmeta"><tr><td>Store</td><td><b>${esc(name)}</b></td></tr><tr><td>Date</td><td>${fdate(today())}</td></tr>${e.direct?'':`<tr><td>Job ref</td><td>EST-${e.num}</td></tr>`}</table></div></div>
   <div class="dparties"><div><div class="lb">Job site</div><b>${esc(e.customer.name||'')}</b><br>${esc(e.address||'—')}<br>${esc([e.city,[e.st,e.zip].filter(Boolean).join(' ')].filter(Boolean).join(', '))}</div><div><div class="lb">Project</div>${esc(estName(e))}</div><div><div class="lb">Items</div>${list.length}</div></div>
   <div class="droom"><table class="dt"><thead><tr><th class="c" style="width:34px">Got</th><th>Item</th>${store==='*'?'<th style="width:90px">Store</th>':''}<th class="r" style="width:60px">Qty</th><th style="width:80px">Unit</th><th class="r" style="width:76px">Each</th><th class="r" style="width:84px">Total</th></tr></thead><tbody>
    ${list.map(m=>`<tr><td class="c"><span class="ck"></span></td><td>${esc(m.name)}${m.url?`<div class="nt">${esc(short(m.url))}</div>`:''}</td>${store==='*'?`<td>${esc(supName(m.store)||'—')}</td>`:''}<td class="r"><b>${fq(m.buy||0)}</b></td><td>${esc(m.unit||'')}</td><td class="r">${m.price!=null?fx(m.price):''}</td><td class="r">${m.price!=null?fx(matCost(m)):''}</td></tr>`).join('')}</tbody></table>
@@ -6022,7 +6066,7 @@ function renderCO(){const s=ui.co;if(!s)return;const e=S.estimates.find(x=>x.id=
    <div class="mbd">
     ${(()=>{if(!SUPA)return'';const L=activeLink(e,'co',co.id),d=x=>x?fshort(locD(x)):'';if(co.signed&&co.signed.sig)return`<div class="signbar sok">${ICON.check}<span><b>Signed by ${esc(co.signed.name)}</b> · ${d(co.signed.at)} by e-signature</span></div>`;if(!L)return'';
       if(L.status==='declined')return`<div class="signbar sbad">${ICON.flag}<span><b>Customer declined</b> · ${d(L.declinedAt)}${L.note?' — “'+esc(L.note)+'”':''}</span></div>`;
-      return`<div class="signbar">${ICON.link}<span><b>Waiting for signature</b> · sent ${d(L.created)}${L.viewedAt?' · opened '+d(L.viewedAt):' · not opened yet'}</span><button class="btn sm ghost" data-a="signCancel" data-co="${co.id}">Cancel link</button></div>`})()}
+      return`<div class="signbar">${ICON.link}<span><b>Waiting for signature</b> · sent ${d(L.created)}${viewTxt(L)}</span><button class="btn sm ghost" data-a="signCancel" data-co="${co.id}">Cancel link</button></div>`})()}
     <div class="grid g2"><label class="f">Title<input class="in" id="co-title" data-c="co" data-k="title" value="${esc(co.title)}" placeholder="e.g. Rotted subfloor at tub" ${lock?'disabled':''}></label>
      <label class="f">Reason / notes for the customer<input class="in" id="co-reason" data-c="co" data-k="reason" value="${esc(co.reason)}" placeholder="What was found and why it's needed" ${lock?'disabled':''}></label></div>
     ${lock?'':`<div class="coadd"><div class="search" style="max-width:none;flex:1">${ICON.search}<input class="in" id="coQ" placeholder="Add a line — search the price list (e.g. subfloor, outlet, drywall)" value="${esc(ui.coQ||'')}"></div><button class="btn" data-a="coCustom">${ICON.plus}Custom line</button></div>
@@ -6123,20 +6167,22 @@ function signShareDialog(e,L,kind,co){const url=signUrl(L.token),first=(e.custom
      ${navigator.share?'<button class="btn" data-a="signShare">Share…</button>':''}</div>
     <p class="muted" style="font-size:13.5px;margin:0">The link works for 60 days. If you change the ${kind==='co'?'change order':'estimate'}, send it again — the old link stops working.</p></div>
    <div class="mf"><button class="btn" data-dc>Done</button></div></div></div>`}
+function viewTxt(L){const t=x=>{const d=new Date(x);return fshort(locD(x))+' '+d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})};if(L.views>1)return` · <span class="viewed">${ICON.eye}Opened ${L.views} times · last ${t(L.lastViewedAt||L.viewedAt)}</span>`;if(L.viewedAt||L.views)return` · <span class="viewed">${ICON.eye}Opened ${t(L.lastViewedAt||L.viewedAt)}</span>`;return' · not opened yet'}
 function signBar(e){const L=SUPA?activeLink(e,'estimate'):null,d=x=>x?fshort(locD(x)):'';
   if(e.resign&&!e.signed&&(!L||L.status==='signed'||L.status==='declined')){const o=(e.sigOld||[]).slice(-1)[0];
     return`<div class="signbar sbad">${ICON.flag}<span><b>Needs a new signature</b> · changed after ${esc(o&&o.name||'the customer')} signed${o&&o.at?' on '+d(o.at):''} — that signature no longer applies</span>${SUPA?'<button class="btn sm" data-a="signSend">Send for signature</button>':''}</div>`}
   if(!L)return'';
   if(L.status==='signed')return''; // signed copies live in the customer's profile → Documents
   if(L.status==='declined')return`<div class="signbar sbad">${ICON.flag}<span><b>Customer declined</b> · ${d(L.declinedAt)}${L.note?' — “'+esc(L.note)+'”':''}</span><button class="btn sm ghost" data-a="signSend">Send again</button></div>`;
-  return`<div class="signbar">${ICON.link}<span><b>Waiting for signature</b> · sent ${d(L.created)}${L.viewedAt?' · opened '+d(L.viewedAt):' · not opened yet'}</span><button class="btn sm ghost" data-a="signSend">Link</button><button class="btn sm ghost" data-a="signCancel">Cancel</button></div>`}
+  return`<div class="signbar">${ICON.link}<span><b>Waiting for signature</b> · sent ${d(L.created)}${viewTxt(L)}</span><button class="btn sm ghost" data-a="signSend">Link</button><button class="btn sm ghost" data-a="signCancel">Cancel</button></div>`}
 // pick up answers from customers: on start, when the app comes back to the front, and every minute while open
 async function checkSigns(){if(!SUPA||!SB||PLAT.legacy||PLAT.state!=='ready'||PLAT.offBoot||!navigator.onLine||PLAT.chkSign)return;
   const open=[];S.estimates.forEach(e=>(e.esign||[]).forEach(L=>{if(!L.revoked&&L.status==='sent')open.push([e,L])}));if(!open.length)return;
-  PLAT.chkSign=true;let r;try{r=await SB.from('sign_links').select('token,viewed_at,signed_at,signed_name,signature,declined_at,decline_note').in('token',open.map(x=>x[1].token))}catch(err){}PLAT.chkSign=false;
+  PLAT.chkSign=true;let r;const sc='token,viewed_at,signed_at,signed_name,signature,declined_at,decline_note',tk=open.map(x=>x[1].token);try{r=await SB.from('sign_links').select(sc+(PLAT.noViews?'':',view_count,last_viewed_at')).in('token',tk);if(r&&r.error&&!PLAT.noViews){PLAT.noViews=1;r=await SB.from('sign_links').select(sc).in('token',tk)}}catch(err){}PLAT.chkSign=false;
   if(!r||r.error||!r.data)return;let ch=false;
   r.data.forEach(row=>{const it=open.find(x=>x[1].token===row.token);if(!it)return;const[e,L]=it;
-    if(row.viewed_at&&!L.viewedAt){L.viewedAt=row.viewed_at;touch(e);ch=true}
+    if(row.viewed_at&&!L.viewedAt){L.viewedAt=row.viewed_at;touch(e);ch=true;if(!row.signed_at&&!row.declined_at)toast(`${(e.customer.name||'The customer').split(' ')[0]} opened ${L.kind==='co'?'the change order':L.kind==='wa'?'the work authorization':L.kind==='close'?'the sign-off':'the estimate'} · ${estName(e)}`)}
+    if(row.view_count!=null&&(row.view_count!==(L.views||0)||(row.last_viewed_at||null)!==(L.lastViewedAt||null))){L.views=row.view_count;L.lastViewedAt=row.last_viewed_at;touch(e);ch=true}
     if(row.signed_at){signApply(e,L,row);ch=true}
     else if(row.declined_at){L.status='declined';L.declinedAt=row.declined_at;L.note=row.decline_note||'';const co=L.kind==='co'&&e.changeOrders.find(c=>c.id===L.ref);
       if(co){if(co.status!=='Approved')co.status='Declined'}else if(L.kind==='estimate'&&e.status!=='Approved')e.status='Declined';touch(e);ch=true;
@@ -6169,12 +6215,13 @@ function waDoc(e,noPrice){const t=totals(e),has=!noPrice&&e.rooms.some(r=>r.item
   <div class="dnotes box"><div class="lb">Authorization</div>${waText(e).split(/\n{2,}/).map(p=>`<p>${esc(p).replace(/\n/g,'<br>')}</p>`).join('')}</div>
   ${wa.signed&&wa.signed.sig?signedSigsH(wa.signed,'Property owner / authorized agent'):'<div class="sigs"><div class="sig">Property owner / authorized agent — signature</div><div class="sig">Date</div></div>'}
   <div class="sigs" style="margin-top:28px"><div class="sig">${esc(S.settings.company||'Contractor')} — representative</div><div class="sig">Date</div></div></div>`}
+function directBar(e){const i=e.invoices[0];return`<div class="signbar">${ICON.doc}<span><b>Invoice only</b> · no estimate or job${i?' · '+esc(i.num)+' · '+money(i.amount)+' · '+esc(invStatus(i)):''}</span>${i?`<button class="btn sm ghost" data-a="invOpen" data-id="${i.id}">Open</button>`:''}${can('billing')?'<button class="btn sm ghost" data-a="invOnlyEdit">Edit charges</button>':''}</div>`}
 function quickBar(e){const q=e.quick,wa=e.wa||{};
   if(wa.signed)return`<div class="signbar">${ICON.check}<span><b>Quick job · work authorization signed</b> by ${esc(wa.signed.name||'the customer')} · ${fshort(locD(wa.signed.at))} · ${esc(qBillText(e))}</span><button class="btn sm ghost" data-a="waView">View</button></div>`;
   return`<div class="qlock">${ICON.shield}<div><b>Quick job — waiting for the customer’s signature</b><small>${esc(QBILL[q.bill]||'')}${q.bill!=='tm'?' · '+money(+q.amount||0):''}. Scheduling and starting work unlock once the work authorization is signed.</small></div></div>`+waBar(e)}
 function waBar(e){if(!can('estimates'))return'';const wa=e.wa||{},L=SUPA?activeLink(e,'wa'):null,d=x=>x?fshort(locD(x)):'';
   if(wa.signed)return'';
-  const st=L?(L.status==='declined'?`<b>Work authorization declined</b> · ${d(L.declinedAt)}`:`<b>Work authorization sent</b> · ${d(L.created)}${L.viewedAt?' · opened '+d(L.viewedAt):''}`):'<b>Work authorization</b> · not signed yet';
+  const st=L?(L.status==='declined'?`<b>Work authorization declined</b> · ${d(L.declinedAt)}`:`<b>Work authorization sent</b> · ${d(L.created)}${viewTxt(L)}`):'<b>Work authorization</b> · not signed yet';
   return`<div class="signbar wabar ${L&&L.status==='declined'?'sbad':''}">${ICON.doc}<span>${st}</span><button class="btn sm ghost" data-a="waView">${L?'View':'Preview'}</button>${SUPA?`<button class="btn sm ghost" data-a="waSend">${L&&L.status!=='declined'?'Link':'Send'}</button>`:''}<button class="btn sm ${L?'ghost':''}" data-a="waInPerson">Sign here</button></div>`}
 // any document signed on this phone or tablet: name + finger signature
 function sigPad(c){const dp=window.devicePixelRatio||1,b=c.getBoundingClientRect();c.width=b.width*dp;c.height=b.height*dp;const g=c.getContext('2d');g.scale(dp,dp);g.lineWidth=2.4;g.lineCap='round';g.lineJoin='round';g.strokeStyle='#0f172a';
@@ -6403,14 +6450,15 @@ function payShareDialog(e,inv,L){const url=payUrl(L.token),first=(e.customer.nam
 function payBarH(e,inv){if(!SUPA)return'';const L=activePay(e,inv);if(!L)return'';const d=x=>x?fshort(locD(x)):'';
   if(L.status==='processing')return`<div class="signbar">${ICON.money}<span><b>Bank payment processing</b> · ${money(L.amount)} — usually clears in a few business days</span></div>`;
   if(L.status==='failed')return`<div class="signbar sbad">${ICON.flag}<span><b>Online payment failed</b> · the customer can try again with the same link</span><button class="btn sm ghost" data-a="payLink" data-id="${inv.id}">Link</button></div>`;
-  return`<div class="signbar">${ICON.link}<span><b>Pay link sent</b> · ${money(L.amount)} · ${d(L.created)}${L.viewedAt?' · opened '+d(L.viewedAt):' · not opened yet'}</span><button class="btn sm ghost" data-a="payCancel" data-id="${inv.id}">Cancel</button></div>`}
+  return`<div class="signbar">${ICON.link}<span><b>Pay link sent</b> · ${money(L.amount)} · ${d(L.created)}${viewTxt(L)}</span><button class="btn sm ghost" data-a="payCancel" data-id="${inv.id}">Cancel</button></div>`}
 // pick up payments: on start, when the app comes back to the front, and every minute while open
 async function checkPays(){if(!SUPA||!SB||PLAT.legacy||PLAT.state!=='ready'||PLAT.offBoot||!navigator.onLine||PLAT.chkPay)return;
   const open=[];S.estimates.forEach(e=>(e.payLinks||[]).forEach(L=>{if(!L.revoked&&(L.status==='open'||L.status==='processing'||L.status==='failed'))open.push([e,L])}));if(!open.length)return;
-  PLAT.chkPay=true;let r;try{r=await SB.from('pay_links').select('token,viewed_at,status,paid_at,paid_amount,method,stripe_pi').in('token',open.map(x=>x[1].token))}catch(err){}PLAT.chkPay=false;
+  PLAT.chkPay=true;let r;const pc='token,viewed_at,status,paid_at,paid_amount,method,stripe_pi',tk=open.map(x=>x[1].token);try{r=await SB.from('pay_links').select(pc+(PLAT.noViews?'':',view_count,last_viewed_at')).in('token',tk);if(r&&r.error&&!PLAT.noViews){PLAT.noViews=1;r=await SB.from('pay_links').select(pc).in('token',tk)}}catch(err){}PLAT.chkPay=false;
   if(!r||r.error||!r.data)return;let ch=false;
   r.data.forEach(row=>{const it=open.find(x=>x[1].token===row.token);if(!it)return;const[e,L]=it,inv=e.invoices.find(i=>i.id===L.inv);
     if(row.viewed_at&&!L.viewedAt){L.viewedAt=row.viewed_at;touch(e);ch=true}
+    if(row.view_count!=null&&(row.view_count!==(L.views||0)||(row.last_viewed_at||null)!==(L.lastViewedAt||null))){L.views=row.view_count;L.lastViewedAt=row.last_viewed_at;touch(e);ch=true}
     if(row.status===L.status)return;
     if(row.status==='paid'&&inv){L.status='paid';L.paidAt=row.paid_at;const ref=row.stripe_pi||row.token.slice(0,10);
       if(!(inv.payments||[]).some(p=>p.link===L.token)){(inv.payments=inv.payments||[]).push({id:uid(),amount:r2(+row.paid_amount||L.amount),date:locD(row.paid_at||new Date().toISOString()),method:row.method||'Online payment',ref:ref.slice(-8),online:true,link:L.token})}
@@ -6533,21 +6581,22 @@ function payDialog(e,inv,p){const due=r2(inv.amount-invPaid(inv)),ed=!!p,meths=p
     const d={amount:r2(a),date:$('#pyD').value||today(),method:$('#pyM').value,ref:$('#pyR').value.trim()};
     if(ed)Object.assign(p,d);else(inv.payments=inv.payments||[]).push(Object.assign({id:uid()},d));
     $('#dialog').innerHTML='';touch(e);save();render();toast(ed?'Payment updated':invStatus(inv)==='Paid'?`${inv.num} paid in full`:`Payment of ${money(a)} recorded`)}}
+function invLinesH(e){const inv=e.invoices[0]||{},t=totals(e);return e.rooms.flatMap(r=>r.items).map(li=>`<tr><td><b>${esc(li.desc)}</b>${li.note?`<div class="nt">${esc(li.note)}</div>`:''}</td><td class="r">${money(lineCalc(li).total)}</td></tr>`).join('')+(t.tax?`<tr><td class="muted">Sales tax (${+e.tax}%)</td><td class="r">${money(t.tax)}</td></tr>`:'')+(inv.note?`<tr><td colspan="2" class="muted">${esc(inv.note)}</td></tr>`:'')}
 function invDoc(e,inv){
   const st=S.settings,b=billSum(e),idx=e.invoices.indexOf(inv),prior=r2(e.invoices.slice(0,idx).reduce((s,i)=>s+(+i.amount||0),0)),paid=invPaid(inv),due=r2(inv.amount-paid);
   const paidAll=b.paid,afterBal=r2(b.c-paidAll-due);
   return`<div class="doc"><div class="dh">${coHeader()}<div><div class="dtitle">INVOICE</div><table class="dmeta">
-   <tr><td>Invoice #</td><td><b>${esc(inv.num)}</b></td></tr><tr><td>Date</td><td>${fdate(inv.issued)}</td></tr><tr><td>Due</td><td><b>${inv.due?fdate(inv.due):'On receipt'}</b></td></tr><tr><td>Job ref</td><td>EST-${e.num}</td></tr></table></div></div>
+   <tr><td>Invoice #</td><td><b>${esc(inv.num)}</b></td></tr><tr><td>Date</td><td>${fdate(inv.issued)}</td></tr><tr><td>Due</td><td><b>${inv.due?fdate(inv.due):'On receipt'}</b></td></tr>${e.direct?'':`<tr><td>Job ref</td><td>EST-${e.num}</td></tr>`}</table></div></div>
   <div class="dparties"><div><div class="lb">Bill to</div><b>${esc(e.customer.name||'—')}</b><br>${esc(e.address||'')}<br>${esc([e.city,[e.st,e.zip].filter(Boolean).join(' ')].filter(Boolean).join(', '))}${e.customer.email?'<br>'+esc(e.customer.email):''}</div>
-   <div><div class="lb">Project</div><b>${esc(estName(e))}</b>${e.title&&e.name?'<br>'+esc(e.title):''}${e.claim?'<br>Claim # '+esc(e.claim):''}</div>
+   <div><div class="lb">${e.direct?"For":"Project"}</div><b>${esc(e.direct?e.title||estName(e):estName(e))}</b>${!e.direct&&e.title&&e.name?'<br>'+esc(e.title):''}${e.claim?'<br>Claim # '+esc(e.claim):''}</div>
    <div><div class="lb">Amount due</div><div class="invbig">${money(due)}</div>${paid?`<div style="color:#047857">${money(paid)} received</div>`:''}</div></div>
   <div class="droom"><table class="dt"><thead><tr><th>Description</th><th class="r" style="width:140px">Amount</th></tr></thead><tbody>
-   <tr><td><b>${esc(inv.desc||inv.type)}</b>${inv.pct?` <span class="muted">(${r2(inv.pct)}% of contract)</span>`:''}${inv.note?`<div class="nt">${esc(inv.note)}</div>`:''}</td><td class="r">${money(inv.amount)}</td></tr>
+   ${e.direct?invLinesH(e):`<tr><td><b>${esc(inv.desc||inv.type)}</b>${inv.pct?` <span class="muted">(${r2(inv.pct)}% of contract)</span>`:''}${inv.note?`<div class="nt">${esc(inv.note)}</div>`:''}</td><td class="r">${money(inv.amount)}</td></tr>`}
    ${(inv.payments||[]).map(p=>`<tr><td class="muted">Payment received ${fdate(p.date)} · ${esc(p.method)}${p.ref?' #'+esc(p.ref):''}</td><td class="r">−${money(+p.amount)}</td></tr>`).join('')}</tbody></table>
   <table class="dsum"><tr class="gt"><td>Amount due</td><td>${money(due)}</td></tr></table></div>
-  <div class="dnotes box"><div class="lb">Contract summary</div><table class="dsum" style="margin:6px 0 0;width:100%">
+  ${e.direct?"":`<div class="dnotes box"><div class="lb">Contract summary</div><table class="dsum" style="margin:6px 0 0;width:100%">
    <tr><td>Contract total</td><td>${money(b.c)}</td></tr><tr><td>Previously invoiced</td><td>${money(prior)}</td></tr><tr><td>This invoice</td><td>${money(inv.amount)}</td></tr>
-   <tr><td>Total paid to date</td><td>${money(paidAll)}</td></tr><tr><td><b>Remaining contract balance after this payment</b></td><td><b>${money(Math.max(0,afterBal))}</b></td></tr></table></div>
+   <tr><td>Total paid to date</td><td>${money(paidAll)}</td></tr><tr><td><b>Remaining contract balance after this payment</b></td><td><b>${money(Math.max(0,afterBal))}</b></td></tr></table></div>`}
   ${st.payInstr?`<div class="dnotes"><div class="lb">How to pay</div><p>${esc(st.payInstr)}</p></div>`:''}
   ${st.invoiceNote?`<div class="dnotes"><p>${esc(st.invoiceNote)}</p></div>`:''}</div>`}
 function invMessage(e,inv){const due=r2(inv.amount-invPaid(inv)),first=(e.customer.name||'').split(' ')[0];
@@ -6556,6 +6605,7 @@ function invMessage(e,inv){const due=r2(inv.amount-invPaid(inv)),first=(e.custom
 // the invoice goes out with the original estimate and every approved change order behind it, so everyone is looking at the same numbers
 function estOrigDoc(e){return estDoc(Object.assign({},e,{rooms:e.rooms.filter(r=>!r.coArea).map(r=>Object.assign({},r,{items:r.items.filter(li=>!li.co)}))}))}
 function invPackDoc(e,inv){const cos=(e.changeOrders||[]).filter(c=>c.status==='Approved'),pg=h=>h.replace('<div class="doc"','<div class="doc newpage"');
+  if(e.direct)return invDoc(e,inv)+cos.map(c=>pg(coDoc(e,c))).join('');
   if(e.quick){const lines=e.rooms.some(r=>r.items.length)&&e.quick.bill!=='fixed',
       note=`<div class="dnotes"><div class="lb">Included with this invoice</div><p>${e.wa&&e.wa.signed?'Signed work authorization':'Work authorization'}${lines?', time and materials detail':''}${cos.length?' and approved change order'+(cos.length>1?'s ':' ')+cos.map(c=>esc(c.num)).join(', '):''} — on the following pages.</p></div>`;
     return invDoc(e,inv).replace(/<\/div>\s*$/,note+'</div>')+pg(waDoc(e))+(lines?pg(estOrigDoc(e)):'')+cos.map(c=>pg(coDoc(e,c))).join('')}
@@ -6773,6 +6823,45 @@ async function aiCall(text){if(!SUPA)return{error:'The AI builder works with you
   let tok='';try{const s=SB&&(await SB.auth.getSession()).data.session;tok=s?s.access_token:''}catch(e){}
   let r;try{r=await fetch(aiFnUrl(),{method:'POST',headers:{'Content-Type':'application/json',apikey:CFG.supabaseKey,...(tok?{Authorization:'Bearer '+tok}:{})},body:JSON.stringify({text,catalog:aiCatalog()})})}catch(e){return{error:'Couldn’t reach the AI. Check your connection and try again.'}}
   let d={};try{d=await r.json()}catch(e){}if(!r.ok&&!d.error)d.error=r.status===404?'The AI builder isn’t set up yet — deploy the ai-estimate function in Supabase (see README).':'AI error '+r.status;return d}
+/* ---------- bring in an estimate made somewhere else: a PDF, or a photo of a paper one. The AI copies the customer and lines, you check them ---------- */
+async function aiImport(file){if(!SUPA)return{error:'Bringing in a PDF works with your online account.'};if(!navigator.onLine)return{error:'Connect to the internet to bring in a PDF.'};
+  const data=await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]||'');r.onerror=()=>ok('');r.readAsDataURL(file)});
+  let tok='';try{const s=SB&&(await SB.auth.getSession()).data.session;tok=s?s.access_token:''}catch(e){}
+  let r;try{r=await fetch(aiFnUrl(),{method:'POST',headers:{'Content-Type':'application/json',apikey:CFG.supabaseKey,...(tok?{Authorization:'Bearer '+tok}:{})},body:JSON.stringify({mode:'import',file:data,mime:file.type})})}catch(e){return{error:'Couldn’t reach the AI. Check your connection and try again.'}}
+  let d={};try{d=await r.json()}catch(e){}if(!r.ok&&!d.error)d.error=r.status===404?'The AI helper isn’t set up yet — deploy the ai-estimate function in Supabase (see README).':'AI error '+r.status;
+  if(r.ok&&!d.estimate&&!d.error)d.error='The AI helper needs updating to read PDFs — redeploy the ai-estimate function in Supabase.';return d}
+const impLineTot=it=>it.total!=null&&isFinite(+it.total)?r2(+it.total):r2((+it.qty||0)*(+it.unit_price||0));
+function importDialog(){
+  const draw=(body,foot)=>{$('#dialog').innerHTML=`<div class="mback" style="z-index:80"><div class="modal" style="width:680px;height:auto;max-height:94vh"><div class="mh"><div><h3>Bring in an estimate</h3><p>From a PDF, or a photo of a paper estimate</p></div><button class="ib" data-dc title="Close">${ICON.x}</button></div><div class="mbd stackf">${body}</div><div class="mf">${foot}</div></div></div>`};
+  draw(`<p style="margin:0;font-size:14px">Pick the estimate file. The AI reads it and copies the customer, the areas and every priced line with its price. You check it before anything is saved.</p>
+    <label class="btn" style="align-self:flex-start;cursor:pointer">${ICON.doc}Choose a PDF or photo<input type="file" id="impF" accept="application/pdf,image/jpeg,image/png,image/webp" hidden></label>
+    <div class="muted" id="impN" style="font-size:13.5px">Up to about 10 MB. Prices come over exactly as written — nothing is repriced.</div>`,`<button class="btn" data-dc>Cancel</button><button class="btn pri" id="impGo" disabled>Read it</button>`);
+  let file=null;$('#impF').onchange=ev=>{file=ev.target.files[0]||null;$('#impN').textContent=file?`${file.name} · ${(file.size/1048576).toFixed(1)} MB`:'';$('#impGo').disabled=!file;if(file&&file.size>10.4*1048576){toast('That file is over 10 MB — try a smaller PDF or a photo','bad');$('#impGo').disabled=true}};
+  $('#impGo').onclick=async()=>{if(!file)return;draw(`<div class="empty" style="padding:30px 10px"><div class="ic">${ICON.spark}</div><h3>Reading ${esc(file.name)}…</h3><p>This usually takes 20–60 seconds for a few pages.</p></div>`,`<button class="btn" data-dc>Cancel</button>`);
+    const d=await aiImport(file);if(!$('#dialog .mback'))return;
+    if(d.error||!d.estimate){draw(`<div class="qfwarn" style="padding:12px 14px">${esc(d.error||'Something went wrong.')}</div>`,`<button class="btn" data-dc>Close</button><button class="btn pri" id="impAgain">Try another file</button>`);$('#impAgain').onclick=importDialog;return}
+    importReview(d.estimate,file.name)}}
+function importReview(x,fname){const areas=(x.areas||[]).filter(a=>(a.items||[]).length),c=x.customer||{};
+  const sub=r2(areas.reduce((s,a)=>s+a.items.reduce((t,it)=>t+impLineTot(it),0),0)),tax=+x.tax_amount||0,tot=r2(sub+tax),docTot=x.total!=null?+x.total:null,off=docTot!=null&&Math.abs(docTot-tot)>0.02;
+  const n=areas.reduce((s,a)=>s+a.items.length,0);
+  $('#dialog .mbd').innerHTML=`${!n?`<div class="qfwarn" style="padding:12px 14px">No priced lines were found in this file.</div>`:''}
+   <div class="grid g2" style="gap:6px 14px;font-size:14px"><div><div class="muted" style="font-size:12.5px">Customer</div><b>${esc(c.name||'—')}</b>${c.phone?'<br>'+esc(c.phone):''}${c.email?'<br>'+esc(c.email):''}</div>
+    <div><div class="muted" style="font-size:12.5px">Job address</div>${esc(c.address||'—')}<br>${esc([c.city,[c.state,c.zip].filter(Boolean).join(' ')].filter(Boolean).join(', '))}</div>
+    <div><div class="muted" style="font-size:12.5px">Job</div>${esc(x.title||'—')}</div><div><div class="muted" style="font-size:12.5px">From</div>${esc([x.written_by,x.estimate_number&&'#'+x.estimate_number,x.date].filter(Boolean).join(' · ')||fname)}</div></div>
+   <div style="border:1px solid var(--line);border-radius:10px;max-height:44vh;overflow:auto">${areas.map(a=>`<div style="padding:8px 12px 4px;font-weight:700;font-size:13.5px;background:var(--bg)">${esc(a.name)}</div>${a.items.map(it=>`<div style="display:flex;gap:10px;padding:5px 12px;font-size:13.5px;border-top:1px solid var(--line)"><span style="flex:1">${esc(it.description)}${it.note?`<div class="muted" style="font-size:12.5px">${esc(it.note)}</div>`:''}</span><span class="muted" style="white-space:nowrap">${+it.qty} ${esc(it.unit)} × ${money(+it.unit_price)}</span><b style="white-space:nowrap;min-width:84px;text-align:right">${money(impLineTot(it))}</b></div>`).join('')}`).join('')}</div>
+   <div style="display:flex;justify-content:flex-end;gap:18px;font-size:14px;flex-wrap:wrap">${tax?`<span>Lines ${money(sub)}</span><span>Tax ${money(tax)}</span>`:''}<b>Total ${money(tot)}</b>${docTot!=null?`<span style="color:${off?'var(--bad)':'var(--ok)'}">${off?'Document says '+money(docTot)+' — check the lines':'Matches the document'}</span>`:''}</div>
+   ${(x.questions||[]).length?`<div class="qfwarn" style="padding:10px 14px;font-size:13.5px"><b>Check these</b><ul style="margin:4px 0 0 18px;padding:0">${x.questions.map(q=>`<li>${esc(q)}</li>`).join('')}</ul></div>`:''}
+   <p class="muted" style="margin:0;font-size:13px">It comes in as a draft estimate with these exact prices (no overhead or profit added). You can edit anything after.</p>`;
+  $('#dialog .mf').innerHTML=`<button class="btn" data-dc>Cancel</button><button class="btn pri" id="impOk" ${n?'':'disabled'}>Create estimate</button>`;
+  $('#impOk').onclick=()=>{const s=S.settings,zip=c.zip||s.homeZip||'';
+    const e={id:uid(),num:s.nextNum++,status:'Draft',created:today(),date:today(),updated:new Date().toISOString(),customer:{name:c.name||'',phone:c.phone||'',email:c.email||''},address:c.address||'',city:c.city||'',st:c.state||'',zip,claim:'',carrier:'',title:x.title||'',notes:x.notes||'',terms:s.terms,oh:0,pr:0,tax:0,plMonth:CUR,factor:null,rooms:[],sows:[]};
+    e.factor=lookupZip(zip);if(!e.st&&e.factor.state)e.st=e.factor.state;normEst(e);
+    const taxed=tax>0&&sub>0;if(taxed)e.tax=Math.round(tax/sub*100*1000)/1000;
+    areas.forEach(a=>{const rm=newRoom('gen',a.name||'Scope of work');a.items.forEach(it=>{const q=+it.qty||1,u=r2(+it.unit_price||0),lt=impLineTot(it);
+      rm.items.push({id:uid(),code:'CUS',cat:'CUS',desc:it.description||'',unit:it.unit||'LS',act:'+',qty:q,note:it.note||'',pu:u,pm:taxed?u:0,taxable:taxed,ovUnit:null,ovTotal:Math.abs(q*u-lt)>0.01?lt:null})});e.rooms.push(rm)});
+    e.imported={file:fname,from:x.written_by||'',num:x.estimate_number||'',date:x.date||'',at:new Date().toISOString(),total:docTot};
+    S.estimates.push(e);try{custSync()}catch(err){}$('#dialog').innerHTML='';V={view:'est',id:e.id,tab:'items',from:'list'};save();render();window.scrollTo(0,0);
+    toast(`Estimate created from ${fname} — ${money(totals(e).total)}`)}}
 function aiDialog(e){const add=!!e;
   $('#dialog').innerHTML=`<div class="mback" style="z-index:80"><div class="modal" style="width:600px;height:auto"><div class="mh"><div><h3>${ICON.spark}${add?'Add to this estimate with AI':'Build an estimate with AI'}</h3><p>Describe the job — rooms, sizes and the work. You get a draft to check, not a final price.</p></div><button class="ib" data-dc title="Close">${ICON.x}</button></div>
    <div class="mbd stackf"><textarea class="in" id="aiT" style="min-height:190px;font-size:15px" placeholder="Example: Kitchen 14 x 12, 8 ft ceiling. Tear out wet drywall 2 ft up on all walls and replace, new base cabinets 12 LF, paint walls and ceiling. Hall bath 8 x 5: new vanity, toilet and tile floor. Dumpster and permit.">${esc(ui.aiText||'')}</textarea>
@@ -6815,7 +6904,9 @@ function tplChooser(start){const est=can('estimates'),dry=can('mitigation'),L=es
   $('#modal').innerHTML=`<div class="mback" data-a="bg"><div class="modal" style="width:560px"><div class="mh"><div><h3>${start?'New':'New estimate'}</h3><p>${start?'What do you want to start?':'Start blank or from one of your job templates.'}</p></div><button class="ib" data-a="closeModal">${ICON.x}</button></div>
    <div class="mbd"><div class="tpllist">
     ${est?`<button class="tplrow" data-a="tplUse" data-id="blank"><span class="tplic" style="background:var(--ink)">${ICON.plus}</span><span class="tplm"><b>${start?'New estimate':'Blank estimate'}</b><small>${start?'Blank — one empty room, priced for your home zip':'One empty room · priced for your home zip'}</small></span></button>`:''}
+    ${can("billing")?`<button class="tplrow" data-a="invOnlyNew"><span class="tplic" style="background:#0ea5e9">${ICON.doc}</span><span class="tplm"><b>Invoice only — no estimate or job</b><small>Bill a customer directly: a service call, a small repair, materials. Add the charges and send it</small></span></button>`:""}
     ${est?`<button class="tplrow" data-a="quickNew"><span class="tplic" style="background:#059669">${ICON.flag}</span><span class="tplm"><b>Quick job — no estimate</b><small>Small, urgent or time-and-materials work. The customer signs a short work authorization before you start</small></span></button>`:''}
+    ${est&&SUPA?`<button class="tplrow" data-a="impNew"><span class="tplic" style="background:#475569">${ICON.doc}</span><span class="tplm"><b>Bring in an estimate from a PDF</b><small>Made in another program, or a photo of a paper one — the AI copies the customer and every line with its price</small></span></button>`:""}
     ${est&&addonOn('ai')?`<button class="tplrow" data-a="aiNew"><span class="tplic" style="background:linear-gradient(135deg,#7c3aed,#2457d6)">${ICON.spark}</span><span class="tplm"><b>Build an estimate with AI</b><small>Type or talk through the rooms, sizes and work — get a draft to check and finish</small></span></button>`:''}
     ${start&&est?lead:''}${start&&dry?dryRow:''}${start&&L.length?`<div class="dcsec" style="margin:10px 2px 2px">Or start an estimate from a template</div>`:''}${L.map(t=>{const ni=(t.rooms||[]).reduce((n,r)=>n+(r.items||[]).length,0);return`<div class="tplrow" data-a="tplUse" data-id="${t.id}"><span class="tplic" style="background:${t.color||'#2457d6'}">${esc((t.name||'?').split(/\s+/).map(w=>w[0]).join('').slice(0,3).toUpperCase())}</span><span class="tplm"><b>${esc(t.name)}</b><small>${esc(t.desc||'')}${t.desc?' · ':''}${(t.rooms||[]).length} area${(t.rooms||[]).length===1?'':'s'} · ${ni} items</small></span><button class="ib del" data-a="tplDel" data-id="${t.id}" title="Remove this template">${ICON.trash}</button></div>`}).join('')}</div>
     ${start?'':lead}
@@ -6876,10 +6967,13 @@ const A={
      SB.from('sign_links').select('doc,signature,signed_name,signed_at').eq('token',tk).maybeSingle().then(r=>{const d=r&&r.data;if(!d||!d.doc||!d.doc.html){toast('Couldn’t find the copy they signed','bad');return}
        preview(`Estimate ${nm} (earlier signed version)`,d.doc.html+(d.signature?signedSigsH({name:d.signed_name,at:d.signed_at,sig:d.signature,via:'e-signature'},'Customer — accepted this earlier version (replaced after changes)'):''))},()=>toast('Couldn’t load it — check your connection','bad'))}},
  aiNew:()=>{closeModal();closeSheet();aiDialog(null)},
+ impNew:()=>{closeModal();closeSheet();importDialog()},
  aiAdd:()=>{closeSheet();const e=curEst();if(e)aiDialog(e)},
  navReset:()=>{const o=Object.assign({},S.settings.navOrder||{});delete o[navKey()];S.settings.navOrder=o;save();render();toast('Menu is back in the original order')},
  dryNew:()=>{closeModal();closeSheet();dryJobDialog()},
  quickNew:()=>{closeModal();closeSheet();quickJobDialog()},
+ invOnlyNew:()=>{closeModal();closeSheet();quickInvDialog()},
+ invOnlyEdit:()=>{const e=curEst();if(e&&e.direct)quickInvDialog(e)},
  tplUse:(a,ev)=>{if(ev.target.closest('[data-a="tplDel"]'))return;const id=a.dataset.id;closeModal();if(id==='blank'){newEst();return}const t=tplList().find(x=>x.id===id);newEst(t)},
  tplDel:async(a,ev)=>{ev.stopPropagation();const t=tplList().find(x=>x.id===a.dataset.id);if(!t)return;closeModal();if(!await ask({title:`Remove the “${t.name}” template?`,msg:"Estimates already started from it aren't affected.",ok:'Remove',danger:true})){tplChooser();return}
    S.templates=tplOwn().filter(x=>x.id!==t.id);save();tplChooser();toast('Template removed')},
@@ -7468,20 +7562,21 @@ function addrDraw(){const old=document.getElementById('addrSug');if(old)old.remo
 // the map data spells streets out ("North High Street"), so spell out what people type ("N High St")
 const ADDR_AB={n:'North',s:'South',e:'East',w:'West',ne:'Northeast',nw:'Northwest',se:'Southeast',sw:'Southwest',st:'Street',ave:'Avenue',av:'Avenue',rd:'Road',dr:'Drive',blvd:'Boulevard',ln:'Lane',ct:'Court',cir:'Circle',pl:'Place',pkwy:'Parkway',hwy:'Highway',ter:'Terrace',trl:'Trail',sq:'Square',xing:'Crossing',pt:'Point',mt:'Mount'};
 const addrExpand=q=>q.replace(/\b([A-Za-z]{1,4})\.?(?=\s|$)/g,(m,w)=>ADDR_AB[w.toLowerCase()]||m);
-async function addrLookup(q){if(AS.ctl)AS.ctl.abort();AS.ctl=new AbortController();
+async function addrLookup(q){if(AS.ctl)AS.ctl.abort();const ctl=AS.ctl=new AbortController(),slow=setTimeout(()=>{ctl.abort();if(!AS.warned){AS.warned=1;toast("Address suggestions aren’t responding right now — type the address in","bad")}},5000);
   const e=curEst(),num=(q.match(/^\s*(\d+[A-Za-z]?)\b/)||[])[1]||'',near=e&&e.city&&!new RegExp(e.city.replace(/[^\w ]/g,''),'i').test(q)?e.city:'';
-  try{const r=await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(addrExpand(q)+(near?' '+near:''))}&limit=8&lang=en&lat=39.96&lon=-82.99&layer=house&layer=street&zoom=10&location_bias_scale=0.1`,{signal:AS.ctl.signal});if(!r.ok)return;const d=await r.json();
+  try{const r=await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(addrExpand(q)+(near?' '+near:''))}&limit=8&lang=en&lat=39.96&lon=-82.99&layer=house&layer=street&zoom=10&location_bias_scale=0.1`,{signal:ctl.signal});if(!r.ok){clearTimeout(slow);return}const d=await r.json();
     const seen=new Set();AS.res=(d.features||[]).map(f=>f.properties||{}).filter(p=>p.countrycode==='US'&&(p.street||p.name)).map(p=>{const line1=[p.housenumber||num,p.street||p.name].filter(Boolean).join(' ');return{line1,city:p.city||p.town||p.village||p.district||p.county||'',st:US_ST[(p.state||'').toLowerCase()]||p.state||'',zip:(p.postcode||'').slice(0,5)}}).filter(a=>{const k=(a.line1+a.city+a.zip).toLowerCase();if(seen.has(k))return false;seen.add(k);return true}).slice(0,5);
-    AS.i=-1;addrDraw()}catch(err){}}
+    clearTimeout(slow);AS.i=-1;addrDraw()}catch(err){clearTimeout(slow)}}
 function addrPick(i){const a=AS.list[i];if(!a)return;
-  if(AS.inp&&(AS.inp.id==='ld-address'||AS.inp.id==='jd-address')){const pf=AS.inp.id.slice(0,3),sv=(k,v)=>{const el=$('#'+pf+k);if(el&&v)el.value=v};sv('address',a.line1);sv('city',a.city);sv('st',a.st);sv('zip',a.zip);addrClose();return}
+  if(AS.inp&&AS.inp.id!=='e-address'){const pf=AS.inp.id.slice(0,3),sv=(k,v)=>{const el=$('#'+pf+k);if(el&&v)el.value=v};sv('address',a.line1);sv('city',a.city);sv('st',a.st);sv('zip',a.zip);addrClose();return}
   const e=curEst();if(!e)return;e.address=a.line1;if(a.city)e.city=a.city;if(a.st)e.st=a.st;if(a.zip)e.zip=a.zip;addrClose();touch(e);save();render();toast('Address filled in'+(a.zip?' — prices use zip '+a.zip:''))}
-document.addEventListener('input',ev=>{const t=ev.target;if(t.id!=='e-address'&&t.id!=='ld-address'&&t.id!=='jd-address')return;AS.inp=t;clearTimeout(AS.t);AS.res=[];addrClose();if(AS.ctl)AS.ctl.abort();const q=t.value.trim();
+document.addEventListener('input',ev=>{const t=ev.target;if(!ADDRF.includes(t.id))return;AS.inp=t;clearTimeout(AS.t);AS.res=[];addrClose();if(AS.ctl)AS.ctl.abort();const q=t.value.trim();
   if(q.length<5||!/\d/.test(q)||!navigator.onLine){AS.res=[];addrClose();return}AS.t=setTimeout(()=>addrLookup(q),350)});
-document.addEventListener('keydown',ev=>{if((ev.target.id!=='e-address'&&ev.target.id!=='ld-address'&&ev.target.id!=='jd-address')||!AS.list.length)return;
+document.addEventListener('keydown',ev=>{if(!ADDRF.includes(ev.target.id)||!AS.list.length)return;
   if(ev.key==='ArrowDown'||ev.key==='ArrowUp'){ev.preventDefault();AS.i=(AS.i+(ev.key==='ArrowDown'?1:-1)+AS.list.length)%AS.list.length;addrDraw()}
   else if(ev.key==='Enter'&&AS.i>=0){ev.preventDefault();addrPick(AS.i)}else if(ev.key==='Escape')addrClose()},true);
-document.addEventListener('focusout',ev=>{if(ev.target.id==='e-address'||ev.target.id==='ld-address'||ev.target.id==='jd-address')setTimeout(addrClose,150)});
+const ADDRF=['e-address','ld-address','jd-address','qj-address','qi-address'];
+document.addEventListener('focusout',ev=>{if(ADDRF.includes(ev.target.id))setTimeout(addrClose,150)});
 window.addEventListener('scroll',()=>{if(document.getElementById('addrSug'))addrDraw()},true);
 document.addEventListener('input',ev=>{const t=ev.target;if(t.id==='tsMg')tsRefresh(t.closest('#modal,#msheet'));
   if(t.id==='q'){ui.q=t.value;$('#estRows').innerHTML=listRows()}

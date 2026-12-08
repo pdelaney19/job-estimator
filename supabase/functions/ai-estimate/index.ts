@@ -1,5 +1,7 @@
 // Job Estimator — AI estimate builder (Supabase Edge Function "ai-estimate")
 //
+// Also: mode "import" reads an estimate made somewhere else (a PDF, or a photo of a paper one) and returns its customer and lines.
+//
 // The app sends what the user typed (rooms, measurements, scope) plus its price-list catalog (code | description | unit).
 // Claude turns that into a draft: rooms with sizes and line items picked from the catalog. The app shows the draft for
 // review before anything is added to an estimate. It is a starting point, never a final price.
@@ -90,6 +92,113 @@ const TOOL = {
   },
 } as const;
 
+
+// ---- Import: read an estimate someone already made (a PDF, or a photo of a paper one) and copy it into the app ----
+const SYSTEM_IMPORT = `You read construction and home-service estimates, quotes, proposals and bids (PDFs, scans or photos) and copy them into structured data so a contractor can bring them into their estimating app.
+
+Copy what the document says. Never invent or estimate prices, quantities or work that isn't on it.
+- customer: the customer / client / "bill to" / "prepared for" person or company and the job address. Not the company that wrote the estimate. Empty strings for anything not shown.
+- areas: keep the document's own grouping (rooms, sections, phases, trades). If it has no grouping, use one area named "Scope of work".
+- items: one per priced line, in order. description: the line's text (merge wrapped lines; keep it readable, no line numbers). qty and unit as printed (unit like EA, SF, LF, HR, LS); if no quantity is shown use qty 1 and unit "LS". unit_price: the price per unit; if only a line total is shown, use qty 1, unit "LS" and unit_price = the line total. total: the line total as printed, or null if not shown.
+- Unpriced lines that describe scope (notes, inclusions, exclusions) go in the item's note of the line they belong to, or in "notes" if they apply to the whole job. Section subtotals are not items.
+- tax_amount and total: as printed on the document, or null. Discounts go in as an item with a negative unit_price.
+- questions: anything you couldn't read or that looks inconsistent (for example line totals that don't add up to the total). Empty if none.
+- title: a short job name, like "Hall bath remodel", from the document.
+
+If the file is not an estimate or quote at all, return no areas and say so in questions.
+Always answer by calling the import_estimate tool exactly once.`;
+
+const IMPORT_TOOL = {
+  name: "import_estimate",
+  description: "Return the estimate copied from the document.",
+  strict: true,
+  input_schema: {
+    type: "object",
+    properties: {
+      title: { type: "string" },
+      written_by: { type: "string" },
+      estimate_number: { type: "string" },
+      date: { type: "string" },
+      customer: {
+        type: "object",
+        properties: {
+          name: { type: "string" }, phone: { type: "string" }, email: { type: "string" },
+          address: { type: "string" }, city: { type: "string" }, state: { type: "string" }, zip: { type: "string" },
+        },
+        required: ["name", "phone", "email", "address", "city", "state", "zip"],
+        additionalProperties: false,
+      },
+      areas: {
+        type: "array",
+        items: {
+          type: "object",
+          properties: {
+            name: { type: "string" },
+            items: {
+              type: "array",
+              items: {
+                type: "object",
+                properties: {
+                  description: { type: "string" },
+                  qty: { type: "number" },
+                  unit: { type: "string" },
+                  unit_price: { type: "number" },
+                  total: { type: ["number", "null"] },
+                  note: { type: "string" },
+                },
+                required: ["description", "qty", "unit", "unit_price", "total", "note"],
+                additionalProperties: false,
+              },
+            },
+          },
+          required: ["name", "items"],
+          additionalProperties: false,
+        },
+      },
+      tax_amount: { type: ["number", "null"] },
+      total: { type: ["number", "null"] },
+      notes: { type: "string" },
+      questions: { type: "array", items: { type: "string" } },
+    },
+    required: ["title", "written_by", "estimate_number", "date", "customer", "areas", "tax_amount", "total", "notes", "questions"],
+    additionalProperties: false,
+  },
+} as const;
+
+const IMPORT_TYPES = ["application/pdf", "image/jpeg", "image/png", "image/webp", "image/gif"];
+
+async function importEstimate(file: string, mime: string) {
+  if (!IMPORT_TYPES.includes(mime)) return json({ error: "Use a PDF or a photo (JPG or PNG) of the estimate." }, 400);
+  if (!file || file.length < 100) return json({ error: "The file is empty." }, 400);
+  if (file.length > 14_000_000) return json({ error: "That file is too big (over about 10 MB). Try a smaller PDF or a photo." }, 413);
+  const source = { type: "base64" as const, media_type: mime as "application/pdf", data: file };
+  const part = mime === "application/pdf"
+    ? { type: "document" as const, source }
+    : { type: "image" as const, source: { ...source, media_type: mime as "image/jpeg" | "image/png" | "image/webp" | "image/gif" } };
+  const client = new Anthropic();
+  try {
+    const stream = client.messages.stream({
+      model: "claude-opus-5-5",
+      max_tokens: 32000,
+      output_config: { effort: "medium" },
+      system: SYSTEM_IMPORT,
+      tools: [IMPORT_TOOL],
+      tool_choice: { type: "auto" },
+      messages: [{ role: "user", content: [part, { type: "text", text: "Copy this estimate." }] }],
+    });
+    const response = await stream.finalMessage();
+    if (response.stop_reason === "refusal") return json({ error: "The AI couldn't read this one." }, 422);
+    if (response.stop_reason === "max_tokens") return json({ error: "That estimate is too long to bring in at once. Try splitting the PDF." }, 422);
+    const call = response.content.find((b) => b.type === "tool_use" && b.name === "import_estimate");
+    if (!call || call.type !== "tool_use") return json({ error: "The AI didn't return the estimate. Try again." }, 502);
+    return json({ estimate: call.input, usage: response.usage });
+  } catch (err) {
+    if (err instanceof Anthropic.RateLimitError) return json({ error: "The AI is busy right now. Try again in a minute." }, 429);
+    if (err instanceof Anthropic.AuthenticationError) return json({ error: "The AI key in Supabase isn't valid. Check ANTHROPIC_API_KEY." }, 503);
+    if (err instanceof Anthropic.APIError) return json({ error: `AI error ${err.status ?? ""}: ${err.message}` }, 502);
+    return json({ error: "Couldn't reach the AI. Check your connection and try again." }, 502);
+  }
+}
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return json({ error: "Use POST" }, 405);
@@ -97,8 +206,9 @@ Deno.serve(async (req) => {
   const who = await whoAmI(req);
   if (!who) return json({ error: "Sign in with an approved account to use the AI builder." }, 401);
 
-  let body: { text?: string; catalog?: string; zip?: string };
+  let body: { text?: string; catalog?: string; zip?: string; mode?: string; file?: string; mime?: string };
   try { body = await req.json(); } catch { return json({ error: "Bad request" }, 400); }
+  if (body.mode === "import") return importEstimate(String(body.file ?? ""), String(body.mime ?? ""));
   const text = String(body.text ?? "").trim().slice(0, 6000);
   const catalog = String(body.catalog ?? "").slice(0, 200000);
   if (text.length < 8) return json({ error: "Describe the job first — rooms, sizes and the work to do." }, 400);
