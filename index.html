@@ -19,7 +19,11 @@
 <script>/* show this company's colors from the first frame (saved by applyTheme), instead of the default blue until the data loads */
 try{var tc=JSON.parse(localStorage.getItem('themeCache')||'null'),ok=function(h){return/^#[0-9a-f]{6}$/i.test(h||'')};
   if(tc&&ok(tc.acc)&&ok(tc.side)){var rs=document.documentElement.style;rs.setProperty('--acc',tc.acc);if(ok(tc.acc2))rs.setProperty('--acc2',tc.acc2);if(ok(tc.accbg))rs.setProperty('--accbg',tc.accbg);rs.setProperty('--side',tc.side);
-    var mt=document.querySelector('meta[name="theme-color"]');if(mt)mt.setAttribute('content',tc.side)}}catch(e){}</script>
+    var mt=document.querySelector('meta[name="theme-color"]');if(mt)mt.setAttribute('content',tc.side)}}catch(e){}
+/* dark mode (My account → Appearance), per device: light, dark, or auto = follow the device */
+function applyDark(){var m='light';try{m=localStorage.getItem('estimator-theme')||'light'}catch(e){}var on=m==='dark'||(m==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  if(location.search.match(/[?&](sign|pay|req)=/))on=false;document.documentElement.classList.toggle('dark',on)}
+applyDark();try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyDark)}catch(e){}</script>
 <!--/web-app-->
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
@@ -1355,6 +1359,312 @@ body.kpfull #view>.card{margin:24px}
  body.ph2 .mnav button{font-size:13.5px;font-weight:700;color:#5b6576;gap:4px}body.ph2 .mnav button svg{width:25px;height:25px}
  body.ph2 .mnav .mnew i{width:56px;height:56px;margin-top:-24px}body.ph2 .mnav .mnew i svg{width:26px;height:26px}
  h1{font-size:26px}
+}
+html.dark{color-scheme:dark;--bg:#0d1320;--panel:#171e2b;--ink:#e6eaf1;--ink2:#a7b1c2;--ink3:#6f7b91;--line:#2a3448;--line2:#1f2737;--ok:#34d399;--okbg:#10291f;--warn:#f0b35a;--warnbg:#2d2410;--bad:#f87171;--badbg:#331a1a;--sh:0 1px 2px rgba(0,0,0,.35)}
+html.dark{--accbg:color-mix(in srgb,var(--acc) 20%,#171e2b)!important}
+html.dark a{color:#8fb0f7}
+html.dark .t{background:#2c3850;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+/* documents and their previews stay paper-white in dark mode */
+html.dark .doc{--bg:#f4f5f7;--panel:#fff;--ink:#0f172a;--ink2:#475569;--ink3:#94a3b8;--line:#e6e8ec;--line2:#f1f3f6;--accbg:#eef3ff;--ok:#047857;--okbg:#e9f9f1;--warn:#a15c07;--warnbg:#fff6e5;--bad:#c62828;--badbg:#fdeeee;color:var(--ink);color-scheme:light}
+html.dark .doc a{color:var(--acc)}
+/* dark mode: generated from the light colors above (documents stay paper-white) */
+@media screen{
+html.dark .btn{background:#171e2b}
+html.dark .btn:hover{background:#1c2e40;border-color:#343e52}
+html.dark .btn.ghost:hover{background:#20293b}
+html.dark .ib:hover{background:#20293b}
+html.dark .ib.on{color:color-mix(in srgb,var(--acc) 50%,#fff)}
+html.dark .in,html.dark select.in,html.dark textarea.in{background:#171e2b}
+html.dark .in:focus{border-color:#304164}
+html.dark .s-Draft{background:#20293b;color:#9ba9bc}
+html.dark .s-Sent{color:color-mix(in srgb,var(--acc) 50%,#fff)}
+html.dark .seg{background:#1f283a}
+html.dark .seg button.on{background:#171e2b}
+html.dark .tbl th{background:#222e39}
+html.dark .tbl tr.click:hover td{background:#19202e}
+html.dark .empty .ic{color:color-mix(in srgb,var(--acc) 50%,#fff)}
+html.dark .rname:focus{border-color:#304164;background:#171e2b}
+html.dark .rtype{background:#1f283a}
+html.dark .li th{background:#222e39}
+html.dark .li .code{color:color-mix(in srgb,var(--acc) 50%,#fff)}
+html.dark .ovf{border-color:#665431!important;color:#e4bf92!important}
+html.dark .chips{background:#171e2b}
+html.dark .chip{color:color-mix(in srgb,var(--acc) 50%,#fff)}
+html.dark .chip:hover{background:#192543}
+html.dark .dsc:hover{background:#171e2b}
+html.dark .dsc:focus{border-color:#304164;background:#171e2b}
+html.dark .room.drop-into{outline:2px dashed #2f3e61}
+html.dark .note .in{background:#19212f}
+html.dark .upd{color:color-mix(in srgb,var(--acc) 50%,#fff)}
+html.dark .modal{background:#171e2b}
+html.dark .pk-cats button:hover{background:#1e2637}
+html.dark .pk-cats button.on{color:color-mix(in srgb,var(--acc) 50%,#fff)}
+html.dark .pk-row:hover{background:#19212f}
+html.dark .pk-row .code{color:color-mix(in srgb,var(--acc) 50%,#fff)}
+html.dark .pk-head{background:#222e39}
+html.dark .pk-head:hover{background:#222e39}
+html.dark .checks label:has(input:checked){border-color:#2f3e61}
+html.dark .pltbl .ed{border-color:#665431}
+html.dark .cathead td{background:#1b2333}
+html.dark .tag{background:#1f283a}
+html.dark #preview{background:#253045}
+html.dark .pvbar{background:#171e2b}
+html.dark body{background:#171e2b}
+html.dark #preview{background:#171e2b}
+html.dark .ename:focus{border-color:#304164;background:#171e2b}
+html.dark .tabs button.on{color:color-mix(in srgb,var(--acc) 50%,#fff)}
+html.dark .tabs .cnt{background:#20293b}
+html.dark .pltools .tool:hover{background:#1e2739}
+html.dark .pltools .tool.on{color:color-mix(in srgb,var(--acc) 50%,#fff)}
+html.dark .plcanvas{background:#19202f}
+html.dark .plside .rlist button:hover{background:#1e2637}
+html.dark .proj:hover{border-color:#2c3b5c}
+html.dark .bar{background:#20293b}
+html.dark .ps-Notstarted{background:#20293b;color:#9ba9bc}
+html.dark .ts-Pending{background:#20293b;color:#9ba9bc}
+html.dark .ts-Scheduled{color:color-mix(in srgb,var(--acc) 50%,#fff)}
+html.dark .gn .we{background:#1d2535}
+html.dark .up:hover{background:#19202e}
+html.dark .pcard{background:#171e2b}
+html.dark .phimg{background:#20293b}
+html.dark .infobar{color:color-mix(in srgb,var(--acc) 50%,#fff)}
+html.dark .lbbar{background:#171e2b}
+html.dark .scopechip{background:#20293b}
+html.dark .scopechip:hover{outline:2px solid #2b3859}
+html.dark .cmsg{background:#171e2b}
+html.dark .cmsg.me{background:#192543;border-color:#293755}
+html.dark .cmsg.tagme{border-color:#725d37}
+html.dark #tagpop{background:#171e2b}
+html.dark #tagpop button:hover{background:#192443}
+html.dark .qfpill.on{background:#194327;color:#87e1a8}
+html.dark .qfwarn{background:#433519;border-color:#655331}
+html.dark .qfwarn code{background:#171e2b}
+html.dark .avbig{border:3px solid #2c3444}
+html.dark .acctph{color:color-mix(in srgb,var(--acc) 50%,#fff)}
+html.dark .savepill{background:#171e2b}
+html.dark .wocalc{background:#1b2333}
+html.dark .bgbox{border:1px solid #604f2e}
+html.dark .logobox{background:#222e39}
+html.dark .rmhelp{background:#1b2333}
+html.dark .ganttwrap:hover{background:#19202e}
+html.dark .r3v{background:#222c3a}
+html.dark .r3hint{color:#9ba9bc}
+html.dark .r3sw button{border:1px solid #364055}
+html.dark .r3sw label{border:1px dashed #414d65}
+html.dark .r3fl button{background:#171e2b}
+html.dark .r3it{background:#192543}
+html.dark .r3err{background:#433019;color:#de947b}
+html.dark .cday.we{background:#1b2333}
+html.dark .cday.om{background:#19212f}
+html.dark .cday.hl{background:#192643!important}
+html.dark .jlist{background:#171e2b}
+html.dark .jrow:active{background:#1d283f}
+html.dark .jri{color:color-mix(in srgb,var(--acc) 50%,#fff)}
+html.dark .jri.tr{background:#431919}
+html.dark .jri.ta{background:#433519;color:#dca173}
+html.dark .jri.tb{color:color-mix(in srgb,var(--acc) 50%,#fff)}
+html.dark .jri.tn{background:#20293b}
+html.dark .jcust{background:#171e2b}
+html.dark .jbig{background:#171e2b}
+html.dark .jbig svg{color:color-mix(in srgb,var(--acc) 50%,#fff)}
+html.dark .jbig:active{background:#1d283f}
+html.dark .jtile{background:#171e2b}
+html.dark .calchip{background:#171e2b}
+html.dark .wkday{background:#171e2b}
+html.dark .wkday.we{background:#222e39}
+html.dark .wkday.today .wkh b{color:color-mix(in srgb,var(--acc) 50%,#fff)}
+html.dark .calit{background:color-mix(in srgb,var(--c) 9%,#171e2b)}
+html.dark .calit.trade{background:#1c2434}
+html.dark .hmts{background:#171e2b}
+html.dark .hmsearch label{background:#171e2b}
+html.dark .hmc{background:#171e2b}
+html.dark .hmn{color:color-mix(in srgb,var(--acc) 50%,#fff)}
+html.dark .hmtag{color:color-mix(in srgb,var(--acc) 50%,#fff)}
+html.dark .hmtag.tr{background:#431919}
+html.dark .hmtag.ta{background:#433519;color:#dca173}
+html.dark .hmb{background:#171e2b}
+html.dark .hmmore{color:color-mix(in srgb,var(--acc) 50%,#fff)}
+html.dark .hmlink{color:color-mix(in srgb,var(--acc) 50%,#fff)}
+html.dark .hmmoney{background:#171e2b}
+html.dark .hmmr em{color:color-mix(in srgb,var(--acc) 50%,#fff)}
+html.dark .hmst{background:#171e2b}
+html.dark .hmst em{color:color-mix(in srgb,var(--acc) 50%,#fff)}
+html.dark .jqa{background:#171e2b}
+html.dark .jovcard{background:#171e2b}
+html.dark .jsd{background:#171e2b;border:2px solid #353f53}
+html.dark .jst em{color:color-mix(in srgb,var(--acc) 50%,#fff)}
+html.dark .jnext em{color:color-mix(in srgb,var(--acc) 50%,#fff)}
+html.dark .jtl{background:#171e2b}
+html.dark .jtli{color:color-mix(in srgb,var(--acc) 50%,#fff)}
+html.dark .jhist{background:#171e2b}
+html.dark .jside{background:#171e2b}
+html.dark .jsi:hover{background:#1d283f}
+html.dark .jsi.on .jsm b{color:color-mix(in srgb,var(--acc) 50%,#fff)}
+html.dark .jsic{background:#1e2739}
+html.dark .jsi.on .jsic{background:#171e2b;color:color-mix(in srgb,var(--acc) 50%,#fff)}
+html.dark .helpq summary::after{color:color-mix(in srgb,var(--acc) 50%,#fff)}
+html.dark .hwc{background:#171e2b}
+html.dark .hwi{color:color-mix(in srgb,var(--acc) 50%,#fff)}
+html.dark .mcheap{background:#19432a;border:1px solid #2c5b3c}
+html.dark .mcrow.best{border-color:#326745;background:#194326}
+html.dark .mcs em.cur{color:color-mix(in srgb,var(--acc) 50%,#fff)}
+html.dark .inrow{background:#433a19}
+html.dark .wkndtag{color:color-mix(in srgb,var(--acc) 50%,#fff)}
+html.dark .ldtag{background:#171e2b}
+html.dark .ldp .ldchk{color:color-mix(in srgb,var(--acc) 50%,#fff)}
+html.dark .plpop{color:color-mix(in srgb,var(--acc) 50%,#fff)}
+html.dark .mogrid{background:#171e2b}
+html.dark .mocell:hover{background:#19212f}
+html.dark .mocell.we{background:#222e39}
+html.dark .mocell.out{background:#1c2434}
+html.dark .mochip{background:color-mix(in srgb,var(--c) 14%,#171e2b)}
+html.dark .mochip.trade{background:#1e2739}
+html.dark .moday{background:#171e2b}
+html.dark .lostsum span{background:#171e2b}
+html.dark body.ph2 .mnav{background:#171e2b}
+html.dark body.ph2 .mnav button.on{color:color-mix(in srgb,var(--acc) 50%,#fff)}
+html.dark .thpick input[type=color]{background:#171e2b}
+html.dark .wachip{border-color:#2d5e3f!important}
+html.dark .ctray2{border:1px solid #582f2a;background:#19202f}
+html.dark .ctrg{border-top:1px solid #542e29}
+html.dark .ctrj:hover{background:#431e19}
+html.dark .ctrg.open .ctrj{background:#431e19}
+html.dark .cchip{border:1.5px dashed #324367;background:#171e2b}
+html.dark .signbar{background:#192843;border:1px solid #293755}
+html.dark .viewed{color:#93e4cd}
+html.dark .vbadge{color:#93e4cd;background:#19432f}
+html.dark .qlock{background:#433519;border:1px solid #655331;color:#e6cd9b}
+html.dark .qlock b{color:#e8d0a3}
+html.dark .signbar>svg{color:color-mix(in srgb,var(--acc) 50%,#fff)}
+html.dark .signbar.sok{border-color:#2d5e3f}
+html.dark .signbar.sbad{background:#431c19;border-color:#582f2a}
+html.dark body.signpage{background:#1f293d}
+html.dark body.signpage .app{background:#1f293d}
+html.dark:has(body.ph2),html.dark body.ph2{background:#171e2b}
+html.dark .sgdoc iframe{background:#171e2b}
+html.dark .subtr{color:color-mix(in srgb,var(--acc) 50%,#fff)}
+html.dark .subln{color:color-mix(in srgb,var(--acc) 50%,#fff)}
+html.dark .cdic{color:color-mix(in srgb,var(--acc) 50%,#fff)}
+html.dark .addon.on em{color:color-mix(in srgb,var(--acc) 50%,#fff)}
+html.dark .thopt{background:#171e2b}
+html.dark .thopt:hover{border-color:#2c3f5c}
+html.dark .dryrow.click:hover{background:#19212f}
+html.dark .drywet{color:#dca173}
+html.dark .eqchips button{background:#171e2b}
+html.dark .drydue{background:#431c19;border:1px solid #582f2a}
+html.dark .wetplan svg{background:#222e39}
+html.dark .wetchips button{background:#171e2b}
+html.dark .wetchips button.wet{background:#193243;border-color:#315567;color:#8bc4e2}
+html.dark .wetchips button.dry{border-color:#2d5e3f}
+html.dark .aibtn{border-color:#382c5c!important;background:#261943!important}
+html.dark .aiq{background:#433a19;border:1px solid #645930}
+html.dark .mktools button{background:#171e2b}
+html.dark .ldstep.today em{color:color-mix(in srgb,var(--acc) 50%,#fff)}
+html.dark .lddue{color:#dca173}
+html.dark .fcd{background:#171e2b}
+html.dark .fcd:hover{border-color:#2c3f5c}
+html.dark .fcout{background:#433119;color:#dca173}
+html.dark .finbar i{background:#20293b}
+html.dark .exprow:hover{background:#19212f}
+html.dark .fjr:hover{background:#19212f}
+html.dark .fjt{background:#1b2333}
+html.dark .linkbtn{color:color-mix(in srgb,var(--acc) 50%,#fff)}
+html.dark .tkrow.open{background:#19202f}
+html.dark .tkhead:hover{background:#192743}
+html.dark .tkscope{background:#1e2739}
+html.dark .mtr.open{background:#19202f}
+html.dark .mstat.s-Draft{background:#20293b;color:#9ba9bc}
+html.dark .mstat.s-Sent{color:color-mix(in srgb,var(--acc) 50%,#fff)}
+html.dark .mtxa{color:color-mix(in srgb,var(--acc) 50%,#fff)}
+html.dark .mtxa:hover{background:#192543}
+html.dark .ptabs{background:#232c40}
+html.dark .ptabs button.on{background:#171e2b}
+html.dark .ptabs span{background:#29344b}
+html.dark .jobh{background:#1d283f}
+html.dark .jobh:hover{background:#182844}
+html.dark .uprow:hover{background:#19212f}
+html.dark #modal .modal>.mf{background:#171e2b}
+html.dark .clgap.down{color:#7d97df}
+html.dark .tip{color:#7d97df;border:1px solid #283554}
+html.dark .tip>svg{color:color-mix(in srgb,var(--acc) 50%,#fff)}
+html.dark .addrsug{background:#171e2b}
+html.dark .puck{border:2px solid #384257}
+html.dark .clst{background:#20293b}
+html.dark .sgpad{border:1.5px dashed #2d3e5d;background:#19202e}
+html.dark .tplrow:hover{background:#19212f}
+html.dark .tplhint{color:#7d97df}
+html.dark .tplhint svg{color:color-mix(in srgb,var(--acc) 50%,#fff)}
+html.dark .nmtile{background:#171e2b}
+html.dark .nmtile:hover{background:#19212f}
+html.dark .nmic{color:color-mix(in srgb,var(--acc) 50%,#fff)}
+html.dark .nmchip{background:#171e2b}
+html.dark .nmchip:hover{background:#19212f}
+html.dark .nmx:hover{background:#431919}
+html.dark .tabs.ibar button.on{color:color-mix(in srgb,var(--acc) 50%,#fff)}
+html.dark .tdt:hover{border-color:#2c3f5c}
+html.dark .sec2 span{background:#253045}
+html.dark .corow:hover{background:#19212f}
+html.dark .cori .mono{color:color-mix(in srgb,var(--acc) 50%,#fff)}
+html.dark .colh{background:#1b2333}
+html.dark .col.cocr{background:#431919}
+html.dark .cocopy{background:#1c2e40}
+html.dark .wmd{background:#1d283f}
+html.dark .wmd.we{background:#222b3a}
+html.dark .schring{background:conic-gradient(var(--ok) calc(var(--p)*1%),#212b3b 0)}
+html.dark .schring b{background:#171e2b}
+html.dark .schdone{color:color-mix(in srgb,var(--acc) 50%,#fff)}
+html.dark .custcard{background:#192a43}
+html.dark .secthead h2 svg{color:color-mix(in srgb,var(--acc) 50%,#fff)}
+html.dark .msect svg{color:color-mix(in srgb,var(--acc) 50%,#fff)}
+html.dark .agd{background:#171e2b}
+html.dark .agd.on i{background:#171e2b}
+html.dark .agh span{background:#253045}
+html.dark .agr.flagged{background:#431919}
+html.dark .agm:hover{background:#19212f}
+html.dark .agcal{color:color-mix(in srgb,var(--acc) 50%,#fff)}
+html.dark .cerem.over{background:#431919}
+html.dark .cerem.flagged{background:#431919}
+html.dark .okbtn{border-color:#2e6046}
+html.dark .okbtn:hover{background:#19432e}
+html.dark .card.inv.invdue{border-color:#5b2c2c}
+html.dark .remrow.flagged{background:#431919}
+html.dark .rk-pre{color:color-mix(in srgb,var(--acc) 50%,#fff)}
+html.dark .rk-end{background:#2d1943}
+html.dark .remok{border-color:#2e6046}
+html.dark .remok:hover{background:#19432e;border-color:#346b50}
+html.dark .remiss:hover{border-color:#5b2c2c}
+html.dark .ceth{background:#20293b}
+html.dark .cen{background:#1c2e40}
+html.dark .tswo{background:#1c2e40}
+html.dark .sugbtn{border-color:#604f2e}
+html.dark .sugbtn:hover{background:#433519;border-color:#6a5733}
+html.dark .pk-sg{background:#433819}
+html.dark .mact:hover{background:#1a2742}
+html.dark .mic{color:color-mix(in srgb,var(--acc) 50%,#fff)}
+html.dark table.mcards tr.cathead td{background:#1b2333}
+html.dark .mcust{background:#171e2b}
+html.dark .mupd{color:#7d97df}
+html.dark .marea{background:#171e2b}
+html.dark .mli:active,html.dark .mat:active,html.dark .mcust:active,html.dark .mact:active{background:#1a2742}
+html.dark .msug{border-top:1px solid #604f2e}
+html.dark .madd button{color:color-mix(in srgb,var(--acc) 50%,#fff)}
+html.dark #msheet .msh{background:#171e2b}
+html.dark .mgrab{background:#313f5b}
+html.dark .mchips .chip{color:color-mix(in srgb,var(--acc) 50%,#fff)}
+html.dark .mmchips button{background:#171e2b}
+html.dark .mmr i{color:color-mix(in srgb,var(--acc) 50%,#fff)}
+html.dark .setback{color:color-mix(in srgb,var(--acc) 50%,#fff)}
+html.dark .ecb{background:#171e2b}
+html.dark .ecav{color:color-mix(in srgb,var(--acc) 50%,#fff)}
+html.dark .ecx i{color:color-mix(in srgb,var(--acc) 50%,#fff)}
+html.dark .kpbar{background:#171e2b}
+html.dark .kpsum{background:#171e2b}
+html.dark .kpwrap{background:#171e2b}
+html.dark .seg{background:#171e2b}
+html.dark .seg button:not(.on):hover{color:color-mix(in srgb,var(--acc) 50%,#fff)}
+html.dark .tsset button{background:#171e2b}
+html.dark .tsset button.on{color:color-mix(in srgb,var(--acc) 50%,#fff)}
+html.dark .tsset button.on span{color:color-mix(in srgb,var(--acc) 50%,#fff)}
 }
 </style>
 </head>
@@ -3334,6 +3644,8 @@ function viewProfile(){const me=PLAT.me,nPh=S.estimates.reduce((n,e)=>n+(e.photo
    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><label class="btn sm pri" for="avFile">${ICON.camera||''}${myAvatar()?'Change photo':'Upload a headshot'}</label><input type="file" id="avFile" accept="image/*" hidden>${myAvatar()?'<button class="btn sm ghost danger" data-a="avDel">Remove</button>':''}</div></div></div></div>
   <div class="card"><div class="ch"><h3>${ICON.text}Text size</h3></div><div class="cb" style="display:flex;gap:14px;flex-wrap:wrap;align-items:center"><span class="muted" style="flex:1 1 240px;font-size:14.5px">Make all the words and buttons bigger. It stays this way on this device.</span>
    <div class="tsset" role="group" aria-label="Text size">${[[1,'Normal',15],[1.12,'Bigger',18],[1.25,'Biggest',21]].map(([v,l,fs])=>`<button data-a="tsSet" data-v="${v}" class="${Math.abs(tsGet()-v)<.01?'on':''}" aria-pressed="${Math.abs(tsGet()-v)<.01}"><b style="font-size:${fs}px">A</b><span>${l}</span></button>`).join('')}</div></div></div>
+  <div class="card"><div class="ch"><h3>${ICON.sun}Appearance</h3></div><div class="cb" style="display:flex;gap:14px;flex-wrap:wrap;align-items:center"><span class="muted" style="flex:1 1 240px;font-size:14.5px">Light or dark screens. “Match device” follows your phone or computer’s own setting. Estimates and invoices always stay white, like paper. It stays this way on this device.</span>
+   <div class="tsset" role="group" aria-label="Appearance">${(m=>[['light','Light','☀'],['dark','Dark','☾'],['auto','Match device','◐']].map(([v,l,ic])=>`<button data-a="thmSet" data-v="${v}" class="${m===v?'on':''}" aria-pressed="${m===v}"><b style="font-size:20px">${ic}</b><span>${l}</span></button>`).join(''))((()=>{try{return localStorage.getItem('estimator-theme')||'light'}catch(e){return'light'}})())}</div></div></div>
   <div class="card"><div class="ch"><h3>${ICON.bulb}Tips</h3></div><div class="cb" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
    <label class="ck2" style="margin:0"><input type="checkbox" id="tipsOn" data-a="tipsOn" ${tipState().off?'':'checked'}> Show tips for new users on this device</label><span style="flex:1"></span><button class="btn sm" data-a="tipsReset">Show all tips again</button></div></div>
   <div class="card"><div class="ch"><h3>${ICON.grid}Phone layout</h3></div><div class="cb" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><span class="muted" style="flex:1 1 240px;font-size:14.5px">How the app looks on a phone, on this device. <b>New</b> is the app-style layout with Today, Jobs, Customers and Menu tabs; <b>Classic</b> is the earlier layout.</span>
@@ -7050,6 +7362,7 @@ const A={
  jobMark:async a=>{const e=curEst();if(!e||!can('estimates'))return;const v=a.dataset.v;
    if(v==='Approved'&&!await ask({title:'Did the customer say yes?',msg:`This marks ${estName(e)} as Approved and adds it to Jobs so you can schedule the work.`,ok:'Yes, mark it approved'}))return;
    e.status=v;if(v==='Approved')initProject(e);touch(e);save();render();toast(v==='Approved'?'Approved — next, pick start dates':'Marked as sent')},
+ thmSet:a=>{try{localStorage.setItem('estimator-theme',a.dataset.v)}catch(e){}applyDark();render();toast(a.dataset.v==='dark'?'Dark mode on — it stays this way on this device':a.dataset.v==='auto'?'Following your device’s light or dark setting':'Light mode on')},
  tsSet:a=>{try{localStorage.setItem(TSKEY,a.dataset.v)}catch(e){}applyTS();render();toast(+a.dataset.v>1?'Bigger text on — it stays this way on this device':'Normal text size')},
  calTray:a=>{const id=a.dataset.id;CAL.open=CAL.open||{};const was=!!CAL.open[id];CAL.open={};if(!was)CAL.open[id]=true;CAL.focus=was?null:id;renderCal()},
  // schedule a job's undated trades back-to-back after its last scheduled trade — dated trades stay put
