@@ -520,6 +520,7 @@ body.authscreen main{padding:0}
 .jov{font-size:16px;max-width:1100px}
 .jovtop{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:4px 0 14px}
 .jwho2{display:flex;flex-direction:column;gap:2px;min-width:0}.jwho2 b{font-size:20px}.jwho2 span{color:var(--ink2);font-size:15.5px}
+.jwhol{background:none;border:0;padding:4px 8px;margin:-4px -8px;text-align:left;font:inherit;color:inherit;cursor:pointer;border-radius:10px}.jwhol b{display:inline-flex;align-items:center;gap:4px}.jwhol b svg{width:18px;height:18px;opacity:.45}.jwhol:hover{background:var(--hover,rgba(0,0,0,.05))}.jwhol:hover b{text-decoration:underline;text-underline-offset:3px}.jwhol:hover b svg{opacity:.9}
 .jqas{display:flex;gap:8px;flex-wrap:wrap}
 .jqa{all:unset;box-sizing:border-box;cursor:pointer;min-width:92px;min-height:64px;padding:8px 12px;border-radius:14px;background:#fff;border:1.5px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-weight:700;font-size:14.5px;color:var(--ink);text-decoration:none}
 .jqa svg{width:22px;height:22px}.jqa:hover{border-color:var(--acc)}.jqa.off{opacity:.45;cursor:default}.jqa.off:hover{border-color:var(--line)}
@@ -2375,7 +2376,7 @@ function jobOverview(e){const approved=e.status==='Approved',secs=jobSecs(e),st=
   (e.mailLog||[]).forEach(m=>H.push([locD(m.at),`Emailed “${m.subject}” to ${m.to}${m.file?" (PDF attached)":""}`]));
   const hist=H.filter(x=>x[0]).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,6);
   return`<div class="jov">
-   <div class="jovtop"><div class="jwho2"><b>${esc(e.customer.name||'No customer yet')}</b><span>${esc(addr||'No address yet')} · ${money(totals(e).total)}</span></div>
+   <div class="jovtop">${e.custId||e.customer.name?`<button class="jwho2 jwhol" data-a="custOfEst" title="Open the customer profile to see or edit their details"><b>${esc(e.customer.name||'No customer yet')}${ICON.chevR}</b><span>${esc(addr||'No address yet')} · ${money(totals(e).total)}</span></button>`:`<div class="jwho2"><b>No customer yet</b><span>${esc(addr||'No address yet')} · ${money(totals(e).total)}</span></div>`}
     <div class="jqas">${q(!!ph,`href="tel:${esc(ph)}"`,'phone','Call')}${q(!!ph,`href="sms:${esc(ph)}"`,'mail','Text')}${q(!!addr,`href="https://maps.google.com/?q=${encodeURIComponent(addr)}" target="_blank" rel="noopener"`,'pin','Directions')}${q(true,'data-a="tab" data-v="photos"','camera','Photos')}</div></div>
    <section class="jovcard">${track}
     <div class="jnext"><em>${ci<st.length&&e.status!=='Declined'?'NEXT STEP':'WHERE IT STANDS'}</em><h3>${esc(nt)}</h3><p>${esc(np)}</p>${nb?`<div class="hmbtns">${nb}</div>`:''}</div></section>
@@ -4996,7 +4997,8 @@ function viewCustomers(){custSync();const q=(ui.cuQ||'').trim().toLowerCase(),d=
 function viewCustomer(){custSync();const c=custById(V.id);if(!c){V={view:'customers',id:null,tab:'items',from:'customers'};return viewCustomers()}
   const es=custEsts(c),ls=custLeads(c).filter(L=>!L.estId),docs=custDocs(c),wr=es.filter(e=>e.warranty&&e.warranty.active),ph=(c.phone||'').replace(/[^\d+]/g,''),addr=custAddr(c);
   const won=es.filter(e=>e.status==='Approved');
-  return`<div class="cuhead"><button class="ib mbk" data-a="nav" data-v="customers" aria-label="Back">${ICON.back}</button><span class="subav" style="background:${subCol(c)}">${esc(subInit({company:c.name||'?'}))}</span><div class="cut"><h1>${esc(c.name||'No name')}</h1><p>${esc([c.phone,c.email].filter(Boolean).join(' · ')||'No contact info')}${addr?'<br>'+esc(addr):''}</p></div></div>
+  const fromJob=V.from==='est'&&ui.custRet;
+  return`<div class="cuhead"><button class="ib mbk" ${fromJob?'data-a="custRet" title="Back to the job"':'data-a="nav" data-v="customers"'} aria-label="Back">${ICON.back}</button><span class="subav" style="background:${subCol(c)}">${esc(subInit({company:c.name||'?'}))}</span><div class="cut"><h1>${esc(c.name||'No name')}</h1><p>${esc([c.phone,c.email].filter(Boolean).join(' · ')||'No contact info')}${addr?'<br>'+esc(addr):''}</p></div></div>
    <div class="cuacts">${ph?`<a class="btn" href="tel:${esc(ph)}">${ICON.phone}Call</a><a class="btn" href="sms:${esc(ph)}">Text</a>`:''}${c.email?`<a class="btn" href="mailto:${esc(c.email)}">${ICON.mail}Email</a>`:''}${addr?`<a class="btn" href="https://maps.google.com/?q=${encodeURIComponent(addr)}" target="_blank" rel="noopener">Directions</a>`:''}<button class="btn" data-a="custEdit" data-id="${c.id}">Edit</button><span style="flex:1"></span>${can('estimates')?`<button class="btn" data-a="custLead" data-id="${c.id}">${ICON.plus}New lead</button><button class="btn pri" data-a="custEst" data-id="${c.id}">${ICON.plus}New estimate</button>`:''}</div>
    <div class="stats custats"><div class="card stat"><div class="k">Estimates</div><div class="v">${es.length}</div><div class="h">${es.filter(e=>e.status==='Sent').length} waiting on them</div></div><div class="card stat"><div class="k">Jobs</div><div class="v">${won.length}</div><div class="h">${won.filter(e=>e.project&&e.project.status==='Complete').length} complete</div></div><div class="card stat"><div class="k">Won work</div><div class="v">${money0(won.reduce((s,e)=>s+totals(e).total,0))}</div><div class="h">lifetime</div></div>${can('billing')?`<div class="card stat"><div class="k">Owed now</div><div class="v">${money0(won.reduce((s,e)=>s+Math.max(0,billSum(e).owed||0),0))}</div><div class="h">open invoices</div></div>`:''}</div>
    <div class="card"><div class="ch"><h3>${ICON.list}Jobs &amp; estimates <span class="muted" style="font-weight:500">· ${es.length}</span></h3></div>
@@ -7032,11 +7034,12 @@ const A={
    touch(e);save();if(CAL.open)delete CAL.open[e.id];render();if(!CAL.inline)renderCal();toast(`${L.length} trade${L.length>1?'s':''} lined up for ${estName(e)} — drag any to adjust`)},
  schedSend:()=>{const e=curEst();if(e)schedSendDialog(e)},
  custNew:()=>custDialog(),
+ custRet:()=>{const r=ui.custRet;ui.custRet=null;if(!r||!S.estimates.some(x=>x.id===r.id)){V={view:'customers',id:null,tab:'items',from:'customers'};render();return}V={view:'est',id:r.id,tab:r.tab||'home',from:r.from||'list'};window.scrollTo(0,0);render()},
  custOpen:a=>{V={view:'customer',id:a.dataset.id,tab:'items',from:'customers'};window.scrollTo(0,0);render()},
  custEdit:a=>{const c=custById(a.dataset.id);if(c)custDialog(c)},
  custEst:a=>{const c=custById(a.dataset.id);if(c)custNewEst(c)},
  custLead:a=>{const c=custById(a.dataset.id);if(!c)return;leadDialog({id:uid(),name:c.name||'',phone:c.phone||'',email:c.email||'',address:c.address||'',city:c.city||'',st:c.st||'',zip:c.zip||'',need:'',source:'Repeat customer',ins:false,notes:'',status:'New',appt:'',follow:'',created:new Date().toISOString(),by:meLabel(),custId:c.id,_new:true})},
- custOfEst:()=>{const e=curEst();if(!e)return;custSync();if(e.custId){V={view:'customer',id:e.custId,tab:'items',from:'customers'};window.scrollTo(0,0);render()}},
+ custOfEst:()=>{const e=curEst();if(!e)return;custSync();if(e.custId){ui.custRet={id:e.id,tab:V.tab,from:V.from};V={view:'customer',id:e.custId,tab:'items',from:'est'};window.scrollTo(0,0);render()}},
  custDoc:a=>{const e=S.estimates.find(x=>x.id===a.dataset.id);if(!e)return;const k=a.dataset.v,nm=e.customer.name||estName(e);
    if(k==='est')preview(`Estimate ${nm}`,estDoc(e));else if(k==='wa')preview(`Work authorization ${nm}`,waDoc(e));
    else if(k==='co'){const co=(e.changeOrders||[]).find(x=>x.id===a.dataset.r);if(co)preview(`${co.num} ${nm}`,coDoc(e,co))}
