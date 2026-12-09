@@ -2685,7 +2685,7 @@ function byPick(){const n=teamNames();if(n.length<2&&!ui.byF)return'';return`<se
 function viewBadge(e){if(e.status!=='Sent'||!SUPA)return'';const L=activeLink(e,'estimate');if(!L||L.status!=='sent'||!(L.views>0||L.viewedAt))return'';return`<span class="vbadge" title="The customer opened the link${L.views>1?' '+L.views+' times':''}">${ICON.eye}Opened${L.views>1?' ×'+L.views:''}</span>`}
 function listRows(){
   const q=ui.q.toLowerCase();
-  const rows=S.estimates.filter(e=>(ui.status==='All'||e.status===ui.status)&&(!ui.byF||e.by===ui.byF||e.rep===ui.byF)&&(!q||[e.num,e.name,e.customer.name,e.address,e.city,e.zip,e.claim].join(' ').toLowerCase().includes(q))).sort((a,b)=>(b.updated||'').localeCompare(a.updated||''));
+  const rows=S.estimates.filter(e=>(ui.status==='All'||e.status===ui.status)&&(!ui.byF||nmz(e.by)===ui.byF||nmz(e.rep)===ui.byF)&&(!q||[e.num,e.name,e.customer.name,e.address,e.city,e.zip,e.claim].join(' ').toLowerCase().includes(q))).sort((a,b)=>(b.updated||'').localeCompare(a.updated||''));
   if(!S.estimates.length)return`<div class="empty"><div class="ic">${ICON.doc}</div><h3>No estimates yet</h3><p>Create your first estimate — pricing is pulled for the job's zip code automatically.</p><button class="btn pri" data-a="newEst">${ICON.plus}New estimate</button></div>`;
   if(!rows.length)return`<div class="empty"><p>No estimates match.</p></div>`;
   return`<table class="tbl estlist"><thead><tr><th>Estimate</th><th>Customer</th><th>Property</th><th>Price list</th><th>Status</th><th>Updated</th><th class="r">Total</th></tr></thead><tbody>
@@ -4545,9 +4545,10 @@ const pmOpts=sel=>`<option value="">— No project manager —</option>${team().
 function meLabel(){const m=meTeam();return String(m&&m.name||(PLAT.me&&(PLAT.me.name||PLAT.me.email))||'').replace(/\s+/g,' ').trim()}
 // who made an estimate, and whose lead it is (shown as a small gray line; owners/admins can reassign a lead)
 function stampBy(o){o.by=meLabel()||'';o.byAt=new Date().toISOString();return o}
-function leadOwner(L){return L.owner!==undefined?L.owner:(L.by&&L.by!=='Website form'?L.by:'')}
+const nmz=n=>String(n||'').replace(/\s+/g,' ').trim();
+function leadOwner(L){return nmz(L.owner!==undefined?L.owner:(L.by&&L.by!=='Website form'?L.by:''))}
 function firstLast(n){const p=String(n||'').trim().split(/\s+/);return p.length>1?p[0]+' '+p[p.length-1][0]+'.':p[0]||''}
-function teamNames(){const s=new Set(team().map(m=>m.name).filter(Boolean));[meLabel()].concat((S.leads||[]).map(leadOwner),S.estimates.map(e=>e.by),S.estimates.map(e=>e.rep)).forEach(n=>{if(n&&n!=='Website form')s.add(n)});return[...s].sort()}
+function teamNames(){const s=new Set(team().map(m=>nmz(m.name)).filter(Boolean));[meLabel()].concat((S.leads||[]).map(leadOwner),S.estimates.map(e=>e.by),S.estimates.map(e=>e.rep)).forEach(n=>{n=nmz(n);if(n&&n!=='Website form')s.add(n)});return[...s].sort()}
 function meTeam(){const em=(PLAT.me&&PLAT.me.email||'').toLowerCase();return em?team().find(m=>(m.email||'').toLowerCase()===em)||null:null}
 // reminders made from the schedule: check in before a trade starts, stop by when it should finish, follow up if it's late
 function remindersFor(e){if(!e.project||!e.schedule)return[];wkFor(e);const rl=S.settings.remLead,lead=Math.max(0,Math.round(rl==null||rl===''?1:+rl||0)),t0=todayL(),done=new Set(e.project.remDone||[]),out=[];
@@ -6842,6 +6843,13 @@ function signedSigsH(sg,what){return`<div class="sigs signed">${sigBlockH(sg.sig
 function docFrame(fr,html){if(!fr)return;const css=[...document.querySelectorAll('style')].map(s=>s.textContent).join('\n');
   fr.onload=()=>{try{const dd=fr.contentDocument,doc=dd.querySelector('.doc');if(!doc)return;const fit=()=>{doc.style.zoom='';const w=doc.scrollWidth,avail=fr.clientWidth-8;doc.style.zoom=w>avail?(avail/w).toFixed(3):'';fr.style.height=Math.ceil(doc.getBoundingClientRect().height+12)+'px'};fit();addEventListener('resize',fit)}catch(e){}};
   fr.srcdoc=`<!doctype html><html><head><meta charset="utf-8"><style>${css.replace(/<\/style/gi,'')}</style><style>html,body{background:#fff;margin:0;padding:4px;min-height:0}.doc{box-shadow:none;margin:0 auto;min-height:0}</style></head><body>${html||''}</body></html>`}
+// Print / Save PDF: print just the open document from its own hidden page, so the app never ends up in the printout (phones and tablets included)
+function printDoc(){const src=document.querySelector('#preview .pvscroll');if(!src){window.print();return}
+  const box=document.createElement('div');box.innerHTML=src.innerHTML;box.querySelectorAll('.doc').forEach(d=>d.style.zoom='');
+  const old=$('#printFrame');if(old)old.remove();const fr=document.createElement('iframe');fr.id='printFrame';fr.title='Print';fr.style.cssText='position:fixed;right:0;bottom:0;width:8.5in;height:11in;border:0;opacity:0;pointer-events:none;z-index:-1';document.body.appendChild(fr);
+  const css=[...document.querySelectorAll('style')].map(s=>s.textContent).join('\n').replace(/<\/style/gi,'');let done=false;
+  fr.onload=()=>{if(done)return;done=true;const w=fr.contentWindow;const go=()=>{try{w.document.title=PVT||document.title;w.focus();w.print()}catch(e){window.print()}};const imgs=[...w.document.images].filter(i=>!i.complete);if(!imgs.length)setTimeout(go,150);else{let n=imgs.length;const one=()=>{if(--n<=0)setTimeout(go,150)};imgs.forEach(i=>{i.onload=i.onerror=one});setTimeout(go,4000)}};
+  fr.srcdoc=`<!doctype html><html><head><meta charset="utf-8"><title>${esc(PVT||'Document')}</title><style>${css}</style><style>html,body{background:#fff;margin:0;padding:0;min-height:0}.doc{box-shadow:none;margin:0 auto}</style></head><body>${box.innerHTML}</body></html>`}
 /* ---------- the customer's signing page (?sign=code) ---------- */
 const SG={st:'loading',d:null,ink:false,err:''};
 async function bootSign(){document.body.classList.add('authscreen','signpage');PLAT.state='sign';signRender();
@@ -7837,7 +7845,7 @@ const A={
  markSent:a=>{const e=curEst(),s=e.sows.find(x=>x.id===a.dataset.id);s.sentAt=s.sentAt?'':today();touch(e);save();render()},
  delSow:async a=>{const e=curEst();if(!await ask({title:'Delete this scope of work?',ok:'Delete',danger:true}))return;e.sows=e.sows.filter(x=>x.id!==a.dataset.id);save();render()},
  closePv:()=>{$('#preview').innerHTML='';if(!CLOUD)document.title='Delkos Portal'},
- doPrint:()=>window.print(),
+ doPrint:()=>printDoc(),
  pdf:()=>makePdf(),
  pvZoom:()=>{PVFIT=!PVFIT;fitPreview()},
  roofMeasure:a=>openRoofMeasure(a.dataset.room),
