@@ -2387,7 +2387,7 @@ function unitCost(it,act,f,month){
 }
 const plName=e=>(e.factor.state||'US')+((e.zip||'').slice(0,3)||'000')+'_'+monTag(e.plMonth);
 function priceLine(li,e){
-  const it=itemMap()[li.code];if(!it||li.code.startsWith('CUS '))return;
+  const it=itemMap()[li.code];if(!it||li.code.startsWith('CUS'))return;
   const c=unitCost(it,li.act,e.factor,e.plMonth);li.pu=c.total;li.pm=c.mat;if(!li.customDesc)li.desc=it.d;if(!li.unitEdited)li.unit=it.u;
 }
 function reprice(e){e.rooms.forEach(r=>r.items.forEach(li=>priceLine(li,e)))}
@@ -3125,7 +3125,7 @@ function renderSheet(){
   s.fresh=false;const nb=el.querySelector('.msb');if(nb&&!s.fresh)nb.scrollTop=top}
 function mLineForm(e,r,li){
   const c=lineCalc(li),it=itemMap()[li.code],id=li.id,m=meas(r);
-  const acts=it&&!li.code.startsWith('CUS ')?actsFor(it):[li.act];
+  const acts=it&&!li.code.startsWith('CUS')?actsFor(it):['+','-','&','R'];
   const bind=k=>`data-c="item" data-room="${r.id}" data-item="${id}" data-k="${k}"`;
   const chips=m&&m[li.unit]?m[li.unit].filter(x=>x[1]).map(([l,v])=>`<button class="chip" data-a="chip" data-room="${r.id}" data-item="${id}" data-v="${r2(v)}">${l} ${fq(v)}</button>`).join(''):'';
   return`<div class="mcode">${esc(li.code)} · ${esc(r.name)}${li.customDesc?' · edited':''}</div>
@@ -3162,7 +3162,7 @@ function roomCard(e,r,t){
 }
 function lineRow(r,li,m){
   const c=lineCalc(li),it=itemMap()[li.code];const id=li.id;
-  const acts=it&&!li.code.startsWith('CUS ')?actsFor(it):[li.act];
+  const acts=it&&!li.code.startsWith('CUS')?actsFor(it):['+','-','&','R'];
   const chips=m&&m[li.unit]?m[li.unit].filter(x=>x[1]).map(([l,v])=>`<button class="chip" data-a="chip" data-room="${r.id}" data-item="${id}" data-v="${r2(v)}" title="${fq(v)} ${li.unit}">${l}</button>`).join(''):'';
   const bind=k=>`data-c="item" data-room="${r.id}" data-item="${id}" data-k="${k}"`;
   return`<tr data-li="${id}" data-room="${r.id}"><td><div class="code"><span class="grip" data-grip title="Drag to reorder">⠿</span>${esc(li.code)}${li.customDesc?'<span class="tag">Edited</span>':''}</div>
@@ -3252,8 +3252,9 @@ function customLineModal(roomId){
   $('#modal').innerHTML=`<div class="mback" data-a="bg"><div class="modal">
   <div class="mh"><div><h3>Custom line item</h3><p>For work that isn't in the price list.</p></div><button class="ib" data-a="closeModal">${ICON.x}</button></div>
   <div class="mbd grid g4">
-   <label class="f span3">Description<input class="in" id="cl-d" placeholder="e.g. Install customer-supplied vanity mirror"></label>
-   <label class="f">Unit<select class="in" id="cl-u">${['EA','SF','LF','SY','SQ','HR','DA','LS'].map(u=>`<option>${u}</option>`).join('')}</select></label>
+   <label class="f span4">Description<input class="in" id="cl-d" placeholder="e.g. Install customer-supplied vanity mirror"></label>
+   <label class="f span2">Action<select class="in" id="cl-a">${Object.entries(ACTL).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label>
+   <label class="f span2">Unit<select class="in" id="cl-u">${['EA','SF','LF','SY','SQ','HR','DA','LS'].map(u=>`<option>${u}</option>`).join('')}</select></label>
    <label class="f span2">Trade<select class="in" id="cl-c">${Object.entries(CATS).map(([k,v])=>`<option value="${k}" ${k==='CUS'?'selected':''}>${v}</option>`).join('')}</select></label>
    <label class="f">Quantity<input class="in num" id="cl-q" value="1"></label>
    <label class="f">Unit price<input class="in num" id="cl-p" placeholder="0.00"></label>
@@ -7507,11 +7508,11 @@ const A={
  addItem:a=>addItem(a.dataset.code,a),
  customLine:a=>customLineModal(a.dataset.room),
  saveCustomLine:a=>{const e=curEst(),r=e.rooms.find(x=>x.id===a.dataset.room);const d=$('#cl-d').value.trim();if(!d){$('#cl-d').focus();return}
-   const p=num($('#cl-p').value)||0,cat=$('#cl-c').value,u=$('#cl-u').value,tax=$('#cl-t').checked;
+   const p=num($('#cl-p').value)||0,cat=$('#cl-c').value,u=$('#cl-u').value,tax=$('#cl-t').checked,act=($('#cl-a')||{}).value||'+';
    let code='CUS '+uid().slice(0,4).toUpperCase();
-   if($('#cl-s').checked){const sel=d.replace(/[^A-Za-z]/g,'').slice(0,4).toUpperCase()+S.custom.length;code=cat+' '+sel;const ci={cat,sel,code,d,u,m:tax?p:0,l:tax?0:p,r:0,dr:0};
-     const fct=(cat==='FEE')?1:(tax?e.factor.m:e.factor.l);ci.m=r2(ci.m/fct/escIdx(e.plMonth));ci.l=r2(ci.l/fct/escIdx(e.plMonth));S.custom.push(ci);invalidate()}
-   r.items.push({id:uid(),code,cat,desc:d,unit:u,act:'+',qty:num($('#cl-q').value)||1,note:'',pu:p,pm:tax?p:0,taxable:tax,ovUnit:null,ovTotal:null});touch(e);save();closeModal();render()},
+   if($('#cl-s').checked){const sel=d.replace(/[^A-Za-z]/g,'').slice(0,4).toUpperCase()+S.custom.length;code=cat+' '+sel;const ci={cat,sel,code,d,u,m:act==='-'||act==='R'?0:tax?p:0,l:act==='-'||act==='R'?0:tax?0:p,r:act==='-'?p:0,dr:act==='R'?p:0};
+     const fct=(cat==='FEE')?1:(tax?e.factor.m:e.factor.l);ci.m=r2(ci.m/fct/escIdx(e.plMonth));ci.l=r2(ci.l/fct/escIdx(e.plMonth));const fl=(cat==='FEE')?1:e.factor.l;ci.r=r2(ci.r/fl/escIdx(e.plMonth));ci.dr=r2(ci.dr/fl/escIdx(e.plMonth));S.custom.push(ci);invalidate()}
+   r.items.push({id:uid(),code,cat,desc:d,unit:u,act,qty:num($('#cl-q').value)||1,note:'',pu:p,pm:tax?p:0,taxable:tax,ovUnit:null,ovTotal:null});touch(e);save();closeModal();render()},
  chip:a=>{const{e,li}=findLine(a);li.qty=+a.dataset.v;delete li.autoQ;touch(e);save();render()},
  note:a=>{const{li}=findLine(a);li.showNote=!li.showNote||!!li.note;render();setTimeout(()=>{const el=$('#n-'+li.id);el&&el.focus()},10)},
  delLine:a=>{const{e,r,li}=findLine(a);r.items=r.items.filter(x=>x!==li);touch(e);save();render()},
