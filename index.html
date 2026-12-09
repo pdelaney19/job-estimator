@@ -1083,6 +1083,10 @@ html:has(#modal .mback) body,html:has(#dialog .mback) body,html:has(#msheet .msc
 .sgt{flex:1;min-width:0}.sgt b{display:block;font-weight:560;font-size:14px}.sgt small{font-size:13.5px;color:var(--ink3)}
 .pk-sgh{display:flex;align-items:center;gap:8px;padding:9px 16px;font-size:13px;font-weight:650;color:var(--warn);background:var(--warnbg);text-transform:uppercase;letter-spacing:.03em}.pk-sgh svg{width:15px;height:15px}
 .pk-sg{background:#fffdf7}
+/* material quantities */
+.qsw{margin:0 0 12px}.qmeas{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;padding-bottom:6px}.qmeas>div{background:var(--accbg);border-radius:10px;padding:8px 10px}.qmeas small{display:block;font-size:12.5px;color:var(--ink2)}.qmeas b{font-size:17px}.qmeas i{font-style:normal;font-size:12.5px;color:var(--ink3);font-weight:600}
+.qgrp{margin-top:14px}.qgrp h4{margin:0 0 6px;font-size:14.5px}.qtbl{overflow-x:auto}.qtbl td{vertical-align:top}.qcode{font-size:12px;color:var(--ink3);font-family:ui-monospace,Consolas,monospace}.qrm td{color:var(--ink2)}.qtbl small{color:var(--ink3)}
+@media (max-width:760px){.qar{display:none}.qtbl th:nth-child(2),.qtbl td:nth-child(2),.qtbl th:nth-child(4),.qtbl td:nth-child(4){display:none}.qtbl td:first-child{min-width:150px}.qtbl td,.qtbl th{padding-left:6px;padding-right:6px}}
 /* tap lists (phone panels, trade scope list) */
 .macts{display:flex;flex-direction:column}
 .mact{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:14px;padding:10px 6px;border-radius:12px;font-size:14.5px;font-weight:550}
@@ -5867,14 +5871,48 @@ function matCmpDialog(e,m){const stores=suppliers(),q=m.quotes=m.quotes||{};if(m
    <div class="mbd stackf"><p class="muted" style="margin:0;font-size:13.5px">Tap <b>Check price</b> to open each store's search, then type the price you see. The cheapest is highlighted. Stores don't share live prices, so these are the prices you enter.</p><div id="mcRows" class="mcrows"></div></div>
    <div class="mf"><button class="btn" data-dc>Close</button><button class="btn pri" id="mcUse">Use the cheapest</button></div></div></div>`;
   draw();$('#mcUse').onclick=()=>{const b=matBest(m);if(!b)return;m.store=b.id;m.price=b.p;touch(e);save();$('#dialog').innerHTML='';render();toast(`${m.name||'Item'}: ${supName(b.id)} at ${money(b.p)} each`)}}
+/* Material quantities (like Xactimate's quantity recap): every line item totaled across the job by trade, with waste and what to buy */
+const QACT={'+':'Install','-':'Remove','&':'R&R','R':'Detach & reset'};
+const qAct=x=>(x.acts&&x.acts.length?x.acts:[x.act]).map(a=>QACT[a]||'').join(' + ');
+function qtyData(e){const ord=Object.keys(CATS),g=new Map(),im=itemMap();
+  e.rooms.forEach(r=>r.items.forEach(li=>{if(!(+li.qty>0)||li.cat==='FEE')return;const nw=li.act==='+'||li.act==='&',key=li.code+'|'+(nw?'new':li.act)+'|'+li.desc+'|'+li.unit;let x=g.get(key);
+    if(!x){x={code:li.code,cat:li.cat,act:nw?'+':li.act,acts:[],desc:li.desc,unit:li.unit,qty:0,areas:[]};g.set(key,x)}x.qty+=+li.qty;if(!x.acts.includes(li.act))x.acts.push(li.act);if(!x.areas.includes(r.name))x.areas.push(r.name)}));
+  const L=[...g.values()].map(x=>{x.qty=r2(x.qty);const base=im[x.code],b=(x.act==='+'||x.act==='&')&&BUY[x.code]&&(!base||x.unit===base.u)?BUY[x.code]:null;
+    if(b){x.waste=b.waste||0;x.withWaste=r2(x.qty*(1+x.waste));x.buy=Math.max(1,Math.ceil(x.withWaste/b.per-1e-9));x.buyUnit=b.unit;x.buyName=b.q}return x});
+  const cats=[...new Set(L.map(x=>x.cat))].sort((a,b)=>(ord.indexOf(a)<0?99:ord.indexOf(a))-(ord.indexOf(b)<0?99:ord.indexOf(b)));
+  return cats.map(c=>({cat:c,name:CATS[c]||c,items:L.filter(x=>x.cat===c).sort((a,b)=>(a.act==='-'?1:0)-(b.act==='-'?1:0))}))}
+// whole-job measurements from the areas: walls, ceilings, floors, perimeter, roof
+function qtyMeas(e){const t={walls:0,ceil:0,floor:0,perim:0,sq:0,eave:0,ridge:0,rake:0,valley:0,rooms:0};
+  e.rooms.forEach(r=>{const m=meas(r);if(!m)return;if(r.type==='int'){t.rooms++;const v=(k,l)=>((m[k]||[]).find(x=>x[0]===l)||[0,0])[1];t.walls+=v('SF','Walls');t.ceil+=v('SF','Ceiling');t.floor+=v('SF','Floor');t.perim+=v('LF','Perim')}
+    else if(r.type==='roof'){t.sq+=+r.sq||0;t.eave+=+r.eave||0;t.ridge+=+r.ridge||0;t.rake+=+r.rake||0;t.valley+=+r.valley||0}});
+  const L=[];if(t.rooms)L.push(['Wall area',t.walls,'SF'],['Ceiling area',t.ceil,'SF'],['Floor area',t.floor,'SF'],['Floor (SY)',t.floor/9,'SY'],['Perimeter',t.perim,'LF']);
+  if(t.sq||t.eave||t.ridge)L.push(['Roof',t.sq,'SQ'],['Eaves',t.eave,'LF'],['Rakes',t.rake,'LF'],['Ridge / hips',t.ridge,'LF'],...(t.valley?[['Valleys',t.valley,'LF']]:[]));
+  return L.filter(x=>x[1]>0)}
+const qBuy=x=>x.buy?`${fq(x.buy)} ${esc(x.buy>1?String(x.buyUnit).replace(/^[^\s(]+/,w=>/s$|^(gal|qt|lb|oz)$/.test(w)?w:w+'s'):x.buyUnit)}`:'';
+function qtyView(e){const T=qtyData(e),M=qtyMeas(e);
+  if(!T.length)return`<div class="card"><div class="empty"><div class="ic">${ICON.list}</div><h3>No quantities yet</h3><p>Add line items to the estimate and every material is totaled here by trade: square feet, linear feet, each.</p></div></div>`;
+  return`<div class="card"><div class="ch"><h3>Material quantities</h3><button class="btn sm" data-a="qtyPrint">${ICON.print}Print quantities</button></div>
+  ${M.length?`<div class="cb qmeas">${M.map(([l,v,u])=>`<div><small>${l}</small><b>${fq(r2(v))} <i>${u}</i></b></div>`).join('')}</div>`:''}
+  <div class="cb" style="padding-top:0"><p class="muted" style="font-size:13.5px;margin:4px 0 10px">Every line item totaled across all areas. <b>With waste</b> and <b>Buy</b> show for materials the app knows how to convert (sheets, gallons, boxes).</p>
+  ${T.map(g=>`<div class="qgrp"><h4>${esc(g.name)}</h4><div class="qtbl"><table class="tbl"><thead><tr><th>Item</th><th>Action</th><th class="r">Quantity</th><th class="r">With waste</th><th>Buy</th><th class="qar">Areas</th></tr></thead><tbody>
+   ${g.items.map(x=>`<tr${x.act==='-'?' class="qrm"':''}><td><b>${esc(x.desc)}</b><div class="qcode">${esc(x.code)}</div></td><td>${qAct(x)}</td><td class="r mono"><b>${fq(x.qty)}</b> ${esc(x.unit)}</td><td class="r mono">${x.buy?`${fq(x.withWaste)} ${esc(x.unit)}${x.waste?` <small>+${Math.round(x.waste*100)}%</small>`:''}`:'<span class="muted">—</span>'}</td><td>${x.buy?`<b>${qBuy(x)}</b>`:'<span class="muted">—</span>'}</td><td class="qar muted">${x.areas.map(esc).join(', ')}</td></tr>`).join('')}
+   </tbody></table></div></div>`).join('')}</div></div>`}
+function qtyDoc(e){const T=qtyData(e),M=qtyMeas(e);
+  return`<div class="doc"><div class="dh">${coHeader()}<div><div class="dtitle">MATERIAL QUANTITIES</div><table class="dmeta"><tr><td>Job ref</td><td><b>EST-${e.num}</b></td></tr><tr><td>Date</td><td>${fdate(today())}</td></tr></table></div></div>
+  <div class="dparties"><div><div class="lb">Job site</div><b>${esc(e.customer.name||'')}</b><br>${esc(e.address||'—')}<br>${esc([e.city,[e.st,e.zip].filter(Boolean).join(' ')].filter(Boolean).join(', '))}</div><div><div class="lb">Project</div>${esc(estName(e))}</div><div><div class="lb">Areas</div>${e.rooms.length}</div></div>
+  ${M.length?`<div class="droom"><h4>Job measurements</h4><table class="dt"><tbody>${M.map(([l,v,u])=>`<tr><td>${l}</td><td class="r" style="width:120px"><b>${fq(r2(v))}</b> ${u}</td></tr>`).join('')}</tbody></table></div>`:''}
+  ${T.map(g=>`<div class="droom"><h4>${esc(g.name)}</h4><table class="dt"><thead><tr><th>Item</th><th style="width:76px">Action</th><th class="r" style="width:90px">Quantity</th><th class="r" style="width:96px">With waste</th><th style="width:100px">Buy</th></tr></thead><tbody>
+   ${g.items.map(x=>`<tr><td>${esc(x.desc)}<div class="nt">${x.areas.map(esc).join(', ')}</div></td><td>${qAct(x)}</td><td class="r"><b>${fq(x.qty)}</b> ${esc(x.unit)}</td><td class="r">${x.buy?`${fq(x.withWaste)} ${esc(x.unit)}`:'—'}</td><td>${x.buy?qBuy(x):'—'}</td></tr>`).join('')}</tbody></table></div>`).join('')}</div>`}
+const matSwitch=()=>`<div class="seg qsw"><button data-a="matV" data-v="qty" class="${(ui.matV||'qty')==='qty'?'on':''}">Quantities</button><button data-a="matV" data-v="buy" class="${ui.matV==='buy'?'on':''}">Shopping list</button></div>`;
 function viewMaterials(e){
-  if(PHONE())return mMaterials(e);
+  if((ui.matV||'qty')==='qty')return matSwitch()+qtyView(e);
+  if(PHONE())return matSwitch()+mMaterials(e);
   const ms=e.materials,budget=matBudget(e),cost=r2(ms.reduce((s,m)=>s+matCost(m),0)),priced=ms.filter(m=>m.price!=null).length;
   const stores=suppliers(),byStore={};ms.forEach(m=>{const k=m.store||'';(byStore[k]=byStore[k]||{n:0,t:0}).n++;byStore[k].t+=matCost(m)});
   const opts=sel=>`<option value="">Choose store</option>${stores.map(s=>`<option value="${esc(s.id)}" ${s.id===sel?'selected':''}>${esc(s.name)}</option>`).join('')}`;
   const b=(m,k)=>`id="mt-${m.id}-${k}" data-c="mat" data-id="${m.id}" data-k="${k}"`;
-  return`<div class="grid" style="gap:16px">
-  <div class="card"><div class="ch"><h3>Materials</h3><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm pri" data-a="matBuild">${ICON.list}${ms.some(m=>m.auto)?'Update from estimate':'Build list from estimate'}</button><button class="btn sm" data-a="matAdd">${ICON.plus}Add item</button></div></div>
+  return`${matSwitch()}<div class="grid" style="gap:16px">
+  <div class="card"><div class="ch"><h3>Shopping list</h3><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm pri" data-a="matBuild">${ICON.list}${ms.some(m=>m.auto)?'Update from estimate':'Build list from estimate'}</button><button class="btn sm" data-a="matAdd">${ICON.plus}Add item</button></div></div>
    <div class="cb grid g4 matsum">
     <div><div class="k">In your estimate</div><div class="v">${money(budget)}</div><div class="h">what the customer pays for materials</div></div>
     <div><div class="k">Your cost so far</div><div class="v">${money(cost)}</div><div class="h">${priced} of ${ms.length} item${ms.length===1?'':'s'} priced</div></div>
@@ -7888,6 +7926,8 @@ const A={
  matCycle:a=>{const e=curEst(),m=e&&e.materials.find(x=>x.id===a.dataset.id);if(!m)return;m.status=MSTAT[(MSTAT.indexOf(m.status)+1)%MSTAT.length];touch(e);save();render()},
  matAdd:()=>{const e=curEst(),m={id:uid(),auto:false,name:'',search:'',buy:1,unit:'each',store:'',price:null,url:'',status:'To buy'};e.materials.push(m);touch(e);save();ui.matF='All';render();if(PHONE()){ui.sheet={kind:'mat',item:m.id,fresh:true};renderSheet()}setTimeout(()=>{const el=$('#mt-'+m.id+'-name');el&&el.focus()},20)},
  matDel:a=>{const e=curEst();e.materials=e.materials.filter(m=>m.id!==a.dataset.id);touch(e);save();render()},
+ matV:a=>{ui.matV=a.dataset.v;render()},
+ qtyPrint:()=>{const e=curEst();if(e)preview(`Material quantities · ${estName(e)}`,qtyDoc(e),{est:e.id})},
  matList:a=>{const e=curEst(),st=a.dataset.v;if(!e.materials.some(m=>st==='*'||m.store===st))return;
    preview(`Materials ${st==='*'?'':supName(st)+' '}· ${estName(e)}`,matDoc(e,st));
    const bar=document.querySelector('.pvbar .sp');if(bar){const b=document.createElement('button');b.className='btn';b.innerHTML=ICON.copy+'Copy list';b.onclick=()=>copyText(matText(e,st));bar.after(b)}},
