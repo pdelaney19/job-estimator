@@ -666,6 +666,7 @@ body.signpage{background:#f3f5f9}body.signpage .app{display:block}body.signpage 
 .sghead{display:flex;align-items:center;gap:10px}.sghead b{font-size:17px;display:block}.sghead small{color:var(--ink2);font-size:13.5px}
 .pgor{display:flex;align-items:center;gap:10px;color:var(--ink2);font-size:13px;margin:6px 0 2px}.pgor:before,.pgor:after{content:"";flex:1;border-top:1px solid var(--line)}
 .pgzel{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:4px}.pgzel p{margin:0 0 8px}.pgzrow{display:grid;grid-template-columns:96px 1fr auto;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}.pgzrow span{color:var(--ink2);font-size:13.5px}.pgzrow b{word-break:break-all}
+.byline{display:block;font-size:12.5px;color:var(--ink3);font-weight:450;margin-top:3px}.bypick{width:auto;min-width:130px;flex:none}
 .sgtop{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}.sgtop h1{margin:0;font-size:22px}.sgtop p{margin:3px 0 0;color:var(--ink2)}
 .sgtot{text-align:right}.sgtot small{display:block;color:var(--ink2);font-size:13px}.sgtot b{font-size:24px}
 .sgdoc{padding:4px;overflow:hidden}.sgdoc iframe{display:block;width:100%;height:70vh;border:0;background:#fff;pointer-events:none}
@@ -2599,18 +2600,19 @@ function viewList(){
      ${byMon.map(x=>`<div class="insrow"><span>${pD(x.m+'-01').toLocaleDateString('en-US',{month:'short',year:'2-digit'})}</span><div class="insbars"><i class="ink-v" style="width:${x.v/mx*100}%"></i><i class="ink-w" style="width:${x.w/mx*100}%"></i></div><em>${money0(x.v)}<small>${x.n} est · ${x.wn} won ${money0(x.w)}</small></em></div>`).join('')}</div></div>`}
   return head+tip('est-list','Your estimates','Tap one to open it. Press and hold (or right-click) an estimate for Duplicate, Save as template or Delete. When the customer says yes, set its status to <b>Approved</b> and it becomes a project.')+`
   <div class="card"><div class="toolbar"><div class="search">${ICON.search}<input class="in" id="q" placeholder="Search customer, address, estimate #" value="${esc(ui.q)}"></div>
-  <div class="seg">${['All','Draft','Sent','Approved','Declined'].map(s=>`<button data-a="flt" data-s="${s}" class="${ui.status===s?'on':''}">${s}</button>`).join('')}</div></div>
+  <div class="seg">${['All','Draft','Sent','Approved','Declined'].map(s=>`<button data-a="flt" data-s="${s}" class="${ui.status===s?'on':''}">${s}</button>`).join('')}</div>${byPick()}</div>
   <div id="estRows">${listRows()}</div></div>`;
 }
+function byPick(){const n=teamNames();if(n.length<2&&!ui.byF)return'';return`<select class="in bypick" data-c="byF" aria-label="Show one person's" title="Show one person's estimates and leads"><option value="">Everyone</option>${n.map(x=>`<option ${x===ui.byF?'selected':''}>${esc(x)}</option>`).join('')}</select>`}
 // the customer opened the estimate's sign link (only while it's waiting for their answer)
 function viewBadge(e){if(e.status!=='Sent'||!SUPA)return'';const L=activeLink(e,'estimate');if(!L||L.status!=='sent'||!(L.views>0||L.viewedAt))return'';return`<span class="vbadge" title="The customer opened the link${L.views>1?' '+L.views+' times':''}">${ICON.eye}Opened${L.views>1?' ×'+L.views:''}</span>`}
 function listRows(){
   const q=ui.q.toLowerCase();
-  const rows=S.estimates.filter(e=>(ui.status==='All'||e.status===ui.status)&&(!q||[e.num,e.name,e.customer.name,e.address,e.city,e.zip,e.claim].join(' ').toLowerCase().includes(q))).sort((a,b)=>(b.updated||'').localeCompare(a.updated||''));
+  const rows=S.estimates.filter(e=>(ui.status==='All'||e.status===ui.status)&&(!ui.byF||e.by===ui.byF||e.rep===ui.byF)&&(!q||[e.num,e.name,e.customer.name,e.address,e.city,e.zip,e.claim].join(' ').toLowerCase().includes(q))).sort((a,b)=>(b.updated||'').localeCompare(a.updated||''));
   if(!S.estimates.length)return`<div class="empty"><div class="ic">${ICON.doc}</div><h3>No estimates yet</h3><p>Create your first estimate — pricing is pulled for the job's zip code automatically.</p><button class="btn pri" data-a="newEst">${ICON.plus}New estimate</button></div>`;
   if(!rows.length)return`<div class="empty"><p>No estimates match.</p></div>`;
   return`<table class="tbl estlist"><thead><tr><th>Estimate</th><th>Customer</th><th>Property</th><th>Price list</th><th>Status</th><th>Updated</th><th class="r">Total</th></tr></thead><tbody>
-  ${rows.map(e=>`<tr class="click" data-a="open" data-id="${e.id}" data-lp="est"><td><b>${esc(estName(e))}</b><div class="enum">EST-${e.num}</div></td><td>${esc(e.customer.name||'—')}</td><td class="muted">${esc([e.address,e.city].filter(Boolean).join(', ')||'—')}</td><td class="mono muted">${plName(e)}</td><td><span class="pill s-${e.status}">${e.direct?"Invoice only":e.status}</span>${viewBadge(e)}</td><td class="muted">${fdate((e.updated||'').slice(0,10))}</td><td class="r"><b>${money(totals(e).total)}</b></td></tr>`).join('')}
+  ${rows.map(e=>`<tr class="click" data-a="open" data-id="${e.id}" data-lp="est"><td><b>${esc(estName(e))}</b><div class="enum">EST-${e.num}${e.rep||e.by?' · '+esc(firstLast(e.rep||e.by)):''}</div></td><td>${esc(e.customer.name||'—')}</td><td class="muted">${esc([e.address,e.city].filter(Boolean).join(', ')||'—')}</td><td class="mono muted">${plName(e)}</td><td><span class="pill s-${e.status}">${e.direct?"Invoice only":e.status}</span>${viewBadge(e)}</td><td class="muted">${fdate((e.updated||'').slice(0,10))}</td><td class="r"><b>${money(totals(e).total)}</b></td></tr>`).join('')}
   </tbody></table>`;
 }
 
@@ -2688,7 +2690,7 @@ function jobOverview(e){const approved=e.status==='Approved',secs=jobSecs(e),st=
   (e.mailLog||[]).forEach(m=>H.push([locD(m.at),`Emailed “${m.subject}” to ${m.to}${m.file?" (PDF attached)":""}`]));
   const hist=H.filter(x=>x[0]).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,6);
   return`<div class="jov">
-   <div class="jovtop">${e.custId||e.customer.name?`<button class="jwho2 jwhol" data-a="custOfEst" title="Open the customer profile to see or edit their details"><b>${esc(e.customer.name||'No customer yet')}${ICON.chevR}</b><span>${esc(addr||'No address yet')} · ${money(totals(e).total)}</span></button>`:`<div class="jwho2"><b>No customer yet</b><span>${esc(addr||'No address yet')} · ${money(totals(e).total)}</span></div>`}
+   <div class="jovtop">${e.custId||e.customer.name?`<button class="jwho2 jwhol" data-a="custOfEst" title="Open the customer profile to see or edit their details"><b>${esc(e.customer.name||'No customer yet')}${ICON.chevR}</b><span>${esc(addr||'No address yet')} · ${money(totals(e).total)}</span>${e.by||e.rep?`<small class="byline">${e.by?'Created by '+esc(e.by)+(e.byAt?' on '+fshort(locD(e.byAt)):''):''}${e.by&&e.rep?' · ':''}${e.rep?'Salesperson: '+esc(e.rep):''}</small>`:''}</button>`:`<div class="jwho2"><b>No customer yet</b><span>${esc(addr||'No address yet')} · ${money(totals(e).total)}</span></div>`}
     <div class="jqas">${q(!!ph,`href="tel:${esc(ph)}"`,'phone','Call')}${q(!!ph,`href="sms:${esc(ph)}"`,'mail','Text')}${q(!!addr,`href="https://maps.google.com/?q=${encodeURIComponent(addr)}" target="_blank" rel="noopener"`,'pin','Directions')}${q(true,'data-a="tab" data-v="photos"','camera','Photos')}</div></div>
    <section class="jovcard">${track}
     <div class="jnext"><em>${ci<st.length&&e.status!=='Declined'?'NEXT STEP':'WHERE IT STANDS'}</em><h3>${esc(nt)}</h3><p>${esc(np)}</p>${nb?`<div class="hmbtns">${nb}</div>`:''}</div></section>
@@ -4117,7 +4119,7 @@ function kpHold(){const f=$('#kpFrame');if(!f)return false;const c=kdCust();
   KP.flushDone=done;kpPost({type:'kp:getProject',requestId:'close'});setTimeout(done,1200);return true}
 // a new, empty estimate for this customer (stays on the designer page)
 function kdNewEst(c){const s=S.settings;const e={id:uid(),num:s.nextNum++,status:'Draft',created:today(),date:today(),updated:new Date().toISOString(),customer:{name:c.name||'',phone:c.phone||'',email:c.email||''},address:c.address||'',city:c.city||'',st:c.st||'',zip:c.zip||s.homeZip||'',claim:'',carrier:'',title:'Kitchen',notes:'',terms:s.terms,oh:+s.oh,pr:+s.pr,tax:+s.tax,plMonth:CUR,factor:null,rooms:[],sows:[],custId:c.id};
-  e.factor=lookupZip(e.zip);if(e.factor.state&&!e.st)e.st=e.factor.state;normEst(e);S.estimates.push(e);touch(e);return e}
+  e.factor=lookupZip(e.zip);if(e.factor.state&&!e.st)e.st=e.factor.state;normEst(e);stampBy(e);S.estimates.push(e);touch(e);return e}
 // put the design on an estimate: keep the design there and add its lines as their own area
 async function kdAttach(e){const c=kdCust(),q=kdQuote();if(!c||!q)return;KD.estId=e.id;
   e.kitchen=Object.assign({},e.kitchen,q,{custId:c.id});const p=await kdGetProject();if(p&&p.project){e.kitchen.project=p.project;delete e.kitchen.catalogs}
@@ -4463,6 +4465,11 @@ const teamName=id=>{const m=team().find(x=>x.id===id);return m?(m.name||m.email|
 const pmOpts=sel=>`<option value="">— No project manager —</option>${team().filter(m=>m.name||m.email).map(m=>`<option value="${m.id}" ${m.id===sel?'selected':''}>${esc(m.name||m.email)}${m.role&&m.role!=='Project manager'?' · '+esc(m.role):''}</option>`).join('')}`;
 // the signed-in person, if their email is on the team list
 function meLabel(){const m=meTeam();return m&&m.name||(PLAT.me&&(PLAT.me.name||PLAT.me.email))||''}
+// who made an estimate, and whose lead it is (shown as a small gray line; owners/admins can reassign a lead)
+function stampBy(o){o.by=meLabel()||'';o.byAt=new Date().toISOString();return o}
+function leadOwner(L){return L.owner!==undefined?L.owner:(L.by&&L.by!=='Website form'?L.by:'')}
+function firstLast(n){const p=String(n||'').trim().split(/\s+/);return p.length>1?p[0]+' '+p[p.length-1][0]+'.':p[0]||''}
+function teamNames(){const s=new Set(team().map(m=>m.name).filter(Boolean));[meLabel()].concat((S.leads||[]).map(leadOwner),S.estimates.map(e=>e.by),S.estimates.map(e=>e.rep)).forEach(n=>{if(n&&n!=='Website form')s.add(n)});return[...s].sort()}
 function meTeam(){const em=(PLAT.me&&PLAT.me.email||'').toLowerCase();return em?team().find(m=>(m.email||'').toLowerCase()===em)||null:null}
 // reminders made from the schedule: check in before a trade starts, stop by when it should finish, follow up if it's late
 function remindersFor(e){if(!e.project||!e.schedule)return[];wkFor(e);const rl=S.settings.remLead,lead=Math.max(0,Math.round(rl==null||rl===''?1:+rl||0)),t0=todayL(),done=new Set(e.project.remDone||[]),out=[];
@@ -4987,7 +4994,7 @@ function dryJobDialog(){const f=(k,l,cls,type,ph)=>`<label class="f ${cls||''}">
     e.factor=lookupZip(zip);if(!e.st&&e.factor.state)e.st=e.factor.state;normEst(e);
     const rooms=[...new Set(v('rooms').split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean))];(rooms.length?rooms:['Room 1']).forEach(n=>e.rooms.push(newRoom('int',n)));
     e.dryNew=true;e.mitJob=true;e.dryBy=meLabel();if(e.carrier||e.claim)e.insJob=true;mitOf(e).wet=rooms.slice();
-    S.estimates.push(e);$('#dialog').innerHTML='';V={view:'est',id:e.id,tab:'mit',from:'mitigation'};save();render();window.scrollTo(0,0);toast('Drying job started')};
+    stampBy(e);S.estimates.push(e);$('#dialog').innerHTML='';V={view:'est',id:e.id,tab:'mit',from:'mitigation'};save();render();window.scrollTo(0,0);toast('Drying job started')};
   setTimeout(()=>{const el=$('#ld-name');el&&el.focus()},40)}
 // Quick job: start a job without an estimate. The customer's signed work authorization (what you'll do + how it's billed)
 // is the paper that protects you; scheduling and starting work stay locked until it's signed.
@@ -5022,7 +5029,7 @@ function quickJobDialog(){const s=S.settings,f=(k,l,cls,type,ph)=>`<label class=
     const rm=newRoom('gen','Job');e.rooms.push(rm);
     if(bill==='fixed'){e.oh=0;e.pr=0;e.tax=0;rm.items.push({id:uid(),code:'CUS',cat:'CUS',desc:e.title,unit:'LS',act:'+',qty:1,note:v('scope'),pu:r2(amount),pm:0,taxable:false,ovUnit:null,ovTotal:null})}
     if(bill!=='fixed')s.tmRates=v('rates');
-    initProject(e);S.estimates.push(e);try{custSync()}catch(x){}
+    initProject(e);stampBy(e);S.estimates.push(e);try{custSync()}catch(x){}
     $('#dialog').innerHTML='';V={view:'est',id:e.id,tab:NEWPH()?'home':'items',from:'projects'};save();render();window.scrollTo(0,0);
     toast('Job created — get the work authorization signed before work starts')};
   setTimeout(()=>{const el=$('#qj-name');el&&el.focus()},40)}
@@ -5061,7 +5068,7 @@ function quickInvDialog(e){const s=S.settings,ed=!!e,inv=ed?e.invoices[0]:null,c
     rm.items=lines.map(l=>({id:uid(),code:'CUS',cat:'CUS',desc:l.d,unit:'LS',act:'+',qty:1,note:'',pu:r2(l.a),pm:tax?r2(l.a):0,taxable:tax,ovUnit:null,ovTotal:null}));
     const amt=totals(e).total,d={type:'Final',desc:title,amount:amt,pct:100,issued:v('issued')||today(),due:v('due'),note:v('note')};
     let iv=inv;if(iv)Object.assign(iv,d);else{iv=Object.assign({id:uid(),num:`INV-${e.num}-1`,payments:[],sentAt:''},d);e.invoices.push(iv)}
-    if(!ed){initProject(e);e.project.status='Complete';S.estimates.push(e)}
+    if(!ed){initProject(e);e.project.status='Complete';stampBy(e);S.estimates.push(e)}
     try{custSync()}catch(x){}
     $('#dialog').innerHTML='';touch(e);V={view:'est',id:e.id,tab:'bill',from:'projects'};save();render();window.scrollTo(0,0);
     if(ed){toast('Invoice updated');if(invPaid(iv)>amt+.005)toast('Heads up: payments recorded are more than the new total','bad')}else{openInvoice(e,iv);toast('Invoice created — send it from here')}};
@@ -5218,15 +5225,15 @@ function viewLeads(){const all=S.leads||[],lt=['pipe','won','lost'].includes(ui.
   // one pipeline: new → contacted → appointment → estimating stay together; won and lost move to their own lists
   const grp={pipe:all.filter(L=>['New','Contacted','Appointment set','Estimating'].includes(leadStat(L))),won:all.filter(L=>leadStat(L)==='Won'),lost:all.filter(L=>leadStat(L)==='Lost')};
   const SO={'New':0,'Contacted':1,'Appointment set':2,'Estimating':3};
-  const list=grp[lt].slice().sort((a,b)=>{const na=leadNext(a),nb=leadNext(b);return((na&&na.date)||'9').localeCompare((nb&&nb.date)||'9')||(SO[leadStat(a)]-SO[leadStat(b)])||(b.created||'').localeCompare(a.created||'')});
+  const list=grp[lt].filter(L=>!ui.byF||leadOwner(L)===ui.byF).slice().sort((a,b)=>{const na=leadNext(a),nb=leadNext(b);return((na&&na.date)||'9').localeCompare((nb&&nb.date)||'9')||(SO[leadStat(a)]-SO[leadStat(b)])||(b.created||'').localeCompare(a.created||'')});
   const tabs=`<div class="ptabs">${[['pipe','Pipeline',grp.pipe.length],['won','Won',grp.won.length],['lost','Lost',grp.lost.length]].map(([k,l,n])=>`<button data-a="ldT" data-v="${k}" class="${lt===k?'on':''}">${l}${n?` <span>${n}</span>`:''}</button>`).join('')}</div>`;
   const conv=all.length?Math.round(grp.won.length/Math.max(1,grp.won.length+grp.lost.length)*100):0;
   return`<div class="ph" style="flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px"><div><h1>Leads</h1>${PHONE()?'':'<p class="sub">Everyone who reaches out — by phone, text, email or a referral — before there’s an estimate. When they’re ready, turn the lead into an estimate with one tap.</p>'}</div><div style="display:flex;gap:8px;flex:none;flex-wrap:wrap">${SUPA&&can('estimates')?`<button class="btn" data-a="nav" data-v="quoteform">${ICON.link}${(S.settings.qform||{}).on?'Website form':'Get leads from your website'}</button>`:''}<button class="btn pri" data-a="ldNew">${ICON.plus}New lead</button></div></div>
   ${tip('leads','Leads','Add the caller’s name, number, address and what they need. Set an appointment or a follow-up date and it shows on Today. When you go out to look at the job, tap <b>Create estimate</b> — everything carries over.')}
-  ${tabs}
+  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">${tabs}${byPick()}</div>
   ${lt==='lost'&&list.length?(()=>{const c={};list.forEach(Ld=>{const k=Ld.lostReason||'No reason given';c[k]=(c[k]||0)+1});return`<div class="lostsum">${Object.entries(c).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`<span>${esc(k)} <b>${n}</b></span>`).join('')}</div>`})():''}
   ${list.length?`<div class="card"><table class="tbl estlist ldtbl"><thead><tr><th>Caller</th><th>Property</th><th>${lt==='lost'?'Reason':'Next step'}</th><th>Last contact</th><th>Status</th><th class="r">Added</th></tr></thead><tbody>${list.map(L=>{const st=leadStat(L),nx=leadNext(L),e=leadEst(L),lc=leadLast(L);
-    return`<tr class="click" data-a="ldEdit" data-id="${L.id}"><td><b>${esc(L.name||'No name')}</b><div class="enum">${esc(L.need||(e?'EST-'+e.num:'')||L.phone||'')}</div>${nx?`<div class="ldnx ${nx.due?'lddue':''}">${esc(nx.text)}</div>`:st==='Lost'?`<div class="ldnx">${esc(L.lostReason||'No reason given')}</div>`:''}</td><td class="muted">${esc([L.address,L.city].filter(Boolean).join(', ')||'—')}</td>
+    return`<tr class="click" data-a="ldEdit" data-id="${L.id}"><td><b>${esc(L.name||'No name')}</b><div class="enum">${esc(L.need||(e?'EST-'+e.num:'')||L.phone||'')}${leadOwner(L)?' · '+esc(firstLast(leadOwner(L))):''}</div>${nx?`<div class="ldnx ${nx.due?'lddue':''}">${esc(nx.text)}</div>`:st==='Lost'?`<div class="ldnx">${esc(L.lostReason||'No reason given')}</div>`:''}</td><td class="muted">${esc([L.address,L.city].filter(Boolean).join(', ')||'—')}</td>
      <td>${nx?`<span class="${nx.due?'lddue':''}">${esc(nx.text)}</span>`:st==='Lost'?(L.lostReason?`<span>${esc(L.lostReason)}</span>${L.lostNote?`<div class="enum">${esc(L.lostNote)}</div>`:''}`:'<button class="linkbtn" data-a="ldEdit" data-id="'+L.id+'">Add a reason</button>'):'<span class="muted">—</span>'}</td><td class="muted">${lc?esc(lc.type)+' · '+fshort(lc.at.slice(0,10))+(lc.outcome?' · '+esc(lc.outcome.toLowerCase()):''):'None yet'}</td>
      <td><span class="pill ${LCLS[st]}">${st}</span>${e&&st==='Estimating'?`<div class="enum">EST-${e.num} · ${e.status==='Sent'?'sent':e.status.toLowerCase()}</div>`:e&&st==='Won'?`<div class="enum">${money0(totals(e).total)}</div>`:''}</td><td class="r muted">${fshort((L.created||t0).slice(0,10))}</td></tr>`}).join('')}</tbody></table></div>`
   :`<div class="card"><div class="empty"><div class="ic">${ICON.users}</div><h3>${all.length?'Nothing here':'No leads yet'}</h3><p>${lt==='pipe'?'When someone calls about a job, add them here so nobody slips through the cracks. They stay in the pipeline through estimating until they’re won or lost.':lt==='won'?'Leads land here when their estimate is approved and becomes a job.':'Leads you’ve marked lost, or whose estimate was declined.'}</p>${lt==='pipe'?`<button class="btn pri" data-a="ldNew">${ICON.plus}New lead</button>`:''}</div></div>`}
@@ -5245,11 +5252,13 @@ function leadDialog(L,focus){const isNew=!L||!!L._new;if(L)delete L._new;L=L||{i
      <label class="f">Status<select class="in" id="ld-status" ${locked&&st!=='Estimating'?'disabled title="Follows the estimate now"':''}>${(locked?(st==='Estimating'?['Estimating','Lost']:[st]):LSTAT.filter(s=>s!=='Estimating'&&s!=='Won')).map(s=>`<option ${s===st?'selected':''}>${s}</option>`).join('')}</select></label>
      <label class="f">Appointment<input class="in" id="ld-appt" type="datetime-local" value="${esc(L.appt||'')}"></label>
      <div class="span2 grid g2 ldlost" id="ldLost" style="${st==='Lost'?'':'display:none'}"><label class="f">Why was it lost?<select class="in" id="ld-lostR"><option value="">Pick a reason</option>${LLOST.map(r=>`<option ${r===L.lostReason?'selected':''}>${esc(r)}</option>`).join('')}</select></label><label class="f">Details<input class="in" id="ld-lostN" value="${esc(L.lostNote||'')}" placeholder="Who they went with, their price, anything useful"></label></div>
-     <label class="f">Follow up on<input class="in" id="ld-follow" type="date" value="${esc(L.follow||'')}"></label></div></div>
+     <label class="f">Follow up on<input class="in" id="ld-follow" type="date" value="${esc(L.follow||'')}"></label>
+     ${(o=>can('settings')?`<label class="f">Belongs to<select class="in" id="ld-owner"><option value="">No one yet</option>${[...new Set(teamNames().concat(o?[o]:[]))].map(n=>`<option ${n===o?'selected':''}>${esc(n)}</option>`).join('')}</select></label>`:`<div class="f">Belongs to<div style="padding:9px 0">${esc(o||'No one yet')}</div></div>`)(isNew?(L.owner??meLabel()):leadOwner(L))}
+     <div class="f byline" style="align-self:end;padding-bottom:9px">${L.by?'Added by '+esc(L.by)+(L.created?' on '+fshort(locD(L.created)):''):''}</div></div></div>
     <div class="fsec"><label class="f">Notes<textarea class="in" id="ld-notes" style="min-height:70px" placeholder="Anything from the call — best time to reach them, gate code, damage details">${esc(L.notes||'')}</textarea></label></div></div>
    <div class="mf">${isNew?'':`<button class="btn ghost danger" id="ldDel" style="margin-right:auto">${ICON.trash}Delete</button>`}<button class="btn" data-dc>Cancel</button>${isNew&&can('estimates')?`<button class="btn" id="ldEstB">${ICON.plus}Save &amp; create estimate</button>`:''}<button class="btn pri" id="ldOk">${isNew?'Add lead':'Save'}</button></div></div></div>`;
   const grab=()=>{const n=$('#ld-name').value.trim(),ph=$('#ld-phone').value.trim();if(!n&&!ph){toast('Add a name or phone number','bad');return false}
-    ['name','phone','email','address','city','st','zip','need','notes'].forEach(k=>L[k]=$('#ld-'+k).value.trim());L.source=$('#ld-source').value;L.ins=$('#ld-ins').checked;L.appt=$('#ld-appt').value;L.follow=$('#ld-follow').value;
+    ['name','phone','email','address','city','st','zip','need','notes'].forEach(k=>L[k]=$('#ld-'+k).value.trim());L.source=$('#ld-source').value;L.ins=$('#ld-ins').checked;L.appt=$('#ld-appt').value;L.follow=$('#ld-follow').value;if($('#ld-owner'))L.owner=$('#ld-owner').value;else if(isNew&&L.owner===undefined)L.owner=meLabel()||'';
     const sv=$('#ld-status').value;
     if(!locked){L.status=sv;if(L.appt&&L.status==='New'||L.appt&&L.status==='Contacted')L.status='Appointment set'}
     else if(st==='Estimating'&&sv==='Lost'){const e=leadEst(L);if(e&&e.status!=='Approved'){e.status='Declined';touch(e)}}
@@ -5284,7 +5293,7 @@ function viewLead(){const L=(S.leads||[]).find(x=>x.id===V.id);if(!L){V={view:'l
     ${L.custId&&custById(L.custId)?`<div class="jlist" style="margin-top:10px"><button class="jrow" data-a="custOpen" data-id="${L.custId}"><span class="jri tn">${ICON.user}</span><span class="jrm"><b>Customer profile</b><small>Past jobs, documents, warranties</small></span>${ICON.chevR}</button></div>`:''}</div></div>`}
 function leadToEst(L){if(!can('estimates')){denied();return}newEst();const e=curEst();if(!e)return;
   e.customer={name:L.name||'',phone:L.phone||'',email:L.email||''};e.address=L.address||'';e.city=L.city||'';if(L.st)e.st=L.st;if(L.zip){e.zip=L.zip;e.factor=lookupZip(L.zip);if(!L.st&&e.factor.state)e.st=e.factor.state}
-  e.title=L.need||'';if(L.ins)e.insJob=true;e.leadId=L.id;L.estId=e.id;L.status='Estimating';touch(e);save();render();toast('Estimate started from the lead — customer and address filled in')}
+  e.title=L.need||'';if(L.ins)e.insJob=true;e.leadId=L.id;e.rep=leadOwner(L);L.estId=e.id;L.status='Estimating';touch(e);save();render();toast('Estimate started from the lead — customer and address filled in')}
 /* ============================================================
    CUSTOMERS — one profile per customer that outlives any one job: every estimate, project, lead,
    signed document and warranty, so a repeat call starts from their history
@@ -5328,7 +5337,7 @@ function viewCustomer(){custSync();const c=custById(V.id);if(!c){V={view:'custom
    <div class="cuacts">${ph?`<a class="btn" href="tel:${esc(ph)}">${ICON.phone}Call</a><a class="btn" href="sms:${esc(ph)}">Text</a>`:''}${c.email?`<a class="btn" href="mailto:${esc(c.email)}">${ICON.mail}Email</a>`:''}${addr?`<a class="btn" href="https://maps.google.com/?q=${encodeURIComponent(addr)}" target="_blank" rel="noopener">Directions</a>`:''}<button class="btn" data-a="custEdit" data-id="${c.id}">Edit</button><span style="flex:1"></span>${can('estimates')?`<button class="btn" data-a="custLead" data-id="${c.id}">${ICON.plus}New lead</button><button class="btn pri" data-a="custEst" data-id="${c.id}">${ICON.plus}New estimate</button>`:''}</div>
    <div class="stats custats"><div class="card stat"><div class="k">Estimates</div><div class="v">${es.length}</div><div class="h">${es.filter(e=>e.status==='Sent').length} waiting on them</div></div><div class="card stat"><div class="k">Jobs</div><div class="v">${won.length}</div><div class="h">${won.filter(e=>e.project&&e.project.status==='Complete').length} complete</div></div><div class="card stat"><div class="k">Won work</div><div class="v">${money0(won.reduce((s,e)=>s+totals(e).total,0))}</div><div class="h">lifetime</div></div>${can('billing')?`<div class="card stat"><div class="k">Owed now</div><div class="v">${money0(won.reduce((s,e)=>s+Math.max(0,billSum(e).owed||0),0))}</div><div class="h">open invoices</div></div>`:''}</div>
    <div class="card"><div class="ch"><h3>${ICON.list}Jobs &amp; estimates <span class="muted" style="font-weight:500">· ${es.length}</span></h3></div>
-    ${es.length?`<table class="tbl estlist"><thead><tr><th>Job</th><th>Property</th><th>Status</th><th>Date</th><th class="r">Total</th></tr></thead><tbody>${es.map(e=>`<tr class="click" data-a="open" data-id="${e.id}"><td><b>${esc(estName(e))}</b><div class="enum">EST-${e.num}</div></td><td class="muted">${esc([e.address,e.city].filter(Boolean).join(', ')||'—')}</td><td>${e.status==='Approved'&&e.project?`<span class="pill ps-${cls(e.project.status)}">${e.project.status}</span>`:`<span class="pill s-${e.status}">${e.direct?"Invoice only":e.status}</span>${viewBadge(e)}`}</td><td class="muted">${fshort((e.created||'').slice(0,10))}</td><td class="r"><b>${money0(totals(e).total)}</b></td></tr>`).join('')}</tbody></table>`:'<div class="remnone" style="color:var(--ink2)">No estimates yet. Tap <b>New estimate</b> to start one with their details filled in.</div>'}</div>
+    ${es.length?`<table class="tbl estlist"><thead><tr><th>Job</th><th>Property</th><th>Status</th><th>Date</th><th class="r">Total</th></tr></thead><tbody>${es.map(e=>`<tr class="click" data-a="open" data-id="${e.id}"><td><b>${esc(estName(e))}</b><div class="enum">EST-${e.num}${e.rep||e.by?' · '+esc(firstLast(e.rep||e.by)):''}</div></td><td class="muted">${esc([e.address,e.city].filter(Boolean).join(', ')||'—')}</td><td>${e.status==='Approved'&&e.project?`<span class="pill ps-${cls(e.project.status)}">${e.project.status}</span>`:`<span class="pill s-${e.status}">${e.direct?"Invoice only":e.status}</span>${viewBadge(e)}`}</td><td class="muted">${fshort((e.created||'').slice(0,10))}</td><td class="r"><b>${money0(totals(e).total)}</b></td></tr>`).join('')}</tbody></table>`:'<div class="remnone" style="color:var(--ink2)">No estimates yet. Tap <b>New estimate</b> to start one with their details filled in.</div>'}</div>
    ${ls.length?`<div class="card"><div class="ch"><h3>${ICON.users}Open leads</h3></div>${ls.map(L=>{const nx=leadNext(L);return`<div class="dryrow click" data-a="ldEdit" data-id="${L.id}"><div class="drym"><b>${esc(L.need||'Lead')}</b><small>${esc(leadStat(L))}${nx?' · '+esc(nx.text):''}</small></div><span class="agchev">${ICON.chevR}</span></div>`}).join('')}</div>`:''}
    <div class="card"><div class="ch"><h3>${ICON.doc}Documents <span class="muted" style="font-weight:500">· ${docs.length}</span></h3></div>
     ${docs.length?docs.map(d=>`<div class="dryrow"><span class="cdic">${d.k==='warr'?ICON.shield:ICON.doc}</span><div class="drym"><b>${esc(d.t)}</b><small>${esc(d.j)} · ${d.at?fdate(locD(d.at)):''}${d.by?' · signed by '+esc(d.by):''}${d.via?' ('+(d.via==='e-signature'?'e-signed':'in person')+')':''}</small></div>${d.via==='e-signature'&&['est','wa','co'].includes(d.k)?`<button class="btn sm ghost" data-a="custCopy" data-id="${d.eid}" data-v="${d.k}" data-r="${d.r||''}">${ICON.send}Send copy</button>`:''}<button class="btn sm" data-a="custDoc" data-id="${d.eid}" data-v="${d.k}" data-r="${d.r||''}">View</button></div>`).join(''):'<div class="remnone" style="color:var(--ink2)">Signed estimates, work authorizations, change orders, closeouts and warranties land here.</div>'}</div>
@@ -7217,7 +7226,7 @@ function openLightbox(pid){const e=curEst();const list=photoList(e);let i=list.f
 function newEst(tpl){
   const s=S.settings;const e={id:uid(),num:s.nextNum++,status:'Draft',created:today(),date:today(),updated:new Date().toISOString(),customer:{name:'',phone:'',email:''},address:'',city:'',st:'',zip:s.homeZip||'',claim:'',carrier:'',title:'',notes:'',terms:s.terms,oh:+s.oh,pr:+s.pr,tax:+s.tax,plMonth:CUR,factor:null,rooms:[],sows:[]};
   e.factor=lookupZip(e.zip);if(e.factor.state)e.st=e.factor.state;
-  normEst(e);S.estimates.push(e);V={view:'est',id:e.id,tab:'items',from:'list'};
+  normEst(e);stampBy(e);S.estimates.push(e);V={view:'est',id:e.id,tab:'items',from:'list'};
   if(tpl&&tpl.rooms)tplApply(e,tpl);else e.rooms.push(newRoom('int','Room 1'));
   save();render();setTimeout(()=>$('#e-customer-name')&&$('#e-customer-name').focus(),20);
   if(tpl&&tpl.rooms)toast(`Started from “${tpl.name}” — change the room sizes and quantities follow`);
@@ -7275,7 +7284,7 @@ function importReview(x,fname){const areas=(x.areas||[]).filter(a=>(a.items||[])
     areas.forEach(a=>{const rm=newRoom('gen',a.name||'Scope of work');a.items.forEach(it=>{const q=+it.qty||1,u=r2(+it.unit_price||0),lt=impLineTot(it);
       rm.items.push({id:uid(),code:'CUS',cat:'CUS',desc:it.description||'',unit:it.unit||'LS',act:'+',qty:q,note:it.note||'',pu:u,pm:taxed?u:0,taxable:taxed,ovUnit:null,ovTotal:Math.abs(q*u-lt)>0.01?lt:null})});e.rooms.push(rm)});
     e.imported={file:fname,from:x.written_by||'',num:x.estimate_number||'',date:x.date||'',at:new Date().toISOString(),total:docTot};
-    S.estimates.push(e);try{custSync()}catch(err){}$('#dialog').innerHTML='';V={view:'est',id:e.id,tab:'items',from:'list'};save();render();window.scrollTo(0,0);
+    stampBy(e);S.estimates.push(e);try{custSync()}catch(err){}$('#dialog').innerHTML='';V={view:'est',id:e.id,tab:'items',from:'list'};save();render();window.scrollTo(0,0);
     toast(`Estimate created from ${fname} — ${money(totals(e).total)}`)}}
 function aiDialog(e){const add=!!e;
   $('#dialog').innerHTML=`<div class="mback" style="z-index:80"><div class="modal" style="width:600px;height:auto"><div class="mh"><div><h3>${ICON.spark}${add?'Add to this estimate with AI':'Build an estimate with AI'}</h3><p>Describe the job — rooms, sizes and the work. You get a draft to check, not a final price.</p></div><button class="ib" data-dc title="Close">${ICON.x}</button></div>
@@ -7431,7 +7440,7 @@ const A={
  delLine:a=>{const{e,r,li}=findLine(a);r.items=r.items.filter(x=>x!==li);touch(e);save();render()},
  resetOv:a=>{const{e,li}=findLine(a);li.ovUnit=null;li.ovTotal=null;touch(e);save();render()},
  updPL:()=>{const e=curEst();e.plMonth=CUR;reprice(e);touch(e);save();render();toast('Estimate repriced to the '+monTag(CUR)+' price list (custom prices kept)')},
- dupEst:()=>{const e=curEst();const c=JSON.parse(JSON.stringify(e));c.id=uid();c.num=S.settings.nextNum++;c.status='Draft';c.created=today();c.date=today();c.sows=[];c.schedule=[];c.photos=[];c.invoices=[];(c.materials||[]).forEach(m=>{m.status='To buy'});delete c.project;if(c.name)c.name+=' (copy)';c.plMonth=CUR;reprice(c);touch(c);S.estimates.push(c);save();V.id=c.id;render();toast('Duplicated as EST-'+c.num)},
+ dupEst:()=>{const e=curEst();const c=JSON.parse(JSON.stringify(e));c.id=uid();stampBy(c);c.num=S.settings.nextNum++;c.status='Draft';c.created=today();c.date=today();c.sows=[];c.schedule=[];c.photos=[];c.invoices=[];(c.materials||[]).forEach(m=>{m.status='To buy'});delete c.project;if(c.name)c.name+=' (copy)';c.plMonth=CUR;reprice(c);touch(c);S.estimates.push(c);save();V.id=c.id;render();toast('Duplicated as EST-'+c.num)},
  delEst:async()=>{const e=curEst();if(!await ask({title:`Delete EST-${e.num}?`,msg:`${estName(e)} and its photos will be deleted. This can't be undone.`,ok:'Delete estimate',danger:true}))return;if(PLAT.assets)(e.photos||[]).forEach(p=>PLAT.assets.delete(p.asset).catch(()=>{}));S.estimates=S.estimates.filter(x=>x!==e);save();V={view:'list'};render()},
  printEst:()=>{const e=curEst();preview(`EST-${e.num} ${estName(e)}`,estDoc(e)+(e.printPhotos?photoDoc(e,reportPhotos(e),'Estimate EST-'+e.num):''),{est:e.id,sign:'estimate'})},
  pvSign:()=>{if(!PVSOW)return;const e=S.estimates.find(x=>x.id===PVSOW.est);if(!e)return;const co=PVSOW.co&&e.changeOrders.find(x=>x.id===PVSOW.co);sendSign(e,co?'co':PVSOW.sign==='wa'?'wa':'estimate',co||null)},
@@ -7898,6 +7907,7 @@ const H={
  perm:(t,v)=>{if(!canTeam()){denied();render();return}const P=S.settings.perms=S.settings.perms||{},r=t.dataset.r;P[r]=Object.assign({},P[r]||{});P[r][t.dataset.p]=!!v;save();toast(`${roleLabel(r)}: ${(PERMS.find(x=>x[0]===t.dataset.p)||[])[1]} ${v?'on':'off'}`)},
  team:(t,v)=>{const m=team().find(x=>x.id===t.dataset.id);if(!m)return;m[t.dataset.k]=typeof v==='string'?v.trim():v;save();render()},
  pm:(t,v)=>{const e=curEst();if(!e)return;if(!e.project)initProject(e);e.project.pm=v;touch(e);save();render();if(v)toast(`${teamName(v)} is the project manager — reminders show on Jobs`)},
+ byF:(t,v)=>{ui.byF=v;render()},
  set:(t,v)=>{const k=t.dataset.k;S.settings[k]=['oh','pr','tax','esc','subMargin','depositPct','dueDays','remLead'].includes(k)?(num(v)||0):k==='homeZip'?v.trim():v;if(k==='baseMonth'&&!v)S.settings.baseMonth=CUR;save();render()},
  zip:(t,v)=>{const z=S.customZips[t.dataset.p],k=t.dataset.k;z[k]=k==='label'?v:(num(v)||1);save();render()},
  sub:(t,v)=>{const s=S.subs.find(x=>x.id===t.dataset.id);s[t.dataset.k]=v.trim();save()},
