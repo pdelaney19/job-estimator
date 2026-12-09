@@ -4464,7 +4464,7 @@ function team(){if(!Array.isArray(S.settings.team))S.settings.team=[];return S.s
 const teamName=id=>{const m=team().find(x=>x.id===id);return m?(m.name||m.email||'Team member'):''};
 const pmOpts=sel=>`<option value="">— No project manager —</option>${team().filter(m=>m.name||m.email).map(m=>`<option value="${m.id}" ${m.id===sel?'selected':''}>${esc(m.name||m.email)}${m.role&&m.role!=='Project manager'?' · '+esc(m.role):''}</option>`).join('')}`;
 // the signed-in person, if their email is on the team list
-function meLabel(){const m=meTeam();return m&&m.name||(PLAT.me&&(PLAT.me.name||PLAT.me.email))||''}
+function meLabel(){const m=meTeam();return String(m&&m.name||(PLAT.me&&(PLAT.me.name||PLAT.me.email))||'').replace(/\s+/g,' ').trim()}
 // who made an estimate, and whose lead it is (shown as a small gray line; owners/admins can reassign a lead)
 function stampBy(o){o.by=meLabel()||'';o.byAt=new Date().toISOString();return o}
 function leadOwner(L){return L.owner!==undefined?L.owner:(L.by&&L.by!=='Website form'?L.by:'')}
