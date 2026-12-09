@@ -268,7 +268,7 @@ table.dt{width:100%;border-collapse:collapse}
 @media print{
   @page{size:letter;margin:.45in}
   body{background:#fff}
-  .app,#modal,#toast,.pvbar{display:none!important}
+  .app,#modal,#toast,.pvbar,.mnav,#msheet,#dialog,.mtot,.addpop{display:none!important}
   #preview{position:static;background:#fff;overflow:visible}
   .doc{box-shadow:none;margin:0;width:auto;min-height:0;padding:0}
 }
@@ -6845,6 +6845,8 @@ function docFrame(fr,html){if(!fr)return;const css=[...document.querySelectorAll
   fr.srcdoc=`<!doctype html><html><head><meta charset="utf-8"><style>${css.replace(/<\/style/gi,'')}</style><style>html,body{background:#fff;margin:0;padding:4px;min-height:0}.doc{box-shadow:none;margin:0 auto;min-height:0}</style></head><body>${html||''}</body></html>`}
 // Print / Save PDF: print just the open document from its own hidden page, so the app never ends up in the printout (phones and tablets included)
 function printDoc(){const src=document.querySelector('#preview .pvscroll');if(!src){window.print();return}
+  // phones and tablets print the whole screen no matter what, so there Print makes the real PDF and opens it (the share sheet has Print)
+  if(matchMedia('(pointer:coarse)').matches){makePdf({print:true});return}
   const box=document.createElement('div');box.innerHTML=src.innerHTML;box.querySelectorAll('.doc').forEach(d=>d.style.zoom='');
   const old=$('#printFrame');if(old)old.remove();const fr=document.createElement('iframe');fr.id='printFrame';fr.title='Print';fr.style.cssText='position:fixed;right:0;bottom:0;width:8.5in;height:11in;border:0;opacity:0;pointer-events:none;z-index:-1';document.body.appendChild(fr);
   const css=[...document.querySelectorAll('style')].map(s=>s.textContent).join('\n').replace(/<\/style/gi,'');let done=false;
@@ -8290,7 +8292,7 @@ function ask({title,msg='',ok='OK',cancel='Cancel',danger=false,input=null}){ret
   setTimeout(()=>{const i=$('#dlgIn')||$('#dlgOk');i&&i.focus();i&&i.select&&i.select()},20)})}
 const SCRIPTS={};
 function loadScript(src){return SCRIPTS[src]||(SCRIPTS[src]=new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{delete SCRIPTS[src];no(new Error('load'))};document.head.appendChild(s)}))}
-async function makePdf(){
+async function makePdf(opt){opt=opt||{};
   const wrap=document.querySelector('#preview .pvscroll');if(!wrap)return;const btn=$('#pdfBtn'),label=btn?btn.innerHTML:'';if(btn){btn.disabled=true;btn.textContent='Creating PDF…'}
   try{await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js');
     hydratePhotos();await new Promise(r=>setTimeout(r,300));
@@ -8300,10 +8302,12 @@ async function makePdf(){
     wrap.classList.remove('pdfing');
     const fname=(PVT||'Document').replace(/[\\/:*?"<>|]+/g,'').trim()+'.pdf';let ok=false,shared=false;
     // On a phone, hand the PDF straight to the share sheet (Messages, Mail, etc.)
-    if(SUPA&&matchMedia('(pointer:coarse)').matches&&navigator.canShare){const file=new File([blob],fname,{type:'application/pdf'});
+    if((SUPA||opt.print)&&matchMedia('(pointer:coarse)').matches&&navigator.canShare){const file=new File([blob],fname,{type:'application/pdf'});
       if(navigator.canShare({files:[file]})){try{const se=PVSOW&&S.estimates.find(x=>x.id===PVSOW.est),ss=se&&PVSOW.sow&&se.sows.find(x=>x.id===PVSOW.sow),si=se&&PVSOW.inv&&se.invoices.find(x=>x.id===PVSOW.inv);
-        await navigator.share({files:[file],title:fname,text:ss?sowMessage(se,ss):si?invMessage(se,si):undefined});ok=shared=true}catch(err){if(err&&err.name==='AbortError')return}}}
+        await navigator.share({files:[file],title:fname,text:opt.print?undefined:ss?sowMessage(se,ss):si?invMessage(se,si):undefined});ok=shared=true}catch(err){if(err&&err.name==='AbortError')return}}}
+    if(!shared&&opt.print){const u=URL.createObjectURL(blob);const w=window.open(u,'_blank');if(!w)location.href=u;setTimeout(()=>URL.revokeObjectURL(u),60000);return}
     if(!shared)ok=await download(fname,blob,'application/pdf');
+    if(opt.print)return;
     if(ok&&PVSOW){const e=S.estimates.find(x=>x.id===PVSOW.est),s=e&&PVSOW.sow&&e.sows.find(x=>x.id===PVSOW.sow),iv=e&&PVSOW.inv&&e.invoices.find(x=>x.id===PVSOW.inv);if(s&&!s.sentAt){s.sentAt=today();touch(e);save();toast('Marked as sent to the sub')}if(iv&&!iv.sentAt){iv.sentAt=today();touch(e);save();render();toast('Invoice marked as sent')}}}
   catch(e){toast("Couldn't create the PDF — check your connection and try again",'bad')}
   finally{wrap.classList.remove('pdfing');const b=$('#pdfBtn');if(b){b.disabled=false;b.innerHTML=label}}}
