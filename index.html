@@ -252,7 +252,8 @@ table.dt{width:100%;border-collapse:collapse}
 .dt th{font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:#6b7280;text-align:left;padding:5px 6px;border-bottom:1px solid #e5e7eb}
 .dt td{padding:6px 6px;border-bottom:1px solid #f0f1f3;vertical-align:top}
 .dt tr{break-inside:avoid}
-.dt .nt{font-style:italic;color:#6b7280;font-size:11.5px;margin-top:2px}
+.dt .nt{font-style:italic;color:#6b7280;font-size:11.5px;margin-top:2px;white-space:pre-line}
+.ntgrow{display:block;width:100%;resize:vertical;min-height:34px;max-height:320px;line-height:1.4;overflow-y:auto;font-family:inherit}
 .dt .rt td{font-weight:650;border-bottom:0;padding-top:8px}
 .dsum{width:290px;margin:22px 0 0 auto;border-collapse:collapse}
 .dsum td{padding:5px 0}.dsum td:last-child{text-align:right}
@@ -3207,7 +3208,7 @@ function mLineForm(e,r,li){
   <div class="grid g2"><label class="f">Unit price<input class="in ${li.ovUnit!=null?'ovf':''}" id="u-${id}" ${bind('unit')} value="${fx(c.unit)}" inputmode="decimal"></label>
    <label class="f">Line total<input class="in ${li.ovTotal!=null?'ovf':''}" id="t-${id}" ${bind('total')} value="${fx(c.total)}" inputmode="decimal"></label></div>
   ${c.ov?`<div class="was">Price list ${money(c.list)} <button data-a="resetOv" data-room="${r.id}" data-item="${id}">reset</button></div>`:''}
-  <label class="f">Note <span class="muted" style="font-weight:500">(prints on estimate &amp; scope)</span><input class="in" id="n-${id}" ${bind('note')} value="${esc(li.note)}" placeholder="Optional"></label>
+  <label class="f">Note <span class="muted" style="font-weight:500">(prints on estimate &amp; scope)</span><textarea class="in ntgrow" rows="1" id="n-${id}" ${bind('note')} placeholder="Optional">${esc(li.note||'')}</textarea></label>
   <div class="mrow"><button class="btn danger" data-a="delLine" data-room="${r.id}" data-item="${id}" data-mc="1">${ICON.trash}Remove</button><button class="btn pri" data-a="mClose">Done</button></div>`}
 function roomDims(r){
   const dimIn=(k,l)=>`<label>${l}<input class="in" id="r-${r.id}-${k}" data-c="room" data-room="${r.id}" data-k="${k}" value="${esc(r[k]??'')}"></label>`;
@@ -3237,7 +3238,7 @@ function lineRow(r,li,m){
   const bind=k=>`data-c="item" data-room="${r.id}" data-item="${id}" data-k="${k}"`;
   return`<tr data-li="${id}" data-room="${r.id}"><td><div class="code"><span class="grip" data-grip title="Drag to reorder">⠿</span>${esc(li.code)}${li.customDesc?'<span class="tag">Edited</span>':''}</div>
    <input class="dsc" id="d-${id}" ${bind('desc')} value="${esc(li.desc)}" title="Click to edit the description" placeholder="${esc(it?it.d:'Description')}">
-   ${li.showNote||li.note?`<div class="note"><input class="in" id="n-${id}" ${bind('note')} value="${esc(li.note)}" placeholder="Note (prints on estimate & scope of work)"></div>`:''}</td>
+   ${li.showNote||li.note?`<div class="note"><textarea class="in ntgrow" rows="1" id="n-${id}" ${bind('note')} placeholder="Note (prints on estimate & scope of work)">${esc(li.note||'')}</textarea></div>`:''}</td>
    <td data-label="Action"><select class="in" id="a-${id}" ${bind('act')} ${acts.length<2?'disabled':''}>${acts.map(a=>`<option value="${a}" ${a===li.act?'selected':''}>${ACTL[a]}</option>`).join('')}</select></td>
    <td class="qc" data-label="Qty (${esc(li.unit)})"><input class="in num" id="q-${id}" ${bind('qty')} value="${fq(li.qty)}" inputmode="decimal">${chips?`<div class="chips">${chips}</div>`:''}</td>
    <td class="u" data-label="Unit"><select class="in uom" id="m-${id}" ${bind('uom')} title="Unit of measure">${UNITS.concat(UNITS.includes(li.unit)?[]:[li.unit]).map(u=>`<option ${u===li.unit?'selected':''}>${esc(u)}</option>`).join('')}</select></td>
@@ -8215,6 +8216,11 @@ document.addEventListener('touchcancel',()=>{mouseIsDown=false;if(pendingRender)
 MQ.addEventListener&&MQ.addEventListener('change',()=>{closeSheet();render()});
 {const W=matchMedia('(min-width:1180px)');W.addEventListener&&W.addEventListener('change',()=>{if(V.view==='est'&&!$('#modal').innerHTML)render()})}
 // a pop-up closes on a click on the dark area around it only when the press also started there: selecting text inside and letting go outside is not a close
+// line-item notes grow with what's typed (and can be dragged taller)
+const ntFit=t=>{t.style.height='auto';t.style.height=Math.min(320,t.scrollHeight+2)+'px'};
+document.addEventListener('input',ev=>{if(ev.target.classList&&ev.target.classList.contains('ntgrow'))ntFit(ev.target)});
+document.addEventListener('focusin',ev=>{if(ev.target.classList&&ev.target.classList.contains('ntgrow'))ntFit(ev.target)});
+new MutationObserver(()=>document.querySelectorAll('.ntgrow:not([data-fit])').forEach(t=>{t.dataset.fit=1;if(t.value)ntFit(t)})).observe(document.documentElement,{childList:true,subtree:true});
 let PDOWN=null;window.addEventListener('pointerdown',ev=>{PDOWN=ev.target},true);
 window.addEventListener('click',ev=>{const t=ev.target;if(t&&t.classList&&t.classList.contains('mback')&&PDOWN&&PDOWN!==t&&t.contains(PDOWN)){ev.stopImmediatePropagation();ev.preventDefault()}},true);
 document.addEventListener('change',ev=>{const t=ev.target;const c=t.dataset&&t.dataset.c;
