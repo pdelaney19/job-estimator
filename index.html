@@ -2721,7 +2721,7 @@ function viewLoading(){
 
 /* ---------- Estimates list ---------- */
 function viewList(){
-  const es=S.estimates;const T=es.map(e=>[e,totals(e).total]);
+  const es=S.estimates.filter(e=>!e.direct);const T=es.map(e=>[e,totals(e).total]);
   const open=T.filter(([e])=>e.status==='Draft'||e.status==='Sent'),appr=T.filter(([e])=>e.status==='Approved');
   const decided=T.filter(([e])=>e.status==='Approved'||e.status==='Declined').length;
   const sum=a=>a.reduce((s,[,t])=>s+t,0);
@@ -2754,8 +2754,8 @@ function byPick(){const n=teamNames();if(n.length<2&&!ui.byF)return'';return`<se
 function viewBadge(e){if(e.status!=='Sent'||!SUPA)return'';const L=activeLink(e,'estimate');if(!L||L.status!=='sent'||!(L.views>0||L.viewedAt))return'';return`<span class="vbadge" title="The customer opened the link${L.views>1?' '+L.views+' times':''}">${ICON.eye}Opened${L.views>1?' ×'+L.views:''}</span>`}
 function listRows(){
   const q=ui.q.toLowerCase();
-  const rows=S.estimates.filter(e=>(ui.status==='All'||e.status===ui.status)&&(!ui.byF||nmz(e.by)===ui.byF||nmz(e.rep)===ui.byF)&&(!q||[e.num,e.name,e.customer.name,e.address,e.city,e.zip,e.claim].join(' ').toLowerCase().includes(q))).sort((a,b)=>(b.updated||'').localeCompare(a.updated||''));
-  if(!S.estimates.length)return`<div class="empty"><div class="ic">${ICON.doc}</div><h3>No estimates yet</h3><p>Create your first estimate — pricing is pulled for the job's zip code automatically.</p><button class="btn pri" data-a="newEst">${ICON.plus}New estimate</button></div>`;
+  const rows=S.estimates.filter(e=>!e.direct&&(ui.status==='All'||e.status===ui.status)&&(!ui.byF||nmz(e.by)===ui.byF||nmz(e.rep)===ui.byF)&&(!q||[e.num,e.name,e.customer.name,e.address,e.city,e.zip,e.claim].join(' ').toLowerCase().includes(q))).sort((a,b)=>(b.updated||'').localeCompare(a.updated||''));
+  if(!S.estimates.some(e=>!e.direct))return`<div class="empty"><div class="ic">${ICON.doc}</div><h3>No estimates yet</h3><p>Create your first estimate — pricing is pulled for the job's zip code automatically.</p><button class="btn pri" data-a="newEst">${ICON.plus}New estimate</button></div>`;
   if(!rows.length)return`<div class="empty"><p>No estimates match.</p></div>`;
   return`<table class="tbl estlist"><thead><tr><th>Estimate</th><th>Customer</th><th>Property</th><th>Price list</th><th>Status</th><th>Updated</th><th class="r">Total</th></tr></thead><tbody>
   ${rows.map(e=>`<tr class="click" data-a="open" data-id="${e.id}" data-lp="est"><td><b>${esc(estName(e))}</b><div class="enum">EST-${e.num}${e.rep||e.by?' · '+esc(firstLast(e.rep||e.by)):''}</div></td><td>${esc(e.customer.name||'—')}</td><td class="muted">${esc([e.address,e.city].filter(Boolean).join(', ')||'—')}</td><td class="mono muted">${plName(e)}</td><td><span class="pill s-${e.status}">${e.direct?"Invoice only":e.status}</span>${viewBadge(e)}</td><td class="muted">${fdate((e.updated||'').slice(0,10))}</td><td class="r"><b>${money(totals(e).total)}</b></td></tr>`).join('')}
