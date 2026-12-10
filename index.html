@@ -2008,6 +2008,13 @@ EXT|WINX|Window cleaning - exterior only, per window|EA|0.25|4.50|0|0
 EXT|WINB|Window cleaning - inside & out, per window incl. screen & tracks|EA|0.40|9.50|0|0
 EXT|SCRN|Clean window screen|EA|0|3.50|0|0
 EXT|DRYV|Dryer vent cleaning - duct & exterior hood|EA|8|95|0|0
+EXT|BZFL|Breezeway floors & landings - pressure wash, incl. gum & stain spot treat|SF|0.03|0.32|0|0
+EXT|BZWL|Breezeway walls - soft wash, up to 3 stories|SF|0.03|0.24|0|0
+EXT|BZCL|Breezeway ceilings - soft wash overhead, incl. cobwebs & wasp nests, up to 3 stories|SF|0.04|0.38|0|0
+EXT|BZST|Breezeway stairs - pressure wash per flight, treads, risers & stringers|EA|2|38|0|0
+EXT|BZRL|Breezeway railings - wash|LF|0.05|0.85|0|0
+EXT|BZPR|Breezeway prep - cover doors, lights & electrical, move mats|EA|8|45|0|0
+EXT|BZ3|Breezeway - complete 3-story wash, floors, walls, ceilings, stairs & rails, per breezeway|EA|25|425|0|0
 EXT|MIN|Exterior cleaning - minimum charge|EA|0|175|0|0
 GTR|CL2|Clean gutters - 2-story or steep roof, incl. flush downspouts|LF|0|1.55|0|0
 GTR|FLSH|Flush & unclog downspout|EA|0|28|0|0
@@ -2529,7 +2536,11 @@ const RELRAW={
  'EXT PWDK':'PNT DECK,HND DKBD',
  'EXT PWFN':'PNT DECK,HND FPCK',
  'GTR CLN,GTR CL2':'GTR FLSH,GTR RSL,EXT GTRB,GTR GRD',
- 'HND CAUL':'HND CLKX'
+ 'HND CAUL':'HND CLKX',
+ 'EXT BZFL':'EXT BZWL,EXT BZCL,EXT BZST,EXT BZRL,EXT BZPR',
+ 'EXT BZWL':'EXT BZCL,EXT BZFL,EXT BZST,EXT BZRL,EXT BZPR',
+ 'EXT BZCL':'EXT BZWL,EXT BZFL,EXT BZST,EXT BZRL,EXT BZPR',
+ 'EXT BZ3':'EXT BZPR,EXT RUST'
 };
 const REL={};Object.entries(RELRAW).forEach(([k,v])=>{const list=v.split(',').map(x=>{const[a,when]=x.split('@'),m=a.match(/^(.*)\/([R&+\-])$/),code=m?m[1]:a,act=m?m[2]:'';return{code,act,when:when||''}});k.split(',').forEach(c=>REL[c]=(REL[c]||[]).concat(list))});
 // suggestions for one area: items that usually go with what's there, not already on it and not dismissed
