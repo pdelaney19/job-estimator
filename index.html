@@ -2982,7 +2982,8 @@ function viewEst0(){
     <label class="ck2"><input type="checkbox" id="e-showOP" data-c="est" data-k="showOP" ${opShown(e)?'checked':''}> Show overhead &amp; profit${e.showOP==null?` <span class="muted" style="font-size:12.5px">(${opShown(e)?'on — insurance job':'auto-on for insurance jobs'})</span>`:''}</label>
     ${!opShown(e)&&(e.oh||e.pr)?`<div class="muted" style="font-size:12.5px;margin:-4px 0 0 24px">O&amp;P is built into the line prices — the total stays the same.</div>`:''}
     ${(()=>{const n=reportPhotos(e).length;return`<label class="ck2"><input type="checkbox" id="e-printPhotos" data-c="est" data-k="printPhotos" ${e.printPhotos&&n?'checked':''} ${n?'':'disabled'}> Attach photo report${n?' ('+n+' photo'+(n>1?'s':'')+')':' <span class="muted">(no photos)</span>'}</label>`})()}
-    <label class="ck2"><input type="checkbox" id="e-printPlan" data-c="est" data-k="printPlan" ${e.printPlan?'checked':''} ${nPlan?'':'disabled'}> Include floor plan${nPlan?'':' <span class="muted">(none drawn)</span>'}</label></div>
+    <label class="ck2"><input type="checkbox" id="e-printPlan" data-c="est" data-k="printPlan" ${e.printPlan?'checked':''} ${nPlan?'':'disabled'}> Include floor plan${nPlan?'':' <span class="muted">(none drawn)</span>'}</label>
+    ${finUrl()?`<label class="ck2"><input type="checkbox" id="e-showFin" data-c="est" data-k="showFin" ${e.showFin!==false?'checked':''}> Show financing offer${finOk(totals(e).total)?'':' <span class="muted">(estimate is under your financing minimum)</span>'}</label>`:''}</div>
    <div class="sact"><button class="btn pri" data-a="printEst">${ICON.print}Preview &amp; print estimate</button>
     <button class="btn" data-a="fullScope" ${nItems?'':'disabled'}>${ICON.doc}View full scope of work</button>
     <button class="btn" data-a="tradeList" ${nItems?'':'disabled'}>${ICON.doc}View scope by trade</button>
@@ -3376,8 +3377,8 @@ function payDocH(e,t){if(!e.payShow||!Array.isArray(e.paySched)||!e.paySched.len
    ${S.settings.payInstr?`<div class="nt" style="margin-top:6px">${esc(S.settings.payInstr)}</div>`:''}</div>`}
 // customer financing (Settings → Customer financing): a line with the lender's apply link on estimates at or above the minimum
 function finUrl(){const u=String(S.settings.finLink||'').trim();return /^https:\/\/[^\s"'<>]+$/.test(u)?u:''}
-function finOk(total){return !!finUrl()&&+total>=(+S.settings.finMin||0)}
-function finDocH(total){if(!finOk(total))return'';const u=finUrl(),co=S.settings.company;
+function finOk(total,e){return !!finUrl()&&!(e&&e.showFin===false)&&+total>=(+S.settings.finMin||0)}
+function finDocH(total,e){if(!finOk(total,e))return'';const u=finUrl(),co=S.settings.company;
   return`<div class="dnotes box"><div class="lb">Financing available</div><p>Prefer to pay over time? ${co?esc(co)+' offers':'We offer'} financing through ${esc(S.settings.finName||'our lending partner')}. See your monthly payment options in a few minutes — checking won't affect your credit score.<br><a href="${esc(u)}" target="_blank" rel="noopener">Apply here: ${esc(u.replace(/^https:\/\//,'').replace(/[?#].*$/,''))}</a></p></div>`}
 function estDoc(e){
   const t=totals(e);let n=0;const CP=custPrices(e,t);
@@ -3396,7 +3397,7 @@ function estDoc(e){
   ${payDocH(e,t)}
   ${e.notes?`<div class="dnotes"><div class="lb">Notes</div><p>${esc(e.notes)}</p></div>`:''}
   ${e.terms?`<div class="dnotes"><div class="lb">Terms &amp; conditions</div><p>${esc(e.terms)}</p></div>`:''}
-  ${finDocH(t.total)}
+  ${finDocH(t.total,e)}
   ${e.signed&&e.signed.sig?signedSigsH(e.signed,'Customer — accepted this estimate and authorized the work'):'<div class="sigs"><div class="sig">Customer signature — I accept this estimate and authorize the work</div><div class="sig">Date</div></div>'}</div>`;
 }
 function sowDoc(e,s){
@@ -6690,7 +6691,7 @@ async function sendSign(e,kind,co){
   const html=kind==='co'?coDoc(e,co):kind==='wa'?waDoc(e,techMode()):kind==='close'?cloSendDoc(e):estDoc(e),total=kind==='co'?coTotals(e,co).total:kind==='close'?0:totals(e).total,h=strHash(html+'|'+total);
   if(old&&old.h===h&&old.status!=='declined'){signShareDialog(e,old,kind,co);return}
   const st=S.settings,doc={html,kind,title:kind==='co'?`Change order ${co.num}`:kind==='wa'?'Work authorization':kind==='close'?'Completion sign-off':`Estimate EST-${e.num}`,project:estName(e),company:st.company||'',phone:st.phone||'',email:st.email||'',
-    customer:e.customer.name||'',total:kind==='close'?0:kind==='wa'&&(techMode()||!e.rooms.some(r=>r.items.length))?0:total,fin_link:kind==='estimate'&&finOk(total)?finUrl():'',fin_name:st.finName||'',accept:kind==='co'?'I approve this change order and the new contract total.':kind==='close'?'I confirm the work is complete as described above, except any open punch list items listed.':kind==='wa'?'I have read and agree to this work authorization.':'I accept this estimate and authorize the work.'};
+    customer:e.customer.name||'',total:kind==='close'?0:kind==='wa'&&(techMode()||!e.rooms.some(r=>r.items.length))?0:total,fin_link:kind==='estimate'&&finOk(total,e)?finUrl():'',fin_name:st.finName||'',accept:kind==='co'?'I approve this change order and the new contract total.':kind==='close'?'I confirm the work is complete as described above, except any open punch list items listed.':kind==='wa'?'I have read and agree to this work authorization.':'I accept this estimate and authorize the work.'};
   const token=newToken(),r=await SB.from('sign_links').insert({token,owner_id:PLAT.owner,est_id:e.id,kind,ref_id:co?co.id:null,doc});
   if(r.error){toast(/sign_links|relation|schema|does not exist/i.test(r.error.message)?'Turn on e-signature by running the database update (supabase/migrations) in Supabase':"Couldn't create the link — "+r.error.message,'bad');return}
   if(old&&old.status!=='signed'){old.revoked=true;SB.from('sign_links').update({revoked:true}).eq('token',old.token).then(()=>{},()=>{})}
