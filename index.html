@@ -1696,7 +1696,7 @@ html.dark .tsset button.on span{color:color-mix(in srgb,var(--acc) 50%,#fff)}
    PRICE DATABASE  (national-average base prices, per unit)
    cat | selector | description | unit | material | labor | remove | detach&reset
    ============================================================ */
-const CATS={WTR:'Water Mitigation',DMO:'Demolition & Debris',CLN:'Cleaning',CON:'Contents',DRY:'Drywall',PNT:'Painting',INS:'Insulation',FRM:'Framing & Rough Carpentry',FCC:'Floor - Carpet',FCV:'Floor - Vinyl',FCW:'Floor - Wood & Laminate',FCT:'Floor - Tile',TIL:'Wall Tile',FNC:'Finish Carpentry & Trim',DOR:'Doors',WDW:'Windows & Treatments',CAB:'Cabinetry',CNT:'Countertops',PLM:'Plumbing',ELE:'Electrical',HVC:'HVAC',RFG:'Roofing',SDG:'Siding, Soffit & Fascia',GTR:'Gutters',FEN:'Fencing',CNC:'Concrete',APP:'Appliances',LAB:'Labor',FEE:'Permits & Fees',CUS:'Custom / Other'};
+const CATS={WTR:'Water Mitigation',DMO:'Demolition & Debris',CLN:'Cleaning',CON:'Contents',DRY:'Drywall',PNT:'Painting',INS:'Insulation',FRM:'Framing & Rough Carpentry',FCC:'Floor - Carpet',FCV:'Floor - Vinyl',FCW:'Floor - Wood & Laminate',FCT:'Floor - Tile',TIL:'Wall Tile',FNC:'Finish Carpentry & Trim',DOR:'Doors',WDW:'Windows & Treatments',CAB:'Cabinetry',CNT:'Countertops',PLM:'Plumbing',ELE:'Electrical',HVC:'HVAC',RFG:'Roofing',SDG:'Siding, Soffit & Fascia',GTR:'Gutters',FEN:'Fencing',CNC:'Concrete',APP:'Appliances',LAB:'Labor',FEE:'Permits & Fees',EXT:'Exterior Cleaning',HND:'Handyman & Small Repairs',CUS:'Custom / Other'};
 const SERVICE=new Set(['WTR','DMO','CLN','CON','PNT','LAB','FEE','HVC']);
 const RAW=`WTR|EXT|Water extraction from floor - carpet|SF|0|0.42|0|0
 WTR|EXTH|Water extraction from hard surface floor|SF|0|0.30|0|0
@@ -1992,7 +1992,54 @@ APP|WD|Washer & dryer - disconnect & reset (pair)|EA|0|0|0|125
 FEE|ENG|Structural engineer - site visit & letter|EA|650|0|0|0
 FEE|PORT|Portable toilet rental - per month|EA|185|0|0|0
 FEE|POD|Storage container rental - per month|EA|225|0|0|0
-FEE|INSP|Re-inspection / additional inspection fee|EA|95|0|0|0`;
+FEE|INSP|Re-inspection / additional inspection fee|EA|95|0|0|0
+EXT|HSWS|House wash - soft wash siding, low pressure, incl. detergent|SF|0.03|0.17|0|0
+EXT|PWCN|Pressure wash concrete - driveway, sidewalk, patio|SF|0.02|0.20|0|0
+EXT|SURF|Pressure wash concrete - heavy, surface cleaner & pre/post treat|SF|0.05|0.28|0|0
+EXT|PWDK|Pressure wash deck - wood or composite|SF|0.04|0.38|0|0
+EXT|PWFN|Pressure wash fence - per side|SF|0.02|0.22|0|0
+EXT|ROOF|Roof soft wash - algae / moss treatment|SF|0.05|0.22|0|0
+EXT|BRCK|Brick / stone wash - light restoration|SF|0.06|0.45|0|0
+EXT|GTRB|Gutter face brightening - remove black streaks|LF|0.15|1.10|0|0
+EXT|RUST|Rust / oil stain treatment - concrete|SF|0.45|1.20|0|0
+EXT|SEAL|Concrete sealer - penetrating, after wash|SF|0.18|0.35|0|0
+EXT|PSND|Polymeric sand - re-sand pavers after wash|SF|0.35|0.85|0|0
+EXT|WINX|Window cleaning - exterior only, per window|EA|0.25|4.50|0|0
+EXT|WINB|Window cleaning - inside & out, per window incl. screen & tracks|EA|0.40|9.50|0|0
+EXT|SCRN|Clean window screen|EA|0|3.50|0|0
+EXT|DRYV|Dryer vent cleaning - duct & exterior hood|EA|8|95|0|0
+EXT|MIN|Exterior cleaning - minimum charge|EA|0|175|0|0
+GTR|CL2|Clean gutters - 2-story or steep roof, incl. flush downspouts|LF|0|1.55|0|0
+GTR|FLSH|Flush & unclog downspout|EA|0|28|0|0
+GTR|RSL|Reseal gutter seam or end cap|EA|2.50|18|0|0
+GTR|RHNG|Re-pitch / re-hang gutter with hidden hangers|LF|0.85|3.20|0|0
+GTR|GDCL|Clean gutter guards - remove, clean & reinstall|LF|0|1.85|0|0
+HND|HR|Handyman - per hour|HR|0|75|0|0
+HND|MIN|Service call / minimum charge - up to 1 hour|EA|0|125|0|0
+HND|TV|Mount TV - up to 65", customer's bracket|EA|0|125|0|0
+HND|SHLF|Install shelf or wall shelving - per shelf|EA|0|45|0|0
+HND|ART|Hang picture, mirror or art - per item|EA|1|18|0|0
+HND|CURT|Install curtain rod or blinds - per window|EA|0|45|0|0
+HND|ACC|Bath accessory - towel bar, paper holder, hook|EA|0|32|0|0
+HND|GRAB|Grab bar - into studs or blocking|EA|35|85|0|0
+HND|DRAD|Door adjustment - plane, rehang, align latch|EA|0|65|0|0
+HND|LOCK|Replace lockset or deadbolt - customer supplied|EA|0|48|0|0
+HND|WSTR|Door weatherstrip & sweep|EA|28|55|0|0
+HND|CAUL|Re-caulk tub or shower|EA|15|125|0|0
+HND|CLKX|Caulk exterior windows, doors & penetrations|LF|0.35|1.40|0|0
+HND|SMOK|Smoke / CO detector - replace|EA|45|28|0|0
+HND|FIXT|Replace light fixture - customer supplied|EA|0|85|0|0
+HND|FAN|Replace ceiling fan - customer supplied|EA|0|145|0|0
+HND|FAUC|Replace faucet - customer supplied|EA|0|145|0|0
+HND|TOIL|Toilet repair - flapper or fill valve|EA|25|85|0|0
+HND|DPAT|Drywall patch - small, up to 6", incl. texture & paint touch-up|EA|12|95|0|0
+HND|RSCR|Rescreen window screen|EA|12|35|0|0
+HND|FURN|Furniture assembly - per hour|HR|0|65|0|0
+HND|JUNK|Junk removal - per pickup truck load incl. dump fee|EA|65|125|0|0
+HND|MBOX|Mailbox & post - install|EA|85|125|25|0
+HND|FPST|Fence post - replace|EA|35|95|0|0
+HND|FPCK|Fence picket or board - replace|EA|6|12|0|0
+HND|DKBD|Deck board - replace individual board|LF|4.50|6.50|0|0`;
 const BASE=(RAW+'\n'+RAW2).split('\n').map(l=>{const[c,s,d,u,m,lb,r,dr]=l.split('|');return{cat:c,sel:s,code:c+' '+s,d,u,m:+m,l:+lb,r:+r,dr:+dr}}).map((b,i)=>[b,i]).sort((a,b)=>(Object.keys(CATS).indexOf(a[0].cat)-Object.keys(CATS).indexOf(b[0].cat))||(a[1]-b[1])).map(x=>x[0]);
 
 /* ============================================================
@@ -2476,7 +2523,13 @@ const RELRAW={
  'WTR PAD':'FCC PAD,FCC STR,WTR ANT',
  'INS R13,INS R19':'INS VB,INS SEAL,DRY 1/2',
  'FRM WALL':'INS R13,DRY 1/2,ELE OUT,FNC B3,FNC CAS,PNT W2',
- 'FRM SUB':'FCV UL'
+ 'FRM SUB':'FCV UL',
+ 'EXT PWCN,EXT SURF':'EXT SEAL,EXT RUST,EXT PSND',
+ 'EXT HSWS':'EXT GTRB,EXT WINX,GTR CLN,EXT PWCN',
+ 'EXT PWDK':'PNT DECK,HND DKBD',
+ 'EXT PWFN':'PNT DECK,HND FPCK',
+ 'GTR CLN,GTR CL2':'GTR FLSH,GTR RSL,EXT GTRB,GTR GRD',
+ 'HND CAUL':'HND CLKX'
 };
 const REL={};Object.entries(RELRAW).forEach(([k,v])=>{const list=v.split(',').map(x=>{const[a,when]=x.split('@'),m=a.match(/^(.*)\/([R&+\-])$/),code=m?m[1]:a,act=m?m[2]:'';return{code,act,when:when||''}});k.split(',').forEach(c=>REL[c]=(REL[c]||[]).concat(list))});
 // suggestions for one area: items that usually go with what's there, not already on it and not dismissed
@@ -4472,7 +4525,7 @@ function planLink(e,p){
    PROJECTS + SCHEDULING
    ============================================================ */
 const ORDER=['CON','WTR','DMO','RFG','FRM','PLM','ELE','HVC','INS','WDW','DRY','TIL','FCT','CAB','CNT','PNT','FNC','DOR','FCW','FCV','FCC','APP','SDG','GTR','FEN','CNC','LAB','CUS','CLN'];
-const DUR={CON:1,WTR:3,DMO:1,RFG:2,FRM:2,PLM:2,ELE:2,HVC:1,INS:1,WDW:1,DRY:4,TIL:3,FCT:3,CAB:2,CNT:1,PNT:3,FNC:2,DOR:1,FCW:3,FCV:2,FCC:1,APP:1,SDG:4,GTR:1,FEN:2,CNC:2,LAB:1,CUS:1,CLN:1};
+const DUR={CON:1,WTR:3,DMO:1,RFG:2,FRM:2,PLM:2,ELE:2,HVC:1,INS:1,WDW:1,DRY:4,TIL:3,FCT:3,CAB:2,CNT:1,PNT:3,FNC:2,DOR:1,FCW:3,FCV:2,FCC:1,APP:1,SDG:4,GTR:1,FEN:2,CNC:2,LAB:1,EXT:1,HND:1,CUS:1,CLN:1};
 const TSTAT=['Pending','Scheduled','In progress','Done'],PSTAT=['Not started','In progress','On hold','Complete'];
 /* ---------- team, project managers & reminders ---------- */
 const ROLES=['Project manager','Admin','Accounting','Technician','Other'];
@@ -5611,7 +5664,7 @@ function sortLines(r){const pos=new Map(r.items.map((li,i)=>[li.id,i]));const ci
 const CAL={scope:null,month:null,push:false,drag:null};
 const CALCOLORS=['#2457d6','#0f766e','#b45309','#7c3aed','#be123c','#0369a1','#4d7c0f','#a21caf'];
 // one color per trade so the calendar and timeline are easy to read at a glance
-const TRADECOL={WTR:'#0284c7',CON:'#64748b',DMO:'#7f1d1d',CLN:'#0d9488',DRY:'#2563eb',PNT:'#db2777',INS:'#ca8a04',FRM:'#92400e',FCC:'#9333ea',FCV:'#7c3aed',FCW:'#a16207',FCT:'#0891b2',TIL:'#0e7490',FNC:'#c2410c',DOR:'#4338ca',WDW:'#0369a1',CAB:'#78350f',CNT:'#475569',PLM:'#1d4ed8',ELE:'#d97706',HVC:'#059669',RFG:'#b91c1c',SDG:'#15803d',GTR:'#4d7c0f',FEN:'#854d0e',CNC:'#57534e',APP:'#be185d',LAB:'#334155',FEE:'#6b7280',CUS:'#6d28d9'};
+const TRADECOL={WTR:'#0284c7',CON:'#64748b',DMO:'#7f1d1d',CLN:'#0d9488',DRY:'#2563eb',PNT:'#db2777',INS:'#ca8a04',FRM:'#92400e',FCC:'#9333ea',FCV:'#7c3aed',FCW:'#a16207',FCT:'#0891b2',TIL:'#0e7490',FNC:'#c2410c',DOR:'#4338ca',WDW:'#0369a1',CAB:'#78350f',CNT:'#475569',PLM:'#1d4ed8',ELE:'#d97706',HVC:'#059669',RFG:'#b91c1c',SDG:'#15803d',GTR:'#4d7c0f',FEN:'#854d0e',CNC:'#57534e',APP:'#be185d',LAB:'#334155',FEE:'#6b7280',EXT:'#155e75',HND:'#9a3412',CUS:'#6d28d9'};
 const tradeColor=c=>TRADECOL[c]||'#475569';
 function addDays(s,n){const d=pD(s);d.setDate(d.getDate()+n);return isoD(d)}
 function prevWD(s){const d=pD(s);while(isWE(d))d.setDate(d.getDate()-1);return isoD(d)}
