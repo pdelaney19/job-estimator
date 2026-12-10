@@ -1,7 +1,7 @@
 // Lets the app open quickly, install to the home screen, and open with no signal.
 // The app's own files are fetched fresh when online (with a short wait on a weak signal); the saved copy is used offline.
 // Libraries from the CDN are pinned to exact versions, so a saved copy of them never goes stale.
-const CACHE = 'estimator-v2';
+const CACHE = 'estimator-v3';
 const LIBS = 'estimator-libs-v1';
 const SHELL = ['./', './index.html', './config.js', './manifest.webmanifest', './icon.svg', './icon-192.png'];
 const CDN = ['cdn.jsdelivr.net', 'unpkg.com', 'cdnjs.cloudflare.com'];
@@ -26,7 +26,8 @@ self.addEventListener('fetch', e => {
   }
   // only this site's own files; never cache database, login or photo requests
   if (url.origin !== location.origin) return;
-  const net = fetch(e.request).then(res => {
+  // ask the server every time (no-cache revalidates, so an unchanged file is not downloaded again): a refresh always gets the newest version
+  const net = fetch(e.request.mode === 'navigate' ? new Request(e.request.url, { cache: 'no-cache', credentials: 'same-origin' }) : new Request(e.request, { cache: 'no-cache' })).then(res => {
     if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
     return res;
   });
