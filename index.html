@@ -3244,7 +3244,7 @@ function lineRow(r,li,m){
    <td class="u" data-label="Unit"><select class="in uom" id="m-${id}" ${bind('uom')} title="Unit of measure">${UNITS.concat(UNITS.includes(li.unit)?[]:[li.unit]).map(u=>`<option ${u===li.unit?'selected':''}>${esc(u)}</option>`).join('')}</select></td>
    <td data-label="Unit price"><input class="in num ${li.ovUnit!=null?'ovf':''}" id="u-${id}" ${bind('unit')} value="${fx(c.unit)}" inputmode="decimal"></td>
    <td data-label="Total"><input class="in num ${li.ovTotal!=null?'ovf':''}" id="t-${id}" ${bind('total')} value="${fx(c.total)}" inputmode="decimal">${c.ov?`<div class="was">List ${money(c.list)}<button data-a="resetOv" data-room="${r.id}" data-item="${id}">reset</button></div>`:''}</td>
-   <td class="ra"><button class="ib ${li.note?'on':''}" data-a="note" data-room="${r.id}" data-item="${id}" title="Add note">${ICON.note}</button><button class="ib del" data-a="delLine" data-room="${r.id}" data-item="${id}" title="Remove line">${ICON.trash}</button></td></tr>`;
+   <td class="ra"><button class="ib ${li.note?'on':''}" data-a="note" data-room="${r.id}" data-item="${id}" title="${li.note?'Edit note':'Add note'}">${ICON.note}</button><button class="ib del" data-a="delLine" data-room="${r.id}" data-item="${id}" title="Remove line">${ICON.trash}</button></td></tr>`;
 }
 function getPath(o,p){return p.split('.').reduce((a,k)=>a?a[k]:'',o)??''}
 function setPath(o,p,v){const ks=p.split('.');const last=ks.pop();ks.reduce((a,k)=>a[k]=a[k]||{},o)[last]=v}
@@ -7577,6 +7577,17 @@ function tplChooser(start){const est=can('estimates'),dry=can('mitigation'),bill
     <div class="tpllist">${G[k].join('')}</div>${tpls}</div>
    <div class="mf"><button class="btn" data-a="closeModal" style="flex:1;justify-content:center">Cancel</button></div></div></div>`}
 function newRoom(t,name){return{id:uid(),type:t,name:name||({int:'Room',roof:'Roof',gen:'General'}[t]),L:'',W:'',H:t==='int'?8:'',sq:'',eave:'',rake:'',ridge:'',items:[]}}
+// the pencil on a line: a roomy pop-up to write or change the line's note
+function noteDialog(e,li){if(!e||!li)return;const ro=!can('estimates');
+  $('#dialog').innerHTML=`<div class="mback" style="z-index:80"><div class="modal" style="width:640px;height:auto;max-height:92vh"><div class="mh"><div><h3>Note</h3><p>${esc(li.code||'')} · ${esc(descFor(li)||li.desc||'')}</p></div><button class="ib" data-dc title="Close">${ICON.x}</button></div>
+   <div class="mbd stackf"><textarea class="in" id="ndTxt" style="min-height:240px;font-size:15px;line-height:1.45;resize:vertical" placeholder="What the customer and the crew should know about this line — prints on the estimate and the scope of work" ${ro?'readonly':''}>${esc(li.note||'')}</textarea>
+    <p class="muted" style="margin:0;font-size:13px">Prints under this line on the estimate and the scope of work. Press Enter for a new line.</p></div>
+   <div class="mf">${li.note&&!ro?`<button class="btn ghost danger" id="ndDel" style="margin-right:auto">${ICON.trash}Remove note</button>`:''}<button class="btn" data-dc>Cancel</button>${ro?'':'<button class="btn pri" id="ndOk">Save note</button>'}</div></div></div>`;
+  const t=$('#ndTxt');setTimeout(()=>{t.focus();t.setSelectionRange(t.value.length,t.value.length)},40);
+  const put=v=>{li.note=v;li.showNote=!!v;$('#dialog').innerHTML='';touch(e);save();render();toast(v?'Note saved':'Note removed')};
+  if($('#ndOk'))$('#ndOk').onclick=()=>put(t.value.replace(/\s+$/,''));
+  if($('#ndDel'))$('#ndDel').onclick=()=>put('');
+  t.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&(ev.ctrlKey||ev.metaKey)&&$('#ndOk')){ev.preventDefault();$('#ndOk').click()}})}
 function findLine(a){const e=curEst();const r=e.rooms.find(x=>x.id===a.dataset.room);return{e,r,li:r&&r.items.find(x=>x.id===a.dataset.item)}}
 const A={
  mSheet:a=>mSheet(a.dataset.v,a),
@@ -7672,7 +7683,7 @@ const A={
      const fct=(cat==='FEE')?1:(tax?e.factor.m:e.factor.l);ci.m=r2(ci.m/fct/escIdx(e.plMonth));ci.l=r2(ci.l/fct/escIdx(e.plMonth));const fl=(cat==='FEE')?1:e.factor.l;ci.r=r2(ci.r/fl/escIdx(e.plMonth));ci.dr=r2(ci.dr/fl/escIdx(e.plMonth));S.custom.push(ci);invalidate()}
    r.items.push({id:uid(),code,cat,desc:d,unit:u,act,qty:num($('#cl-q').value)||1,note:'',pu:p,pm:tax?p:0,taxable:tax,ovUnit:null,ovTotal:null});touch(e);save();closeModal();render()},
  chip:a=>{const{e,li}=findLine(a);li.qty=+a.dataset.v;delete li.autoQ;touch(e);save();render()},
- note:a=>{const{li}=findLine(a);li.showNote=!li.showNote||!!li.note;render();setTimeout(()=>{const el=$('#n-'+li.id);el&&el.focus()},10)},
+ note:a=>{const{e,li}=findLine(a);noteDialog(e,li)},
  delLine:a=>{const{e,r,li}=findLine(a);r.items=r.items.filter(x=>x!==li);touch(e);save();render()},
  resetOv:a=>{const{e,li}=findLine(a);li.ovUnit=null;li.ovTotal=null;touch(e);save();render()},
  updPL:()=>{const e=curEst();e.plMonth=CUR;reprice(e);touch(e);save();render();toast('Estimate repriced to the '+monTag(CUR)+' price list (custom prices kept)')},
