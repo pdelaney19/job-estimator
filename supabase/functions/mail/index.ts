@@ -6,13 +6,15 @@
 //   • status / disconnect
 //   • send       — sends one email (to, cc, subject, message, optional PDF attachments) from that person's mailbox.
 //                  It lands in their Sent Items like any email they write in Outlook.
+//   • odFolders  — lists the folders inside a OneDrive folder (to pick where each property's PDFs go)
+//   • odSave     — saves a PDF into a folder in the person's OneDrive (replaces a file of the same name)
 //
 // Secrets (Supabase → Edge Functions → Secrets). Never put these in the app or on GitHub:
 //   MS_CLIENT_ID, MS_CLIENT_SECRET   from the app registration at entra.microsoft.com (App registrations)
 //   MS_TENANT                        optional: your directory (tenant) ID to allow only your company's accounts;
 //                                    default "common" (any work/school or personal Microsoft account)
 // In the app registration, add this Web redirect URI exactly:  https://<project-ref>.supabase.co/functions/v1/mail
-// API permissions (Microsoft Graph, delegated): offline_access, User.Read, Mail.Send
+// API permissions (Microsoft Graph, delegated): offline_access, User.Read, Mail.Send, Files.ReadWrite
 // Turn OFF "Verify JWT" for this function (Microsoft sends people back here without a Supabase login;
 // every other request is checked below against the person's login).
 
@@ -22,7 +24,8 @@ const TENANT = (Deno.env.get("MS_TENANT") ?? "common").trim() || "common";
 const SUPA_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? Deno.env.get("SERVICE_KEY") ?? "";
 const REDIRECT = `${SUPA_URL}/functions/v1/mail`;
-const SCOPE = "offline_access User.Read Mail.Send";
+const SCOPE = "offline_access User.Read Mail.Send Files.ReadWrite";
+const MAIL_SCOPE = "offline_access User.Read Mail.Send"; // people who connected before OneDrive saving existed
 const LOGIN = `https://login.microsoftonline.com/${TENANT}/oauth2/v2.0`;
 const GRAPH = "https://graph.microsoft.com/v1.0";
 
@@ -68,11 +71,11 @@ async function whoAmI(req: Request) {
 }
 
 // ---------- Microsoft sign-in ----------
-async function tokenCall(params: Record<string, string>) {
+async function tokenCall(params: Record<string, string>, scope = SCOPE) {
   const r = await fetch(`${LOGIN}/token`, {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({ client_id: CLIENT_ID, client_secret: CLIENT_SECRET, scope: SCOPE, ...params }),
+    body: new URLSearchParams({ client_id: CLIENT_ID, client_secret: CLIENT_SECRET, scope, ...params }),
   });
   const d = await r.json();
   if (!r.ok) throw new Error(d.error_description?.split("\r\n")[0] || d.error || "Microsoft sign-in failed");
@@ -82,7 +85,9 @@ async function getConn(user: string) {
   const c = (await dbGet("mail_conn", `user_id=eq.${user}&select=*`))[0];
   if (!c) return null;
   if (!c.access_token || !c.access_exp || new Date(c.access_exp).getTime() < Date.now() + 60_000) {
-    const t = await tokenCall({ grant_type: "refresh_token", refresh_token: c.refresh_token });
+    let t;
+    try { t = await tokenCall({ grant_type: "refresh_token", refresh_token: c.refresh_token }); }
+    catch { t = await tokenCall({ grant_type: "refresh_token", refresh_token: c.refresh_token }, MAIL_SCOPE); }
     c.access_token = t.access_token;
     c.refresh_token = t.refresh_token ?? c.refresh_token;
     c.access_exp = new Date(Date.now() + (t.expires_in ?? 3600) * 1000).toISOString();
@@ -144,6 +149,71 @@ async function send(c: any, body: any) {
   return json({ error: `Microsoft couldn't send it (${d?.error?.message || r.status}).` }, 502);
 }
 
+// ---------- OneDrive: property folders ----------
+const seg = (s: unknown) => String(s ?? "").replace(/[\\:*?"<>|#%]+/g, " ").replace(/\s+/g, " ").trim().replace(/^\.+|\.+$/g, "").slice(0, 120);
+const odPath = (p: unknown) => String(p ?? "").split("/").map(seg).filter(Boolean);
+const enc = (parts: string[]) => parts.map(encodeURIComponent).join("/");
+const item = (parts: string[]) => parts.length ? `${GRAPH}/me/drive/root:/${enc(parts)}:` : `${GRAPH}/me/drive/root`;
+async function odErr(r: Response, what: string) {
+  const d = await r.json().catch(() => ({}));
+  const code = d?.error?.code ?? "";
+  console.error(what, r.status, code, d?.error?.message);
+  if (r.status === 401 || r.status === 403 || code === "InvalidAuthenticationToken" || code === "accessDenied") return json({ error: "reconnect_files" }, 409);
+  if (r.status === 404 || code === "itemNotFound") return json({ error: "no_folder" }, 404);
+  if (r.status === 429) return json({ error: "Microsoft says slow down. Wait a minute and try again." }, 429);
+  return json({ error: `OneDrive didn't accept it (${d?.error?.message || r.status}).` }, 502);
+}
+async function odFolders(c: any, body: any) {
+  const parts = odPath(body.path);
+  const out: string[] = [];
+  let next = `${item(parts)}/children?$select=name,folder&$top=999`;
+  for (let i = 0; next && i < 10; i++) {
+    const r = await fetch(next, { headers: { Authorization: `Bearer ${c.access_token}` } });
+    if (!r.ok) return await odErr(r, "odFolders");
+    const d = await r.json();
+    for (const x of d.value ?? []) if (x.folder) out.push(x.name);
+    next = d["@odata.nextLink"] ?? "";
+  }
+  return json({ ok: true, path: parts.join("/"), folders: out.sort((a, b) => a.localeCompare(b)) });
+}
+async function odSave(c: any, body: any) {
+  const parts = odPath(body.path);
+  if (!parts.length) return json({ error: "no_folder" }, 400);
+  const name = (seg(body.name).replace(/\.pdf$/i, "") || "Document") + ".pdf";
+  const data = String(body.data ?? "");
+  if (!data || !/^[A-Za-z0-9+/=]+$/.test(data)) return json({ error: "The PDF couldn't be read." }, 400);
+  const bytes = Uint8Array.from(atob(data), (ch) => ch.charCodeAt(0));
+  if (bytes.length > 60_000_000) return json({ error: "The PDF is too big to save." }, 413);
+  const auth = { Authorization: `Bearer ${c.access_token}` };
+  if (body.create) { // make the property's folder if it isn't there yet
+    const parent = parts.slice(0, -1);
+    const r = await fetch(`${item(parent)}/children`, { method: "POST", headers: { ...auth, "Content-Type": "application/json" }, body: JSON.stringify({ name: parts[parts.length - 1], folder: {}, "@microsoft.graph.conflictBehavior": "fail" }) });
+    if (!r.ok && r.status !== 409) return await odErr(r, "odMkdir");
+  } else {
+    const r = await fetch(`${item(parts)}?$select=id,folder`, { headers: auth });
+    if (!r.ok) return await odErr(r, "odFolder");
+  }
+  const target = `${GRAPH}/me/drive/root:/${enc([...parts, name])}:`;
+  let r: Response;
+  if (bytes.length <= 3_500_000) {
+    r = await fetch(`${target}/content?@microsoft.graph.conflictBehavior=replace`, { method: "PUT", headers: { ...auth, "Content-Type": "application/pdf" }, body: bytes });
+  } else { // bigger files go up in pieces
+    const s = await fetch(`${target}/createUploadSession`, { method: "POST", headers: { ...auth, "Content-Type": "application/json" }, body: JSON.stringify({ item: { "@microsoft.graph.conflictBehavior": "replace" } }) });
+    if (!s.ok) return await odErr(s, "odSession");
+    const up = (await s.json()).uploadUrl as string;
+    const CH = 320 * 1024 * 10;
+    r = new Response(null, { status: 500 });
+    for (let at = 0; at < bytes.length; at += CH) {
+      const end = Math.min(bytes.length, at + CH);
+      r = await fetch(up, { method: "PUT", headers: { "Content-Range": `bytes ${at}-${end - 1}/${bytes.length}` }, body: bytes.slice(at, end) });
+      if (!r.ok && r.status !== 202) break;
+    }
+  }
+  if (!r.ok) return await odErr(r, "odSave");
+  const d = await r.json().catch(() => ({}));
+  return json({ ok: true, name: d.name ?? name, url: d.webUrl ?? null, path: parts.join("/") });
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   const url = new URL(req.url);
@@ -202,6 +272,12 @@ Deno.serve(async (req) => {
       try { c = await getConn(who.user); } catch { return json({ error: "reconnect" }, 409); }
       if (!c) return json({ error: "not_connected" }, 409);
       return await send(c, body);
+    }
+    if (action === "odFolders" || action === "odSave") {
+      let c;
+      try { c = await getConn(who.user); } catch { return json({ error: "reconnect" }, 409); }
+      if (!c) return json({ error: "not_connected" }, 409);
+      return action === "odFolders" ? await odFolders(c, body) : await odSave(c, body);
     }
     return json({ error: "unknown action" }, 400);
   } catch (e) {

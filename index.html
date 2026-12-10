@@ -401,6 +401,11 @@ body.authscreen main{padding:0}
 .li td.u{padding-top:9px!important}.li select.uom{padding:6px 2px;font-size:13.5px}
 .phin{font-size:13px;color:var(--ink2);display:flex;align-items:center;gap:6px}
 .dphotos{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.odset{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--line);border-radius:10px}
+.odcrumb{display:flex;align-items:center;gap:2px;flex-wrap:wrap}.odlist{max-height:46vh;overflow-y:auto;border:1px solid var(--line);border-radius:10px}
+.odrow{display:flex;align-items:center;gap:6px;padding:2px 8px 2px 2px;border-bottom:1px solid var(--line)}.odrow:last-child{border-bottom:0}
+.odopen svg{width:17px;height:17px;vertical-align:-3px;margin-right:6px;color:var(--ink2)}
+.odopen{flex:1;text-align:left;background:none;border:0;padding:9px 10px;font:inherit;color:var(--ink);cursor:pointer;border-radius:8px}.odopen:hover{background:var(--accbg)}
 .ivphbar{display:flex;align-items:center;gap:6px;margin:8px 0 6px}.ivphbar .muted{margin-right:auto;font-size:13px}
 .ivphgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;max-height:300px;overflow-y:auto;padding:2px}
 .ivphc{position:relative;display:block;border:2px solid var(--line);border-radius:10px;overflow:hidden;cursor:pointer;background:var(--panel)}
@@ -5507,7 +5512,7 @@ function viewCustomer(){custSync();const c=custById(V.id);if(!c){V={view:'custom
   const won=es.filter(e=>e.status==='Approved');
   const fromJob=V.from==='est'&&ui.custRet;
   return`<div class="cuhead"><button class="ib mbk" ${fromJob?'data-a="custRet" title="Back to the job"':'data-a="nav" data-v="customers"'} aria-label="Back">${ICON.back}</button><span class="subav" style="background:${subCol(c)}">${esc(subInit({company:c.name||'?'}))}</span><div class="cut"><h1>${esc(c.name||'No name')}</h1><p>${isBiz(c)?`<b>Business</b>${c.contact?' · Attn: '+esc(c.contact):''}<br>`:''}${esc([c.phone,c.email].filter(Boolean).join(' · ')||'No contact info')}${addr?'<br>'+esc(addr):''}</p></div></div>
-   <div class="cuacts">${ph?`<a class="btn" href="tel:${esc(ph)}">${ICON.phone}Call</a><a class="btn" href="sms:${esc(ph)}">Text</a>`:''}${c.email?`<a class="btn" href="mailto:${esc(c.email)}">${ICON.mail}Email</a>`:''}${addr?`<a class="btn" href="https://maps.google.com/?q=${encodeURIComponent(addr)}" target="_blank" rel="noopener">Directions</a>`:''}<button class="btn" data-a="custEdit" data-id="${c.id}">Edit</button><span style="flex:1"></span>${can('estimates')?`<button class="btn" data-a="custLead" data-id="${c.id}">${ICON.plus}New lead</button>${can('billing')?`<button class="btn" data-a="custInv" data-id="${c.id}">${ICON.doc}New invoice</button>`:''}<button class="btn pri" data-a="custEst" data-id="${c.id}">${ICON.plus}New estimate</button>`:''}</div>
+   <div class="cuacts">${ph?`<a class="btn" href="tel:${esc(ph)}">${ICON.phone}Call</a><a class="btn" href="sms:${esc(ph)}">Text</a>`:''}${c.email?`<a class="btn" href="mailto:${esc(c.email)}">${ICON.mail}Email</a>`:''}${addr?`<a class="btn" href="https://maps.google.com/?q=${encodeURIComponent(addr)}" target="_blank" rel="noopener">Directions</a>`:''}<button class="btn" data-a="custEdit" data-id="${c.id}">Edit</button><span style="flex:1"></span>${can('estimates')?`<button class="btn" data-a="custLead" data-id="${c.id}">${ICON.plus}New lead</button>${can('billing')?`<button class="btn" data-a="custInv" data-id="${c.id}">${ICON.doc}New invoice</button>`:''}${odOn()&&isBiz(c)?`<button class="btn" data-a="odCustF" data-id="${c.id}" title="${esc(c.odFolder||'Not set yet')}">${ICON.folder||ICON.doc}OneDrive folder</button>`:''}<button class="btn pri" data-a="custEst" data-id="${c.id}">${ICON.plus}New estimate</button>`:''}</div>
    <div class="stats custats"><div class="card stat click" data-a="cuStat" data-v="all" data-id="${c.id}" title="See their estimates"><div class="k">Estimates</div><div class="v">${es.length}</div><div class="h">${es.filter(e=>e.status==='Sent').length} waiting on them</div></div><div class="card stat click" data-a="cuStat" data-v="jobs" data-id="${c.id}" title="See their jobs"><div class="k">Jobs</div><div class="v">${won.length}</div><div class="h">${won.filter(e=>e.project&&e.project.status==='Complete').length} complete</div></div><div class="card stat click" data-a="cuStat" data-v="jobs" data-id="${c.id}" title="See their jobs"><div class="k">Won work</div><div class="v">${money0(won.reduce((s,e)=>s+totals(e).total,0))}</div><div class="h">lifetime</div></div>${can('billing')?`<div class="card stat click" data-a="cuStat" data-v="owed" data-id="${c.id}" title="See what they owe"><div class="k">Owed now</div><div class="v">${money0(won.reduce((s,e)=>s+Math.max(0,billSum(e).owed||0),0))}</div><div class="h">open invoices</div></div>`:''}</div>
    ${(()=>{const F=ui.cuF&&ui.cuF.id===c.id?ui.cuF.v:'all',owe=e=>Math.max(0,billSum(e).owed||0),L=F==='jobs'?won:F==='owed'?won.filter(e=>owe(e)>0.005):es,ttl=F==='jobs'?'Jobs':F==='owed'?'Owed now':'Jobs &amp; estimates';
     return`<div class="card" id="cuList"><div class="ch"><h3>${ICON.list}${ttl} <span class="muted" style="font-weight:500">· ${L.length}</span></h3>${F!=='all'?'<button class="btn sm ghost" data-a="cuStat" data-v="all" data-id="'+c.id+'">Show all</button>':''}</div>
@@ -6390,6 +6395,7 @@ function mailCardH(){const m=ui.mail,adm=PLAT.role==='owner'||PLAT.role==='admin
   return`<div class="card"><div class="ch"><h3>${ICON.mail}Your email</h3>${m&&m.connected?'<span class="pill s-Approved">Connected</span>':''}</div><div class="cb stackf">
    <div style="font-size:14px">${st}</div>
    <div style="display:flex;gap:8px;flex-wrap:wrap">${m&&m.connected?`<button class="btn sm" data-a="mailTest">Send me a test email</button><button class="btn sm ghost danger" data-a="mailOff">Disconnect</button>`:ready?`<button class="btn sm pri" data-a="mailConnect">Connect my Microsoft 365 email</button>`:''}<button class="btn sm ghost" data-a="mailRefresh">Refresh</button></div>
+   ${m&&m.connected?`<div class="odset"><div><b>OneDrive property folders</b><div class="muted" style="font-size:13.5px">${S.settings.odBase?`PDFs for business customers save into their folder inside <b>${esc(S.settings.odBase)}</b>`:'Pick the OneDrive folder that holds a folder for each property. Then PDFs you download for a business customer also save into that property’s folder.'}</div></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm ${S.settings.odBase?'':'pri'}" data-a="odBase">${S.settings.odBase?'Change folder':'Choose folder'}</button>${S.settings.odBase?'<button class="btn sm ghost" data-a="odBaseOff">Turn off</button>':''}</div></div>`:''}
    <p class="muted" style="margin:0;font-size:13.5px">Once connected, the app’s Email buttons send straight from your own address — no email window. You see the message first and can change it, and documents go out as a PDF attachment. Sent emails show in your Outlook Sent Items. Each person on your team connects their own email.</p>
    ${adm&&!(m&&m.connected)?`<details class="paysetup"${m&&(m.error==='not_deployed'||m.error==='not_configured')?' open':''}><summary>One-time setup (owner)</summary><ol>
     <li>Run <span class="mono">supabase/migrations/0008_email.sql</span> in Supabase → SQL Editor.</li>
@@ -7668,6 +7674,9 @@ const A={
  cuStat:a=>{const c=custById(a.dataset.id);if(!c)return;const v=a.dataset.v;
    if(v==='owed'&&can('billing')){const due=custEsts(c).filter(e=>e.status==='Approved'&&Math.max(0,billSum(e).owed||0)>0.005);if(due.length===1){A.open({dataset:{id:due[0].id,tab:'bill'}});return}}
    ui.cuF={id:c.id,v};render();setTimeout(()=>{const l=$('#cuList');l&&l.scrollIntoView({behavior:'smooth',block:'start'})},30)},
+ odBase:async()=>{const p=await odBrowse({path:'',title:'Folder with your property folders',sub:'Open the folder that has one folder per property (for example “Properties”), then click “Use this folder”.'});if(!p)return;S.settings.odBase=p.path;save();render();toast(p.path?'OneDrive folder set: '+p.path:'Using the top of your OneDrive')},
+ odBaseOff:()=>{S.settings.odBase='';save();render();toast('PDFs no longer save to OneDrive')},
+ odCustF:async a=>{const c=custById(a.dataset.id);if(!c)return;const e=custEsts(c)[0]||{customer:{name:c.name,biz:c.biz},custId:c.id};const p=await odFolderFor(e,true);if(p){toast('OneDrive folder: '+p.path.split('/').pop())}render()},
  custInv:a=>{const c=custById(a.dataset.id);if(c)quickInvDialog(null,c)},
  custLead:a=>{const c=custById(a.dataset.id);if(!c)return;leadDialog({id:uid(),name:c.name||'',phone:c.phone||'',email:c.email||'',address:c.address||'',city:c.city||'',st:c.st||'',zip:c.zip||'',need:'',source:'Repeat customer',ins:false,notes:'',status:'New',appt:'',follow:'',created:new Date().toISOString(),by:meLabel(),custId:c.id,_new:true})},
  custOfEst:()=>{const e=curEst();if(!e)return;custSync();if(e.custId){ui.custRet={id:e.id,tab:V.tab,from:V.from};V={view:'customer',id:e.custId,tab:'items',from:'est'};window.scrollTo(0,0);render()}},
@@ -8507,6 +8516,43 @@ function ask({title,msg='',ok='OK',cancel='Cancel',danger=false,input=null}){ret
   setTimeout(()=>{const i=$('#dlgIn')||$('#dlgOk');i&&i.focus();i&&i.select&&i.select()},20)})}
 const SCRIPTS={};
 function loadScript(src){return SCRIPTS[src]||(SCRIPTS[src]=new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{delete SCRIPTS[src];no(new Error('load'))};document.head.appendChild(s)}))}
+// ---------- OneDrive: PDFs for business customers go into that property's folder ----------
+const odOn=()=>mailOn()&&!!(S.settings.odBase||'').trim();
+const odErr=e=>({no_folder:'That OneDrive folder wasn’t found — pick it again.',reconnect_files:'Allow OneDrive access: Settings → Your email → Disconnect, then Connect again.'}[e]||mailErr(e));
+const odNorm=s=>String(s||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/g,' ').replace(/\b(the|llc|inc|apartments?|apts?)\b/g,' ').replace(/\s+/g,' ').trim();
+const odCust=e=>e&&e.custId?custById(e.custId):null;
+const odBiz=e=>!!e&&(isBiz(e.customer)||isBiz(odCust(e)));
+async function odList(path){const r=await mailFn({action:'odFolders',path});if(r.error)throw new Error(r.error);return r.folders||[]}
+// a folder browser: start in `path`, open folders, pick one (or, with o.create, make a new one named o.create)
+function odBrowse(o){return new Promise(done=>{let path=o.path||'',cancel=()=>{$('#dialog').innerHTML='';done(null)};
+  const draw=async()=>{$('#dialog').innerHTML=`<div class="mback" style="z-index:85"><div class="modal" style="width:520px;height:auto;max-height:90vh"><div class="mh"><div><h3>${esc(o.title||'Choose a OneDrive folder')}</h3><p>${esc(o.sub||'')}</p></div><button class="ib" id="odX" title="Close">${ICON.x}</button></div>
+    <div class="mbd stackf"><div class="odcrumb">${['OneDrive',...path.split('/').filter(Boolean)].map((p,i,a)=>`<button class="btn sm ghost" data-odgo="${esc(a.slice(1,i+1).join('/'))}">${esc(p)}</button>`).join('<span class="muted">›</span>')}</div>
+     <input class="in" id="odQ" placeholder="Search these folders">
+     <div class="odlist" id="odL"><div class="muted" style="padding:12px">Loading…</div></div></div>
+    <div class="mf">${o.create?`<button class="btn" id="odNew" style="margin-right:auto">${ICON.plus||''}New folder “${esc(o.create)}”</button>`:''}<button class="btn" id="odNo">Cancel</button>${o.pickHere!==false?`<button class="btn pri" id="odHere">${esc(o.hereLabel||'Use this folder')}</button>`:''}</div></div></div>`;
+   $('#odX').onclick=$('#odNo').onclick=cancel;if($('#odHere'))$('#odHere').onclick=()=>{$('#dialog').innerHTML='';done({path})};
+   if($('#odNew'))$('#odNew').onclick=()=>{$('#dialog').innerHTML='';done({path:(path?path+'/':'')+o.create,create:true})};
+   document.querySelectorAll('[data-odgo]').forEach(b=>b.onclick=()=>{path=b.dataset.odgo;draw()});
+   let L=[];try{L=await odList(path)}catch(x){$('#odL').innerHTML=`<div class="muted" style="padding:12px">${esc(odErr(x.message))}</div>`;return}
+   const show=()=>{const q=odNorm($('#odQ').value),m=L.filter(n=>!q||odNorm(n).includes(q));$('#odL').innerHTML=m.length?m.map(n=>`<div class="odrow"><button class="odopen" data-n="${esc(n)}">${ICON.folder||'📁'} ${esc(n)}</button>${o.pickChild?`<button class="btn sm" data-pick="${esc(n)}">Use</button>`:''}</div>`).join(''):`<div class="muted" style="padding:12px">${L.length?'No folders match.':'No folders in here.'}</div>`;
+    $('#odL').querySelectorAll('.odopen').forEach(b=>b.onclick=()=>{path=(path?path+'/':'')+b.dataset.n;draw()});
+    $('#odL').querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{$('#dialog').innerHTML='';done({path:(path?path+'/':'')+b.dataset.pick})})};
+   $('#odQ').addEventListener('input',show);show();if(o.q){$('#odQ').value=o.q;show()}};
+  draw()})}
+// which folder this job's PDFs go in: remembered on the customer (or the job), else matched by name, else asked
+async function odFolderFor(e,ask){const c=odCust(e),holder=c||e,base=(S.settings.odBase||'').trim();
+  if(holder.odFolder&&!ask)return{path:holder.odFolder};
+  const name=(c?c.name:e.customer.name)||'';
+  if(!ask){try{const L=await odList(base),n=odNorm(name),hit=L.find(f=>odNorm(f)===n)||(n.length>3?L.filter(f=>{const g=odNorm(f);return g&&(g.includes(n)||n.includes(g))}):[]).sort((a,b)=>b.length-a.length)[0];
+    if(hit){holder.odFolder=base+'/'+hit;if(c)c.updated=new Date().toISOString();touch(e);save();return{path:holder.odFolder}}}catch(x){toast(odErr(x.message),'bad');return null}}
+  const pick=await odBrowse({path:base,title:`OneDrive folder for ${name||'this customer'}`,sub:'Open the property’s folder and click “Use this folder”, or make a new one. PDFs for this customer save there from now on.',create:name?name.replace(/[\\/:*?"<>|#%]+/g,' ').trim():'',pickChild:true,pickHere:true,q:''});
+  if(!pick)return null;holder.odFolder=pick.path;if(c)c.updated=new Date().toISOString();touch(e);save();return pick}
+async function odSaveBlob(e,blob,fname){if(!odOn()||!odBiz(e))return;const f=await odFolderFor(e);if(!f)return;
+  toast('Saving to OneDrive…');const r=await mailFn({action:'odSave',path:f.path,create:true,name:fname,data:await blob64(blob)});
+  if(r.error==='no_folder'){const c=odCust(e);(c||e).odFolder='';touch(e);save();const p=await odFolderFor(e,true);if(p){const r2=await mailFn({action:'odSave',path:p.path,create:true,name:fname,data:await blob64(blob)});if(r2.error){toast(odErr(r2.error),'bad');return}toast('Saved to OneDrive › '+p.path.split('/').pop())}return}
+  if(r.error){toast(odErr(r.error),'bad');return}
+  if(f.create){const c=odCust(e);(c||e).odFolder=f.path;touch(e);save()}
+  toast('Saved to OneDrive › '+f.path.split('/').pop())}
 async function makePdf(opt){opt=opt||{};
   const wrap=document.querySelector('#preview .pvscroll');if(!wrap)return;const btn=$('#pdfBtn'),label=btn?btn.innerHTML:'';if(btn){btn.disabled=true;btn.textContent='Creating PDF…'}
   try{await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js');
@@ -8525,6 +8571,7 @@ async function makePdf(opt){opt=opt||{};
     if(!shared&&opt.print){pdfPrint(blob,fname);return}
     if(!shared)ok=await download(fname,blob,'application/pdf');
     if(opt.print)return;
+    if(ok&&PVSOW&&odOn()){const oe=S.estimates.find(x=>x.id===PVSOW.est);if(oe&&odBiz(oe))odSaveBlob(oe,blob,fname).catch(()=>toast('Couldn’t save to OneDrive','bad'))}
     if(ok&&PVSOW){const e=S.estimates.find(x=>x.id===PVSOW.est),s=e&&PVSOW.sow&&e.sows.find(x=>x.id===PVSOW.sow),iv=e&&PVSOW.inv&&e.invoices.find(x=>x.id===PVSOW.inv);if(s&&!s.sentAt){s.sentAt=today();touch(e);save();toast('Marked as sent to the sub')}if(iv&&!iv.sentAt){iv.sentAt=today();touch(e);save();render();toast('Invoice marked as sent')}}}
   catch(e){toast("Couldn't create the PDF — check your connection and try again",'bad')}
   finally{wrap.classList.remove('pdfing');const b=$('#pdfBtn');if(b){b.disabled=false;b.innerHTML=label}}}
