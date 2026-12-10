@@ -3656,7 +3656,7 @@ function docShareDialog(s,data){const url=docUrl(s.docReq.token),first=(s.name||
   $('#dialog').innerHTML=`<div class="mback" style="z-index:85"><div class="modal" style="width:480px;height:auto"><div class="mh"><div><h3>Send the request</h3><p>${esc(s.company||s.name||'Subcontractor')} · ${esc(list)}</p></div><button class="ib" id="dsX">${ICON.x}</button></div>
    <div class="mbd stackf"><div class="signlink"><input class="in" id="sgUrl" value="${esc(url)}" readonly><button class="btn sm" data-a="signCopy">${ICON.copy}Copy link</button></div>
     <div class="signsend"><a class="btn ${ph?'pri':''}" href="sms:${esc(ph)}?&body=${encodeURIComponent(msg)}">Text${ph?' '+esc(s.phone):' message'}</a>
-     <a class="btn ${!ph&&em?'pri':''}" id="sgMail" data-mo href="mailto:${encodeURIComponent(em)}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(msg)}">Email${em?' '+esc(em):''}</a>
+     <a class="btn ${!ph&&em?'pri':''}" href="mailto:${encodeURIComponent(em)}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(msg)}">Email${em?' '+esc(em):''}</a>
      ${navigator.share?'<button class="btn" data-a="signShare">Share…</button>':''}</div>
     <p class="muted" style="font-size:13.5px;margin:0">The link works for 30 days. Files they send are added here within about a minute while the app is open.</p></div>
    <div class="mf"><button class="btn pri" id="dsDone">Done</button></div></div></div>`;
@@ -6792,7 +6792,7 @@ function signShareDialog(e,L,kind,co){const url=signUrl(L.token),first=custFirst
    <div class="mbd stackf"><p style="margin:0;font-size:14px">Your customer opens this link, reviews the ${what.replace(/ [A-Z]+-.*/,'')} and signs with their finger. It's marked approved here as soon as they sign.</p>
     <div class="signlink"><input class="in" id="sgUrl" value="${esc(url)}" readonly><button class="btn sm" data-a="signCopy">${ICON.copy}Copy link</button></div>
     <div class="signsend"><a class="btn ${ph?'pri':''}" href="sms:${esc(ph)}?&body=${encodeURIComponent(msg)}">Text${ph?' '+esc(e.customer.phone):' message'}</a>
-     <a class="btn ${!ph&&em?'pri':''}" href="mailto:${encodeURIComponent(em)}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(msg)}">Email${em?' '+esc(em):''}</a>
+     <a class="btn ${!ph&&em?'pri':''}" id="sgMail" data-mo href="mailto:${encodeURIComponent(em)}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(msg)}">Email${em?' '+esc(em):''}</a>
      ${navigator.share?'<button class="btn" data-a="signShare">Share…</button>':''}</div>
     <p class="muted" style="font-size:13.5px;margin:0">The link works for 60 days. If you change the ${kind==='co'?'change order':'estimate'}, send it again — the old link stops working.</p></div>
    <div class="mf"><button class="btn" data-dc>Done</button></div></div></div>`;
