@@ -401,6 +401,12 @@ body.authscreen main{padding:0}
 .li td.u{padding-top:9px!important}.li select.uom{padding:6px 2px;font-size:13.5px}
 .phin{font-size:13px;color:var(--ink2);display:flex;align-items:center;gap:6px}
 .dphotos{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ivphbar{display:flex;align-items:center;gap:6px;margin:8px 0 6px}.ivphbar .muted{margin-right:auto;font-size:13px}
+.ivphgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;max-height:300px;overflow-y:auto;padding:2px}
+.ivphc{position:relative;display:block;border:2px solid var(--line);border-radius:10px;overflow:hidden;cursor:pointer;background:var(--panel)}
+.ivphc.on{border-color:var(--acc)}.ivphc input{position:absolute;top:6px;left:6px;width:18px;height:18px;margin:0}
+.ivphc img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#e5e7eb}
+.ivphc span{display:block;font-size:11.5px;padding:3px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink2)}
 .dphotos figure{margin:0;break-inside:avoid;page-break-inside:avoid}
 .dphotos img{width:100%;height:3.1in;object-fit:cover;border-radius:6px;background:#eef0f4;display:block}
 .dphotos figcaption{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:#374151;margin-top:4px}.dphotos figcaption span{color:#6b7280;white-space:nowrap}
@@ -5213,7 +5219,9 @@ function quickInvDialog(e,cu){const s=S.settings,ed=!!e,inv=ed?e.invoices[0]:nul
     <label class="f">Invoice date<input type="date" class="in" id="qi-issued" value="${ed?inv.issued:today()}"></label>
     <label class="f">Due date<input type="date" class="in" id="qi-due" value="${ed?inv.due||'':addDays(today(),+s.dueDays||7)}"></label>
     <label class="f span2">Note on invoice (optional)<input class="in" id="qi-note" value="${esc(ed?inv.note||'':'')}" placeholder="e.g. Thanks for the quick call — 1-year warranty on parts"></label>
+    ${ed?invPhotosH(e,inv):''}
    </div><div class="mf"><button class="btn" data-dc>Cancel</button><button class="btn pri" id="qiOk">${ed?'Save':'Create invoice'}</button></div></div></div>`;
+  invPhotosWire();
   const box=$('#qiLines');qiTotal();
   box.addEventListener('input',qiTotal);$('#qi-tax').addEventListener('change',qiTotal);
   box.addEventListener('click',ev=>{const x=ev.target.closest('.qiX');if(!x)return;const rows=box.querySelectorAll('.qiln');if(rows.length>1)x.closest('.qiln').remove();else{rows[0].querySelector('.qiD').value='';rows[0].querySelector('.qiA').value=''}qiTotal()});
@@ -5230,7 +5238,8 @@ function quickInvDialog(e,cu){const s=S.settings,ed=!!e,inv=ed?e.invoices[0]:nul
     if(!ed){e.factor=lookupZip(zip);if(!e.st&&e.factor.state)e.st=e.factor.state;normEst(e)}
     const rm=e.rooms[0]||newRoom('gen','Charges');if(!e.rooms.length)e.rooms.push(rm);
     rm.items=lines.map(l=>({id:uid(),code:'CUS',cat:'CUS',desc:l.d,unit:'LS',act:'+',qty:1,note:'',pu:r2(l.a),pm:tax?r2(l.a):0,taxable:tax,ovUnit:null,ovTotal:null}));
-    const amt=totals(e).total,d={type:'Final',desc:title,amount:amt,pct:100,issued:v('issued')||today(),due:v('due'),note:v('note')};
+    const phs=invPhotosRead();if(phs&&$('#ivPhOn').checked&&!phs.length){toast('Pick at least one photo, or untick the photo report','bad');return}
+    const amt=totals(e).total,d={type:'Final',desc:title,amount:amt,pct:100,issued:v('issued')||today(),due:v('due'),note:v('note')};if(phs)d.photoIds=phs;
     let iv=inv;if(iv)Object.assign(iv,d);else{iv=Object.assign({id:uid(),num:`INV-${e.num}-1`,payments:[],sentAt:''},d);e.invoices.push(iv)}
     if(!ed){initProject(e);e.project.status='Complete';stampBy(e);if(cu){e.custId=cu.id;e.customer.biz=!!cu.biz;e.customer.contact=cu.contact||''}S.estimates.push(e)}
     try{custSync()}catch(x){}
@@ -6987,7 +6996,7 @@ const sigBlockH=(img,above,below)=>`<div class="sig sigd"><div class="sigup">${i
 function signedSigsH(sg,what){return`<div class="sigs signed">${sigBlockH(sg.sig,'',`${esc(what)} — ${esc(sg.name)} · signed ${sg.via==='e-signature'?'electronically':'in person'}`)}${sigBlockH('',`<b>${fdate(locD(sg.at))}</b>`,'Date')}</div>`}
 // a saved document shown to a customer: in a frame that can't run scripts, shrunk to fit the screen
 function docFrame(fr,html){if(!fr)return;const css=[...document.querySelectorAll('style')].map(s=>s.textContent).join('\n');
-  fr.onload=()=>{try{const dd=fr.contentDocument,doc=dd.querySelector('.doc');if(!doc)return;const fit=()=>{doc.style.zoom='';const w=doc.scrollWidth,avail=fr.clientWidth-8;doc.style.zoom=w>avail?(avail/w).toFixed(3):'';fr.style.height=Math.ceil(doc.getBoundingClientRect().height+12)+'px'};fit();addEventListener('resize',fit)}catch(e){}};
+  fr.onload=()=>{try{const dd=fr.contentDocument,docs=[...dd.querySelectorAll('.doc')];if(!docs.length)return;const fit=()=>{docs.forEach(d=>d.style.zoom='');const w=Math.max(...docs.map(d=>d.scrollWidth)),avail=fr.clientWidth-8,z=w>avail?(avail/w).toFixed(3):'';docs.forEach(d=>d.style.zoom=z);fr.style.height=Math.ceil(docs[docs.length-1].getBoundingClientRect().bottom+(dd.defaultView.scrollY||0)+12)+'px'};dd.querySelectorAll('img').forEach(i=>i.addEventListener('load',fit));fit();addEventListener('resize',fit)}catch(e){}};
   fr.srcdoc=`<!doctype html><html><head><meta charset="utf-8"><style>${css.replace(/<\/style/gi,'')}</style><style>html,body{background:#fff;margin:0;padding:4px;min-height:0}.doc{box-shadow:none;margin:0 auto;min-height:0}</style></head><body>${html||''}</body></html>`}
 // Print / Save PDF: print just the open document from its own hidden page, so the app never ends up in the printout (phones and tablets included)
 function printDoc(){const src=document.querySelector('#preview .pvscroll');if(!src){window.print();return}
@@ -7074,7 +7083,7 @@ async function payLinkFor(e,inv){
   const old=activePay(e,inv);
   if(old&&old.status==='processing'){toast('A bank payment on this invoice is already processing','bad');return}
   if(old&&old.status==='open'&&Math.abs(old.amount-due)<.005)return old;
-  const st=S.settings,doc={html:invPackDoc(e,inv),company:st.company||'',phone:st.phone||'',email:st.email||'',inv_num:inv.num,desc:inv.desc||inv.type,project:estName(e),customer:e.customer.name||'',cust_email:e.customer.email||'',due_date:inv.due||'',card_fee:Math.max(0,Math.min(10,+st.cardFee||0)),zelle_to:String(st.zelleTo||'').trim().slice(0,120),zelle_name:String(st.zelleName||'').trim().slice(0,120)};
+  const st=S.settings,doc={html:await docSignPhotos(invPackDoc(e,inv)),company:st.company||'',phone:st.phone||'',email:st.email||'',inv_num:inv.num,desc:inv.desc||inv.type,project:estName(e),customer:e.customer.name||'',cust_email:e.customer.email||'',due_date:inv.due||'',card_fee:Math.max(0,Math.min(10,+st.cardFee||0)),zelle_to:String(st.zelleTo||'').trim().slice(0,120),zelle_name:String(st.zelleName||'').trim().slice(0,120)};
   const token=newToken(),r=await SB.from('pay_links').insert({token,owner_id:PLAT.owner,est_id:e.id,inv_id:inv.id,amount:due,doc});
   if(r.error){toast(/pay_links|relation|schema|does not exist/i.test(r.error.message)?'Run the database update (supabase/migrations) in Supabase to turn on payment links':"Couldn't create the link — "+r.error.message,'bad');return}
   if(old){old.revoked=true;SB.from('pay_links').update({revoked:true}).eq('token',old.token).then(()=>{},()=>{})}
@@ -7200,6 +7209,22 @@ function viewBilling(e){
      <button class="btn sm ghost" data-a="invSent" data-id="${i.id}">${i.sentAt?'Sent '+fshort(i.sentAt):'Mark sent'}</button>${paid?'':`<button class="ib del" data-a="invDel" data-id="${i.id}" title="Delete invoice">${ICON.trash}</button>`}</div></div>`}).join('')}</div>`
   :`<div class="card"><div class="empty"><div class="ic">${ICON.doc}</div><h3>No invoices yet</h3><p>Start with a deposit invoice (${esc(S.settings.depositPct??50)}% of the contract by default), bill progress draws as the work moves along, and finish with a final invoice for the balance.</p><button class="btn pri" data-a="invNew" data-v="Deposit">${ICON.plus}Create deposit invoice</button></div></div>`}
   </div>`}
+// invoice photo report: pick job photos to go out with the invoice as a "Photo report" page
+function invPhotosH(e,inv){const ph=(e&&e.photos)||[];if(!ph.length)return'';const sel=new Set((inv&&inv.photoIds)||[]),on=sel.size>0;
+  return`<div class="f span2 ivph"><label class="chk" style="font-weight:600"><input type="checkbox" id="ivPhOn" ${on?'checked':''}> Add a photo report <span class="muted" style="font-weight:400">— pick photos to send with this invoice</span></label>
+   <div id="ivPhW" style="${on?'':'display:none'}"><div class="ivphbar"><span class="muted" id="ivPhN"></span><button type="button" class="btn sm ghost" id="ivPhAll">Select all</button><button type="button" class="btn sm ghost" id="ivPhNone">Clear</button></div>
+   <div class="ivphgrid">${ph.map(p=>{const rm=e.rooms.find(r=>r.id===p.room);return`<label class="ivphc${sel.has(p.id)?' on':''}" title="${esc(p.caption||'')}"><input type="checkbox" value="${esc(p.id)}" ${sel.has(p.id)?'checked':''}><img src="${photoSrc(p)}" data-asset="${esc(p.asset)}" alt=""><span>${esc(p.caption||(rm?rm.name:'')||'')}</span></label>`}).join('')}</div></div></div>`}
+function invPhotosWire(){const on=$('#ivPhOn');if(!on)return;const W=$('#ivPhW'),boxes=()=>[...W.querySelectorAll('.ivphgrid input')];
+  const cnt=()=>{const n=boxes().filter(b=>b.checked).length;$('#ivPhN').textContent=n?`${n} photo${n>1?'s':''} selected`:'No photos selected';boxes().forEach(b=>b.parentElement.classList.toggle('on',b.checked))};
+  on.addEventListener('change',()=>{W.style.display=on.checked?'':'none';if(on.checked&&!boxes().some(b=>b.checked))boxes().forEach(b=>b.checked=true);cnt()});
+  W.addEventListener('change',cnt);$('#ivPhAll').onclick=()=>{boxes().forEach(b=>b.checked=true);cnt()};$('#ivPhNone').onclick=()=>{boxes().forEach(b=>b.checked=false);cnt()};cnt();hydratePhotos()}
+const invPhotosRead=()=>{const on=$('#ivPhOn');if(!on)return null;return on.checked?[...document.querySelectorAll('#ivPhW .ivphgrid input:checked')].map(b=>b.value):[]};
+const invPhotoList=(e,inv)=>{const ids=(inv&&inv.photoIds)||[];if(!ids.length)return[];const ph=e.photos||[];return ids.map(id=>ph.find(p=>p.id===id)).filter(Boolean)};
+// photos on a page the customer opens by link (pay page): swap in signed links that last 60 days
+async function docSignPhotos(html){if(!SUPA||!SB||!/data-asset="/.test(html))return html;
+  const need=[...new Set([...html.matchAll(/data-asset="([^"]+)"/g)].map(m=>m[1].replace(/&amp;/g,'&')))];
+  try{const r=await SB.storage.from('photos').createSignedUrls(need,60*86400);const M={};(r.data||[]).forEach(x=>{if(x.signedUrl)M[x.path]=x.signedUrl});
+   return html.replace(/<img src="[^"]*" data-asset="([^"]+)"/g,(m,a)=>{const u=M[a.replace(/&amp;/g,'&')];return u?`<img src="${esc(u)}" data-asset="${a}"`:m})}catch(x){return html}}
 function invDialog(e,inv,type){
   const b=billSum(e),st=S.settings,editing=!!inv,draws=e.invoices.filter(i=>i.type==='Draw').length;
   const others=r2(b.inv-(inv?inv.amount:0)),left=r2(b.c-others);
@@ -7211,7 +7236,7 @@ function invDialog(e,inv,type){
   amt=Math.max(0,amt);
   const desc=inv?inv.desc:(fromPS(type)||{}).desc||(type==='Deposit'?`Deposit — ${+st.depositPct||50}% of contract`:type==='Final'?'Final invoice — balance of contract':`Progress draw #${draws+1}`);
   const issued=inv?inv.issued:today(),due=inv?inv.due:addDays(today(),+st.dueDays||7);
-  $('#dialog').innerHTML=`<div class="mback" style="z-index:80"><div class="modal" style="width:480px;height:auto"><div class="mh"><div><h3>${editing?'Edit '+esc(inv.num):'New '+type.toLowerCase()+' invoice'}</h3><p>Contract ${money(b.c)} · ${money(left)} left to invoice${editing?'':''}</p></div></div>
+  $('#dialog').innerHTML=`<div class="mback" style="z-index:80"><div class="modal" style="width:${(e.photos||[]).length?600:480}px;height:auto;max-height:94vh"><div class="mh"><div><h3>${editing?'Edit '+esc(inv.num):'New '+type.toLowerCase()+' invoice'}</h3><p>Contract ${money(b.c)} · ${money(left)} left to invoice${editing?'':''}</p></div></div>
    <div class="mbd grid g2">
     <label class="f span2">Type<select class="in" id="ivT">${['Deposit','Draw','Final'].map(t=>`<option ${t===type?'selected':''}>${t}</option>`).join('')}</select></label>
     <label class="f span2">Description<input class="in" id="ivD" value="${esc(desc)}"></label>
@@ -7220,14 +7245,16 @@ function invDialog(e,inv,type){
     <label class="f">Invoice date<input type="date" class="in" id="ivI" value="${issued}"></label>
     <label class="f">Due date<input type="date" class="in" id="ivU" value="${due}"></label>
     <label class="f span2">Note on invoice (optional)<input class="in" id="ivN" value="${esc(inv?inv.note||'':'')}" placeholder="e.g. Drywall and paint complete"></label>
+    ${invPhotosH(e,inv)}
    </div><div class="mf"><button class="btn" id="ivNo">Cancel</button><button class="btn pri" id="ivOk">${editing?'Save':'Create invoice'}</button></div></div></div>`;
+  invPhotosWire();
   const A_=$('#ivA'),P_=$('#ivP');
   A_.addEventListener('input',()=>{const a=num(A_.value);if(a!=null&&b.c>0)P_.value=r2(a/b.c*100)});
   P_.addEventListener('input',()=>{const p=num(P_.value);if(p!=null)A_.value=fx(r2(b.c*p/100))});
   $('#ivT').addEventListener('change',ev=>{if(editing)return;const t=ev.target.value,ps=fromPS(t);const a=ps?ps.amt:t==='Deposit'?r2(b.c*(+st.depositPct||50)/100):t==='Final'?left:r2(Math.min(left,b.c*.25));A_.value=fx(Math.max(0,a));P_.value=b.c>0?r2(a/b.c*100):'';$('#ivD').value=ps?ps.desc:t==='Deposit'?`Deposit — ${+st.depositPct||50}% of contract`:t==='Final'?'Final invoice — balance of contract':`Progress draw #${draws+1}`});
   $('#ivNo').onclick=()=>{$('#dialog').innerHTML=''};
   $('#ivOk').onclick=()=>{const a=num(A_.value);if(!a||a<=0){toast('Enter an amount','bad');return}
-    const data={type:$('#ivT').value,desc:$('#ivD').value.trim(),amount:r2(a),pct:b.c>0?r2(a/b.c*100):null,issued:$('#ivI').value||today(),due:$('#ivU').value,note:$('#ivN').value.trim()};
+    const data={type:$('#ivT').value,desc:$('#ivD').value.trim(),amount:r2(a),pct:b.c>0?r2(a/b.c*100):null,issued:$('#ivI').value||today(),due:$('#ivU').value,note:$('#ivN').value.trim()};const phs=invPhotosRead();if(phs)data.photoIds=phs;if(phs&&$('#ivPhOn').checked&&!phs.length){toast('Pick at least one photo, or untick the photo report','bad');return}
     if(editing)Object.assign(inv,data);else{const nums=e.invoices.map(x=>+String(x.num).split('-').pop()||0);e.invoices.push(Object.assign({id:uid(),num:`INV-${e.num}-${(nums.length?Math.max(...nums):0)+1}`,payments:[],sentAt:''},data))}
     $('#dialog').innerHTML='';touch(e);save();render();if(r2(others+a)>b.c+.005)toast('Heads up: invoices now add up to more than the contract','bad')}}
 function payDialog(e,inv,p){const due=r2(inv.amount-invPaid(inv)),ed=!!p,meths=p&&p.method&&!PAY_METHODS.includes(p.method)?[p.method,...PAY_METHODS]:PAY_METHODS;
@@ -7264,7 +7291,8 @@ function invMessage(e,inv,noLink){const due=r2(inv.amount-invPaid(inv)),first=cu
   return`Hi${first?' '+first:''}, attached is invoice ${inv.num} for ${estName(e)}: ${inv.desc||inv.type} — ${money(due)} due${inv.due?' by '+fshort(inv.due):''}.${pl} ${S.settings.payInstr||''} Thank you! ${S.settings.company||''}`.replace(/\s+/g,' ').trim()}
 // the invoice goes out with the original estimate and every approved change order behind it, so everyone is looking at the same numbers
 function estOrigDoc(e){return estDoc(Object.assign({},e,{rooms:e.rooms.filter(r=>!r.coArea).map(r=>Object.assign({},r,{items:r.items.filter(li=>!li.co)}))}))}
-function invPackDoc(e,inv){const cos=(e.changeOrders||[]).filter(c=>c.status==='Approved'),pg=h=>h.replace('<div class="doc"','<div class="doc newpage"');
+function invPackDoc(e,inv){const phl=invPhotoList(e,inv);return invPackDoc0(e,inv)+(phl.length?photoDoc(e,phl,'Invoice '+inv.num):'')}
+function invPackDoc0(e,inv){const cos=(e.changeOrders||[]).filter(c=>c.status==='Approved'),pg=h=>h.replace('<div class="doc"','<div class="doc newpage"');
   if(e.direct)return invDoc(e,inv)+cos.map(c=>pg(coDoc(e,c))).join('');
   if(e.quick){const lines=e.rooms.some(r=>r.items.length)&&e.quick.bill!=='fixed',
       note=`<div class="dnotes"><div class="lb">Included with this invoice</div><p>${e.wa&&e.wa.signed?'Signed work authorization':'Work authorization'}${lines?', time and materials detail':''}${cos.length?' and approved change order'+(cos.length>1?'s ':' ')+cos.map(c=>esc(c.num)).join(', '):''} — on the following pages.</p></div>`;
