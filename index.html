@@ -3855,10 +3855,11 @@ function viewSettingsCo(s,f,k){return`
   ${SUPA?payCardH():''}
   ${SUPA&&can('finance')?(qboStatus(),qboCardH()):''}
   <div class="card"><div class="ch"><h3>Material suppliers</h3><button class="btn sm" data-a="supAdd">${ICON.plus}Add supplier</button></div><div class="cb">
-   <p style="margin:0 0 12px;color:var(--ink2)">Each store gets a search button on the Materials tab. The search link uses <b class="mono">{q}</b> where the item name goes. To add Lowe's, use <span class="mono">https://www.lowes.com/search?searchTerm={q}</span>.</p>
-   <table class="tbl mcards"><thead><tr><th>Store</th><th>Search link</th><th></th></tr></thead><tbody>
+   <p style="margin:0 0 12px;color:var(--ink2)">Each store gets a search button on the Materials tab. Tap <b>Sign in</b> once on each device to sign in to your account there — after that, the store's pages show your account pricing. The app never sees your password. The search link uses <b class="mono">{q}</b> where the item name goes. To add Lowe's, use <span class="mono">https://www.lowes.com/search?searchTerm={q}</span>.</p>
+   <table class="tbl mcards"><thead><tr><th>Store</th><th>Search link</th><th></th><th></th></tr></thead><tbody>
    ${suppliers().map(sp=>`<tr><td data-label="Store"><input class="in" id="sp-${esc(sp.id)}-name" data-c="sup" data-id="${esc(sp.id)}" data-k="name" value="${esc(sp.name)}" placeholder="Store name"></td>
-     <td class="full" data-label="Search link"><input class="in" id="sp-${esc(sp.id)}-search" data-c="sup" data-id="${esc(sp.id)}" data-k="search" value="${esc(sp.search)}" placeholder="https://…{q}"></td>
+     <td class="full" data-label="Search link"><input class="in" id="sp-${esc(sp.id)}-search" data-c="sup" data-id="${esc(sp.id)}" data-k="search" value="${esc(sp.search)}" placeholder="https://…{q}"><input class="in" style="margin-top:6px;font-size:13px" id="sp-${esc(sp.id)}-login" data-c="sup" data-id="${esc(sp.id)}" data-k="login" value="${esc(sp.login||'')}" placeholder="Sign-in page (optional): ${esc(SUP_LOGIN[sp.id]||'https://…')}"></td>
+     <td class="ra">${supLogin(sp)?`<a class="btn sm" href="${esc(supLogin(sp))}" target="_blank" rel="noopener">Sign in</a>`:''}</td>
      <td class="ra"><button class="ib del" data-a="supDel" data-id="${esc(sp.id)}" title="Remove supplier">${ICON.trash}</button></td></tr>`).join('')}</tbody></table></div></div>
   <div class="card"><div class="ch"><h3>Monthly pricing updates</h3></div><div class="cb">
    <p style="margin:0 0 12px;color:var(--ink2)">On the 1st of every month a new price list (e.g. <b class="mono">${monTag(CUR)}</b>) becomes active. Prices escalate by the monthly rate below from the base list dated <b>${monLong(s.baseMonth)}</b> (currently ×${k.toFixed(4)}). Importing a new monthly CSV resets the base to that month. Existing estimates keep their pricing until you click <b>Update</b> on the estimate.</p>
@@ -5877,6 +5878,9 @@ const BUY={
 const MSTAT=['To buy','Ordered','Picked up'];
 function suppliers(){return(S.settings.suppliers&&S.settings.suppliers.length?S.settings.suppliers:defaults().settings.suppliers)}
 function supName(id){const s=suppliers().find(x=>x.id===id);return s?s.name:(id?'Other store':'')}
+// where to sign in to each store's account, so its search pages show your account pricing (the app never sees the password)
+const SUP_LOGIN={homedepot:'https://www.homedepot.com/auth/view/signin',lowes:'https://www.lowes.com/u/login',menards:'https://www.menards.com/main/home.html',flooranddecor:'https://www.flooranddecor.com/account',afs:'https://www.americasfloorsource.com/account',abc:'https://account.abcsupply.com/'};
+function supLogin(s){const u=String(s.login||'').trim();if(/^https:\/\//.test(u))return u;if(SUP_LOGIN[s.id])return SUP_LOGIN[s.id];try{return new URL(String(s.search||'').replace('{q}','x')).origin+'/'}catch(e){return''}}
 function supSearch(s,q){return/^https:\/\//.test(s.search||'')?s.search.replace('{q}',encodeURIComponent(q)):''}
 function storeFromUrl(u){try{const h=new URL(u).hostname.replace(/^www\./,'');const s=suppliers().find(x=>{try{return new URL(x.search.replace('{q}','x')).hostname.replace(/^www\./,'')===h}catch(e){return false}});return s?s.id:''}catch(e){return''}}
 // what the estimate charges the customer for materials (including its share of overhead & profit)
