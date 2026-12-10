@@ -2807,7 +2807,7 @@ function jobSteps(e){const ap=e.status==='Approved',nI=e.rooms.reduce((s,r)=>s+r
   const done=(T.length>0&&T.every(t=>t.status==='Done'))||p.status==='Complete';
   return[['Estimate',nI>0],['Sent',['Sent','Approved'].includes(e.status)],['Signed',ap],['Scheduled',ap&&(done||(T.length>0&&T.every(t=>t.start)))],['Work',ap&&done],
     ['Final walk',ap&&(!!co.signedAt||(p.status==='Complete'&&!(e.punch||[]).some(x=>!x.done)))],['Paid',ap&&e.invoices.length>0&&b.bal<=0.005]]}
-function jobNext(e,i,secs){const nm=e.customer.name||'the customer',first=nm.split(' ')[0],has=k=>secs.some(s=>s[0]===k),T=e.schedule||[],tel=(e.customer.phone||'').replace(/[^\d+]/g,'');
+function jobNext(e,i,secs){const nm=e.customer.name||'the customer',first=isBiz(e.customer)?custFirst(e.customer)||nm:nm.split(' ')[0],has=k=>secs.some(s=>s[0]===k),T=e.schedule||[],tel=(e.customer.phone||'').replace(/[^\d+]/g,'');
   const tab=(k,l,pri)=>has(k)?`<button class="hmb ${pri?'pri':''}" data-a="tab" data-v="${k}">${l}</button>`:'';
   const call=tel?`<a class="hmb" href="tel:${esc(tel)}">${ICON.phone}Call ${esc(first)}</a>`:'',ce=can('estimates');
   if(e.status==='Declined')return['The customer said no','This estimate is marked Declined. If they change their mind, change the status back to Sent or Approved.',tab('items','Open the estimate',1)];
@@ -3522,7 +3522,7 @@ function photoDoc(e,list,sub){if(!list.length)return'';
   return`<div class="doc newpage photodoc"><div class="dh">${coHeader()}<div><div class="dtitle">PHOTO REPORT</div><table class="dmeta"><tr><td>Job ref</td><td><b>EST-${e.num}</b></td></tr><tr><td>Date</td><td>${fdate(today())}</td></tr><tr><td>Photos</td><td>${list.length}</td></tr></table></div></div>
   <div class="dparties"><div><div class="lb">Project</div><b>${esc(estName(e))}</b></div><div><div class="lb">Property</div>${addr||'—'}</div><div><div class="lb">${sub?'For':''}</div>${esc(sub||'')}</div></div>
   ${groups.map(g=>`<div class="droom"><h4>${esc(g.name)}<span>${g.list.length} photo${g.list.length>1?'s':''}</span></h4><div class="dphotos">${g.list.map(p=>`<figure><img src="${photoSrc(p)}" data-asset="${esc(p.asset)}" crossorigin="anonymous" alt=""><figcaption><b>${esc(p.caption||'')}</b><span>${new Date(p.at).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}</span></figcaption></figure>`).join('')}</div></div>`).join('')}</div>`}
-function sowMessage(e,s){const who=(s.subName||s.subCompany||'').split(' ')[0];const addr=[e.address,e.city].filter(Boolean).join(', ')||'the job';
+function sowMessage(e,s){const who=(s.subName||'').trim().split(' ')[0];const addr=[e.address,e.city].filter(Boolean).join(', ')||'the job';
   const when=s.start?` Start ${fshort(s.start)}${s.end?', complete by '+fshort(s.end):''}.`:'';
   return`Hi${who?' '+who:''}, here's the scope of work${s.wo?' and work order':''} for ${addr}: ${s.trades.map(c=>CATS[c]||c).join(', ')}.${when}${s.wo?` Work order total: ${money(s.wo.pay)} (${s.wo.type==='labor'?'labor only, we supply materials':'labor and materials'}).`:''} PDF attached — please sign and send back. Thanks, ${S.settings.company||''}`.trim()}
 let PVT='',PVSOW=null,PVFIT=true;
