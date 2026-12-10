@@ -3592,7 +3592,7 @@ function docShareDialog(s,data){const url=docUrl(s.docReq.token),first=(s.name||
   $('#dialog').innerHTML=`<div class="mback" style="z-index:85"><div class="modal" style="width:480px;height:auto"><div class="mh"><div><h3>Send the request</h3><p>${esc(s.company||s.name||'Subcontractor')} · ${esc(list)}</p></div><button class="ib" id="dsX">${ICON.x}</button></div>
    <div class="mbd stackf"><div class="signlink"><input class="in" id="sgUrl" value="${esc(url)}" readonly><button class="btn sm" data-a="signCopy">${ICON.copy}Copy link</button></div>
     <div class="signsend"><a class="btn ${ph?'pri':''}" href="sms:${esc(ph)}?&body=${encodeURIComponent(msg)}">Text${ph?' '+esc(s.phone):' message'}</a>
-     <a class="btn ${!ph&&em?'pri':''}" href="mailto:${encodeURIComponent(em)}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(msg)}">Email${em?' '+esc(em):''}</a>
+     <a class="btn ${!ph&&em?'pri':''}" id="sgMail" data-mo href="mailto:${encodeURIComponent(em)}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(msg)}">Email${em?' '+esc(em):''}</a>
      ${navigator.share?'<button class="btn" data-a="signShare">Share…</button>':''}</div>
     <p class="muted" style="font-size:13.5px;margin:0">The link works for 30 days. Files they send are added here within about a minute while the app is open.</p></div>
    <div class="mf"><button class="btn pri" id="dsDone">Done</button></div></div></div>`;
@@ -6336,6 +6336,7 @@ function mailCompose(o){const m=ui.mail||{},pv=!!$('#preview').innerHTML,fname=(
     <label class="f span2">To<input class="in" id="mlTo" type="email" multiple value="${esc(o.to||'')}" placeholder="name@example.com"></label>
     <label class="f span2">Subject<input class="in" id="mlSub" value="${esc(o.subject||'')}"></label>
     <label class="f span2">Message<textarea class="in" id="mlTxt" style="min-height:170px;font-size:14px">${esc(o.text||'')}</textarea></label>
+    ${o.sign?`<label class="span2" style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" id="mlSign" ${o.sign.on===false?'':'checked'}> Include the link to review &amp; sign online</label>`:''}
     ${pv?`<label class="span2" style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" id="mlAtt" ${o.attach?'checked':''}> Attach PDF: <b style="font-weight:600">${esc(fname)}</b></label>`:''}
     <div class="span2 muted" id="mlMsg" style="font-size:13.5px"></div></div>
    <div class="mf"><a class="btn ghost" href="${esc(o.href||'mailto:')}" data-mo style="margin-right:auto">Use my email program</a><button class="btn" data-mx>Cancel</button><button class="btn pri" id="mlGo">${ICON.mail}Send</button></div></div></div>`;
@@ -6348,7 +6349,8 @@ function mailCompose(o){const m=ui.mail||{},pv=!!$('#preview').innerHTML,fname=(
     go.disabled=true;msg.style.color='';const attachments=[];
     try{if(att){msg.textContent='Making the PDF…';const b=await pvPdfBlob();if(b){if(b.size>2.9e6){msg.textContent='That PDF is too big to email. Untick the attachment to send the message alone.';msg.style.color='var(--bad)';go.disabled=false;return}attachments.push({name:fname,type:'application/pdf',data:await blob64(b)})}}}
     catch(e){msg.textContent='Couldn’t make the PDF. Untick the attachment to send the message alone.';msg.style.color='var(--bad)';go.disabled=false;return}
-    msg.textContent='Sending…';const r=await mailFn({action:'send',to,subject,text,attachments});
+    let body=text;if(o.sign&&$('#mlSign')&&$('#mlSign').checked){msg.textContent='Getting the signing link…';const L=await signLinkFor(o.sign.e,o.sign.kind,o.sign.co||null);if(!L){go.disabled=false;msg.textContent='Couldn’t make the signing link. Untick it to send without it.';msg.style.color='var(--bad)';return}const u=signUrl(L.token);if(!body.includes(u))body=body.replace(/\s+$/,'')+`\n\nReview and sign online: ${u}`}
+    msg.textContent='Sending…';const r=await mailFn({action:'send',to,subject,text:body,attachments});
     if(!r.ok){go.disabled=false;msg.textContent=mailErr(r.error);msg.style.color='var(--bad)';if(r.error==='reconnect'||r.error==='not_connected'){ui.mail=null;mailStatus(true)}return}
     const e=mailJob();if(e){(e.mailLog=e.mailLog||[]).push({at:new Date().toISOString(),to,subject,by:meLabel(),from:r.from||m.email||'',file:att?fname:''});
       const iv=att&&PVSOW&&PVSOW.inv&&e.invoices.find(x=>x.id===PVSOW.inv),sw=att&&PVSOW&&PVSOW.sow&&e.sows.find(x=>x.id===PVSOW.sow);if(iv&&!iv.sentAt)iv.sentAt=today();if(sw&&!sw.sentAt)sw.sentAt=today();touch(e);save()}
@@ -6692,7 +6694,9 @@ const signUrl=t=>location.origin+location.pathname+'?sign='+encodeURIComponent(t
 const locD=x=>{if(/^\d{4}-\d\d-\d\d$/.test(x))return x;const d=new Date(x);return isNaN(d)?String(x).slice(0,10):isoD(d)};
 function strHash(s){let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return(h>>>0).toString(36)}
 function activeLink(e,kind,ref){return(e.esign||[]).filter(x=>x.kind===kind&&(kind==='estimate'||x.ref===ref)&&!x.revoked).slice(-1)[0]||null}
-async function sendSign(e,kind,co){
+async function sendSign(e,kind,co){const L=await signLinkFor(e,kind,co);if(L)signShareDialog(e,L,kind,co)}
+// the customer's signing link for this document: reuses the current one if nothing changed, else makes a new one (null + a message if it can't)
+async function signLinkFor(e,kind,co){
   if(!SUPA){toast('E-signature works with your online account','bad');return}
   if(PLAT.legacy){toast('Turn on e-signature by running the database update (supabase/migrations) in Supabase','bad');return}
   if(!canESign()||!navigator.onLine){toast('Connect to the internet to create a signing link','bad');return}
@@ -6701,7 +6705,7 @@ async function sendSign(e,kind,co){
   if(old&&old.status==='signed'&&!(kind==='estimate'&&!e.signed)&&kind!=='close'){toast('This was already signed','bad');return}
   if(co&&!co.sentAt)co.sentAt=new Date().toISOString();
   const html=kind==='co'?coDoc(e,co):kind==='wa'?waDoc(e,techMode()):kind==='close'?cloSendDoc(e):estDoc(e),total=kind==='co'?coTotals(e,co).total:kind==='close'?0:totals(e).total,h=strHash(html+'|'+total);
-  if(old&&old.h===h&&old.status!=='declined'){signShareDialog(e,old,kind,co);return}
+  if(old&&old.h===h&&old.status!=='declined')return old;
   const st=S.settings,doc={html,kind,title:kind==='co'?`Change order ${co.num}`:kind==='wa'?'Work authorization':kind==='close'?'Completion sign-off':`Estimate EST-${e.num}`,project:estName(e),company:st.company||'',phone:st.phone||'',email:st.email||'',
     customer:e.customer.name||'',total:kind==='close'?0:kind==='wa'&&(techMode()||!e.rooms.some(r=>r.items.length))?0:total,fin_link:kind==='estimate'&&finOk(total,e)?finUrl():'',fin_name:st.finName||'',accept:kind==='co'?'I approve this change order and the new contract total.':kind==='close'?'I confirm the work is complete as described above, except any open punch list items listed.':kind==='wa'?'I have read and agree to this work authorization.':'I accept this estimate and authorize the work.'};
   const token=newToken(),r=await SB.from('sign_links').insert({token,owner_id:PLAT.owner,est_id:e.id,kind,ref_id:co?co.id:null,doc});
@@ -6709,7 +6713,7 @@ async function sendSign(e,kind,co){
   if(old&&old.status!=='signed'){old.revoked=true;SB.from('sign_links').update({revoked:true}).eq('token',old.token).then(()=>{},()=>{})}
   const L={token,kind,ref:co?co.id:null,h,created:new Date().toISOString(),by:meLabel(),status:'sent'};if(kind==='estimate')L.fp=estSigFp(e);(e.esign=e.esign||[]).push(L);
   if(kind==='estimate'&&e.status==='Draft')e.status='Sent';if(co&&co.status==='Draft'){co.status='Sent';co.sentAt=new Date().toISOString()}
-  touch(e);save();render();if(co&&ui.co)renderCO();signShareDialog(e,L,kind,co)}
+  touch(e);save();render();if(co&&ui.co)renderCO();return L}
 function signShareDialog(e,L,kind,co){const url=signUrl(L.token),first=custFirst(e.customer),what=kind==='co'?'change order '+co.num:kind==='wa'?'work authorization':kind==='close'?'completion sign-off':'estimate',
     msg=`Hi${first?' '+first:''}, here is your ${what} from ${S.settings.company||'us'} for ${estName(e)}. You can review it and sign on your phone here: ${url}`,
     subj=`${kind==='co'?'Change order '+co.num:kind==='wa'?'Work authorization':kind==='close'?'Completion sign-off':'Estimate EST-'+e.num}${S.settings.company?' from '+S.settings.company:''}`,ph=(e.customer.phone||'').replace(/[^\d+]/g,''),em=e.customer.email||'';
@@ -6721,7 +6725,9 @@ function signShareDialog(e,L,kind,co){const url=signUrl(L.token),first=custFirst
      <a class="btn ${!ph&&em?'pri':''}" href="mailto:${encodeURIComponent(em)}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(msg)}">Email${em?' '+esc(em):''}</a>
      ${navigator.share?'<button class="btn" data-a="signShare">Share…</button>':''}</div>
     <p class="muted" style="font-size:13.5px;margin:0">The link works for 60 days. If you change the ${kind==='co'?'change order':'estimate'}, send it again — the old link stops working.</p></div>
-   <div class="mf"><button class="btn" data-dc>Done</button></div></div></div>`}
+   <div class="mf"><button class="btn" data-dc>Done</button></div></div></div>`;
+  const sm=$('#sgMail');if(sm)sm.onclick=ev=>{if(!mailOn())return;ev.preventDefault();ev.stopPropagation();$('#dialog').innerHTML='';
+    mailCompose({to:em,subject:subj,text:`Hi${first?' '+first:''}, here is your ${what} from ${S.settings.company||'us'} for ${estName(e)}. You can review it and sign on your phone.`,sign:{e,kind,co},href:sm.getAttribute('href')})}}
 function viewTxt(L){const t=x=>{const d=new Date(x);return fshort(locD(x))+' '+d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})};if(L.views>1)return` · <span class="viewed">${ICON.eye}Opened ${L.views} times · last ${t(L.lastViewedAt||L.viewedAt)}</span>`;if(L.viewedAt||L.views)return` · <span class="viewed">${ICON.eye}Opened ${t(L.lastViewedAt||L.viewedAt)}</span>`;return' · not opened yet'}
 function signBar(e){const L=SUPA?activeLink(e,'estimate'):null,d=x=>x?fshort(locD(x)):'';
   if(e.resign&&!e.signed&&(!L||L.status==='signed'||L.status==='declined')){const o=(e.sigOld||[]).slice(-1)[0];
@@ -7939,8 +7945,9 @@ const A={
  mailRefresh:async()=>{ui.mail=null;await mailStatus(true);render()},
  mailTest:()=>{const m=ui.mail||{};mailCompose({to:m.email||'',subject:'Test from '+(S.settings.company||'Delkos Portal'),text:'This is a test email sent from the app. If you can read this, sending from your address works.'})},
  pvMail:()=>{const e=PVSOW&&S.estimates.find(x=>x.id===PVSOW.est),s=e&&PVSOW.sow&&e.sows.find(x=>x.id===PVSOW.sow),i=e&&PVSOW.inv&&e.invoices.find(x=>x.id===PVSOW.inv),sub=s&&s.subId&&S.subs.find(x=>x.id===s.subId);
+   const co=e&&PVSOW.co&&e.changeOrders.find(x=>x.id===PVSOW.co),sk=co?'co':PVSOW&&PVSOW.sign==='wa'?'wa':'estimate',sign=e&&PVSOW.sign&&SUPA&&can('estimates')&&!(co?co.signed||co.status==='Approved':sk==='wa'?e.wa&&e.wa.signed:e.signed)?{e,kind:sk,co}:null;
    const to=s?(sub&&sub.email||''):(e&&e.customer.email||''),first=e?custFirst(e.customer):'';
-   mailCompose({to,subject:`${PVT}${S.settings.company?' — '+S.settings.company:''}`,text:s?sowMessage(e,s):i?invMessage(e,i):`Hi${first?' '+first:''}, attached is ${PVT}. Let me know if you have any questions.\n\nThank you,\n${meLabel()||''}\n${S.settings.company||''}${S.settings.phone?'\n'+S.settings.phone:''}`,attach:true,href:`mailto:${encodeURIComponent(to)}`})},
+   mailCompose({to,subject:`${PVT}${S.settings.company?' — '+S.settings.company:''}`,text:s?sowMessage(e,s):i?invMessage(e,i):`Hi${first?' '+first:''}, attached is ${PVT}. Let me know if you have any questions.\n\nThank you,\n${meLabel()||''}\n${S.settings.company||''}${S.settings.phone?'\n'+S.settings.phone:''}`,attach:true,sign,href:`mailto:${encodeURIComponent(to)}`})},
  qboConnect:async()=>{if(!navigator.onLine){toast('Connect to the internet first','bad');return}const r=await qboFn({action:'connect',back:location.origin+location.pathname});if(r.url){location.href=r.url;return}toast(qboErr(r.error),'bad')},
  qboOff:async()=>{if(!await ask({title:'Disconnect QuickBooks?',msg:'The app stops sending to QuickBooks. Nothing already in QuickBooks is changed. You can connect again later.',ok:'Disconnect',danger:true}))return;
    const r=await qboFn({action:'disconnect'});if(r.error){toast(qboErr(r.error),'bad');return}ui.qboRes=null;toast('QuickBooks disconnected');qboStatus(true)},
