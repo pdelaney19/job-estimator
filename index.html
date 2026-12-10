@@ -6408,8 +6408,9 @@ function mailCardH(){const m=ui.mail,adm=PLAT.role==='owner'||PLAT.role==='admin
 async function pvPdfBlob(){const wrap=document.querySelector('#preview .pvscroll');if(!wrap)return null;
   await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js');hydratePhotos();await new Promise(r=>setTimeout(r,300));
   await Promise.all([...wrap.querySelectorAll('img')].map(i=>i.complete&&i.naturalWidth?0:new Promise(r=>{i.addEventListener('load',r,{once:true});i.addEventListener('error',r,{once:true});setTimeout(r,10000)})));
-  const make=(sc,q)=>window.html2pdf().set({margin:[0.35,0,0.4,0],image:{type:'jpeg',quality:q},html2canvas:{scale:sc,backgroundColor:'#ffffff',useCORS:true},jsPDF:{unit:'in',format:'letter',orientation:'portrait'},pagebreak:{mode:['css','legacy'],before:'.newpage',avoid:['tr','figure','.droom h4','.dsum','.sigs','.dplan','.dnotes','.dparties']}}).from(wrap).outputPdf('blob');
-  wrap.classList.add('pdfing');try{let b=await make(2,.92);if(b.size>2.7e6)b=await make(1.4,.8);if(b.size>2.7e6)b=await make(1.1,.7);return b}finally{wrap.classList.remove('pdfing')}}
+  const make=(sc,q)=>window.html2pdf().set({margin:[0.35,0,0.4,0],image:{type:'jpeg',quality:q},html2canvas:{scale:sc,backgroundColor:'#ffffff',useCORS:true,scrollX:0,scrollY:0},jsPDF:{unit:'in',format:'letter',orientation:'portrait'},pagebreak:{mode:['css','legacy'],before:'.newpage',avoid:['tr','figure','.droom h4','.dsum','.sigs','.dplan','.dnotes','.dparties']}}).from(wrap).outputPdf('blob');
+  // the snapshot is taken from where the app screen is scrolled: start from the top, or the PDF comes out pushed down or blank
+  const keepY=window.scrollY,keepX=window.scrollX;wrap.classList.add('pdfing');window.scrollTo(0,0);try{let b=await make(2,.92);if(b.size>2.7e6)b=await make(1.4,.8);if(b.size>2.7e6)b=await make(1.1,.7);return b}finally{wrap.classList.remove('pdfing');window.scrollTo(keepX,keepY)}}
 const blob64=b=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]||'');r.readAsDataURL(b)});
 // the job an email belongs to: the document that's open, else the job on screen
 function mailJob(){const id=$('#preview').innerHTML&&PVSOW&&PVSOW.est||(V.view==='est'&&V.id);return id&&S.estimates.find(e=>e.id===id)||null}
