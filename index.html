@@ -8214,6 +8214,9 @@ document.addEventListener('touchend',()=>{mouseIsDown=false;if(pendingRender)set
 document.addEventListener('touchcancel',()=>{mouseIsDown=false;if(pendingRender)setTimeout(()=>{if(pendingRender&&!mouseIsDown)render()},350)},{capture:true,passive:true});
 MQ.addEventListener&&MQ.addEventListener('change',()=>{closeSheet();render()});
 {const W=matchMedia('(min-width:1180px)');W.addEventListener&&W.addEventListener('change',()=>{if(V.view==='est'&&!$('#modal').innerHTML)render()})}
+// a pop-up closes on a click on the dark area around it only when the press also started there: selecting text inside and letting go outside is not a close
+let PDOWN=null;window.addEventListener('pointerdown',ev=>{PDOWN=ev.target},true);
+window.addEventListener('click',ev=>{const t=ev.target;if(t&&t.classList&&t.classList.contains('mback')&&PDOWN&&PDOWN!==t&&t.contains(PDOWN)){ev.stopImmediatePropagation();ev.preventDefault()}},true);
 document.addEventListener('change',ev=>{const t=ev.target;const c=t.dataset&&t.dataset.c;
   if(c&&HPERM[c]&&!can(HPERM[c])){denied();render();return}
   if(c&&H[c])H[c](t,t.type==='checkbox'?t.checked:t.value);
