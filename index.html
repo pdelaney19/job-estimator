@@ -8177,13 +8177,13 @@ async function addrPhoton(q,num,sig){const r=await fetch(`https://photon.komoot.
 async function addrNominatim(q,num,sig){const r=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=6&countrycodes=us&viewbox=-84.9,42.1,-80.4,38.3&q=${encodeURIComponent(q)}`,{signal:sig,headers:{Accept:'application/json'}});if(!r.ok)throw new Error('nominatim '+r.status);const d=await r.json();
   return(d||[]).map(x=>x.address||{}).filter(a=>a.road).map(a=>({line1:[a.house_number||num,a.road].filter(Boolean).join(' '),city:a.city||a.town||a.village||a.hamlet||a.suburb||a.county||'',st:US_ST[(a.state||'').toLowerCase()]||a.state||'',zip:(a.postcode||'').slice(0,5)}))}
 async function addrLookup(q){if(AS.ctl)AS.ctl.abort();const ctl=AS.ctl=new AbortController(),inp=AS.inp;
-  const e=curEst(),num=(q.match(/^\s*(\d+[A-Za-z]?)\b/)||[])[1]||'',cityEl=inp&&inp.id!=='e-address'&&$('#'+inp.id.slice(0,3)+'city'),city=(cityEl&&cityEl.value.trim())||(e&&e.city)||'',near=city&&!new RegExp(city.replace(/[^\w ]/g,''),'i').test(q)?city:'',full=addrExpand(q)+(near?' '+near:'');
+  const e=curEst(),num=(q.match(/^\s*(\d+[A-Za-z]?)\b/)||[])[1]||'',cityEl=inp&&inp.id!=='e-address'&&$('#'+inp.id.slice(0,3)+'city'),city=inp&&inp.id!=='e-address'?(cityEl&&cityEl.value.trim())||'':(e&&e.city)||'',near=city&&!new RegExp(city.replace(/[^\w ]/g,''),'i').test(q)?city:'',full=addrExpand(q)+(near?' '+near:'');
   const timed=(ms)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);ctl.signal.addEventListener('abort',()=>c.abort());return{sig:c.signal,done:()=>clearTimeout(t)}};
   let res=null;
   if(!(AS.photonDown&&Date.now()-AS.photonDown<6e5)){const t=timed(3000);try{res=await addrPhoton(full,num,t.sig)}catch(err){if(ctl.signal.aborted){t.done();return}AS.photonDown=Date.now()}t.done()}
   if(!res){// the backup allows about one search a second: wait for a short pause in typing
     const wait=Math.max(0,1100-(Date.now()-(AS.nomAt||0)));if(wait)await new Promise(r=>setTimeout(r,wait));if(ctl.signal.aborted)return;AS.nomAt=Date.now();
-    const t=timed(6000);try{res=await addrNominatim(full,num,t.sig)}catch(err){t.done();if(ctl.signal.aborted)return;if(!AS.warned){AS.warned=1;toast("Address suggestions aren’t responding right now — type the address in","bad")}return}t.done()}
+    const t=timed(6000);try{res=await addrNominatim(full,num,t.sig);if(!res.length&&near){t.done();await new Promise(r=>setTimeout(r,1100));if(ctl.signal.aborted)return;AS.nomAt=Date.now();const t2=timed(6000);try{res=await addrNominatim(addrExpand(q),num,t2.sig)}finally{t2.done()}}}catch(err){t.done();if(ctl.signal.aborted)return;if(!AS.warned){AS.warned=1;toast("Address suggestions aren’t responding right now — type the address in","bad")}return}t.done()}
   if(ctl.signal.aborted)return;AS.res=addrUniq(res);AS.i=-1;addrDraw()}
 function addrPick(i){const a=AS.list[i];if(!a)return;
   if(AS.inp&&AS.inp.id!=='e-address'){const pf=AS.inp.id.slice(0,3),sv=(k,v)=>{const el=$('#'+pf+k);if(el&&v)el.value=v};sv('address',a.line1);sv('city',a.city);sv('st',a.st);sv('zip',a.zip);addrClose();return}
