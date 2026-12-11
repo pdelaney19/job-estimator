@@ -2420,7 +2420,28 @@ document.addEventListener('submit',async ev=>{const f=ev.target;if(!f.id||!SB)re
     if(!r.data.session){ui.lgMode='';render();const el=$('#lgErr');if(el){el.style.color='var(--ok)';el.textContent='Check your email and tap the confirmation link, then sign in here. The owner will approve your account.'}}}
   if(f.id==='newPassForm'){btn.disabled=true;const r=await SB.auth.updateUser({password:$('#npPass').value});if(r.error){btn.disabled=false;err(r.error.message);return}
     toast('Password saved');PLAT.state='loading';const u=r.data&&r.data.user;if(u)startSupa(u)}});
+// ---------- Undo / redo on the open estimate (this device, this visit): every saved change is a step ----------
+const UNDO={last:{},st:{},re:{},at:0};
+const undoCur=()=>V.view==='est'&&V.id&&S.estimates.find(x=>x.id===V.id);
+function undoBase(){const e=undoCur();if(e&&UNDO.last[e.id]==null)UNDO.last[e.id]=JSON.stringify(e)}
+function undoNote(){const e=undoCur();if(!e)return;const j=JSON.stringify(e),prev=UNDO.last[e.id];if(prev==null){UNDO.last[e.id]=j;return}if(j===prev)return;
+  const st=UNDO.st[e.id]=UNDO.st[e.id]||[];
+  // changes saved within a moment of each other (one click that saves twice) are one step
+  if(!(st.length&&Date.now()-UNDO.at<700&&UNDO.atId===e.id))st.push(prev);if(st.length>40)st.shift();
+  UNDO.at=Date.now();UNDO.atId=e.id;UNDO.last[e.id]=j;UNDO.re[e.id]=[];undoBtns()}
+function undoBtns(){const e=undoCur(),u=$('#undoBtn'),r=$('#redoBtn');if(u)u.disabled=!(e&&(UNDO.st[e.id]||[]).length);if(r){const n=e&&(UNDO.re[e.id]||[]).length;r.disabled=!n;r.style.display=n?'':'none'}}
+function undoGo(redo){const e=undoCur();if(!e||!can('estimates'))return;const from=(redo?UNDO.re:UNDO.st)[e.id]||[],to=(redo?UNDO.st:UNDO.re)[e.id]=(redo?UNDO.st:UNDO.re)[e.id]||[];
+  if(!from.length){toast(redo?'Nothing to redo':'Nothing to undo');return}
+  const ae=document.activeElement;if(ae&&ae.blur&&ae.closest&&ae.closest('#view'))ae.blur();
+  undoNote();const now=JSON.stringify(e),back=JSON.parse(from.pop());to.push(now);
+  Object.keys(e).forEach(k=>delete e[k]);Object.assign(e,back);e.updated=new Date().toISOString();UNDO.last[e.id]=JSON.stringify(e);UNDO.at=0;
+  UNDO.skip=true;save();UNDO.skip=false;render();toast(redo?'Redone':'Undone')}
+document.addEventListener('keydown',ev=>{if(!(ev.ctrlKey||ev.metaKey)||ev.altKey)return;const k=ev.key.toLowerCase();if(k!=='z'&&k!=='y')return;
+  const t=ev.target;if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))return;
+  if(!undoCur()||($('#dialog')&&$('#dialog').innerHTML)||($('#preview')&&$('#preview').innerHTML)||($('#mailbox')&&$('#mailbox').innerHTML))return;
+  ev.preventDefault();undoGo(k==='y'||(k==='z'&&ev.shiftKey))});
 function save(){
+  if(!UNDO.skip)try{undoNote()}catch(x){}
   if(PLAT.state==='local'){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Could not save — browser storage is unavailable','bad')}return}
   if(PLAT.state==='ready'){clearTimeout(PLAT.timer);PLAT.timer=setTimeout(flush,350);setSync('saving');if(typeof qboAuto==='function')qboAuto()}}
 window.addEventListener('pagehide',()=>{if(PLAT.state==='ready'){clearTimeout(PLAT.timer);flush()}});
@@ -2632,6 +2653,7 @@ function applyTheme(){if(!['ready','local','sign'].includes(PLAT.state))return; 
   if(PLAT.state!=='sign')try{localStorage.setItem('themeCache',JSON.stringify({acc:t.acc,acc2:t.acc2,accbg:t.accbg,side:t.side}))}catch(e){}}
 function render(){
   if(PLAT.state==='sign')return;
+  setTimeout(()=>{try{undoBase();undoBtns()}catch(x){}},0);
   if(kpHold())return;
   document.body.classList.toggle('kpfull',V.view==='kitchen'&&!!kdCust()&&addonOn('kitchen')&&can('estimates')&&KP.ok===true);
   applyTheme();
@@ -2987,6 +3009,7 @@ function viewEst0(){
    <select class="status s-${e.status}" data-c="est" data-k="status">${['Draft','Sent','Approved','Declined'].map(s=>`<option ${s===e.status?'selected':''}>${s}</option>`).join('')}</select>
    <span class="sp"></span>
    <span class="hdrtot">Total<b>${money(t.total)}</b></span>
+   ${can('estimates')?`<button class="btn ghost" id="undoBtn" data-a="undo" title="Undo your last change (Ctrl+Z)" ${(UNDO.st[e.id]||[]).length?'':'disabled'}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Undo</button><button class="btn ghost" id="redoBtn" data-a="redo" title="Redo (Ctrl+Y)" style="${(UNDO.re[e.id]||[]).length?'':'display:none'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg>Redo</button>`:''}
    <button class="btn ghost" data-a="dupEst" title="Duplicate">${ICON.copy}Duplicate</button>
    <button class="btn ghost danger" data-a="delEst">${ICON.trash}Delete</button></div>`;
   // approved jobs: two groups — Job (the work itself) and Run (running the project) — so fewer tabs show at once
@@ -7729,6 +7752,8 @@ const A={
  delLine:a=>{const{e,r,li}=findLine(a);r.items=r.items.filter(x=>x!==li);touch(e);save();render()},
  resetOv:a=>{const{e,li}=findLine(a);li.ovUnit=null;li.ovTotal=null;touch(e);save();render()},
  updPL:()=>{const e=curEst();e.plMonth=CUR;reprice(e);touch(e);save();render();toast('Estimate repriced to the '+monTag(CUR)+' price list (custom prices kept)')},
+ undo:()=>undoGo(false),
+ redo:()=>undoGo(true),
  dupEst:()=>{const e=curEst();const c=JSON.parse(JSON.stringify(e));c.id=uid();stampBy(c);c.num=S.settings.nextNum++;c.status='Draft';c.created=today();c.date=today();c.sows=[];c.schedule=[];c.photos=[];c.invoices=[];(c.materials||[]).forEach(m=>{m.status='To buy'});delete c.project;if(c.name)c.name+=' (copy)';c.plMonth=CUR;reprice(c);touch(c);S.estimates.push(c);save();V.id=c.id;render();toast('Duplicated as EST-'+c.num)},
  delEst:async()=>{const e=curEst();if(!await ask({title:`Delete EST-${e.num}?`,msg:`${estName(e)} and its photos will be deleted. This can't be undone.`,ok:'Delete estimate',danger:true}))return;if(PLAT.assets)(e.photos||[]).forEach(p=>PLAT.assets.delete(p.asset).catch(()=>{}));S.estimates=S.estimates.filter(x=>x!==e);save();V={view:'list'};render()},
  printEst:()=>{const e=curEst();preview(`EST-${e.num} ${estName(e)}`,estDoc(e)+(e.printPhotos?photoDoc(e,reportPhotos(e),'Estimate EST-'+e.num):''),{est:e.id,sign:'estimate'})},
