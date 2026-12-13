@@ -2974,7 +2974,7 @@ function todayPhoneH(L,act,t0,me,hr){
 /* ---------- Home (new look): the 3 things to do next with one big button each, today's crews, money, and every job by step.
    Plain words, big text and buttons. The old Today screens above stay for the bookkeeper view (and so the old look can come back). ---------- */
 const HCAT={phone:'New lead',money:'Money',bell:'Reminder',shield:'Insurance',drop:'Drying',cal:'Today',doc:'Paperwork',mail:'Invite'};
-const HGO={remOpen:'Open it',ldEdit:'Open the call',open:'Open the job',tkWin:'See the work',evOpen:'See details',cdEdit:'Update it',backup:'Download it',subDocs:'Open their papers'};
+const HGO={remOpen:'Open it',ldEdit:'Open lead',open:'Open the job',tkWin:'See the work',evOpen:'See details',cdEdit:'Update it',backup:'Download it',subDocs:'Open their papers'};
 function hmTitle(x){if(x.who){const m=x.b.match(/^(Call|Text|Email) — (.*)$/);if(m)return[`${m[1]} ${x.who}`,[m[2].charAt(0).toUpperCase()+m[2].slice(1),x.need].filter(Boolean).join(' · '),m[1]]}return[x.b,x.s,'']}
 function hmCard(x,i){const[h,p,verb]=hmTitle(x),a=(x.attr.match(/data-a="(\w+)"/)||[])[1],num=(x.tel||'').replace(/[^\d+]/g,'');
   const quick=num&&verb!=='Email'?`<a class="hmb pri" href="${verb==='Text'?'sms':'tel'}:${esc(num)}">${ICON.phone}${verb==='Text'?'Text':'Call'}</a>`:'';
