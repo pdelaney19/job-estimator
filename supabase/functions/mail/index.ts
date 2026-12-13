@@ -100,10 +100,23 @@ async function getConn(user: string) {
 const EMAIL = /^[^\s@<>(),;:"]+@[^\s@<>(),;:"]+\.[^\s@<>(),;:"]+$/;
 const escH = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 // plain text → simple HTML: keeps line breaks, makes web links clickable
-const toHtml = (t: string) =>
-  `<div style="font-family:Segoe UI,Arial,sans-serif;font-size:14px;line-height:1.5;color:#111">${
-    escH(t).replace(/https?:\/\/[^\s<]+[^\s<.,;:!?)"']/g, (u) => `<a href="${u}">${u}</a>`).replace(/\r?\n/g, "<br>")
-  }</div>`;
+// a line like "Review and sign here: https://…" or "Pay online here: https://…" becomes a big button
+const BTN_LINE = /^(Review and sign[^:\n]{0,40}|Pay online[^:\n]{0,40}): *(https:\/\/\S+)$/gm;
+const button = (label: string, url: string, color: string) =>
+  `<table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:14px 0"><tr><td bgcolor="${color}" style="border-radius:8px;background:${color}">` +
+  `<a href="${url}" target="_blank" style="display:inline-block;padding:13px 26px;font-family:Segoe UI,Arial,sans-serif;font-size:16px;font-weight:600;color:#ffffff;text-decoration:none;border-radius:8px">${label}</a>` +
+  `</td></tr></table>`;
+const toHtml = (t: string, accent?: unknown) => {
+  const color = /^#[0-9a-f]{6}$/i.test(String(accent ?? "")) ? String(accent) : "#0f4c4a";
+  const btns: string[] = [];
+  const marked = t.replace(BTN_LINE, (_m, label: string, url: string) => {
+    btns.push(button(escH(label.trim()), escH(url), color));
+    return `\u0000${btns.length - 1}\u0000`;
+  });
+  const html = escH(marked).replace(/https?:\/\/[^\s<]+[^\s<.,;:!?)"']/g, (u) => `<a href="${u}">${u}</a>`).replace(/\r?\n/g, "<br>")
+    .replace(/(?:<br>)?\u0000(\d+)\u0000(?:<br>)?/g, (_m, i) => btns[+i]);
+  return `<div style="font-family:Segoe UI,Arial,sans-serif;font-size:14px;line-height:1.5;color:#111">${html}</div>`;
+};
 const list = (v: unknown) => (Array.isArray(v) ? v : String(v ?? "").split(/[,;]/)).map((x) => String(x).trim()).filter(Boolean);
 
 async function send(c: any, body: any) {
@@ -129,7 +142,7 @@ async function send(c: any, body: any) {
   if (size > 3_900_000) return json({ error: "The attachment is too big to email (over about 3 MB). Send the link instead." }, 413);
   const message: any = {
     subject,
-    body: { contentType: "HTML", content: toHtml(text) },
+    body: { contentType: "HTML", content: toHtml(text, body.accent) },
     toRecipients: to.map((address) => ({ emailAddress: { address } })),
   };
   if (cc.length) message.ccRecipients = cc.map((address) => ({ emailAddress: { address } }));
