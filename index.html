@@ -2735,8 +2735,8 @@ ICON.box='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="cu
 const NAVDEF=[['today','Home','home'],['chat','Team chat','chat'],['calendar','Calendar','cal'],['leads','Leads','phone'],['list','Estimates','list'],['projects','Jobs','briefcase'],['mitigation','Drying jobs','drop'],['kitchen','Kitchen Designer','box'],['customers','Customers','user'],['subs','Subs','users'],['finance','Money','money']];
 // pinned to the bottom of the side menu, not part of the drag order
 const NAVPIN=[['company','Settings','gear'],['help','Help','bulb']];
-// side menu sections: the first has no heading. Dragging an item under another heading moves it there (per login)
-const NAVSEC=[['','',['today','chat','calendar']],['sales','Sales',['leads','list','kitchen']],['jobs','Jobs',['projects','mitigation','subs']],['office','Office',['customers','finance']]];
+// side menu sections (one plain list for now; add [key,heading,items] entries to bring headings back). Dragging under a heading moves an item there (per login)
+const NAVSEC=[['','',NAVDEF.map(n=>n[0])]];
 const navGrpOf=k=>{const o=((S.settings.navGrp||{})[navKey()])||{};if(k in o&&NAVSEC.some(s=>s[0]===o[k]))return o[k];const s=NAVSEC.find(s=>s[2].includes(k));return s?s[0]:'office'};
 const COVIEWS=['settings','prices','plan','files','profile','quoteform'];
 const navKey=()=>PLAT.uid||'local';
@@ -3890,7 +3890,7 @@ function viewProfile(){const me=PLAT.me,nPh=S.estimates.reduce((n,e)=>n+(e.photo
    <label class="ck2" style="margin:0"><input type="checkbox" id="tipsOn" data-a="tipsOn" ${tipState().off?'':'checked'}> Show tips for new users on this device</label><span style="flex:1"></span><button class="btn sm" data-a="tipsReset">Show all tips again</button></div></div>
   <div class="card"><div class="ch"><h3>${ICON.grid}Phone layout</h3></div><div class="cb" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><span class="muted" style="flex:1 1 240px;font-size:14.5px">How the app looks on a phone, on this device. <b>New</b> is the app-style layout with Today, Jobs, Customers and Menu tabs; <b>Classic</b> is the earlier layout.</span>
    <div class="seg">${[['new','New'],['classic','Classic']].map(([k,l])=>`<button data-a="phoneUI" data-v="${k}" class="${phoneUI()===k?'on':''}">${l}</button>`).join('')}</div></div></div>
-  ${PHONE()?'':`<div class="card"><div class="ch"><h3>${ICON.list}Side menu</h3></div><div class="cb" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><span class="muted" style="flex:1 1 260px;font-size:14.5px">Drag any item in the menu on the left up or down to put it where you want it — drop it under another heading (Sales, Jobs, Office) to move it there. Your order is saved to your login.</span><button class="btn sm" data-a="navReset">Put it back in the original order</button></div></div>`}</div>`}
+  ${PHONE()?'':`<div class="card"><div class="ch"><h3>${ICON.list}Side menu</h3></div><div class="cb" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><span class="muted" style="flex:1 1 260px;font-size:14.5px">Drag any item in the menu on the left up or down to put it where you want it. Your order is saved to your login.</span><button class="btn sm" data-a="navReset">Put it back in the original order</button></div></div>`}</div>`}
 function viewSettingsCo(s,f,k){return`
   <div class="card"><div class="ch"><h3>Company</h3></div><div class="cb grid g3">
    <div class="span3 logorow"><div class="logobox">${s.logo?`<img src="${esc(s.logo)}" alt="Company logo">`:'<span class="muted">No logo</span>'}</div><div><b>Logo</b><div class="muted" style="font-size:13.5px">Prints at the top of estimates, scopes of work, work orders, invoices and photo reports. PNG with a clear background looks best.</div>
