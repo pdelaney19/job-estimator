@@ -3787,6 +3787,8 @@ function newItemModal(){
 
 /* ---------- Subcontractors ---------- */
 /* ---------- sub paperwork: insurance, W-9, license, lien waivers ---------- */
+// the IRS's own fillable W-9 (always the current version)
+const W9_URL='https://www.irs.gov/pub/irs-pdf/fw9.pdf';
 const SDOCS=[['coi','General liability insurance (COI)',true],['wc',"Workers' comp insurance",true],['w9','W-9',false],['lic','Contractor license',true]];
 function subDocs(s){if(!s.docs)s.docs={};return s.docs}
 // insurance status: the earlier of liability / workers' comp expirations ('ok' | 'soon' within 30 days | 'expired' | 'missing')
@@ -3807,7 +3809,7 @@ function subDocsDialog(s){const D=subDocs(s),i=subIns(s);
   $('#dialog').innerHTML=`<div class="mback" style="z-index:80"><div class="modal" style="width:520px;height:auto"><div class="mh"><div><h3>${esc(s.company||s.name||'Subcontractor')} — compliance</h3><p><span class="pill ${INSCLS[i.st]}">${esc(i.label)}</span></p></div><button class="ib" id="sdX">${ICON.x}</button></div>
    <div class="mbd"><div class="sdlist">${SDOCS.map(([k,l,exp])=>{const d=D[k]||{};return`<div class="sdrow"><div class="sdm"><b>${l}</b><small>${d.asset?`${esc(d.name||'File on file')} · added ${fshort(d.uploaded||today())}`:'Nothing uploaded'}</small></div>
      ${exp?`<label class="f sdexp">Expires<input type="date" class="in" data-sd="${k}" value="${d.expires||''}"></label>`:''}
-     <div class="sdbtns">${d.asset?`<button class="btn sm" data-sdv="${k}">${ICON.doc}View</button>`:''}<button class="btn sm ${d.asset?'ghost':'pri'}" data-sdu="${k}">${d.asset?'Replace':'Upload'}</button></div></div>`}).join('')}
+     <div class="sdbtns">${k==='w9'?`<a class="btn sm ghost" href="${W9_URL}" target="_blank" rel="noopener" title="The IRS fill-in W-9. The sub fills it out, signs it and sends it back">${ICON.doc}Blank W-9</a>`:''}${d.asset?`<button class="btn sm" data-sdv="${k}">${ICON.doc}View</button>`:''}<button class="btn sm ${d.asset?'ghost':'pri'}" data-sdu="${k}">${d.asset?'Replace':'Upload'}</button></div></div>`}).join('')}
     ${(s.docsOther||[]).map(o=>`<div class="sdrow"><div class="sdm"><b>${esc(o.label||o.name)}</b><small>added ${fshort(o.uploaded)}</small></div><div class="sdbtns"><button class="btn sm" data-sov="${o.id}">${ICON.doc}View</button><button class="ib del" data-sod="${o.id}">${ICON.trash}</button></div></div>`).join('')}</div>
     <button class="btn sm ghost" id="sdOther" style="margin-top:8px">${ICON.plus}Other document</button></div>
    <div class="mf">${SUPA?`<button class="btn" id="sdReq">${ICON.link}Request by text or email</button>`:""}<span class="sp"></span><button class="btn pri" id="sdDone">Done</button></div></div></div>`;

@@ -80,6 +80,7 @@ function render(){
   ${d.note ? `<div class="note">${esc(d.note)}</div>` : ''}
   ${docs.length && !left ? '<div class="alldone">All set — thank you! You can close this page.</div>' : ''}
   ${docs.map(x => { const h = has(x.k); return `<div class="card" data-k="${esc(x.k)}"><div class="dh"><b>${esc(x.l)}</b><span class="st ${h.length ? 'ok' : ''}">${h.length ? 'Sent' : 'Needed'}</span></div>
+    ${x.k === 'w9' ? `<p class="small" style="margin:6px 0 0">Need a blank one? <a href="https://www.irs.gov/pub/irs-pdf/fw9.pdf" target="_blank" rel="noopener">Open the IRS W-9 form</a>, fill it in, sign it, save it, then choose the file below.</p>` : ''}
     ${x.exp ? `<label class="f">Expiration date <span style="font-weight:500;color:var(--ink2)">(on the document)</span><input type="date" class="exp"></label>` : ''}
     <div class="btns"><button class="btn pri" data-pick="cam">Take a photo</button><button class="btn" data-pick="file">Choose a file</button></div>
     ${h.length ? `<div class="sent">✓ Sent ${h.map(s => esc(s.name || 'file')).join(', ')}${h.length ? ' — send another if it has more pages' : ''}</div>` : ''}
