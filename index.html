@@ -1046,6 +1046,13 @@ html.dark .rv-pre{--rc:#5eead4;--rc-bg:rgba(94,234,212,.12)}html.dark .rv-end{--
 .rvnb{font-size:14px;line-height:1.4}.rvn small{font-size:12px;color:var(--ink3)}.rvnf .rvnb{color:var(--bad)}.rvnone{padding:16px;font-size:13.5px;color:var(--ink2)}
 
 @media (max-width:640px){.rvr{flex-wrap:wrap}.rvm{flex-basis:calc(100% - 44px)}.rvb{margin-left:44px}.rvday{grid-template-columns:48px minmax(0,1fr)}.rvd b{font-size:17px}}
+.wolist{display:flex;flex-direction:column;gap:14px;max-width:920px}.wotop{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14.5px}
+.wosub{padding:0;overflow:hidden}.wosh{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line)}.wosh .subav{width:40px;height:40px;flex:none}
+.wosn{flex:1;min-width:0;display:flex;flex-direction:column}.wosn b{font-size:16px}.wosn small{font-size:13px;color:var(--ink2)}
+.wob{padding:12px 16px;display:flex;flex-direction:column;gap:10px}.wob+.wob{border-top:1px dashed var(--line)}.wobh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13.5px}.wobh .pill{margin-left:auto}
+.wob .invnums{margin:0}.wob .wochk{margin:0}.wobtn{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.wolinks{display:flex;gap:14px;flex-wrap:wrap;margin-left:6px;font-size:13.5px}
+.wonone{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 16px;background:var(--line2);font-size:14px}.wochg{background:var(--warnbg);color:var(--warn)}.wochg svg{width:14px;height:14px;vertical-align:-2px;margin-right:4px}
+.wosub .budwarn{margin:10px 16px 0}.wofoot{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 16px;border-top:1px solid var(--line2);font-size:13px;color:var(--ink2)}.wofoot .ok{color:var(--ok)}.wofoot svg{width:13px;height:13px;vertical-align:-2px}
 .schneed{display:flex;flex-direction:column;gap:4px;font-size:13.5px;color:var(--ink2);text-align:right}.schneed b{color:var(--warn)}
 .schbar2{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 12px}.schseg button{display:inline-flex;align-items:center;gap:6px}.schseg svg{width:15px;height:15px}
 .sltab{padding:0;overflow:hidden}
@@ -6409,20 +6416,36 @@ function viewSubPay(e){const sb=subBill(e);
 function subScopesH(e){const gs=subGroups(e);return gs.length?`<div class="card"><div class="ch"><h3>${ICON.users}Subs on this job</h3><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="muted" style="font-size:13.5px">Each sub’s trades in one scope &amp; work order</span><button class="btn sm" data-a="tradeList">${ICON.doc}Scope by trade</button></div></div>${gs.map(x=>`<div class="sowl"><div><b>${esc(subLabel(x.subId))}</b> ${x.sow?`<span class="pill ${x.sow.sentAt?'s-Approved':'s-Sent'}">${x.sow.sentAt?'Sent '+fshort(x.sow.sentAt):'Ready · not sent'}</span>`:x.old?'<span class="pill s-Draft">Trades changed</span>':'<span class="pill s-Draft">No scope yet</span>'}
      <div class="muted" style="font-size:13.5px">${subGroupLine(e,x)}${x.sow&&x.sow.wo?` · work order <b style="color:var(--ink)">${money(x.sow.wo.pay)}</b>`:''}</div></div>
      <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">${subGroupActs(e,x,false)}</div></div>`).join('')}</div>`:''}
-function viewWOs(e){const wos=activeWOs(e),scopes=e.sows.filter(s=>!s.wo),bill=can('billing');
-  if(!wos.length&&!scopes.length&&subGroups(e).length)return`<div class="invlist">${subScopesH(e)}</div>`;
-  if(!wos.length&&!scopes.length)return`<div class="card"><div class="empty"><div class="ic">${ICON.clip}</div><h3>No work orders yet</h3><p>Pick a sub for each trade on the Schedule tab, then create their scope &amp; work order. They all show up here with the sub's invoices, lien waivers and insurance.</p><button class="btn pri" data-a="tab" data-v="sched">Go to Schedule</button></div></div>`;
-  const card=s=>{const sub=S.subs.find(x=>x.id===s.subId),ins=sub?subIns(sub):null,w=s.wo,st=w?woStatus(e,s):'Scope only',paid=w?woPaid(s):0,iv=w?(w.subInv||[]).length:0,lw=w?(w.waivers||[]).length:0,fin=w&&hasFinalWaiver(s);
-    return`<div class="card inv wocard"><div class="invtop"><div><b>${esc(s.subCompany||s.subName||'Unassigned')}</b> · <span class="mono">${esc(s.num)}</span><div class="invdesc">${s.trades.map(c=>esc(CATS[c]||c)).join(', ')}${w?` · ${w.type==='labor'?'labor only':'labor &amp; materials'}`:''}${s.start||s.end?` · ${s.start?fshort(s.start):'TBD'} – ${s.end?fshort(s.end):'TBD'}`:''}</div></div><span class="pill ${w?WO_CLS[st]:'s-Draft'}">${st}</span></div>
-     <div class="wochk"><span class="${s.sentAt?'ok':''}">${s.sentAt?ICON.check:ICON.doc}${s.sentAt?'Sent '+fshort(s.sentAt):'Not sent yet'}</span>
-      ${ins?(ins.st==='expired'||ins.st==='missing'?'':`<span class="${ins.st==='ok'?'ok':''}">${ins.st==='ok'?ICON.check:ICON.shield}${esc(ins.label)}</span>`):'<span>'+ICON.shield+'No sub picked</span>'}
-      ${w?`<span class="${iv?'ok':''}">${iv?ICON.check:ICON.doc}${iv} invoice${iv===1?'':'s'}</span><span class="${fin?'ok':lw?'':''}">${fin?ICON.check:ICON.doc}${fin?'Final waiver':lw?lw+' waiver'+(lw>1?'s':''):'No lien waiver'}</span>`:''}</div>
-     ${w&&bill?`<div class="invnums"><div><span>Work order</span><b>${money(+w.pay||0)}</b></div><div><span>Paid</span><b style="color:var(--ok)">${money(paid)}</b></div><div><span>Balance</span><b>${money(r2((+w.pay||0)-paid))}</b></div></div>`:''}
-     ${w?woPaperH(e,s):''}
-     <div class="mbtns"><button class="btn sm pri" data-a="viewSow" data-id="${s.id}">${ICON.doc}${w?'Scope &amp; work order':'Scope'}</button><button class="btn sm" data-a="sowQty" data-id="${s.id}">${ICON.list}Materials</button>
-      ${w?`<button class="btn sm" data-a="woDoc" data-k="inv" data-sow="${s.id}">${ICON.plus}Their invoice</button><button class="btn sm" data-a="lwGen" data-sow="${s.id}">${ICON.doc}Lien waiver form</button><button class="btn sm" data-a="woDoc" data-k="lw" data-sow="${s.id}">${ICON.plus}Signed waiver</button>${bill&&st!=='Paid'?`<button class="btn sm ghost" data-a="subPay" data-id="${e.id}" data-sow="${s.id}">Record payment</button>`:''}`:''}
-      ${sub?`<button class="btn sm ghost" data-a="subDocs" data-id="${sub.id}">${ICON.shield}Compliance</button>`:''}</div></div>`};
-  return`<div class="invlist">${subScopesH(e)}${wos.map(card).join('')}${scopes.length?`<div class="agh" style="margin-top:6px">Scopes without a work order<span>${scopes.length}</span></div>${scopes.map(card).join('')}`:''}</div>`}
+// Work orders tab: ONE card per sub — who they are, their trades and dates, then their work order (money, paperwork) or what's missing
+function viewWOs(e){const wos=activeWOs(e),scopes=e.sows.filter(s=>!s.wo),bill=can('billing'),gs=subGroups(e);
+  const keyOf=s=>s.subId||('n:'+(s.subCompany||s.subName||s.id)),M=new Map(),get=k=>{if(!M.has(k))M.set(k,{k,g:null,wos:[],scopes:[]});return M.get(k)};
+  gs.forEach(g=>get(g.subId).g=g);wos.forEach(s=>get(keyOf(s)).wos.push(s));scopes.forEach(s=>get(keyOf(s)).scopes.push(s));
+  const list=[...M.values()];
+  if(!list.length)return`<div class="card"><div class="empty"><div class="ic">${ICON.clip}</div><h3>No subs on this job yet</h3><p>Pick a sub for each trade on the Schedule. Each sub then shows here with their scope &amp; work order, invoices, lien waivers and insurance.</p><button class="btn pri" data-a="tab" data-v="sched">Go to Schedule</button></div></div>`;
+  const tot=r2(wos.reduce((a,s)=>a+(+s.wo.pay||0),0)),paid=r2(wos.reduce((a,s)=>a+woPaid(s),0));
+  const card=x=>{const s0=x.wos[0]||x.scopes[0],subId=(x.g&&x.g.subId)||(s0&&s0.subId)||'',sub=S.subs.find(y=>y.id===subId),ins=sub?subIns(sub):null;
+    const name=subId?subLabel(subId):(s0.subCompany||s0.subName||'Subcontractor'),full=subId?subFull(subId):'',ph=(sub&&sub.phone)||(s0&&s0.subPhone)||'';
+    const st=x.wos.length?(x.wos.every(s=>woStatus(e,s)==='Paid')?'Paid':x.wos.some(s=>woStatus(e,s)==='Ready to pay')?'Ready to pay':x.wos.some(s=>woPaid(s)>0)?'Part paid':'Not paid'):x.scopes.length?'Scope only':'No work order yet';
+    const stc=x.wos.length?WO_CLS[st]:'s-Draft';
+    // trades on the schedule this sub has that no current work order covers
+    const covered=new Set([...x.wos,...x.scopes].flatMap(s=>s.trades)),miss=x.g?x.g.trades.filter(c=>!covered.has(c)):[];
+    const line=x.g?subGroupLine(e,x.g):[...new Set([...x.wos,...x.scopes].flatMap(s=>s.trades))].map(c=>esc(CATS[c]||c)).join(', ');
+    const woH=s=>{const w=s.wo,sst=w?woStatus(e,s):'Scope only',pd=w?woPaid(s):0,iv=w?(w.subInv||[]).length:0,lw=w?(w.waivers||[]).length:0,fin=w&&hasFinalWaiver(s);
+      return`<div class="wob"><div class="wobh"><span class="mono">${esc(s.num)}</span><span class="muted">${s.trades.map(c=>esc(CATS[c]||c)).join(', ')}${w?` · ${w.type==='labor'?'labor only':'labor &amp; materials'}`:' · no work order'}</span>${x.wos.length+x.scopes.length>1?`<span class="pill ${w?WO_CLS[sst]:'s-Draft'}">${sst}</span>`:''}</div>
+       ${w&&bill?`<div class="invnums"><div><span>Work order</span><b>${money(+w.pay||0)}</b></div><div><span>Paid</span><b style="color:var(--ok)">${money(pd)}</b></div><div><span>Balance</span><b>${money(r2((+w.pay||0)-pd))}</b></div></div>`:''}
+       <div class="wochk"><span class="${s.sentAt?'ok':''}">${s.sentAt?ICON.check:ICON.doc}${s.sentAt?'Sent to sub '+fshort(s.sentAt):'Not sent to sub yet'}</span>${w?`<span class="${iv?'ok':''}">${iv?ICON.check:ICON.doc}${iv} invoice${iv===1?'':'s'}</span><span class="${fin?'ok':''}">${fin?ICON.check:ICON.doc}${fin?'Final lien waiver':lw?lw+' lien waiver'+(lw>1?'s':''):'No lien waiver'}</span>`:''}</div>
+       ${w?woPaperH(e,s):''}
+       <div class="wobtn"><button class="btn sm pri" data-a="viewSow" data-id="${s.id}">${ICON.print}Open ${w?'scope &amp; work order':'scope'}</button>${w&&bill&&sst!=='Paid'?`<button class="btn sm" data-a="subPay" data-id="${e.id}" data-sow="${s.id}">${ICON.money}Record payment</button>`:''}
+        <span class="wolinks">${w?`<button class="linkbtn" data-a="woDoc" data-k="inv" data-sow="${s.id}">+ Their invoice</button><button class="linkbtn" data-a="woDoc" data-k="lw" data-sow="${s.id}">+ Signed lien waiver</button><button class="linkbtn" data-a="lwGen" data-sow="${s.id}">Lien waiver form</button>`:''}<button class="linkbtn" data-a="sowQty" data-id="${s.id}">Materials</button><button class="linkbtn" data-a="sowX" data-id="${s.id}">Extra work</button></span></div></div>`};
+    return`<div class="card wosub"><div class="wosh"><span class="subav" style="background:${sub?subCol(sub):'#8a9a97'}">${esc(subInit(sub||{company:name}))}</span>
+      <div class="wosn"><b>${esc(name)}</b><small>${[full&&full!==name?esc(full):'',ph?esc(ph):''].filter(Boolean).join(' · ')}</small><small>${line}</small></div>
+      <span class="pill ${stc}">${st}</span></div>
+     ${!x.wos.length&&ins&&(ins.st==='expired'||ins.st==='missing')?`<div class="budwarn">${ICON.flag}${esc(ins.label)} <button class="linkbtn" data-a="subDocs" data-id="${sub.id}">Compliance</button></div>`:''}
+     ${x.g&&!x.wos.length&&!x.scopes.length?`<div class="wonone"><span>No scope or work order yet for ${esc(name)}</span><span class="wobtn"><button class="btn sm pri" data-a="subSow" data-sub="${subId}">${ICON.clip}Create scope &amp; work order</button><button class="btn sm" data-a="subPeek" data-sub="${subId}">${ICON.doc}Preview</button></span></div>`:''}
+     ${miss.length&&(x.wos.length||x.scopes.length)?`<div class="wonone wochg"><span>${ICON.flag}${miss.map(c=>esc(CATS[c]||c)).join(', ')} ${miss.length>1?'aren’t':'isn’t'} on their work order yet</span><span class="wobtn"><button class="btn sm" data-a="subSow" data-sub="${subId}">${ICON.clip}Make a new one with all their trades</button></span></div>`:''}
+     ${[...x.wos,...x.scopes].map(woH).join('')}
+     ${sub&&!(ins&&(ins.st==='expired'||ins.st==='missing'))?`<div class="wofoot">${ins?`<span class="${ins.st==='ok'?'ok':''}">${ins.st==='ok'?ICON.check:ICON.shield}${esc(ins.label)}</span>`:''}<button class="linkbtn" data-a="subDocs" data-id="${sub.id}">${ICON.shield}Compliance</button></div>`:''}</div>`};
+  return`<div class="wolist"><div class="wotop"><span><b>${list.length} sub${list.length===1?'':'s'}</b>${bill&&tot?` · work orders <b>${money(tot)}</b> · paid <b style="color:var(--ok)">${money(paid)}</b> · left <b>${money(r2(tot-paid))}</b>`:''}</span><button class="btn sm" data-a="tradeList">${ICON.doc}Scope by trade</button></div>${list.map(card).join('')}</div>`}
 /* ---------- lien waiver form, generated from a work order for the sub to sign ---------- */
 function lwGenDialog(e,s){const paid=woPaid(s),pay=+s.wo.pay||0,bal=r2(pay-paid),last=(s.wo.payments||[]).slice(-1)[0],final=bal<=0.005||tradesDone(e,s);
   const defType=final?(bal<=0.005?'Unconditional — final':'Conditional — final'):(last?'Unconditional — progress':'Conditional — progress');
