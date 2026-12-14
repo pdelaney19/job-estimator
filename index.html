@@ -2735,8 +2735,9 @@ ICON.box='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="cu
 const NAVDEF=[['today','Home','home'],['chat','Team chat','chat'],['calendar','Calendar','cal'],['leads','Leads','phone'],['list','Estimates','list'],['projects','Jobs','briefcase'],['mitigation','Drying jobs','drop'],['kitchen','Kitchen Designer','box'],['customers','Customers','user'],['subs','Subs','users'],['finance','Money','money']];
 // pinned to the bottom of the side menu, not part of the drag order
 const NAVPIN=[['company','Settings','gear'],['help','Help','bulb']];
-// group headings in the side menu (only while the menu is in its normal order)
-const NAVGRP={leads:'Work',customers:'People',finance:'Office'};
+// side menu sections: the first has no heading. Dragging an item under another heading moves it there (per login)
+const NAVSEC=[['','',['today','chat','calendar']],['sales','Sales',['leads','list','kitchen']],['jobs','Jobs',['projects','mitigation','subs']],['office','Office',['customers','finance']]];
+const navGrpOf=k=>{const o=((S.settings.navGrp||{})[navKey()])||{};if(k in o&&NAVSEC.some(s=>s[0]===o[k]))return o[k];const s=NAVSEC.find(s=>s[2].includes(k));return s?s[0]:'office'};
 const COVIEWS=['settings','prices','plan','files','profile','quoteform'];
 const navKey=()=>PLAT.uid||'local';
 function navOrdered(){const o=((S.settings.navOrder||{})[navKey()])||[],ix=k=>{const i=o.indexOf(k);return i<0?100+NAVDEF.findIndex(n=>n[0]===k):i};return NAVDEF.slice().sort((a,b)=>ix(a[0])-ix(b[0]))}
@@ -2752,8 +2753,10 @@ let NAV_DRAG=null,NAV_SUPPRESS=false;
     if(after)nav.insertBefore(NAV_DRAG.btn,after);else nav.appendChild(NAV_DRAG.btn)},{passive:false});
   const end=ev=>{clearTimeout(hold);if(!st||(ev&&ev.pointerId!==st.id))return;const d=NAV_DRAG;st=null;if(!d)return;
     d.btn.classList.remove('navdrag');nav.classList.remove('navdragging');NAV_DRAG=null;
-    const vis=[...nav.querySelectorAll('button[data-nk]')].map(x=>x.dataset.nk),cur=navOrdered().map(n=>n[0]),hidden=cur.filter(k=>!vis.includes(k));
-    S.settings.navOrder=Object.assign({},S.settings.navOrder||{},{[navKey()]:[...vis,...hidden]});save();
+    const vis=[],grp={};let g='';[...nav.children].forEach(x=>{if(x.classList.contains('navh'))g=x.dataset.ng||'';else if(x.dataset&&x.dataset.nk){vis.push(x.dataset.nk);grp[x.dataset.nk]=g}});
+    const cur=navOrdered().map(n=>n[0]),hidden=cur.filter(k=>!vis.includes(k));
+    S.settings.navOrder=Object.assign({},S.settings.navOrder||{},{[navKey()]:[...vis,...hidden]});
+    const og=((S.settings.navGrp||{})[navKey()])||{};S.settings.navGrp=Object.assign({},S.settings.navGrp||{},{[navKey()]:Object.assign({},og,grp)});save();
     NAV_SUPPRESS=true;setTimeout(()=>{NAV_SUPPRESS=false},60);renderNav()};
   window.addEventListener('pointerup',end);window.addEventListener('pointercancel',end);
   nav.addEventListener('touchmove',ev=>{if(NAV_DRAG)ev.preventDefault()},{passive:false});
@@ -2765,8 +2768,8 @@ function renderNav(){
   const np=canTeam()&&PLAT.members?PLAT.members.filter(m=>m.role==='pending').length:0,sbadge=np?`<em class="nbadge" title="${np} waiting for approval">${np}</em>`:'';
   const cu=chatUnread(),chbadge=cu.n?`<em class="nbadge" title="${cu.n} new message${cu.n>1?"s":""}${cu.me?" · you were tagged":""}">${cu.n}</em>`:"";
   const ni=(S.events||[]).filter(ev=>(ev.invitees||[]).includes(calMe())&&!(ev.rsvp||{})[calMe()]&&ev.date>=todayL()).length,cbadge=ni?`<em class="nbadge" title="${ni} invite${ni>1?'s':''} to answer">${ni}</em>`:'';
-  const custom=(((S.settings.navOrder||{})[navKey()])||[]).length>0,ready0=PLAT.state==='ready'||PLAT.state==='local';
-  if(!NAV_DRAG)$('#nav').innerHTML=(can('estimates')||can('mitigation')?`<button class="navnew" data-a="newAny" ${ready0?'':'disabled'}>${ICON.plus}New</button>`:'')+it.filter(([k])=>(!VPERM[k]||can(VPERM[k]))&&(k!=='kitchen'||addonOn('kitchen'))&&(k!=='chat'||(SUPA&&!PLAT.legacy))).map(([k,l,i])=>`${!custom&&NAVGRP[k]?`<div class="navh">${NAVGRP[k]}</div>`:''}<button data-a="nav" data-v="${k}" data-nk="${k}" class="${cv===k?'on':''}" title="Drag to move it up or down the menu">${ICON[i]}<span>${l}</span>${k==='projects'?badge:k==='calendar'?cbadge:k==='chat'?chbadge:''}</button>`).join('')
+  const ready0=PLAT.state==='ready'||PLAT.state==='local';
+  if(!NAV_DRAG)$('#nav').innerHTML=(can('estimates')||can('mitigation')?`<button class="navnew" data-a="newAny" ${ready0?'':'disabled'}>${ICON.plus}New</button>`:'')+(()=>{const vis=it.filter(([k])=>(!VPERM[k]||can(VPERM[k]))&&(k!=='kitchen'||addonOn('kitchen'))&&(k!=='chat'||(SUPA&&!PLAT.legacy)));return NAVSEC.map(([g,h])=>{const its=vis.filter(([k])=>navGrpOf(k)===g);return its.length?(h?`<div class="navh" data-ng="${g}">${h}</div>`:'')+its.map(([k,l,i])=>`<button data-a="nav" data-v="${k}" data-nk="${k}" class="${cv===k?'on':''}" title="Drag to move it up or down the menu">${ICON[i]}<span>${l}</span>${k==='projects'?badge:k==='calendar'?cbadge:k==='chat'?chbadge:''}</button>`).join(''):''}).join('')})()
     +`<div class="navpin">${NAVPIN.map(([k,l,i])=>`<button data-a="nav" data-v="${k}" class="${cv===k?'on':''}">${ICON[i]}<span>${l}</span>${k==='company'?sbadge:''}</button>`).join('')}</div>`;
   $('#brandName').innerHTML=`${esc(S.settings.company||'Delkos Portal')}<small>Estimates &amp; jobs</small>`;
   $('#sideFoot').innerHTML=`${PLAT.me?`<button class="acct" data-a="nav" data-v="profile" title="Your profile"><img src="${esc(meAvatar())}" alt=""><span><b>${esc(PLAT.me.name||'Signed in')}</b><small>Claude account</small></span></button>`:''}<div class="syncState" id="syncState">${syncLabel()}</div><div class="fpl">Price list active<b>${monTag(CUR)} · ${monLong(CUR)}</b>Next update ${new Date(new Date().getFullYear(),new Date().getMonth()+1,1).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</div>`;
@@ -3887,7 +3890,7 @@ function viewProfile(){const me=PLAT.me,nPh=S.estimates.reduce((n,e)=>n+(e.photo
    <label class="ck2" style="margin:0"><input type="checkbox" id="tipsOn" data-a="tipsOn" ${tipState().off?'':'checked'}> Show tips for new users on this device</label><span style="flex:1"></span><button class="btn sm" data-a="tipsReset">Show all tips again</button></div></div>
   <div class="card"><div class="ch"><h3>${ICON.grid}Phone layout</h3></div><div class="cb" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><span class="muted" style="flex:1 1 240px;font-size:14.5px">How the app looks on a phone, on this device. <b>New</b> is the app-style layout with Today, Jobs, Customers and Menu tabs; <b>Classic</b> is the earlier layout.</span>
    <div class="seg">${[['new','New'],['classic','Classic']].map(([k,l])=>`<button data-a="phoneUI" data-v="${k}" class="${phoneUI()===k?'on':''}">${l}</button>`).join('')}</div></div></div>
-  ${PHONE()?'':`<div class="card"><div class="ch"><h3>${ICON.list}Side menu</h3></div><div class="cb" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><span class="muted" style="flex:1 1 260px;font-size:14.5px">Drag any item in the menu on the left up or down to put it where you want it. Your order is saved to your login.</span><button class="btn sm" data-a="navReset">Put it back in the original order</button></div></div>`}</div>`}
+  ${PHONE()?'':`<div class="card"><div class="ch"><h3>${ICON.list}Side menu</h3></div><div class="cb" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><span class="muted" style="flex:1 1 260px;font-size:14.5px">Drag any item in the menu on the left up or down to put it where you want it — drop it under another heading (Sales, Jobs, Office) to move it there. Your order is saved to your login.</span><button class="btn sm" data-a="navReset">Put it back in the original order</button></div></div>`}</div>`}
 function viewSettingsCo(s,f,k){return`
   <div class="card"><div class="ch"><h3>Company</h3></div><div class="cb grid g3">
    <div class="span3 logorow"><div class="logobox">${s.logo?`<img src="${esc(s.logo)}" alt="Company logo">`:'<span class="muted">No logo</span>'}</div><div><b>Logo</b><div class="muted" style="font-size:13.5px">Prints at the top of estimates, scopes of work, work orders, invoices and photo reports. PNG with a clear background looks best.</div>
@@ -7815,7 +7818,7 @@ const A={
  aiNew:()=>{closeModal();closeSheet();aiDialog(null)},
  impNew:()=>{closeModal();closeSheet();importDialog()},
  aiAdd:()=>{closeSheet();const e=curEst();if(e)aiDialog(e)},
- navReset:()=>{const o=Object.assign({},S.settings.navOrder||{});delete o[navKey()];S.settings.navOrder=o;save();render();toast('Menu is back in the original order')},
+ navReset:()=>{const o=Object.assign({},S.settings.navOrder||{});delete o[navKey()];S.settings.navOrder=o;const og=Object.assign({},S.settings.navGrp||{});delete og[navKey()];S.settings.navGrp=og;save();render();toast('Menu is back in the original order')},
  dryNew:()=>{closeModal();closeSheet();dryJobDialog()},
  quickNew:()=>{closeModal();closeSheet();quickJobDialog()},
  invOnlyNew:()=>{closeModal();closeSheet();quickInvDialog()},
