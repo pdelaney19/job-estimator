@@ -519,6 +519,8 @@ html.dark .wa,html.dark .wahd,html.dark .wacomp,html.dark .waday span{background
 .calbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px}.calnav2{display:flex;align-items:center;gap:6px}.calnav2 b{min-width:120px;text-align:center;font-size:14.5px}
 .cetmh{grid-column:span 1;font-size:12.5px;align-self:end;padding-bottom:6px;line-height:1.3}@media(max-width:640px){.cetmh{grid-column:1/-1}}
 .cudocs.drop{outline:2px dashed var(--acc);outline-offset:-4px;background:color-mix(in srgb,var(--acc) 6%,var(--card))}
+.sxrow{display:grid;grid-template-columns:1fr 64px 74px 130px 84px 34px;gap:6px;margin-bottom:6px;align-items:center}.sxhelp{font-size:13px;margin-top:6px}
+@media(max-width:640px){.sxrow{grid-template-columns:1fr 1fr 1fr 34px}.sxrow .sxd{grid-column:1/-1}.sxrow .sxa{grid-column:span 2}}
 .evol{align-items:flex-start}.evol span{display:flex;flex-direction:column;gap:2px}.evol small{font-size:13px;color:var(--ink3);font-weight:400;line-height:1.35}
 .calwho{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}.calchip{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 11px;font-size:13.5px;font-weight:600;color:var(--ink2)}
 .calchip i{width:9px;height:9px;border-radius:50%;background:var(--c);opacity:.35}.calchip.on{color:var(--ink);border-color:var(--c)}.calchip.on i{opacity:1}
@@ -3137,9 +3139,9 @@ function viewEst0(){
   const sowsH=e.sows.length?(()=>{const paid=e.sows.reduce((s,x)=>s+(x.wo?x.wo.pay:0),0),mat=e.sows.reduce((s,x)=>s+(x.wo&&x.wo.mat||0),0),rev=totals(e).sub+totals(e).oh+totals(e).pr;
     return`<div class="card"><div class="ch"><h3>Scopes &amp; work orders</h3>${paid?`<span class="muted" style="font-size:13.5px">Subs: <b style="color:var(--ink)">${money(paid)}</b>${mat?` · your materials (est.): <b style="color:var(--ink)">${money(mat)}</b>`:''} · left for you: <b style="color:var(--ok)">${money(r2(rev-paid-mat))}</b> before tax</span>`:''}</div>
     ${e.sows.map(s=>`<div class="sowl"><div><b class="mono">${s.num}</b> · ${esc(s.subCompany||s.subName||'Subcontractor')}
-      <div class="muted" style="font-size:13.5px">${s.trades.map(c=>CATS[c]||c).join(', ')} · ${s.count} line items${s.wo?` · <b style="color:var(--ink)">${money(s.wo.pay)}</b> ${s.wo.type==='labor'?'labor only':'labor & materials'}`:''}</div></div>
+      <div class="muted" style="font-size:13.5px">${s.trades.map(c=>CATS[c]||c).join(', ')} · ${s.count} line items${(s.extra||[]).length?` + ${s.extra.length} extra`:''}${s.wo?` · <b style="color:var(--ink)">${money(s.wo.pay)}</b> ${s.wo.type==='labor'?'labor only':'labor & materials'}`:''}</div></div>
       <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end"><button class="pill ${s.sentAt?'s-Approved':'s-Draft'}" style="border:0;cursor:pointer" data-a="markSent" data-id="${s.id}" title="${s.sentAt?'Click to mark as not sent':'Click to mark as sent'}">${s.sentAt?'Sent '+fshort(s.sentAt):'Not sent'}</button>
-      <button class="btn sm" data-a="viewSow" data-id="${s.id}">${ICON.print}Open &amp; send</button> <button class="btn sm ghost" data-a="sowQty" data-id="${s.id}">${ICON.list}Materials</button> <button class="ib del" data-a="delSow" data-id="${s.id}">${ICON.trash}</button></div></div>`).join('')}</div>`})():'';
+      <button class="btn sm" data-a="viewSow" data-id="${s.id}">${ICON.print}Open &amp; send</button> <button class="btn sm ghost" data-a="sowX" data-id="${s.id}" title="Add work for the sub that isn't on the customer's estimate">${ICON.plus}Extra work</button> <button class="btn sm ghost" data-a="sowQty" data-id="${s.id}">${ICON.list}Materials</button> <button class="ib del" data-a="delSow" data-id="${s.id}">${ICON.trash}</button></div></div>`).join('')}</div>`})():'';
   const sumH=`<div class="plbox"><div class="k">Price list</div><div class="n">${plName(e)}</div><div class="loc">${esc(e.factor.label)}${e.factor.custom?' · manual factors':''}</div>
     <div class="fac"><label>Labor factor<input class="in" id="f-l" data-c="est" data-k="factor.l" value="${e.factor.l}"></label><label>Material factor<input class="in" id="f-m" data-c="est" data-k="factor.m" value="${e.factor.m}"></label></div>
     ${e.plMonth!==CUR?`<div class="upd"><span>${monTag(CUR)} pricing is available</span><button class="btn sm" data-a="updPL">Update</button></div>`:''}
@@ -3448,6 +3450,17 @@ function customLineModal(roomId){
 }
 
 /* ---------- SOW modal ---------- */
+// extra lines on a sub's scope that aren't on the customer's estimate (no charge to them); optional pay to the sub for each
+const XUNITS=['EA','LF','SF','SY','HR','LS','DAY'];
+function sxRowH(x,rooms){x=x||{id:uid(),desc:'',qty:1,unit:'EA',room:'',pay:''};return`<div class="sxrow" data-sx="${x.id}"><input class="in sxd" placeholder="Work to do — e.g. Haul away old vanity, patch hole behind toilet" value="${esc(x.desc||'')}"><input class="in num sxq" inputmode="decimal" value="${esc(String(x.qty??''))}" title="Quantity"><select class="in sxu">${XUNITS.map(u=>`<option ${u===x.unit?'selected':''}>${u}</option>`).join('')}</select><select class="in sxa" title="Area"><option value="">Whole job</option>${rooms.map(r=>`<option value="${r.id}" ${r.id===x.room?'selected':''}>${esc(r.name)}</option>`).join('')}</select><input class="in num sxp" inputmode="decimal" placeholder="Pay $" value="${x.pay?esc(String(x.pay)):''}" title="Extra pay to the sub for this (optional)"><button type="button" class="ib del sxdel" title="Remove">${ICON.trash}</button></div>`}
+function sxBoxH(list,rooms){return`<div class="sxbox"><div class="sxrows">${(list||[]).map(x=>sxRowH(x,rooms)).join('')}</div><button type="button" class="btn sm sxadd">${ICON.plus}Add a line</button><div class="muted sxhelp">Shows on the sub’s scope of work only — not on the estimate, invoices or anything the customer sees. Pay is optional and adds to the work order.</div></div>`}
+function sxWire(root,rooms,onChange){root.addEventListener('click',ev=>{if(ev.target.closest('.sxadd')){root.querySelector('.sxrows').insertAdjacentHTML('beforeend',sxRowH(null,rooms));const r=root.querySelector('.sxrows').lastElementChild;r.querySelector('.sxd').focus();onChange&&onChange()}
+  const d=ev.target.closest('.sxdel');if(d){d.closest('.sxrow').remove();onChange&&onChange()}});root.addEventListener('input',ev=>{if(ev.target.matches('.sxp'))onChange&&onChange()})}
+const sxRead=root=>[...root.querySelectorAll('.sxrow')].map(r=>({id:r.dataset.sx,desc:r.querySelector('.sxd').value.trim(),qty:num(r.querySelector('.sxq').value)??1,unit:r.querySelector('.sxu').value,room:r.querySelector('.sxa').value,pay:Math.max(0,Math.round(num(r.querySelector('.sxp').value)||0))})).filter(x=>x.desc);
+const sxPay=list=>(list||[]).reduce((s,x)=>s+(+x.pay||0),0);
+// put the extra lines' pay on the work order as its own row
+function sxApply(s){const x=s.extra||[];s.count=(s.count||0);if(!s.wo)return;const old=(s.wo.split||[]).find(r=>r.cat==='_extra'),was=old?old.amt:0,add=sxPay(x);
+  s.wo.split=(s.wo.split||[]).filter(r=>r.cat!=='_extra');if(add||x.length&&old)s.wo.split.push({cat:'_extra',items:x.length,amt:add});if(!add)s.wo.split=s.wo.split.filter(r=>!(r.cat==='_extra'&&!r.amt));s.wo.pay=Math.max(0,(s.wo.pay||0)-was+add)}
 function sowModal(o={}){
   const e=curEst();const cats=[...new Set(e.rooms.flatMap(r=>r.items.map(i=>i.cat)))];
   $('#modal').innerHTML=`<div class="mback" data-a="bg"><div class="modal" style="width:680px">
@@ -3463,6 +3476,8 @@ function sowModal(o={}){
    <div class="checks">${cats.map(c=>`<label><input type="checkbox" class="sw-cat" value="${c}" ${(o.trades?o.trades.includes(c):c!=='FEE')?'checked':''}>${CATS[c]||c} <span class="muted">${e.rooms.reduce((n,r)=>n+r.items.filter(i=>i.cat===c).length,0)}</span></label>`).join('')}</div>
    <div class="sec">Areas to include</div>
    <div class="checks">${e.rooms.filter(r=>r.items.length).map(r=>`<label><input type="checkbox" class="sw-room" value="${r.id}" checked>${esc(r.name)}</label>`).join('')}</div>
+   <div class="sec">Extra work for this sub <span class="muted" style="text-transform:none;letter-spacing:0;font-weight:500">— not charged to the customer</span></div>
+   <div id="sw-x">${sxBoxH([],e.rooms)}</div>
    <div class="sec">Work order &amp; pay</div>
    <label class="ck2" style="margin-bottom:10px"><input type="checkbox" id="sw-wo" checked> Create a work order with the amount you'll pay this sub</label>
    <div class="grid g2" id="woBox">
@@ -3494,8 +3509,9 @@ function sowModal(o={}){
     $('#woCalc').innerHTML=`<div class="kvr"><span>Customer price for this work</span><b>${money(b.rev)}</b></div>
       ${b.labor?`<div class="kvr"><span>Materials you supply</span><span>− ${money(b.mat)}</span></div>`:''}
       <div class="kvr"><span>Your margin (${b.margin}%)</span><span>− ${money(b.keep)}</span></div>
-      <div class="kvr tot"><span>Calculated sub pay</span><b>${money(b.pay)}</b></div>`;
+      <div class="kvr tot"><span>Calculated sub pay</span><b>${money(b.pay)}</b></div>${sxPay(sxRead($('#sw-x')))?`<div class="kvr"><span>Plus extra work (below the estimate)</span><span>+ ${money(sxPay(sxRead($('#sw-x'))))}</span></div>`:''}`;
     $('#sw-pay').dataset.calc=b.pay;if(!payEdited)$('#sw-pay').value=fx(b.pay)};
+  sxWire($('#sw-x'),e.rooms,()=>woCalc());
   $('#modal .modal').addEventListener('change',ev=>{if(ev.target.id==='sw-pay'){payEdited=true;return}if(/^sw-(wo|pt|mg)$/.test(ev.target.id)||ev.target.matches('.sw-cat,.sw-room'))woCalc()});
   $('#sw-mg').addEventListener('input',woCalc);
   $('#sw-pay').addEventListener('input',()=>{payEdited=true});
@@ -3600,6 +3616,8 @@ function sowDoc(e,s){
    <div><div class="lb">Schedule</div>Start: <b>${s.start?fdate(s.start):'TBD'}</b><br>Complete by: <b>${s.end?fdate(s.end):'TBD'}</b>${e.title?`<br>${esc(e.title)}`:''}${s.wo?`<br>Materials: <b>${s.wo.type==='labor'?'supplied by contractor':'supplied by subcontractor'}</b>`:''}</div></div>
   ${rooms.map(({r,items})=>`<div class="droom"><h4>${esc(r.name)}<span>${dim(r)}</span></h4><table class="dt"><thead><tr><th style="width:28px">#</th><th style="width:130px">Action</th><th>Work to be performed</th><th class="r" style="width:70px">Qty</th><th style="width:44px">Unit</th><th class="c" style="width:44px">Done</th></tr></thead><tbody>
    ${items.map(li=>{n++;return`<tr><td class="muted">${n}</td><td><b>${verb(li)}</b></td><td>${esc(li.desc)}${s.notes&&li.note?`<div class="nt">${esc(li.note)}</div>`:''}</td><td class="r"><b>${fq(li.qty)}</b></td><td>${li.unit}</td><td class="c"><span class="ck"></span></td></tr>`}).join('')}</tbody></table></div>`).join('')}
+  ${(s.extra||[]).length?`<div class="droom"><h4>Additional work<span></span></h4><table class="dt"><thead><tr><th style="width:28px">#</th><th style="width:130px">Area</th><th>Work to be performed</th><th class="r" style="width:70px">Qty</th><th style="width:44px">Unit</th><th class="c" style="width:44px">Done</th></tr></thead><tbody>
+   ${s.extra.map(x=>{n++;const rm=e.rooms.find(r=>r.id===x.room);return`<tr><td class="muted">${n}</td><td><b>${esc(rm?rm.name:'Whole job')}</b></td><td>${esc(x.desc)}</td><td class="r"><b>${fq(x.qty)}</b></td><td>${esc(x.unit||'')}</td><td class="c"><span class="ck"></span></td></tr>`}).join('')}</tbody></table></div>`:''}
   ${s.plan&&e.plan.items.length?`<div class="dplan"><div class="dnotes" style="margin:0 0 6px"><div class="lb">Floor plan</div></div>${planStatic(e.plan)}</div>`:''}
   ${s.instr?`<div class="dnotes box"><div class="lb">Special instructions</div><p>${esc(s.instr)}</p></div>`:''}
   ${S.settings.sowTerms?`<div class="dnotes"><div class="lb">General requirements</div><p>${esc(S.settings.sowTerms)}</p></div>`:''}
@@ -3612,10 +3630,10 @@ function woDoc(e,s){
   <div class="dparties"><div><div class="lb">Subcontractor</div><b>${esc(s.subCompany||s.subName||'Unassigned')}</b><br>${[s.subCompany?s.subName:'',s.subPhone,s.subEmail].filter(Boolean).map(esc).join('<br>')}</div>
    <div><div class="lb">Job site</div><b>${esc(e.customer.name||'')}</b><br>${esc(e.address||'—')}<br>${esc([e.city,[e.st,e.zip].filter(Boolean).join(' ')].filter(Boolean).join(', '))}</div>
    <div><div class="lb">Schedule</div>Start: <b>${s.start?fdate(s.start):'TBD'}</b><br>Complete by: <b>${s.end?fdate(s.end):'TBD'}</b></div></div>
-  <div class="dnotes box" style="margin-top:14px"><div class="lb">Work covered</div><p>All work listed on Scope of Work ${s.num} (${s.count} line item${s.count===1?'':'s'}).
+  <div class="dnotes box" style="margin-top:14px"><div class="lb">Work covered</div><p>All work listed on Scope of Work ${s.num} (${s.count+(s.extra||[]).length} line item${s.count+(s.extra||[]).length===1?'':'s'}).
    ${w.type==='labor'?`<b>Labor only</b> — ${esc(co)} supplies the materials.`:`<b>Labor and materials</b> — subcontractor supplies all labor and materials.`}</p></div>
   <div class="droom"><h4>Payment<span></span></h4><table class="dt"><thead><tr><th>Trade</th><th class="r" style="width:90px">Line items</th><th class="r" style="width:120px">Amount</th></tr></thead><tbody>
-   ${w.split.map(x=>`<tr><td>${esc(CATS[x.cat]||x.cat)}</td><td class="r">${x.items}</td><td class="r">${money(x.amt)}</td></tr>`).join('')}</tbody></table>
+   ${w.split.map(x=>`<tr><td>${x.cat==='_extra'?'Additional work':esc(CATS[x.cat]||x.cat)}</td><td class="r">${x.items}</td><td class="r">${money(x.amt)}</td></tr>`).join('')}</tbody></table>
   <table class="dsum"><tr class="gt"><td>Total to be paid</td><td>${money(w.pay)}</td></tr></table></div>
   ${S.settings.woTerms?`<div class="dnotes"><div class="lb">Payment terms</div><p>${esc(S.settings.woTerms)}</p></div>`:''}
   <div class="sigs"><div class="sig">Contractor — ${esc(S.settings.company||'')} &nbsp; / &nbsp; Date</div><div class="sig">Subcontractor — I accept this work order &nbsp; / &nbsp; Date</div></div></div>`;
@@ -4710,7 +4728,7 @@ function can0(p){const r=PLAT.testRole||PLAT.role;if(!PLAT.testRole&&(!SUPA||PLA
   const o=(S.settings.perms||{})[r]||{};return p in o?!!o[p]:!!(PDEF[r]||{})[p]}
 const canTeam=()=>{const r=PLAT.testRole||PLAT.role;return PLAT.testRole?['owner','admin'].includes(r):(!SUPA||PLAT.legacy||['owner','admin'].includes(r))};
 // actions and fields that need a permission
-const APERM={techWa:'mitigation',techWaSign:'mitigation',techWaSend:'mitigation',wetArea:'mitigation',dryNew:'mitigation',mkMode:'mitigation',mkUndo:'mitigation',ldForm:'estimates',ldLog:'estimates',ldStep:'estimates',ldAns:'estimates',ldReopen:'estimates',ldWinP:'estimates',finAR:'finance',arRemind:'billing',arOpen:'billing',arJob:'billing',aiNew:'estimates',aiAdd:'estimates',psAdd:'estimates',psDel:'estimates',psSaveDef:'estimates',cdNew:'settings',cdEdit:'settings',cdTpl:'settings',addonT:'settings',warrAct:'projects',warrCall:'projects',warrCallEdit:'projects',themeSet:'settings',subEdit:'subs',dryCheck:'mitigation',dryCheckEdit:'mitigation',dryEqAdd:'mitigation',dryEqOff:'mitigation',dryEqDel:'mitigation',dryPt:'mitigation',dryPtEdit:'mitigation',dryLog:'mitigation',eqNew:'mitigation',eqEdit:'mitigation',newEst:'estimates',ldNew:'estimates',ldEdit:'estimates',ldEst:'estimates',dupEst:'estimates',updPL:'estimates',delEst:'delete',sowModal:'workorders',genSow:'workorders',subSow:'workorders',taskSow:'workorders',
+const APERM={techWa:'mitigation',techWaSign:'mitigation',techWaSend:'mitigation',wetArea:'mitigation',dryNew:'mitigation',mkMode:'mitigation',mkUndo:'mitigation',ldForm:'estimates',ldLog:'estimates',ldStep:'estimates',ldAns:'estimates',ldReopen:'estimates',ldWinP:'estimates',finAR:'finance',arRemind:'billing',arOpen:'billing',arJob:'billing',aiNew:'estimates',aiAdd:'estimates',psAdd:'estimates',psDel:'estimates',psSaveDef:'estimates',cdNew:'settings',cdEdit:'settings',cdTpl:'settings',addonT:'settings',warrAct:'projects',warrCall:'projects',warrCallEdit:'projects',themeSet:'settings',subEdit:'subs',dryCheck:'mitigation',dryCheckEdit:'mitigation',dryEqAdd:'mitigation',dryEqOff:'mitigation',dryEqDel:'mitigation',dryPt:'mitigation',dryPtEdit:'mitigation',dryLog:'mitigation',eqNew:'mitigation',eqEdit:'mitigation',newEst:'estimates',ldNew:'estimates',ldEdit:'estimates',ldEst:'estimates',dupEst:'estimates',updPL:'estimates',delEst:'delete',sowModal:'workorders',genSow:'workorders',sowX:'workorders',subSow:'workorders',taskSow:'workorders',
  tsAssign:'projects',autoSched:'projects',syncTrades:'projects',addTask:'projects',delTask:'projects',invNew:'billing',impNew:'estimates',invOnlyNew:'billing',custInv:'billing',invOnlyEdit:'billing',invEdit:'billing',invDel:'billing',invSent:'billing',payNew:'billing',payEdit:'billing',payDel:'billing',subPay:'billing',subPayDel:'billing',
  insPay:'estimates',insPayDel:'estimates',insSup:'estimates',woDoc:'billing',woDocDel:'billing',subDocs:'subs',puAdd:'projects',warrDocV:'projects',warrAttach:'projects',warrReset:'settings',lwGen:'projects',puNew:'projects',puGo:'projects',puTog:'projects',puEdit:'projects',cloSign:'projects',cloSend:'projects',cloComplete:'projects',cloUnsign:'projects',cloClr:'projects',cloEditSign:'projects',cloReopen:'projects',tplSave:'estimates',tplDel:'estimates',tplUse:'estimates',coNew:'estimates',coAdd:'estimates',coCustom:'estimates',coDelLine:'estimates',coApprove:'estimates',coDecline:'estimates',coUndo:'estimates',coDelete:'estimates',lpDup:'estimates',lpUnapprove:'estimates',lpDel:'delete',expAdd:'finance',refEdit:'billing',expEdit:'finance',expCsv:'finance',payLink:'billing',pvPay:'billing',payCancel:'billing',payOnT:'settings',payPing:'settings',qboGoSet:'finance',qboRefresh:'finance',qboSync:'finance',qboConnect:'settings',qboOff:'settings',pvSign:'estimates',waReset:'settings',waView:'estimates',waSend:'estimates',waInPerson:'estimates',waUnsign:'estimates',signSend:'estimates',coSign:'estimates',signCancel:'estimates',qbOpen:'finance',finCalGo:'finance',finGo:'billing',qbDl:'finance',matCycle:'estimates',matAdd:'estimates',matDel:'estimates',matBuild:'estimates',importCSV:'prices',newItem:'prices',saveItem:'prices',resetItem:'prices',delItem:'prices',addZip:'prices',delZip:'prices',addSub:'subs',delSub:'subs',
  supAdd:'settings',supDel:'settings',logoDel:'settings',teamAdd:'settings',teamDel:'settings',teamInv:'settings',projWknd:'projects',custWknd:'projects',puSheet:'projects',inAdd:'estimates',inDel:'estimates',matCmp:'estimates',matUseBest:'estimates',restore:'settings',abNow:'settings',abGet:'settings',abRestore:'settings'};
@@ -8320,13 +8338,21 @@ const A={
    const s={id:'peek',num:'PREVIEW',created:new Date().toISOString(),subName:sub.name||'',subCompany:sub.company||'',subPhone:sub.phone||'',subEmail:sub.email||'',trades:[t.trade],rooms,start:t.start,end:t.end,instr:'',notes:true,plan:false,count};
    preview(`Preview · ${t.name}`,sowDoc(e,s))},
  taskSow:a=>{const e=curEst(),t=e.schedule.find(x=>x.id===a.dataset.id);sowModal({trades:[t.trade],subId:t.subId,start:t.start,end:t.end})},
+ sowX:a=>{const e=curEst(),s=e&&e.sows.find(x=>x.id===a.dataset.id);if(!s)return;
+   $('#dialog').innerHTML=`<div class="mback" style="z-index:80"><div class="modal" style="width:680px;height:auto"><div class="mh"><div><h3>Extra work — ${esc(s.num)}</h3><p>${esc(s.subCompany||s.subName||'Subcontractor')} · not charged to the customer</p></div><button class="ib" data-dc title="Close">${ICON.x}</button></div>
+    <div class="mbd" id="sxD">${sxBoxH(s.extra||[],e.rooms)}${s.wo?'':'<div class="muted" style="font-size:13px;margin-top:6px">This scope has no work order, so pay amounts aren’t used.</div>'}</div>
+    <div class="mf"><button class="btn" data-dc>Cancel</button><button class="btn pri" id="sxOk">Save</button></div></div></div>`;
+   sxWire($('#sxD'),e.rooms);if(!(s.extra||[]).length)$('#sxD .sxadd').click();
+   $('#sxOk').onclick=()=>{const was=sxPay(s.extra);s.extra=sxRead($('#sxD'));sxApply(s);if(!s.extra.length)delete s.extra;touch(e);save();$('#dialog').innerHTML='';render();
+     const d=sxPay(s.extra)-was;toast(`Saved${d&&s.wo?` — sub pay now ${money(s.wo.pay)}`:''}${s.sentAt?' · resend the scope so they have the update':''}`)}},
  genSow:()=>{const e=curEst();const trades=[...document.querySelectorAll('.sw-cat:checked')].map(x=>x.value),rooms=[...document.querySelectorAll('.sw-room:checked')].map(x=>x.value);
-   const count=e.rooms.filter(r=>rooms.includes(r.id)).reduce((s,r)=>s+r.items.filter(li=>trades.includes(li.cat)).length,0);
-   if(!count){toast('Select at least one trade and area with line items','bad');return}
+   const count=e.rooms.filter(r=>rooms.includes(r.id)).reduce((s,r)=>s+r.items.filter(li=>trades.includes(li.cat)).length,0),extra=sxRead($('#sw-x'));
+   if(!count&&!extra.length){toast('Select at least one trade and area with line items, or add an extra line','bad');return}
    const nums=e.sows.map(x=>+String(x.num).split('-').pop()||0);
    const s={id:uid(),num:`SOW-${e.num}-${(nums.length?Math.max(...nums):0)+1}`,created:new Date().toISOString(),subId:$('#sw-sub').value||'',subName:$('#sw-name').value.trim(),subCompany:$('#sw-co').value.trim(),subPhone:$('#sw-ph').value.trim(),subEmail:$('#sw-em').value.trim(),trades,rooms,start:$('#sw-start').value,end:$('#sw-end').value,instr:$('#sw-ins').value.trim(),notes:$('#sw-notes').checked,plan:$('#sw-plan').checked,photos:!!($('#sw-photos')&&$('#sw-photos').checked),qty:!!($('#sw-qty')&&$('#sw-qty').checked),count};
    if($('#sw-wo').checked){const type=$('#sw-pt').value,margin=num($('#sw-mg').value)??0,b=subBudget(e,trades,rooms,type,margin);const pay=Math.max(0,Math.round(num($('#sw-pay').value)??b.pay));
      s.wo={type,margin:b.margin,calc:b.pay,pay,custRev:b.rev,mat:type==='labor'?b.mat:0,split:splitPay(b.byTrade,pay)}}
+   if(extra.length){s.extra=extra;sxApply(s)}
    if(!$('#sw-sub').value&&(s.subName||s.subCompany)&&!S.subs.some(x=>(x.company||'')===s.subCompany&&(x.name||'')===s.subName))S.subs.push({id:uid(),name:s.subName,company:s.subCompany,phone:s.subPhone,email:s.subEmail,trade:trades.map(t=>CATS[t]).slice(0,2).join(', ')});
    e.sows.push(s);touch(e);save();closeModal();render();openSow(e,s)},
  viewSow:a=>{const e=curEst();const s=e.sows.find(x=>x.id===a.dataset.id);openSow(e,s)},
