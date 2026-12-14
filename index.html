@@ -5698,7 +5698,7 @@ function calItemsFor(k,from,to,opts){const out=[],me=k===calMe(),pname=calName(k
   (S.leads||[]).forEach(L=>{if(!L.appt)return;const d=L.appt.slice(0,10);if(d<from||d>to)return;if(!(L.owner===k||(!L.owner&&L.by&&pname&&L.by===pname)))return;
     out.push({kind:'appt',date:d,start:L.appt.length>10?L.appt.slice(11,16):'',end:'',title:`Appointment: ${L.name||'lead'}`,sub:[L.need,[L.address,L.city].filter(Boolean).join(', ')].filter(Boolean).join(' · '),L,k})});
   return out}
-function viewMyCal(){const me=calMe(),t0=todayL(),mv=ui.calV!=='week';
+function viewMyCal(){if(ui.calAll===undefined)ui.calAll=can('all_projects');const me=calMe(),t0=todayL(),mv=ui.calV!=='week';
   const ws=ui.calWk||calWeek(t0),mon=ui.calMon||t0.slice(0,7);ui.calWk=ws;ui.calMon=mon;
   const mFirst=mon+'-01',mLast=isoD(new Date(+mon.slice(0,4),+mon.slice(5,7),0)),gs=calWeek(mFirst),rows=Math.ceil((Math.round((pD(mLast)-pD(gs))/864e5)+1)/7),ge=addDays(gs,rows*7-1);
   const from=mv?gs:ws,to=mv?ge:addDays(ws,6),we=addDays(ws,6);
