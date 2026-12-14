@@ -517,6 +517,7 @@ html.dark .wa,html.dark .wahd,html.dark .wacomp,html.dark .waday span{background
 .thead{padding:4px 2px 0}.thead small{font-size:14px;color:var(--ink2);font-weight:500}.thead h1{margin:2px 0 0;font-size:24px}
 .jtiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}.jtile{all:unset;box-sizing:border-box;cursor:pointer;background:#fff;border:1px solid var(--line2);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:2px}.jtile b{font-size:22px}.jtile span{font-size:13.5px;color:var(--ink2)}
 .calbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px}.calnav2{display:flex;align-items:center;gap:6px}.calnav2 b{min-width:120px;text-align:center;font-size:14.5px}
+.evol{align-items:flex-start}.evol span{display:flex;flex-direction:column;gap:2px}.evol small{font-size:13px;color:var(--ink3);font-weight:400;line-height:1.35}
 .calwho{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}.calchip{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 11px;font-size:13.5px;font-weight:600;color:var(--ink2)}
 .calchip i{width:9px;height:9px;border-radius:50%;background:var(--c);opacity:.35}.calchip.on{color:var(--ink);border-color:var(--c)}.calchip.on i{opacity:1}
 .wkgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}.wkday{background:#fff;border:1px solid var(--line2);border-radius:12px;padding:8px;min-height:150px;display:flex;flex-direction:column;gap:6px;min-width:0}
@@ -5729,6 +5730,19 @@ function viewMyCal(){if(ui.calAll===undefined)ui.calAll=can('all_projects');cons
 // who's busy around an event's time (only calendars you can see: your own, shared ones, and anyone already on the event)
 function calClash(ev){const out=[];[ev.owner,...(ev.invitees||[])].forEach(k=>{if(k!==calMe()&&!calShares(k))return;calItemsFor(k,ev.date,ev.date).forEach(x=>{if(x.kind==='ev'&&x.ev.id===ev.id)return;if(x.kind==='trade')return;
   if(!ev.allDay&&x.start&&ev.start){const a1=ev.start,a2=ev.end||ev.start,b1=x.start,b2=x.end||x.start;if(a1>b2||b1>a2)return}out.push(`${calName(k)}: ${x.title}${x.start?' '+tm12(x.start)+(x.end?'–'+tm12(x.end):''):' (all day)'}`)})});return[...new Set(out)]}
+// Outlook calendar: through the connected Microsoft 365 email (mail function); without it, a calendar file to open in Outlook
+const olPref=v=>{try{if(v===undefined)return localStorage.getItem('olAdd')!=='0';localStorage.setItem('olAdd',v?'1':'0')}catch(e){}return true};
+function evIcs(o){const d=o.date.replace(/-/g,''),t=x=>x.replace(':','')+'00',stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
+  const end=o.end&&o.end>o.start?o.end:(()=>{const m=(+o.start.slice(0,2))*60+(+o.start.slice(3))+60;return String(Math.min(23,Math.floor(m/60))).padStart(2,'0')+':'+String(m>=1440?59:m%60).padStart(2,'0')})();
+  return icsWrap(['BEGIN:VEVENT',`UID:event-${o.id}@job-estimator`,`DTSTAMP:${stamp}`,o.allDay||!o.start?`DTSTART;VALUE=DATE:${d}`:`DTSTART:${d}T${t(o.start)}`,o.allDay||!o.start?`DTEND;VALUE=DATE:${addDays(o.date,1).replace(/-/g,'')}`:`DTEND:${d}T${t(end)}`,`SUMMARY:${icsEsc(o.title)}`,o.notes?`DESCRIPTION:${icsEsc(o.notes)}`:'',o.loc?`LOCATION:${icsEsc(o.loc)}`:'','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Reminder','TRIGGER:-PT15M','END:VALARM','END:VEVENT'].filter(Boolean))}
+async function olSync(o,on){
+  if(!on){if(o.ol&&mailOn()){const r=await mailFn({action:'calDel',id:o.ol.id});if(r&&r.ok){delete o.ol;save();toast('Removed from your Outlook calendar')}}return}
+  if(!mailOn()){download(`${o.title.replace(/[^\w]+/g,'-').slice(0,40)||'event'}-${o.date}.ics`,evIcs(o),'text/calendar');toast('Calendar file downloaded — open it to add the event to Outlook');return}
+  const b={title:o.title,date:o.date,allDay:!!o.allDay||!o.start,start:o.start||'',end:o.end||'',loc:o.loc||'',notes:o.notes||'',priv:!!o.priv,tz:(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone}catch(e){return'UTC'}})()};
+  let r=o.ol?await mailFn(Object.assign({action:'calUpdate',id:o.ol.id},b)):null;
+  if(!r||r.error==='gone')r=await mailFn(Object.assign({action:'calAdd'},b));
+  if(r&&r.ok){const had=!!o.ol;o.ol={id:r.id||(o.ol&&o.ol.id)};save();toast(had?'Updated on your Outlook calendar':'Added to your Outlook calendar — it’ll show on your iPhone in a moment')}
+  else toast(r&&r.error==='reconnect'?'To add events to Outlook, reconnect your email once (Settings → My account) and allow calendar access.':'Couldn’t add it to Outlook — '+((typeof mailErr==='function'&&mailErr(r&&r.error))||(r&&r.error)||'try again'),'bad')}
 function evDialog(ev,date){const me=calMe(),isNew=!ev,own=!ev||ev.owner===me;ev=ev||{id:uid(),owner:me,title:'',date:date||todayL(),allDay:false,start:'09:00',end:'10:00',loc:'',notes:'',invitees:[],rsvp:{},priv:false,created:new Date().toISOString(),by:meLabel()};
   const ppl=calPeople().filter(p=>p.key!==ev.owner),rs=(ev.rsvp||{})[me];
   if(!own){$('#dialog').innerHTML=`<div class="mback" style="z-index:80"><div class="modal" style="width:460px;height:auto"><div class="mh"><div><h3>${esc(ev.title)}</h3><p>${fday(ev.date)}${ev.allDay?' · all day':' · '+tm12(ev.start)+(ev.end?' – '+tm12(ev.end):'')} · from ${esc(calName(ev.owner))}</p></div><button class="ib" data-dc title="Close">${ICON.x}</button></div>
@@ -5745,7 +5759,8 @@ function evDialog(ev,date){const me=calMe(),isNew=!ev,own=!ev||ev.owner===me;ev=
     ${ppl.length?`<div class="span2"><div class="f" style="margin-bottom:6px">Invite</div><div class="evppl">${ppl.map(p=>`<label class="ck2"><input type="checkbox" data-inv="${p.key}" ${(ev.invitees||[]).includes(p.key)?'checked':''}> ${esc(p.name)}${(ev.rsvp||{})[p.key]?` <span class="muted">· ${{yes:'going',maybe:'maybe',no:'can’t go'}[ev.rsvp[p.key]]}</span>`:''}</label>`).join('')}</div></div>`:''}
     <div class="span2" id="evClash"></div>
     <label class="f span2">Notes<textarea class="in" id="evN" style="min-height:56px">${esc(ev.notes||'')}</textarea></label>
-    <label class="ck2 span2"><input type="checkbox" id="evP" ${ev.priv?'checked':''}> Private — teammates who see your calendar only see “Busy”</label></div>
+    <label class="ck2 span2"><input type="checkbox" id="evP" ${ev.priv?'checked':''}> Private — teammates who see your calendar only see “Busy”</label>
+    <label class="ck2 span2 evol"><input type="checkbox" id="evOL" ${ev.ol||(isNew&&olPref())?'checked':''}> <span><b>Add to my Outlook calendar</b><small>${mailOn()?'It shows on your iPhone too, wherever your Outlook account is set up. Changes here update it there.':'Your email isn’t connected, so this downloads a calendar file you can open in Outlook or on your iPhone. Connect your email in Settings → My account to add events automatically.'}</small></span></label></div>
    <div class="mf">${isNew?'':`<button class="btn ghost danger" id="evDel" style="margin-right:auto">${ICON.trash}Delete</button>`}<button class="btn" data-dc>Cancel</button><button class="btn pri" id="evOk">Save</button></div></div></div>`;
   const grab=()=>{const o=Object.assign({},ev,{title:$('#evT').value.trim(),date:$('#evD').value||todayL(),allDay:$('#evAll').checked,start:$('#evS').value,end:$('#evE').value,loc:$('#evL').value.trim(),notes:$('#evN').value.trim(),priv:$('#evP').checked,invitees:[...document.querySelectorAll('[data-inv]:checked')].map(c=>c.dataset.inv)});if(o.allDay){o.start='';o.end=''}return o};
   const clash=()=>{const c=calClash(grab()),el=$('#evClash');if(!el)return;el.innerHTML=c.length?`<div class="remflag" style="margin:0">${ICON.flag}<span>Overlaps: ${c.map(esc).join(' · ')}</span></div>`:''};
@@ -5754,9 +5769,10 @@ function evDialog(ev,date){const me=calMe(),isNew=!ev,own=!ev||ev.owner===me;ev=
   $('#evOk').onclick=()=>{const o=grab();if(!o.title){toast('Name the event','bad');$('#evT').focus();return}if(!o.allDay&&o.start&&o.end&&o.end<o.start){toast('The end time is before the start','bad');return}
     const added=o.invitees.filter(k=>!(ev.invitees||[]).includes(k));o.rsvp=Object.fromEntries(Object.entries(ev.rsvp||{}).filter(([k])=>o.invitees.includes(k)));
     if(!isNew&&(o.date!==ev.date||o.start!==ev.start))o.rsvp={};
+    const toOL=$('#evOL')&&$('#evOL').checked;if(isNew)olPref(toOL);
     S.events=S.events||[];const ix=S.events.findIndex(x=>x.id===ev.id);if(ix>=0)S.events[ix]=o;else S.events.push(o);$('#dialog').innerHTML='';save();render();
-    toast(added.length?`Saved — ${added.map(calName).join(', ')} invited`:'Saved')};
-  if($('#evDel'))$('#evDel').onclick=async()=>{$('#dialog').innerHTML='';if(!await ask({title:`Delete “${ev.title}”?`,msg:(ev.invitees||[]).length?'It comes off everyone’s calendar.':'',ok:'Delete',danger:true}))return;S.events=(S.events||[]).filter(x=>x.id!==ev.id);save();render()};
+    toast(added.length?`Saved — ${added.map(calName).join(', ')} invited`:'Saved');olSync(o,toOL)};
+  if($('#evDel'))$('#evDel').onclick=async()=>{$('#dialog').innerHTML='';if(!await ask({title:`Delete “${ev.title}”?`,msg:(ev.invitees||[]).length?'It comes off everyone’s calendar.':'',ok:'Delete',danger:true}))return;S.events=(S.events||[]).filter(x=>x.id!==ev.id);save();render();if(ev.ol&&mailOn())mailFn({action:'calDel',id:ev.ol.id}).then(r=>{if(r&&r.ok)toast('Also removed from your Outlook calendar')})};
   setTimeout(()=>{const el=$('#evT');el&&!el.value&&el.focus()},40)}
 /* ---------- first-time tips (remembered on this device) ---------- */
 const TIPKEY='estimator-tips-v1';

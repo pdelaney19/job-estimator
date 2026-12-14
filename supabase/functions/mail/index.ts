@@ -8,13 +8,15 @@
 //                  It lands in their Sent Items like any email they write in Outlook.
 //   • odFolders  — lists the folders inside a OneDrive folder (to pick where each property's PDFs go)
 //   • odSave     — saves a PDF into a folder in the person's OneDrive (replaces a file of the same name)
+//   • calAdd / calUpdate / calDel — puts an event from the app's calendar on the person's Outlook calendar
+//                  (which then shows on their phone wherever that Outlook account is set up, e.g. iPhone Calendar)
 //
 // Secrets (Supabase → Edge Functions → Secrets). Never put these in the app or on GitHub:
 //   MS_CLIENT_ID, MS_CLIENT_SECRET   from the app registration at entra.microsoft.com (App registrations)
 //   MS_TENANT                        optional: your directory (tenant) ID to allow only your company's accounts;
 //                                    default "common" (any work/school or personal Microsoft account)
 // In the app registration, add this Web redirect URI exactly:  https://<project-ref>.supabase.co/functions/v1/mail
-// API permissions (Microsoft Graph, delegated): offline_access, User.Read, Mail.Send, Files.ReadWrite
+// API permissions (Microsoft Graph, delegated): offline_access, User.Read, Mail.Send, Files.ReadWrite, Calendars.ReadWrite
 // Turn OFF "Verify JWT" for this function (Microsoft sends people back here without a Supabase login;
 // every other request is checked below against the person's login).
 
@@ -24,8 +26,9 @@ const TENANT = (Deno.env.get("MS_TENANT") ?? "common").trim() || "common";
 const SUPA_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? Deno.env.get("SERVICE_KEY") ?? "";
 const REDIRECT = `${SUPA_URL}/functions/v1/mail`;
-const SCOPE = "offline_access User.Read Mail.Send Files.ReadWrite";
-const MAIL_SCOPE = "offline_access User.Read Mail.Send"; // people who connected before OneDrive saving existed
+const SCOPE = "offline_access User.Read Mail.Send Files.ReadWrite Calendars.ReadWrite";
+// people who connected before Outlook calendar / OneDrive saving existed keep working with what they approved
+const OLD_SCOPES = ["offline_access User.Read Mail.Send Files.ReadWrite", "offline_access User.Read Mail.Send"];
 const LOGIN = `https://login.microsoftonline.com/${TENANT}/oauth2/v2.0`;
 const GRAPH = "https://graph.microsoft.com/v1.0";
 
@@ -86,14 +89,56 @@ async function getConn(user: string) {
   if (!c) return null;
   if (!c.access_token || !c.access_exp || new Date(c.access_exp).getTime() < Date.now() + 60_000) {
     let t;
-    try { t = await tokenCall({ grant_type: "refresh_token", refresh_token: c.refresh_token }); }
-    catch { t = await tokenCall({ grant_type: "refresh_token", refresh_token: c.refresh_token }, MAIL_SCOPE); }
+    for (const sc of [SCOPE, ...OLD_SCOPES]) {
+      try { t = await tokenCall({ grant_type: "refresh_token", refresh_token: c.refresh_token }, sc); break; }
+      catch (e) { if (sc === OLD_SCOPES[OLD_SCOPES.length - 1]) throw e; }
+    }
     c.access_token = t.access_token;
     c.refresh_token = t.refresh_token ?? c.refresh_token;
     c.access_exp = new Date(Date.now() + (t.expires_in ?? 3600) * 1000).toISOString();
     await dbPatch("mail_conn", `user_id=eq.${user}`, { access_token: c.access_token, refresh_token: c.refresh_token, access_exp: c.access_exp });
   }
   return c;
+}
+
+// ---------- Outlook calendar ----------
+const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
+function evGraph(b: any) {
+  const date = String(b.date ?? "");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error("bad date");
+  const tz = /^[A-Za-z_]+(\/[A-Za-z0-9_+\-]+){0,2}$/.test(String(b.tz ?? "")) ? String(b.tz) : "UTC";
+  const plus = (d: string, days: number) => { const x = new Date(d + "T00:00:00Z"); x.setUTCDate(x.getUTCDate() + days); return x.toISOString().slice(0, 10); };
+  let start: string, end: string;
+  if (b.allDay) { start = `${date}T00:00:00`; end = `${plus(date, 1)}T00:00:00`; }
+  else {
+    const s = HHMM.test(String(b.start)) ? String(b.start) : "09:00";
+    let e = HHMM.test(String(b.end)) ? String(b.end) : "";
+    let ed = date;
+    if (!e || e <= s) { const m = (+s.slice(0, 2)) * 60 + (+s.slice(3)) + 60; if (m >= 1440) ed = plus(date, 1); e = `${String(Math.floor(m / 60) % 24).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`; }
+    start = `${date}T${s}:00`; end = `${ed}T${e}:00`;
+  }
+  return {
+    subject: String(b.title ?? "Event").slice(0, 250) || "Event",
+    body: { contentType: "text", content: String(b.notes ?? "").slice(0, 8000) },
+    start: { dateTime: start, timeZone: tz }, end: { dateTime: end, timeZone: tz },
+    isAllDay: !!b.allDay, showAs: "busy", sensitivity: b.priv ? "private" : "normal",
+    location: { displayName: String(b.loc ?? "").slice(0, 250) },
+  };
+}
+async function calendar(c: any, action: string, body: any) {
+  const H = { Authorization: `Bearer ${c.access_token}`, "Content-Type": "application/json" };
+  const id = String(body.id ?? "");
+  if ((action === "calUpdate" || action === "calDel") && !/^[A-Za-z0-9_\-=+/]{10,400}$/.test(id)) return json({ error: "bad id" }, 400);
+  const url = `${GRAPH}/me/events${id && action !== "calAdd" ? "/" + encodeURIComponent(id) : ""}`;
+  let ev: any;
+  if (action !== "calDel") { try { ev = evGraph(body); } catch { return json({ error: "Pick a date for the event." }, 400); } }
+  const r = await fetch(url, { method: action === "calAdd" ? "POST" : action === "calUpdate" ? "PATCH" : "DELETE", headers: H, body: ev ? JSON.stringify(ev) : undefined });
+  if (r.status === 403 || r.status === 401) return json({ error: "reconnect" }, 409);
+  if (r.status === 404) return action === "calDel" ? json({ ok: true }) : json({ error: "gone" }, 404);
+  if (!r.ok) { const t = await r.text(); return json({ error: "Outlook said: " + (t.match(/"message":"([^"]+)/)?.[1] ?? r.status) }, 502); }
+  if (action === "calDel") return json({ ok: true });
+  const d = await r.json();
+  return json({ ok: true, id: d.id, link: d.webLink ?? "" });
 }
 
 // ---------- the email ----------
@@ -291,6 +336,12 @@ Deno.serve(async (req) => {
       try { c = await getConn(who.user); } catch { return json({ error: "reconnect" }, 409); }
       if (!c) return json({ error: "not_connected" }, 409);
       return action === "odFolders" ? await odFolders(c, body) : await odSave(c, body);
+    }
+    if (action === "calAdd" || action === "calUpdate" || action === "calDel") {
+      let c;
+      try { c = await getConn(who.user); } catch { return json({ error: "reconnect" }, 409); }
+      if (!c) return json({ error: "not_connected" }, 409);
+      return await calendar(c, action, body);
     }
     return json({ error: "unknown action" }, 400);
   } catch (e) {
