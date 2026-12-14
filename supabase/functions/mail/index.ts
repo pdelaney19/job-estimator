@@ -121,12 +121,19 @@ function evGraph(b: any) {
     if (!e || e <= s) { const m = (+s.slice(0, 2)) * 60 + (+s.slice(3)) + 60; if (m >= 1440) ed = plus(date, 1); e = `${String(Math.floor(m / 60) % 24).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`; }
     start = `${date}T${s}:00`; end = `${ed}T${e}:00`;
   }
+  // a timed item over several days (a trade on site 8–4 for three days) repeats each day; weekdays only unless the job works weekends
+  const last = /^\d{4}-\d{2}-\d{2}$/.test(String(b.endDate ?? "")) ? String(b.endDate) : date;
+  const recurrence = !b.allDay && last > date
+    ? { pattern: b.weekdays ? { type: "weekly", interval: 1, daysOfWeek: ["monday", "tuesday", "wednesday", "thursday", "friday"], firstDayOfWeek: "sunday" } : { type: "daily", interval: 1 },
+        range: { type: "endDate", startDate: date, endDate: last } }
+    : null;
   return {
     subject: String(b.title ?? "Event").slice(0, 250) || "Event",
     body: { contentType: "text", content: String(b.notes ?? "").slice(0, 8000) },
     start: { dateTime: start, timeZone: tz }, end: { dateTime: end, timeZone: tz },
     isAllDay: !!b.allDay, showAs: "busy", sensitivity: b.priv ? "private" : "normal",
     location: { displayName: String(b.loc ?? "").slice(0, 250) },
+    ...(recurrence ? { recurrence } : {}),
   };
 }
 async function calendar(c: any, action: string, body: any) {
@@ -136,6 +143,7 @@ async function calendar(c: any, action: string, body: any) {
   const url = `${GRAPH}/me/events${id && action !== "calAdd" ? "/" + encodeURIComponent(id) : ""}`;
   let ev: any;
   if (action !== "calDel") { try { ev = evGraph(body); } catch { return json({ error: "Pick a date for the event." }, 400); } }
+  if (action === "calUpdate" && !ev.recurrence) ev.recurrence = null; // was repeating, now a single day
   const r = await fetch(url, { method: action === "calAdd" ? "POST" : action === "calUpdate" ? "PATCH" : "DELETE", headers: H, body: ev ? JSON.stringify(ev) : undefined });
   if (r.status === 403 || r.status === 401) return json({ error: "reconnect" }, 409);
   if (r.status === 404) return action === "calDel" ? json({ ok: true }) : json({ error: "gone" }, 404);

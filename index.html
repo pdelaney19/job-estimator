@@ -517,6 +517,7 @@ html.dark .wa,html.dark .wahd,html.dark .wacomp,html.dark .waday span{background
 .thead{padding:4px 2px 0}.thead small{font-size:14px;color:var(--ink2);font-weight:500}.thead h1{margin:2px 0 0;font-size:24px}
 .jtiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}.jtile{all:unset;box-sizing:border-box;cursor:pointer;background:#fff;border:1px solid var(--line2);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:2px}.jtile b{font-size:22px}.jtile span{font-size:13.5px;color:var(--ink2)}
 .calbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px}.calnav2{display:flex;align-items:center;gap:6px}.calnav2 b{min-width:120px;text-align:center;font-size:14.5px}
+.cetmh{grid-column:span 1;font-size:12.5px;align-self:end;padding-bottom:6px;line-height:1.3}@media(max-width:640px){.cetmh{grid-column:1/-1}}
 .evol{align-items:flex-start}.evol span{display:flex;flex-direction:column;gap:2px}.evol small{font-size:13px;color:var(--ink3);font-weight:400;line-height:1.35}
 .calwho{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}.calchip{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 11px;font-size:13.5px;font-weight:600;color:var(--ink2)}
 .calchip i{width:9px;height:9px;border-radius:50%;background:var(--c);opacity:.35}.calchip.on{color:var(--ink);border-color:var(--c)}.calchip.on i{opacity:1}
@@ -4798,9 +4799,9 @@ function upAgendaH(upAll){const t0=todayL(),tm=addDays(t0,1),sel=ui.upDay&&ui.up
       <div class="agm" data-a="tkWin" data-id="${e.id}" data-v="${t.id}"><div class="remtop"><span class="pill ts-${cls(t.status)}" style="font-size:11.5px;padding:2px 8px">${t.status}</span><span class="agjob">${esc(estName(e))}</span></div><b>${esc(t.name)} · ${esc(subLabel(t.subId)||'No sub yet')}</b><small class="agsub">${fday(t.start)}${t.end!==t.start?' – '+fday(t.end):''} · ${t.days} workday${t.days==1?'':'s'}</small></div>
       <button class="ib agcal" data-a="tradeIcs" data-id="${e.id}" data-v="${t.id}" title="Add to my calendar (iPhone, Outlook, Google)">${ICON.cal}</button></div>`).join('')}</div></div>`}).join('')
    :`<div class="card"><div class="remnone" style="color:var(--ink2)">${sel?'No trades on site that day':'No trades scheduled in the next 14 days'}</div></div>`}`}
-function icsTrade(e,t){const addr=[e.address,e.city,[e.st,e.zip].filter(Boolean).join(' ')].filter(Boolean).join(', '),stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,''),who=subLabel(t.subId),sp=(S.subs.find(s=>s.id===t.subId)||{}).phone;
+function icsTrade(e,t){wkFor(e);const addr=[e.address,e.city,[e.st,e.zip].filter(Boolean).join(' ')].filter(Boolean).join(', '),stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,''),who=subLabel(t.subId),sp=(S.subs.find(s=>s.id===t.subId)||{}).phone;
   const desc=[`${t.name} — ${t.days} workday${t.days==1?'':'s'}`,`Job: ${estName(e)} (EST-${e.num})`,who?`Sub: ${who}${sp?' · '+sp:''}`:'No sub assigned yet',e.project&&e.project.pm?`PM: ${teamName(e.project.pm)}`:'',location.origin+location.pathname].filter(Boolean).join('\n');
-  return['BEGIN:VEVENT',`UID:trade-${t.id}@job-estimator`,`DTSTAMP:${stamp}`,`DTSTART;VALUE=DATE:${t.start.replace(/-/g,'')}`,`DTEND;VALUE=DATE:${addDays(t.end||t.start,1).replace(/-/g,'')}`,`SUMMARY:${icsEsc(t.name+(who?' ('+who+')':'')+' — '+estName(e))}`,`DESCRIPTION:${icsEsc(desc)}`,addr?`LOCATION:${icsEsc(addr)}`:'','END:VEVENT'].filter(Boolean).join('\r\n')}
+  return['BEGIN:VEVENT',`UID:trade-${t.id}@job-estimator`,`DTSTAMP:${stamp}`,...(t.tS?(()=>{const d=t.start.replace(/-/g,''),hm=x=>x.replace(':','')+'00',te=t.tE||(String(Math.min(23,+t.tS.slice(0,2)+1)).padStart(2,'0')+t.tS.slice(2));return[`DTSTART:${d}T${hm(t.tS)}`,`DTEND:${d}T${hm(te)}`,(t.end||t.start)>t.start?`RRULE:FREQ=${WK.on?'DAILY':'WEEKLY;BYDAY=MO,TU,WE,TH,FR'};UNTIL=${(t.end||t.start).replace(/-/g,'')}T235959`:'']})():[`DTSTART;VALUE=DATE:${t.start.replace(/-/g,'')}`,`DTEND;VALUE=DATE:${addDays(t.end||t.start,1).replace(/-/g,'')}`]),`SUMMARY:${icsEsc(t.name+(who?' ('+who+')':'')+' — '+estName(e))}`,`DESCRIPTION:${icsEsc(desc)}`,addr?`LOCATION:${icsEsc(addr)}`:'','END:VEVENT'].filter(Boolean).join('\r\n')}
 const icsWrap=evs=>['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Delkos Portal//Schedule//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH',...evs,'END:VCALENDAR'].join('\r\n');
 // calendar file (.ics) — opens in iPhone Calendar, Outlook and Google Calendar; all-day event with an 8 AM alert
 function icsEsc(s){return String(s||'').replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n')}
@@ -5695,7 +5696,7 @@ function calItemsFor(k,from,to,opts){const out=[],me=k===calMe(),pname=calName(k
     out.push({kind:'ev',date:ev.date,start:ev.allDay?'':ev.start,end:ev.allDay?'':ev.end,title:hide?'Busy':ev.title,sub:hide?'':[ev.loc,own?(ev.invitees||[]).length?`with ${ev.invitees.map(calName).join(', ')}`:'':`from ${calName(ev.owner)}${rs?'':' · reply needed'}`].filter(Boolean).join(' · '),ev,k,pending:inv&&!own&&!rs})});
   const all=opts&&opts.all;
   S.estimates.filter(e=>e.status==='Approved'&&e.project&&e.project.status!=='Complete'&&(all||e.project.pm===k)).forEach(e=>{wkFor(e);e.schedule.forEach(t=>{if(!t.start||t.status==='Done')return;const s=t.start,en=t.end||t.start;if(en<from||s>to)return;
-    let d=s<from?from:s;const last=en>to?to:en;while(d<=last){if(!isWE(pD(d))||d===s)out.push({kind:'trade',date:d,title:`${t.name}${s!==en?` (${wdCount(s,d)} of ${t.days||wdCount(s,en)})`:''}`,sub:`${estName(e)} · ${subLabel(t.subId)||'no sub yet'}`,e,t,k});d=addDays(d,1)}})});WK.on=false;
+    let d=s<from?from:s;const last=en>to?to:en;while(d<=last){if(!isWE(pD(d))||d===s)out.push({kind:'trade',date:d,start:t.tS||'',end:t.tE||'',title:`${t.name}${s!==en?` (${wdCount(s,d)} of ${t.days||wdCount(s,en)})`:''}`,sub:`${estName(e)} · ${subLabel(t.subId)||'no sub yet'}`,e,t,k});d=addDays(d,1)}})});WK.on=false;
   (S.leads||[]).forEach(L=>{if(!L.appt)return;const d=L.appt.slice(0,10);if(d<from||d>to)return;if(!(L.owner===k||(!L.owner&&L.by&&pname&&L.by===pname)))return;
     out.push({kind:'appt',date:d,start:L.appt.length>10?L.appt.slice(11,16):'',end:'',title:`Appointment: ${L.name||'lead'}`,sub:[L.need,[L.address,L.city].filter(Boolean).join(', ')].filter(Boolean).join(' · '),L,k})});
   return out}
@@ -5738,8 +5739,8 @@ function olTrMapSet(m){S.settings.olTrMap=Object.assign({},S.settings.olTrMap||{
 function olTrWanted(){const mode=olTrMode(),me=calMe(),from=addDays(todayL(),-30),out={};if(mode==='off')return out;
   S.estimates.filter(e=>e.status==='Approved'&&e.project&&e.project.status!=='Complete'&&(mode==='all'?can('all_projects'):e.project.pm===me)).forEach(e=>{wkFor(e);(e.schedule||[]).forEach(t=>{if(!t.start||t.status==='Done')return;const en=t.end||t.start;if(en<from)return;
     const addr=[e.address,e.city,[e.st,e.zip].filter(Boolean).join(' ')].filter(Boolean).join(', '),who=subLabel(t.subId),sp=(S.subs.find(s=>s.id===t.subId)||{}).phone;
-    const b={title:`${t.name}${who?' ('+who+')':''} — ${estName(e)}`,date:t.start,endDate:en,allDay:true,loc:addr,notes:[`${t.name} — ${t.days||1} workday${t.days==1?'':'s'}`,`Job: ${estName(e)} (EST-${e.num})`,who?`Sub: ${who}${sp?' · '+sp:''}`:'No sub assigned yet',e.project.pm?`PM: ${teamName(e.project.pm)}`:'',location.origin+location.pathname].filter(Boolean).join('\n')};
-    out[t.id]={b,sig:[b.title,b.date,b.endDate,b.loc,b.notes].join('|'),e,t}})});WK.on=false;return out}
+    const b={title:`${t.name}${who?' ('+who+')':''} — ${estName(e)}`,date:t.start,endDate:en,allDay:!t.tS,start:t.tS||'',end:t.tE||'',weekdays:!WK.on,loc:addr,notes:[`${t.name} — ${t.days||1} workday${t.days==1?'':'s'}`,`Job: ${estName(e)} (EST-${e.num})`,who?`Sub: ${who}${sp?' · '+sp:''}`:'No sub assigned yet',e.project.pm?`PM: ${teamName(e.project.pm)}`:'',location.origin+location.pathname].filter(Boolean).join('\n')};
+    out[t.id]={b,sig:[b.title,b.date,b.endDate,b.start,b.end,b.weekdays,b.loc,b.notes].join('|'),e,t}})});WK.on=false;return out}
 let OLTR={busy:false,timer:0,warned:false};
 function olTrSoon(ms){clearTimeout(OLTR.timer);OLTR.timer=setTimeout(olTrSync,ms||4000)}
 async function olTrSync(){if(OLTR.busy||!mailOn()||PLAT.state!=='ready')return;const want=olTrWanted(),map=Object.assign({},olTrMap());
@@ -5749,7 +5750,7 @@ async function olTrSync(){if(OLTR.busy||!mailOn()||PLAT.state!=='ready')return;c
       if(!w){// trade removed, unscheduled, finished or moved off your list: a finished trade stays in Outlook, the rest come off
         const st=calFindTrade(k);if(st&&st.t.status==='Done'){delete map[k];changed=true;continue}
         r=await mailFn({action:'calDel',id:m.id});if(r&&r.ok){delete map[k];changed=true;n++}}
-      else{r=m?await mailFn(Object.assign({action:'calUpdate',id:m.id,tz},w.b)):null;if(!r||r.error==='gone')r=await mailFn(Object.assign({action:'calAdd',tz},w.b));if(r&&r.ok){map[k]={id:r.id||m.id,sig:w.sig};changed=true;n++}}
+      else{r=m?await mailFn(Object.assign({action:'calUpdate',id:m.id,tz},w.b)):null;if(r&&r.error&&r.error!=='gone'&&!['reconnect','not_connected','not_deployed','network','signin'].includes(r.error)){await mailFn({action:'calDel',id:m.id});r=null}if(!r||r.error==='gone')r=await mailFn(Object.assign({action:'calAdd',tz},w.b));if(r&&r.ok){map[k]={id:r.id||m.id,sig:w.sig};changed=true;n++}}
       if(r&&r.error){if(r.error==='reconnect'&&!OLTR.warned){OLTR.warned=true;toast('To put trades on Outlook, reconnect your email once (Settings → My account) and allow calendar access.','bad')}if(['reconnect','not_connected','not_deployed','network','signin'].includes(r.error))break}}}
   finally{OLTR.busy=false}
   if(changed){olTrMapSet(map);save();if(V.view==='calendar')render()}
@@ -5976,6 +5977,7 @@ function calEdit(id,rk,isNew){const{e,t}=calFind(id);if(!t)return;
      <div class="rembtns"><button class="btn sm" data-a="remIcs" data-id="${e.id}" data-v="${esc(rk)}" title="Add to my calendar">${ICON.cal}</button><button class="btn sm remiss" id="ceRi">${ICON.flag}${flag?'Update issue':'Issue'}</button><button class="btn sm remok" id="ceRd">${ICON.check}${flag?'Resolved':REMK[rem.kind].done}</button></div></div>`:''}
    <div class="mbd grid g3"><label class="f span2">Task<input class="in" id="ceNm" value="${esc(t.name)}"></label><label class="f">Trade<select class="in" id="ceTr">${Object.entries(CATS).map(([k,v])=>`<option value="${k}" ${k===t.trade?'selected':''}>${esc(v)}</option>`).join('')}</select></label>
     <label class="f">Start<input type="date" class="in" id="ceS" value="${t.start||''}"></label><label class="f">Workdays<input class="in num" id="ceD" value="${t.days||1}" inputmode="numeric"></label><label class="f">End<input type="date" class="in" id="ceE" value="${t.end||''}"></label>
+    <label class="f">On site from<input type="time" class="in" id="ceTS" value="${t.tS||''}"></label><label class="f">Until<input type="time" class="in" id="ceTE" value="${t.tE||''}"></label><div class="muted cetmh">Optional — leave blank for all day. Same hours each day.</div>
     <label class="f span3">Subcontractor<select class="in" id="ceSub">${subOpts}</select></label>
     <label class="f span3">Status<select class="in" id="ceSt">${TSTAT.map(s=>`<option ${s===t.status?'selected':''}>${s}</option>`).join('')}</select></label>
     <div class="span3 celog"><div class="celh"><b>Progress notes &amp; photos</b>${PLAT.assets?`<span><label class="btn sm" for="ceCam">${ICON.camera}Photo</label><label class="btn sm ghost" for="ceUp">Upload</label></span><input type="file" id="ceCam" accept="image/*" capture="environment" hidden><input type="file" id="ceUp" accept="image/*" multiple hidden>`:''}</div>
@@ -6017,6 +6019,8 @@ function calEdit(id,rk,isNew){const{e,t}=calFind(id);if(!t)return;
     if(nm&&nm!==oldName)t.name=nm;
     const ns=$('#ceSub').value,os=t.subId||'';if(ns!==os){t.subId=ns;if(ns)setTimeout(()=>insWarn(ns),400);const hit=syncSowSub(e,t.trade,os,ns);if(hit.length)toast(`${hit.join(', ')} updated — ${ns?'now '+subLabel(ns):'subcontractor unassigned'}`)}
     const nt=$('#ceNote').value.trim();if(nt){t.log=t.log||[];t.log.push({id:uid(),at:new Date().toISOString(),note:nt,by:meLabel()});tagFromNote(nt,e,'Progress note · '+t.name)}
+    const tS=$('#ceTS').value,tE=$('#ceTE').value;if(tS&&tE&&tE<=tS){toast('The end time is before the start','bad');return}
+    if(tS)t.tS=tS;else delete t.tS;if(tS&&tE)t.tE=tE;else delete t.tE;
     const st=$('#ceSt').value;close();
     if(s!==t.start||en!==t.end)calApply(e,t,s,en);
     if(st!==t.status){t.status=st;taskAfter(e);touch(e);save();render();calRefresh()}else{touch(e);save();render();calRefresh()}}}
