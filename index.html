@@ -379,6 +379,12 @@ body.authscreen main{padding:0}
 .cmsg{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 13px;max-width:92%;justify-self:start}.cmsg.me{background:var(--accbg);border-color:color-mix(in srgb,var(--acc) 18%,#fff);justify-self:end}.cmsg.tagme{border-color:#f5b84a;box-shadow:0 0 0 2px #fff1d6}
 .cwho{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;font-size:13px;color:var(--ink3)}.cwho b{color:var(--ink);font-size:14px}.cwho em{font-style:normal;color:var(--ink2)}
 .cbody{font-size:15px;line-height:1.45;margin-top:3px;overflow-wrap:anywhere}.ctag{color:var(--acc,var(--acc))}.cfoot{display:flex;gap:12px;align-items:center;margin-top:6px;font-size:13px}.cfoot .linkbtn{display:inline-flex;gap:4px;align-items:center}.cfoot svg{width:14px;height:14px}.cdel{color:var(--ink3)}
+.crep{color:var(--ink3)}.cthr{font-weight:600}.cthr span{color:var(--ink3);font-weight:400}.cmsg.con{box-shadow:0 0 0 2px var(--acc)}
+.chwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,420px);gap:18px;align-items:start}.chwrap .clist{max-width:none}
+.chthr{position:sticky;top:16px;display:flex;flex-direction:column;max-height:calc(100vh - 40px);overflow:hidden}.chthh{display:flex;align-items:center;justify-content:space-between;padding:10px 12px 10px 16px;border-bottom:1px solid var(--line2)}.chthh b{font-size:16px}
+.chthb{overflow-y:auto;padding:12px;display:grid;gap:8px;flex:1}.chthb .cmsg{max-width:100%;justify-self:stretch}.chthn{font-size:12.5px;color:var(--ink3);font-weight:700;padding:4px 2px;border-bottom:1px solid var(--line2)}
+.chthc{border-top:1px solid var(--line2);padding:10px;display:grid;gap:8px}.chthc textarea{min-height:56px;resize:vertical}.chthc .btn{justify-self:end}
+@media(max-width:1000px){.chwrap{grid-template-columns:1fr}.chthr{position:static;max-height:none}}
 #tagpop{position:fixed;z-index:300;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(15,23,42,.18);padding:4px;display:grid}#tagpop button{all:unset;cursor:pointer;padding:10px 12px;border-radius:8px;display:flex;gap:8px;align-items:baseline;font-size:15px;min-height:26px}#tagpop button:hover{background:var(--accbg)}#tagpop small{color:var(--ink3);font-size:12.5px}
 .ablist{border:1px solid var(--line);border-radius:12px;max-height:360px;overflow-y:auto}.abrow{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 12px;flex-wrap:wrap}.abrow+.abrow{border-top:1px solid var(--line2)}.abrow small{display:block;color:var(--ink3);font-size:13px}.abbtns{display:flex;gap:6px}
 .drlist{display:grid;gap:4px;border:1px solid var(--line);border-radius:12px;padding:6px 12px}.drlist label{display:flex;gap:10px;align-items:flex-start;padding:8px 0;font-size:14.5px;cursor:pointer}.drlist label+label{border-top:1px solid var(--line2)}.drlist input{width:18px;height:18px;margin-top:2px;flex:0 0 auto}.drlist small{font-size:13px}
@@ -7066,7 +7072,9 @@ function tagsIn(text){const t=' '+String(text||'').toLowerCase();if(/\s@(all|eve
   return tagPeople().filter(p=>t.includes('@'+p.name.toLowerCase())).map(p=>p.email)}
 const chatKey=()=>'chatSeen:'+(PLAT.owner||'')+':'+myEmail();
 function chatSeen(){try{localStorage.setItem(chatKey(),new Date().toISOString())}catch(e){}}
-function chatUnread(){if(!PLAT.chat)return{n:0,me:0};let s=0;try{s=Date.parse(localStorage.getItem(chatKey())||'')||0}catch(e){}const me=myEmail(),L=PLAT.chat.filter(m=>Date.parse(m.at)>s&&(m.by_email||'').toLowerCase()!==me);return{n:L.length,me:L.filter(m=>(m.mentions||[]).includes(me)).length}}
+function chatUnread(){if(!PLAT.chat)return{n:0,me:0};let s=0;try{s=Date.parse(localStorage.getItem(chatKey())||'')||0}catch(e){}const me=myEmail(),L=PLAT.chat.filter(m=>Date.parse(m.at)>s&&(m.by_email||'').toLowerCase()!==me&&(!m.reply_to||chatInThr(m.reply_to,me)||(m.mentions||[]).includes(me)));return{n:L.length,me:L.filter(m=>(m.mentions||[]).includes(me)).length}}
+// you're in a thread if you started it or replied in it
+function chatInThr(pid,me){const p=(PLAT.chat||[]).find(x=>x.id===pid);return !!p&&((p.by_email||'').toLowerCase()===me||(PLAT.chat||[]).some(x=>x.reply_to===pid&&(x.by_email||'').toLowerCase()===me))}
 async function loadChat(){if(!chatOn()||PLAT.chatLoading)return;PLAT.chatLoading=true;let r;
   try{r=await SB.from('team_messages').select('*').eq('owner_id',PLAT.owner).order('at',{ascending:false}).limit(300)}catch(e){r={error:e}}PLAT.chatLoading=false;
   if(r.error){PLAT.chatErr=/team_messages|relation|schema|does not exist/i.test(r.error.message||'')?'setup':'load';if(V.view==='chat')render();return}
@@ -7074,31 +7082,45 @@ async function loadChat(){if(!chatOn()||PLAT.chatLoading)return;PLAT.chatLoading
 function chatIn(row){if(!row||!row.id)return;if(!PLAT.chat)PLAT.chat=[];if(PLAT.chat.some(m=>m.id===row.id))return;PLAT.chat.push(row);
   const mine=(row.by_email||'').toLowerCase()===myEmail();
   if(!mine&&V.view!=='chat'&&(row.mentions||[]).includes(myEmail()))toast(`${row.by_name||'Someone'} tagged you${row.ctx?' · '+row.ctx:''}: ${String(row.body).slice(0,90)}`);
-  if(V.view==='chat'){chatSeen();render()}else renderNav()}
+  else if(!mine&&row.reply_to&&chatInThr(row.reply_to,myEmail())&&!(V.view==='chat'&&ui.chThr===row.reply_to))toast(`${row.by_name||'Someone'} replied in a thread: ${String(row.body).slice(0,90)}`);
+  if(V.view==='chat'){chatSeen();const k=['chatT','thrT'].map(i=>{const t=$('#'+i);return t?[i,t.value,document.activeElement===t]:null}).filter(Boolean);render();k.forEach(([i,v,f])=>{const t=$('#'+i);if(t){t.value=v;if(f)t.focus()}})}else renderNav()}
 async function chatPost(body,opt={}){if(!chatOn()){toast('Team chat works with your online account','bad');return false}
-  const row={owner_id:PLAT.owner,by_email:myEmail(),by_name:meLabel()||PLAT.me.name||'',body:String(body).slice(0,4000),est_id:opt.est||null,ctx:String(opt.ctx||'').slice(0,160),mentions:opt.mentions||tagsIn(body)};
+  const row={owner_id:PLAT.owner,by_email:myEmail(),by_name:meLabel()||PLAT.me.name||'',body:String(body).slice(0,4000),est_id:opt.est||null,ctx:String(opt.ctx||'').slice(0,160),mentions:opt.mentions||tagsIn(body)};if(opt.reply)row.reply_to=opt.reply;
   let r;try{r=await SB.from('team_messages').insert(row).select('*')}catch(e){r={error:e}}
-  if(r.error){toast(/team_messages|relation|schema|does not exist/i.test(r.error.message||'')?'Run database update 0005 in Supabase to turn on team chat':"Couldn't send — "+(r.error.message||'check your connection'),'bad');return false}
+  if(r.error){toast(/reply_to/i.test(r.error.message||'')?'Run database update 0010 in Supabase to turn on threads':/team_messages|relation|schema|does not exist/i.test(r.error.message||'')?'Run database update 0005 in Supabase to turn on team chat':"Couldn't send — "+(r.error.message||'check your connection'),'bad');return false}
   if(r.data&&r.data[0])chatIn(r.data[0]);return true}
 // a job note or progress note with @names in it also goes to the chat, so the people tagged see it
 function tagFromNote(text,e,where){if(!chatOn())return;const m=tagsIn(text).filter(x=>x!==myEmail());if(!m.length)return;
   chatPost(text,{est:e&&e.id,ctx:where+(e?' · '+estName(e):''),mentions:m}).then(ok=>{if(ok)toast('Tagged '+m.map(x=>(tagPeople().find(p=>p.email===x)||{}).name||x).join(', '))})}
 function chatBody(t){let h=esc(t);tagPeople().concat([{name:'all'},{name:'everyone'}]).forEach(p=>{const k=esc('@'+p.name);if(k.length>1)h=h.split(k).join(`<b class="ctag">${k}</b>`)});return h.replace(/\n/g,'<br>')}
+const chatWhen=at=>{const d=new Date(at);return d.toDateString()===new Date().toDateString()?d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):d.toLocaleDateString('en-US',{month:'short',day:'numeric'})};
+// one message; in the main list it shows "Reply" or "3 replies · last 2:10 PM", which opens the thread
+function chatMsgH(m,me,inThr){const mine=(m.by_email||'').toLowerCase()===me,e=m.est_id&&S.estimates.find(x=>x.id===m.est_id),tagged=(m.mentions||[]).includes(me)&&!mine;
+  const reps=inThr?[]:PLAT.chat.filter(x=>x.reply_to===m.id),lr=reps[reps.length-1];
+  const foot=(e?`<button class="linkbtn" data-a="chatJob" data-id="${e.id}">${ICON.briefcase}${esc(estName(e))}</button>`:'')
+    +(inThr?'':reps.length?`<button class="linkbtn cthr" data-a="chatThr" data-id="${m.id}">${ICON.chat}${reps.length} repl${reps.length>1?'ies':'y'}<span>· last ${chatWhen(lr.at)}</span></button>`:`<button class="linkbtn crep" data-a="chatThr" data-id="${m.id}">${ICON.chat}Reply</button>`)
+    +(mine?`<button class="linkbtn cdel" data-a="chatDel" data-id="${m.id}">Delete</button>`:'');
+  return`<div class="cmsg ${mine?'me':''} ${tagged?'tagme':''} ${!inThr&&ui.chThr===m.id?'con':''}"><div class="cwho"><b>${esc(mine?'You':m.by_name||m.by_email||'Team member')}</b><span>${inThr?chatWhen(m.at):new Date(m.at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}</span>${m.ctx?`<em>${esc(m.ctx)}</em>`:''}</div>
+    <div class="cbody">${chatBody(m.body)}</div>${foot?`<div class="cfoot">${foot}</div>`:''}</div>`}
+function chatThrH(me){const p=PLAT.chat.find(x=>x.id===ui.chThr);if(!p)return'';const reps=PLAT.chat.filter(x=>x.reply_to===p.id);
+  return`<aside class="card chthr"><div class="chthh"><b>Thread</b><button class="ib" data-a="chatThr" data-id="" title="Close the thread" aria-label="Close the thread">${ICON.x}</button></div>
+   <div class="chthb">${chatMsgH(p,me,true)}<div class="chthn">${reps.length?reps.length+' repl'+(reps.length>1?'ies':'y'):'No replies yet'}</div>${reps.map(r=>chatMsgH(r,me,true)).join('')}</div>
+   <div class="chthc"><textarea class="in" id="thrT" rows="2" maxlength="4000" placeholder="Reply in the thread — type @ to tag someone"></textarea><button class="btn pri" data-a="chatReply">${ICON.send}Reply</button></div></aside>`}
 function viewChat(){const head=`<div class="ph"><div><h1>Team chat</h1><p class="muted" style="margin:2px 0 0">Everyone on your team · type @ to tag someone</p></div></div>`;
   if(!SUPA||PLAT.legacy)return head+`<div class="card"><div class="empty"><div class="ic">${ICON.chat}</div><h3>Team chat works with your online account</h3><p>Open your Delkos Portal link and sign in.</p></div></div>`;
   if(PLAT.chatErr==='setup')return head+`<div class="card qfwarn" style="padding:16px"><b>One-time setup:</b> run database update 0005 (supabase/migrations/0005_signoff_and_sub_docs.sql) in Supabase → SQL Editor to turn on team chat. Then reload.</div>`;
   if(!PLAT.chat){setTimeout(loadChat,0);return head+`<div class="card"><div class="muted" style="padding:16px">${PLAT.chatErr?'Couldn’t load the chat — check your connection.':'Loading…'}</div></div>`}
   chatSeen();setTimeout(renderNav,0);const me=myEmail(),jobs=S.estimates.filter(e=>e.status!=='Declined').sort((a,b)=>String(b.updated||'').localeCompare(String(a.updated||''))).slice(0,60),
-   L=PLAT.chat.slice().reverse(),day=d=>{const x=new Date(d),t=new Date();return x.toDateString()===t.toDateString()?'Today':x.toDateString()===new Date(Date.now()-864e5).toDateString()?'Yesterday':x.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})};
-  let last='';
-  return head+`<div class="card ccomp"><textarea class="in" id="chatT" rows="2" maxlength="4000" placeholder="Message the team — type @ to tag someone"></textarea>
+   L=PLAT.chat.filter(m=>!m.reply_to).reverse(),day=d=>{const x=new Date(d),t=new Date();return x.toDateString()===t.toDateString()?'Today':x.toDateString()===new Date(Date.now()-864e5).toDateString()?'Yesterday':x.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})};
+  let last='';if(ui.chThr&&!PLAT.chat.some(x=>x.id===ui.chThr))ui.chThr=null;
+  if(ui.chThr&&PHONE())return head+`<button class="linkbtn" data-a="chatThr" data-id="" style="margin:0 0 10px;font-size:15px">‹ Back to the chat</button>`+chatThrH(me);
+  return head+(ui.chThr?'<div class="chwrap"><div class="chmain">':'')+`<div class="card ccomp"><textarea class="in" id="chatT" rows="2" maxlength="4000" placeholder="Message the team — type @ to tag someone"></textarea>
    <div class="crow"><select class="in" id="chatJob"><option value="">Not about a specific job</option>${jobs.map(e=>`<option value="${e.id}">${esc(estName(e))}</option>`).join('')}</select><button class="btn pri" data-a="chatSend">${ICON.send}Send</button></div></div>
    <div class="clist">${L.length?L.map(m=>{const d=day(m.at),h=d!==last?`<div class="chday">${d}</div>`:'';last=d;const mine=(m.by_email||'').toLowerCase()===me,e=m.est_id&&S.estimates.find(x=>x.id===m.est_id),tagged=(m.mentions||[]).includes(me)&&!mine;
-     return h+`<div class="cmsg ${mine?'me':''} ${tagged?'tagme':''}"><div class="cwho"><b>${esc(mine?'You':m.by_name||m.by_email||'Team member')}</b><span>${new Date(m.at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}</span>${m.ctx?`<em>${esc(m.ctx)}</em>`:''}</div>
-      <div class="cbody">${chatBody(m.body)}</div>${e||mine?`<div class="cfoot">${e?`<button class="linkbtn" data-a="chatJob" data-id="${e.id}">${ICON.briefcase}${esc(estName(e))}</button>`:''}${mine?`<button class="linkbtn cdel" data-a="chatDel" data-id="${m.id}">Delete</button>`:''}</div>`:''}</div>`}).join('')
-     :`<div class="empty" style="padding:30px 16px"><div class="ic">${ICON.chat}</div><h3>No messages yet</h3><p>Say hi to the team. Tag someone with @ and they get a heads-up. Tags in job notes and schedule progress notes show up here too.</p></div>`}</div>`}
+     return h+chatMsgH(m,me,false)}).join('')
+     :`<div class="empty" style="padding:30px 16px"><div class="ic">${ICON.chat}</div><h3>No messages yet</h3><p>Say hi to the team. Tag someone with @ and they get a heads-up. Tags in job notes and schedule progress notes show up here too.</p></div>`}</div>`+(ui.chThr?'</div>'+chatThrH(me)+'</div>':'')}
 // type @ in the chat, a job note or a progress note: pick who to tag
-const TAGBOX='#chatT,#inT,#ceNote';
+const TAGBOX='#chatT,#thrT,#inT,#ceNote';
 function tagPop(t){const pos=t.selectionStart||0,before=t.value.slice(0,pos),m=before.match(/(^|\s)@([^\s@]{0,24})$/);let box=$('#tagpop');
   if(!m||!chatOn()){if(box)box.remove();return}
   const q=m[2].toLowerCase(),L=[{email:'*',name:'all'}].concat(tagPeople().filter(p=>p.email!==myEmail())).filter(p=>p.name.toLowerCase().includes(q)).slice(0,6);
@@ -7111,7 +7133,7 @@ function tagPop(t){const pos=t.selectionStart||0,before=t.value.slice(0,pos),m=b
   box.onclick=ev=>{const b=ev.target.closest('[data-tag]');if(!b)return;const nm=b.dataset.tag,st=pos-m[2].length-1;t.value=t.value.slice(0,st)+'@'+nm+' '+t.value.slice(pos);const c=st+nm.length+2;t.focus();try{t.setSelectionRange(c,c)}catch(e){}box.remove()}}
 document.addEventListener('input',ev=>{const t=ev.target;if(t&&t.matches&&t.matches(TAGBOX))tagPop(t)});
 document.addEventListener('focusout',ev=>{const t=ev.target;if(t&&t.matches&&t.matches(TAGBOX))setTimeout(()=>{const b=$('#tagpop');if(b)b.remove()},180)});
-document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&!ev.shiftKey&&!PHONE()&&ev.target&&ev.target.id==='chatT'&&!$('#tagpop')){ev.preventDefault();A.chatSend()}});
+document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&!ev.shiftKey&&!PHONE()&&ev.target&&(ev.target.id==='chatT'||ev.target.id==='thrT')&&!$('#tagpop')){ev.preventDefault();ev.target.id==='thrT'?A.chatReply():A.chatSend()}});
 function viewQuoteForm(){const q=qfCfg(),url=qfUrl(),ed=can('settings'),online=qfReady(),setup=PLAT.qfErr==='setup',s=S.settings,
     nWeb=(S.leads||[]).filter(L=>L.web).length,f=(k,l,ph,ta)=>`<label class="f">${l}${ta?`<textarea class="in" id="qf-${k}" ${ed?'':'disabled'} placeholder="${esc(ph)}" style="min-height:64px">${esc(q[k]||'')}</textarea>`:`<input class="in" id="qf-${k}" value="${esc(q[k]||'')}" ${ed?'':'disabled'} placeholder="${esc(ph)}">`}</label>`;
   return`${coHead('quoteform','A quote request form for your website. Every request lands in Leads by itself.')}
@@ -7880,7 +7902,10 @@ const A={
  cloSend:()=>{const e=curEst();if(e)sendSign(e,'close',null)},
  chatSend:async()=>{const t=$('#chatT');if(!t)return;const v=t.value.trim();if(!v){t.focus();return}const b=document.querySelector('[data-a="chatSend"]');if(b)b.disabled=true;const ok=await chatPost(v,{est:($('#chatJob')||{}).value||null});if(b)b.disabled=false;if(ok){const t2=$('#chatT');if(t2){t2.value='';if(!PHONE())t2.focus()}}},
  chatJob:a=>{const e=S.estimates.find(x=>x.id===a.dataset.id);if(!e)return;V={view:'est',id:e.id,tab:'home',from:'chat'};render();scrollTo(0,0)},
- chatDel:async a=>{const id=+a.dataset.id;if(!await ask({title:'Delete this message?',ok:'Delete',danger:true}))return;const r=await SB.from('team_messages').delete().eq('id',id);if(r.error){toast("Couldn't delete — "+r.error.message,'bad');return}PLAT.chat=(PLAT.chat||[]).filter(m=>m.id!==id);render()},
+ chatThr:a=>{ui.chThr=a.dataset.id?+a.dataset.id:null;render();if(ui.chThr){const b=document.querySelector('.chthb');if(b)b.scrollTop=b.scrollHeight;if(!PHONE())setTimeout(()=>{const t=$('#thrT');t&&t.focus()},30)}else if(PHONE())window.scrollTo(0,0)},
+ chatReply:async()=>{const t=$('#thrT');if(!t||!ui.chThr)return;const v=t.value.trim();if(!v){t.focus();return}const b=document.querySelector('[data-a="chatReply"]');if(b)b.disabled=true;const p=PLAT.chat.find(x=>x.id===ui.chThr);
+   const ok=await chatPost(v,{reply:ui.chThr,est:p&&p.est_id||null});if(b)b.disabled=false;if(ok){const t2=$('#thrT');if(t2){t2.value='';if(!PHONE())t2.focus()}const bb=document.querySelector('.chthb');if(bb)bb.scrollTop=bb.scrollHeight}},
+ chatDel:async a=>{const id=+a.dataset.id,nr=(PLAT.chat||[]).filter(m=>m.reply_to===id).length;if(!await ask({title:'Delete this message?',msg:nr?`Its ${nr} repl${nr>1?'ies are':'y is'} deleted too.`:'',ok:'Delete',danger:true}))return;const r=await SB.from('team_messages').delete().eq('id',id);if(r.error){toast("Couldn't delete — "+r.error.message,'bad');return}PLAT.chat=(PLAT.chat||[]).filter(m=>m.id!==id&&m.reply_to!==id);if(ui.chThr===id)ui.chThr=null;render()},
  payLink:a=>{const e=curEst(),inv=e&&e.invoices.find(i=>i.id===a.dataset.id);if(inv)sendPay(e,inv)},
  pvPay:()=>{if(!PVSOW)return;const e=S.estimates.find(x=>x.id===PVSOW.est),inv=e&&e.invoices.find(i=>i.id===PVSOW.inv);if(inv)sendPay(e,inv)},
  payCancel:async a=>{const e=curEst(),inv=e&&e.invoices.find(i=>i.id===a.dataset.id),L=inv&&activePay(e,inv);if(!L)return;
