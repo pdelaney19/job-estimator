@@ -379,12 +379,34 @@ body.authscreen main{padding:0}
 .cmsg{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 13px;max-width:92%;justify-self:start}.cmsg.me{background:var(--accbg);border-color:color-mix(in srgb,var(--acc) 18%,#fff);justify-self:end}.cmsg.tagme{border-color:#f5b84a;box-shadow:0 0 0 2px #fff1d6}
 .cwho{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;font-size:13px;color:var(--ink3)}.cwho b{color:var(--ink);font-size:14px}.cwho em{font-style:normal;color:var(--ink2)}
 .cbody{font-size:15px;line-height:1.45;margin-top:3px;overflow-wrap:anywhere}.ctag{color:var(--acc,var(--acc))}.cfoot{display:flex;gap:12px;align-items:center;margin-top:6px;font-size:13px}.cfoot .linkbtn{display:inline-flex;gap:4px;align-items:center}.cfoot svg{width:14px;height:14px}.cdel{color:var(--ink3)}
-.crep{color:var(--ink3)}.cthr{font-weight:600}.cthr span{color:var(--ink3);font-weight:400}.cmsg.con{box-shadow:0 0 0 2px var(--acc)}
-.chwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,420px);gap:18px;align-items:start}.chwrap .clist{max-width:none}
-.chthr{position:sticky;top:16px;display:flex;flex-direction:column;max-height:calc(100vh - 40px);overflow:hidden}.chthh{display:flex;align-items:center;justify-content:space-between;padding:10px 12px 10px 16px;border-bottom:1px solid var(--line2)}.chthh b{font-size:16px}
-.chthb{overflow-y:auto;padding:12px;display:grid;gap:8px;flex:1}.chthb .cmsg{max-width:100%;justify-self:stretch}.chthn{font-size:12.5px;color:var(--ink3);font-weight:700;padding:4px 2px;border-bottom:1px solid var(--line2)}
-.chthc{border-top:1px solid var(--line2);padding:10px;display:grid;gap:8px}.chthc textarea{min-height:56px;resize:vertical}.chthc .btn{justify-self:end}
-@media(max-width:1000px){.chwrap{grid-template-columns:1fr}.chthr{position:static;max-height:none}}
+.wa{display:grid;grid-template-columns:320px minmax(0,1fr);height:calc(100vh - 150px);min-height:460px;background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.wa>.walist{border-right:1px solid var(--line2);overflow-y:auto;padding:6px}
+.walist{display:flex;flex-direction:column}.card.walist{padding:6px}
+.wali{display:flex;gap:11px;align-items:center;width:100%;text-align:left;background:none;border:0;border-radius:12px;padding:10px;color:inherit;font:inherit;cursor:pointer}.wali:hover{background:var(--line2)}.wali.on{background:var(--accbg)}
+.walim{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.walit{display:flex;gap:8px;align-items:baseline}.walit b{flex:1;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.walit small{font-size:12px;color:var(--ink3);flex:none}
+.walip{display:flex;gap:8px;align-items:center}.walip span{flex:1;font-size:13.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wali.un .walip span{color:var(--ink);font-weight:600}.wali.un .walit small{color:var(--acc);font-weight:700}
+.walip em{font-style:normal;background:var(--acc);color:#fff;font-size:12px;font-weight:700;border-radius:99px;min-width:20px;height:20px;padding:0 6px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.waav{width:44px;height:44px;border-radius:50%;flex:none;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:15px;letter-spacing:.02em}.waav.sm{width:30px;height:30px;font-size:12px}.waav.sp{visibility:hidden}.waav.wall{background:var(--acc)}.waav.wall svg{width:20px;height:20px}
+.wawin{display:flex;flex-direction:column;min-width:0;min-height:0;background:color-mix(in srgb,var(--acc) 3%,#f7f7f4)}
+.wahd{display:flex;align-items:center;gap:11px;padding:10px 14px;background:#fff;border-bottom:1px solid var(--line2)}.wahdt{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;background:none;border:0;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer}.wahdt:disabled{cursor:default}.wahdt b{font-size:16px}.wahdt small{font-size:13px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.wamsgs{flex:1;overflow-y:auto;padding:14px 16px 8px;display:flex;flex-direction:column;gap:2px}
+.waday{text-align:center;margin:12px 0 6px}.waday span{font-size:12px;font-weight:600;color:var(--ink2);background:#fff;border:1px solid var(--line2);border-radius:99px;padding:3px 10px}
+.wasys{text-align:center;font-size:12.5px;color:var(--ink3);margin:6px 0}
+.warow{display:flex;gap:8px;align-items:flex-end;max-width:78%}.warow.first{margin-top:8px}.warow.me{align-self:flex-end;justify-content:flex-end}
+.wab{position:relative;background:#fff;border:1px solid var(--line2);border-radius:16px 16px 16px 6px;padding:7px 11px 6px;min-width:64px;box-shadow:0 1px 1px rgba(20,24,29,.04)}
+.warow.me .wab{background:var(--acc);border-color:var(--acc);color:#fff;border-radius:16px 16px 6px 16px}.wab.tag{box-shadow:0 0 0 2px #f5b84a}
+.wan{display:block;font-size:12.5px;margin-bottom:1px}.wactx{display:block;font-style:normal;font-size:12px;color:var(--ink3)}.warow.me .wactx{color:rgba(255,255,255,.75)}
+.wat{font-size:15px;line-height:1.4;overflow-wrap:anywhere}.warow.me .ctag{color:#fff;text-decoration:underline}
+.wajl{display:inline-flex;gap:4px;align-items:center;font-size:13px;margin-top:3px}.wajl svg{width:13px;height:13px}.warow.me .wajl{color:#fff}
+.wam{display:flex;justify-content:flex-end;align-items:center;gap:6px;font-size:11px;color:var(--ink3);margin-top:1px}.warow.me .wam{color:rgba(255,255,255,.75)}
+.wadel{background:none;border:0;padding:0;color:inherit;cursor:pointer;display:none;line-height:0}.wadel svg{width:13px;height:13px}.wab:hover .wadel,.wadel:focus{display:inline-flex}
+.waempty{margin:auto;color:var(--ink3);font-size:14px;text-align:center;padding:20px}
+.wacomp{display:flex;gap:8px;align-items:flex-end;padding:10px 12px;background:#fff;border-top:1px solid var(--line2)}.wacomp textarea{flex:1;min-height:42px;max-height:140px;resize:none;border-radius:21px;padding:10px 16px;line-height:1.35}
+.wajob{width:auto;max-width:150px;height:42px;border-radius:21px;font-size:13px;color:var(--ink2)}
+.wasend{width:42px;height:42px;border-radius:50%;border:0;background:var(--acc);color:#fff;display:inline-flex;align-items:center;justify-content:center;flex:none;cursor:pointer}.wasend svg{width:18px;height:18px}.wasend:disabled{opacity:.5}
+.wappl{display:flex;flex-direction:column;gap:4px;max-height:300px;overflow-y:auto}.wapp{display:flex;gap:10px;align-items:center;padding:7px 8px;border-radius:10px;cursor:pointer}.wapp:hover{background:var(--line2)}.wapp span{display:flex;flex-direction:column}.wapp small{font-size:12.5px;color:var(--ink3)}.wapp.me{cursor:default;opacity:.8}.wapp.me:hover{background:none}
+@media(max-width:760px){.wa1{position:fixed;left:0;right:0;top:0;bottom:calc(72px + env(safe-area-inset-bottom));height:auto;min-height:0;border:0;border-radius:0;z-index:30;display:flex}.wa1 .wawin{flex:1}.wa1 .wahd{padding-top:calc(10px + env(safe-area-inset-top))}.warow{max-width:88%;flex-direction:row!important}.wajob{max-width:92px}}
+html.dark .wa,html.dark .wahd,html.dark .wacomp,html.dark .waday span{background:#141a24;border-color:#273041}html.dark .wawin{background:#0f141c}html.dark .wab{background:#1b2230;border-color:#273041}html.dark .warow.me .wab{background:var(--acc);border-color:var(--acc)}
 #tagpop{position:fixed;z-index:300;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(15,23,42,.18);padding:4px;display:grid}#tagpop button{all:unset;cursor:pointer;padding:10px 12px;border-radius:8px;display:flex;gap:8px;align-items:baseline;font-size:15px;min-height:26px}#tagpop button:hover{background:var(--accbg)}#tagpop small{color:var(--ink3);font-size:12.5px}
 .ablist{border:1px solid var(--line);border-radius:12px;max-height:360px;overflow-y:auto}.abrow{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 12px;flex-wrap:wrap}.abrow+.abrow{border-top:1px solid var(--line2)}.abrow small{display:block;color:var(--ink3);font-size:13px}.abbtns{display:flex;gap:6px}
 .drlist{display:grid;gap:4px;border:1px solid var(--line);border-radius:12px;padding:6px 12px}.drlist label{display:flex;gap:10px;align-items:flex-start;padding:8px 0;font-size:14.5px;cursor:pointer}.drlist label+label{border-top:1px solid var(--line2)}.drlist input{width:18px;height:18px;margin-top:2px;flex:0 0 auto}.drlist small{font-size:13px}
@@ -7070,57 +7092,93 @@ function tagPeople(){const m=new Map(),add=(em,nm)=>{em=String(em||'').trim().to
   return[...m.values()].sort((a,b)=>a.name.localeCompare(b.name))}
 function tagsIn(text){const t=' '+String(text||'').toLowerCase();if(/\s@(all|everyone)\b/.test(t))return tagPeople().map(p=>p.email);
   return tagPeople().filter(p=>t.includes('@'+p.name.toLowerCase())).map(p=>p.email)}
-const chatKey=()=>'chatSeen:'+(PLAT.owner||'')+':'+myEmail();
-function chatSeen(){try{localStorage.setItem(chatKey(),new Date().toISOString())}catch(e){}}
-function chatUnread(){if(!PLAT.chat)return{n:0,me:0};let s=0;try{s=Date.parse(localStorage.getItem(chatKey())||'')||0}catch(e){}const me=myEmail(),L=PLAT.chat.filter(m=>Date.parse(m.at)>s&&(m.by_email||'').toLowerCase()!==me&&(!m.reply_to||chatInThr(m.reply_to,me)||(m.mentions||[]).includes(me)));return{n:L.length,me:L.filter(m=>(m.mentions||[]).includes(me)).length}}
-// you're in a thread if you started it or replied in it
-function chatInThr(pid,me){const p=(PLAT.chat||[]).find(x=>x.id===pid);return !!p&&((p.by_email||'').toLowerCase()===me||(PLAT.chat||[]).some(x=>x.reply_to===pid&&(x.by_email||'').toLowerCase()===me))}
+const chatKey=(cid)=>'chatSeen:'+(PLAT.owner||'')+':'+myEmail()+(cid&&cid!=='all'?':'+cid:'');
+function chatSeen(cid){try{localStorage.setItem(chatKey(cid||'all'),new Date().toISOString())}catch(e){}}
+/* Group chats live in team_messages too: a group starts with a row whose ctx is '#group' (body = name, mentions = members);
+   a '#group-edit' row answering it changes the name or members; the group's messages answer it (reply_to). "Everyone" is the rest. */
+const chatMeta=m=>m.ctx==='#group'||m.ctx==='#group-edit';
+function chatGroupsAll(){const L=PLAT.chat||[];return L.filter(m=>m.ctx==='#group').map(r=>{const ed=L.filter(x=>x.reply_to===r.id&&x.ctx==='#group-edit').pop(),src=ed||r;
+  return{id:r.id,name:src.body||'Group',members:[...new Set([(r.by_email||'').toLowerCase(),...(src.mentions||[]).map(x=>String(x).toLowerCase())])].filter(Boolean),by:(r.by_email||'').toLowerCase(),at:r.at,left:(src.mentions||[]).length&&!(src.mentions||[]).map(x=>String(x).toLowerCase()).includes((r.by_email||'').toLowerCase())}}).map(g=>{if(g.left)g.members=g.members.filter(x=>x!==g.by);return g})}
+const chatGroups=()=>{const me=myEmail();return chatGroupsAll().filter(g=>g.members.includes(me))};
+function chatMsgs(cid){const L=PLAT.chat||[];if(cid==='all'){const gid=new Set(chatGroupsAll().map(g=>g.id));return L.filter(m=>!chatMeta(m)&&!(m.reply_to&&gid.has(m.reply_to)))}return L.filter(m=>m.id===cid||m.reply_to===cid)}
+function chatUnreadIn(cid,me){let s=0;try{s=Date.parse(localStorage.getItem(chatKey(cid))||localStorage.getItem(chatKey('base'))||'')||0}catch(e){}
+  return chatMsgs(cid).filter(m=>!chatMeta(m)&&Date.parse(m.at)>s&&(m.by_email||'').toLowerCase()!==me)}
+function chatUnread(){if(!PLAT.chat)return{n:0,me:0};const me=myEmail();let n=0,t=0;['all',...chatGroups().map(g=>g.id)].forEach(c=>{const L=chatUnreadIn(c,me);n+=L.length;t+=L.filter(m=>(m.mentions||[]).includes(me)).length});return{n,me:t}}
 async function loadChat(){if(!chatOn()||PLAT.chatLoading)return;PLAT.chatLoading=true;let r;
   try{r=await SB.from('team_messages').select('*').eq('owner_id',PLAT.owner).order('at',{ascending:false}).limit(300)}catch(e){r={error:e}}PLAT.chatLoading=false;
   if(r.error){PLAT.chatErr=/team_messages|relation|schema|does not exist/i.test(r.error.message||'')?'setup':'load';if(V.view==='chat')render();return}
-  PLAT.chatErr='';PLAT.chat=(r.data||[]).reverse();try{if(!localStorage.getItem(chatKey()))chatSeen()}catch(e){}renderNav();if(V.view==='chat')render()}
+  PLAT.chatErr='';let rows=(r.data||[]).reverse();
+  // groups can be older than the last 300 messages: fetch their start and edit rows too
+  try{const g=await SB.from('team_messages').select('*').eq('owner_id',PLAT.owner).in('ctx',['#group','#group-edit']).limit(500);if(!g.error){const have=new Set(rows.map(x=>x.id));rows=rows.concat((g.data||[]).filter(x=>!have.has(x.id))).sort((a,b)=>String(a.at).localeCompare(String(b.at)))}}catch(e){}
+  PLAT.chat=rows;try{const b=chatKey('base');if(!localStorage.getItem(b))localStorage.setItem(b,localStorage.getItem('chatSeen:'+(PLAT.owner||'')+':'+myEmail())||new Date().toISOString())}catch(e){}renderNav();if(V.view==='chat')render()}
 function chatIn(row){if(!row||!row.id)return;if(!PLAT.chat)PLAT.chat=[];if(PLAT.chat.some(m=>m.id===row.id))return;PLAT.chat.push(row);
   const mine=(row.by_email||'').toLowerCase()===myEmail();
-  if(!mine&&V.view!=='chat'&&(row.mentions||[]).includes(myEmail()))toast(`${row.by_name||'Someone'} tagged you${row.ctx?' · '+row.ctx:''}: ${String(row.body).slice(0,90)}`);
-  else if(!mine&&row.reply_to&&chatInThr(row.reply_to,myEmail())&&!(V.view==='chat'&&ui.chThr===row.reply_to))toast(`${row.by_name||'Someone'} replied in a thread: ${String(row.body).slice(0,90)}`);
-  if(V.view==='chat'){chatSeen();const k=['chatT','thrT'].map(i=>{const t=$('#'+i);return t?[i,t.value,document.activeElement===t]:null}).filter(Boolean);render();k.forEach(([i,v,f])=>{const t=$('#'+i);if(t){t.value=v;if(f)t.focus()}})}else renderNav()}
+  const me=myEmail(),g=row.reply_to&&chatGroups().find(x=>x.id===row.reply_to),cid=g?g.id:'all',looking=V.view==='chat'&&ui.chId===cid;
+  if(row.ctx==='#group'&&!mine&&(row.mentions||[]).map(x=>String(x).toLowerCase()).includes(me))toast(`${row.by_name||'Someone'} added you to “${row.body}”`);
+  else if(!mine&&!chatMeta(row)&&!looking&&(g||(row.mentions||[]).includes(me)))toast(`${row.by_name||'Someone'}${g?' in '+g.name:' tagged you'}: ${String(row.body).slice(0,90)}`);
+  if(V.view==='chat'){if(looking)chatSeen(cid);const t=$('#chatT'),k=t?[t.value,document.activeElement===t]:null;render();const t2=$('#chatT');if(k&&t2){t2.value=k[0];if(k[1])t2.focus()}}else renderNav()}
 async function chatPost(body,opt={}){if(!chatOn()){toast('Team chat works with your online account','bad');return false}
   const row={owner_id:PLAT.owner,by_email:myEmail(),by_name:meLabel()||PLAT.me.name||'',body:String(body).slice(0,4000),est_id:opt.est||null,ctx:String(opt.ctx||'').slice(0,160),mentions:opt.mentions||tagsIn(body)};if(opt.reply)row.reply_to=opt.reply;
   let r;try{r=await SB.from('team_messages').insert(row).select('*')}catch(e){r={error:e}}
-  if(r.error){toast(/reply_to/i.test(r.error.message||'')?'Run database update 0010 in Supabase to turn on threads':/team_messages|relation|schema|does not exist/i.test(r.error.message||'')?'Run database update 0005 in Supabase to turn on team chat':"Couldn't send — "+(r.error.message||'check your connection'),'bad');return false}
+  if(r.error){toast(/reply_to/i.test(r.error.message||'')?'Run database update 0010 in Supabase to turn on group chats':/team_messages|relation|schema|does not exist/i.test(r.error.message||'')?'Run database update 0005 in Supabase to turn on team chat':"Couldn't send — "+(r.error.message||'check your connection'),'bad');return false}
   if(r.data&&r.data[0])chatIn(r.data[0]);return true}
 // a job note or progress note with @names in it also goes to the chat, so the people tagged see it
 function tagFromNote(text,e,where){if(!chatOn())return;const m=tagsIn(text).filter(x=>x!==myEmail());if(!m.length)return;
   chatPost(text,{est:e&&e.id,ctx:where+(e?' · '+estName(e):''),mentions:m}).then(ok=>{if(ok)toast('Tagged '+m.map(x=>(tagPeople().find(p=>p.email===x)||{}).name||x).join(', '))})}
 function chatBody(t){let h=esc(t);tagPeople().concat([{name:'all'},{name:'everyone'}]).forEach(p=>{const k=esc('@'+p.name);if(k.length>1)h=h.split(k).join(`<b class="ctag">${k}</b>`)});return h.replace(/\n/g,'<br>')}
-const chatWhen=at=>{const d=new Date(at);return d.toDateString()===new Date().toDateString()?d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):d.toLocaleDateString('en-US',{month:'short',day:'numeric'})};
-// one message; in the main list it shows "Reply" or "3 replies · last 2:10 PM", which opens the thread
-function chatMsgH(m,me,inThr){const mine=(m.by_email||'').toLowerCase()===me,e=m.est_id&&S.estimates.find(x=>x.id===m.est_id),tagged=(m.mentions||[]).includes(me)&&!mine;
-  const reps=inThr?[]:PLAT.chat.filter(x=>x.reply_to===m.id),lr=reps[reps.length-1];
-  const foot=(e?`<button class="linkbtn" data-a="chatJob" data-id="${e.id}">${ICON.briefcase}${esc(estName(e))}</button>`:'')
-    +(inThr?'':reps.length?`<button class="linkbtn cthr" data-a="chatThr" data-id="${m.id}">${ICON.chat}${reps.length} repl${reps.length>1?'ies':'y'}<span>· last ${chatWhen(lr.at)}</span></button>`:`<button class="linkbtn crep" data-a="chatThr" data-id="${m.id}">${ICON.chat}Reply</button>`)
-    +(mine?`<button class="linkbtn cdel" data-a="chatDel" data-id="${m.id}">Delete</button>`:'');
-  return`<div class="cmsg ${mine?'me':''} ${tagged?'tagme':''} ${!inThr&&ui.chThr===m.id?'con':''}"><div class="cwho"><b>${esc(mine?'You':m.by_name||m.by_email||'Team member')}</b><span>${inThr?chatWhen(m.at):new Date(m.at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}</span>${m.ctx?`<em>${esc(m.ctx)}</em>`:''}</div>
-    <div class="cbody">${chatBody(m.body)}</div>${foot?`<div class="cfoot">${foot}</div>`:''}</div>`}
-function chatThrH(me){const p=PLAT.chat.find(x=>x.id===ui.chThr);if(!p)return'';const reps=PLAT.chat.filter(x=>x.reply_to===p.id);
-  return`<aside class="card chthr"><div class="chthh"><b>Thread</b><button class="ib" data-a="chatThr" data-id="" title="Close the thread" aria-label="Close the thread">${ICON.x}</button></div>
-   <div class="chthb">${chatMsgH(p,me,true)}<div class="chthn">${reps.length?reps.length+' repl'+(reps.length>1?'ies':'y'):'No replies yet'}</div>${reps.map(r=>chatMsgH(r,me,true)).join('')}</div>
-   <div class="chthc"><textarea class="in" id="thrT" rows="2" maxlength="4000" placeholder="Reply in the thread — type @ to tag someone"></textarea><button class="btn pri" data-a="chatReply">${ICON.send}Reply</button></div></aside>`}
-function viewChat(){const head=`<div class="ph"><div><h1>Team chat</h1><p class="muted" style="margin:2px 0 0">Everyone on your team · type @ to tag someone</p></div></div>`;
+const chatWhen=at=>{const d=new Date(at);return d.toDateString()===new Date().toDateString()?d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):Date.now()-d<6*864e5?d.toLocaleDateString('en-US',{weekday:'short'}):d.toLocaleDateString('en-US',{month:'short',day:'numeric'})};
+const CHCOLS=['#0f766e','#b45309','#7c3aed','#be123c','#1d4ed8','#4d7c0f','#a21caf','#0e7490'];
+const chatCol=s=>CHCOLS[[...String(s||'x')].reduce((a,c)=>a+c.charCodeAt(0),0)%CHCOLS.length];
+const chatName=em=>{em=String(em||'').toLowerCase();if(em===myEmail())return'You';const p=tagPeople().find(x=>x.email===em);return p?p.name:em.split('@')[0]};
+const chatInit=n=>(String(n||'?').trim().split(/\s+/).map(w=>w[0]).join('').slice(0,2)||'?').toUpperCase();
+const chatAv=(name,key,cls)=>`<span class="waav ${cls||''}" style="background:${chatCol(key||name)}">${esc(chatInit(name))}</span>`;
+function chatList(me){const gs=chatGroups(),all=chatMsgs('all');
+  const items=[{id:'all',name:'Everyone',sub:'Whole team',msgs:all,at:(all[all.length-1]||{}).at||''}].concat(gs.map(g=>{const ms=chatMsgs(g.id);return{id:g.id,name:g.name,sub:g.members.map(chatName).join(', '),msgs:ms,at:(ms[ms.length-1]||{}).at||g.at}}));
+  const pin=items.shift();items.sort((a,b)=>String(b.at).localeCompare(String(a.at)));items.unshift(pin);
+  return items.map(c=>{const last=c.msgs.filter(m=>!chatMeta(m)).pop(),un=chatUnreadIn(c.id,me).length,prev=last?`${(last.by_email||'').toLowerCase()===me?'You':esc((last.by_name||'').split(' ')[0]||'Someone')}: ${esc(String(last.body).slice(0,70))}`:esc(c.sub);
+    return`<button class="wali ${ui.chId===c.id?'on':''} ${un?'un':''}" data-a="chatOpen" data-id="${c.id}">${c.id==='all'?`<span class="waav wall">${ICON.users||ICON.chat}</span>`:chatAv(c.name,'g'+c.id)}<span class="walim"><span class="walit"><b>${esc(c.name)}</b><small>${c.at?chatWhen(c.at):''}</small></span><span class="walip"><span>${prev}</span>${un?`<em>${un}</em>`:''}</span></span></button>`}).join('')}
+function chatWin(cid,me){const g=cid==='all'?null:chatGroups().find(x=>x.id===cid);if(cid!=='all'&&!g)return'';
+  const ms=chatMsgs(cid),day=d=>{const x=new Date(d),t=new Date();return x.toDateString()===t.toDateString()?'Today':x.toDateString()===new Date(Date.now()-864e5).toDateString()?'Yesterday':x.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'})};
+  const jobs=S.estimates.filter(e=>e.status!=='Declined').sort((a,b)=>String(b.updated||'').localeCompare(String(a.updated||''))).slice(0,60);
+  let lastDay='',lastBy='',lastT=0;
+  const body=ms.map(m=>{const d=day(m.at),dh=d!==lastDay?`<div class="waday"><span>${d}</span></div>`:'';if(dh){lastBy='';}lastDay=d;
+    if(chatMeta(m)){lastBy='';const who=(m.by_email||'').toLowerCase()===me?'You':esc(m.by_name||'Someone');return dh+`<div class="wasys">${m.ctx==='#group'?`${who} started “${esc(m.body)}”`:`${who} updated the group`}</div>`}
+    const by=(m.by_email||'').toLowerCase(),mine=by===me,t=Date.parse(m.at),first=by!==lastBy||t-lastT>6e5;lastBy=by;lastT=t;
+    const e=m.est_id&&S.estimates.find(x=>x.id===m.est_id),tagged=(m.mentions||[]).includes(me)&&!mine;
+    return dh+`<div class="warow ${mine?'me':''} ${first?'first':''}">${!mine?(first?chatAv(m.by_name||by,by,'sm'):'<span class="waav sm sp"></span>'):''}<div class="wab ${tagged?'tag':''}">${!mine&&first?`<b class="wan" style="color:${chatCol(by)}">${esc(m.by_name||chatName(by))}</b>`:''}${m.ctx&&!chatMeta(m)?`<i class="wactx">${esc(m.ctx)}</i>`:''}<div class="wat">${chatBody(m.body)}</div>${e?`<button class="linkbtn wajl" data-a="chatJob" data-id="${e.id}">${ICON.briefcase}${esc(estName(e))}</button>`:''}<span class="wam">${new Date(m.at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}${mine?`<button class="wadel" data-a="chatDel" data-id="${m.id}" title="Delete this message" aria-label="Delete this message">${ICON.trash||'×'}</button>`:''}</span></div></div>`}).join('');
+  const who=g?g.members.map(chatName).join(', '):'Everyone on the team';
+  return`<section class="wawin"><header class="wahd">${PHONE()?`<button class="ib" data-a="chatOpen" data-id="" aria-label="Back to chats">${ICON.back||'‹'}</button>`:''}${g?chatAv(g.name,'g'+g.id):`<span class="waav wall">${ICON.users||ICON.chat}</span>`}
+     <button class="wahdt" ${g?`data-a="chatGEdit" data-id="${g.id}" title="Group info"`:'disabled'}><b>${esc(g?g.name:'Everyone')}</b><small>${esc(who)}</small></button>${g?`<button class="btn sm" data-a="chatGEdit" data-id="${g.id}">Group info</button>`:''}</header>
+    <div class="wamsgs" id="waMsgs">${body||`<div class="waempty">${g?'No messages yet. Say hi to the group.':'No messages yet. Say hi to the team — type @ to tag someone.'}</div>`}</div>
+    <footer class="wacomp"><select class="in wajob" id="chatJob" title="Link a job to this message"><option value="">No job</option>${jobs.map(e=>`<option value="${e.id}">${esc(estName(e))}</option>`).join('')}</select>
+     <textarea class="in" id="chatT" rows="1" maxlength="4000" placeholder="${g?'Message '+esc(g.name):'Message everyone'}"></textarea><button class="wasend" data-a="chatSend" aria-label="Send">${ICON.send}</button></footer></section>`}
+function viewChat(){const head=`<div class="ph" style="flex-direction:row;align-items:center;justify-content:space-between;gap:10px"><div><h1>Team chat</h1>${PHONE()?'':'<p class="muted" style="margin:2px 0 0">Group chats for your team · type @ to tag someone</p>'}</div>${chatOn()&&PLAT.chat?`<button class="btn pri" data-a="chatGNew">${ICON.plus}New group</button>`:''}</div>`;
   if(!SUPA||PLAT.legacy)return head+`<div class="card"><div class="empty"><div class="ic">${ICON.chat}</div><h3>Team chat works with your online account</h3><p>Open your Delkos Portal link and sign in.</p></div></div>`;
   if(PLAT.chatErr==='setup')return head+`<div class="card qfwarn" style="padding:16px"><b>One-time setup:</b> run database update 0005 (supabase/migrations/0005_signoff_and_sub_docs.sql) in Supabase → SQL Editor to turn on team chat. Then reload.</div>`;
   if(!PLAT.chat){setTimeout(loadChat,0);return head+`<div class="card"><div class="muted" style="padding:16px">${PLAT.chatErr?'Couldn’t load the chat — check your connection.':'Loading…'}</div></div>`}
-  chatSeen();setTimeout(renderNav,0);const me=myEmail(),jobs=S.estimates.filter(e=>e.status!=='Declined').sort((a,b)=>String(b.updated||'').localeCompare(String(a.updated||''))).slice(0,60),
-   L=PLAT.chat.filter(m=>!m.reply_to).reverse(),day=d=>{const x=new Date(d),t=new Date();return x.toDateString()===t.toDateString()?'Today':x.toDateString()===new Date(Date.now()-864e5).toDateString()?'Yesterday':x.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})};
-  let last='';if(ui.chThr&&!PLAT.chat.some(x=>x.id===ui.chThr))ui.chThr=null;
-  if(ui.chThr&&PHONE())return head+`<button class="linkbtn" data-a="chatThr" data-id="" style="margin:0 0 10px;font-size:15px">‹ Back to the chat</button>`+chatThrH(me);
-  return head+(ui.chThr?'<div class="chwrap"><div class="chmain">':'')+`<div class="card ccomp"><textarea class="in" id="chatT" rows="2" maxlength="4000" placeholder="Message the team — type @ to tag someone"></textarea>
-   <div class="crow"><select class="in" id="chatJob"><option value="">Not about a specific job</option>${jobs.map(e=>`<option value="${e.id}">${esc(estName(e))}</option>`).join('')}</select><button class="btn pri" data-a="chatSend">${ICON.send}Send</button></div></div>
-   <div class="clist">${L.length?L.map(m=>{const d=day(m.at),h=d!==last?`<div class="chday">${d}</div>`:'';last=d;const mine=(m.by_email||'').toLowerCase()===me,e=m.est_id&&S.estimates.find(x=>x.id===m.est_id),tagged=(m.mentions||[]).includes(me)&&!mine;
-     return h+chatMsgH(m,me,false)}).join('')
-     :`<div class="empty" style="padding:30px 16px"><div class="ic">${ICON.chat}</div><h3>No messages yet</h3><p>Say hi to the team. Tag someone with @ and they get a heads-up. Tags in job notes and schedule progress notes show up here too.</p></div>`}</div>`+(ui.chThr?'</div>'+chatThrH(me)+'</div>':'')}
+  const me=myEmail();let cid=ui.chId==null?null:ui.chId;if(cid!=null&&cid!=='all'&&!chatGroups().some(g=>g.id===cid))cid=null;if(cid==null&&!PHONE())cid='all';ui.chId=cid;
+  if(cid!=null){chatSeen(cid);setTimeout(()=>{renderNav();const w=document.querySelector('.wa1'),nv=document.querySelector('.mnav');if(w&&nv&&nv.getBoundingClientRect().height)w.style.bottom=(innerHeight-nv.getBoundingClientRect().top)+'px';const m=$('#waMsgs');if(m)m.scrollTop=m.scrollHeight},0)}
+  if(PHONE())return cid!=null?`<div class="wa wa1">${chatWin(cid,me)}</div>`:head+`<div class="card walist">${chatList(me)}</div>`;
+  return head+`<div class="wa"><div class="walist">${chatList(me)}</div>${chatWin(cid,me)}</div>`}
+// new group / group info: name and who's in it
+function chatGDialog(g){const me=myEmail(),ppl=tagPeople().filter(p=>p.email!==me),mem=new Set(g?g.members:[]),mine=!g||g.by===me;
+  $('#dialog').innerHTML=`<div class="mback" style="z-index:85"><div class="modal" style="width:440px;height:auto"><div class="mh"><div><h3>${g?'Group info':'New group'}</h3><p>${g?'Started by '+esc(chatName(g.by)):'Name it and pick who’s in it'}</p></div><button class="ib" data-dc title="Close">${ICON.x}</button></div>
+   <div class="mbd stackf"><label class="f">Group name<input class="in" id="gN" maxlength="60" value="${esc(g?g.name:'')}" placeholder="e.g. Park roof job, Office, Crew A"></label>
+    <div class="dcsec">Who’s in it</div><div class="wappl">${ppl.length?ppl.map(p=>`<label class="wapp"><input type="checkbox" value="${esc(p.email)}" ${mem.has(p.email)?'checked':''}>${chatAv(p.name,p.email,'sm')}<span><b>${esc(p.name)}</b><small>${esc(p.email)}</small></span></label>`).join(''):'<div class="muted">Add team members in Settings → Team first.</div>'}
+     <div class="wapp me">${chatAv(chatName(me)==='You'?(meLabel()||'You'):'You',me,'sm')}<span><b>You</b><small>always in your groups</small></span></div></div></div>
+   <div class="mf">${g?(mine?`<button class="btn" id="gDel" style="color:var(--bad);margin-right:auto">Delete group</button>`:`<button class="btn" id="gLeave" style="color:var(--bad);margin-right:auto">Leave group</button>`):''}<button class="btn" data-dc>Cancel</button><button class="btn pri" id="gOk">${g?'Save':'Create group'}</button></div></div></div>`;
+  setTimeout(()=>{const i=$('#gN');i&&!g&&i.focus()},40);
+  const pick=()=>[...document.querySelectorAll('.wapp input:checked')].map(x=>x.value);
+  $('#gOk').onclick=async()=>{const n=$('#gN').value.trim();if(!n){toast('Give the group a name','bad');$('#gN').focus();return}const who=pick();if(!who.length){toast('Pick at least one person','bad');return}
+    const b=$('#gOk');b.disabled=true;const members=[...new Set([me,...who])];let ok;
+    if(g){const keep=g.by!==me&&!g.members.includes(g.by)?members:[...new Set([g.by,...members])];ok=await chatPost(n,{reply:g.id,ctx:'#group-edit',mentions:keep})}
+    else{ok=await chatPost(n,{ctx:'#group',mentions:members});if(ok){const r=(PLAT.chat||[]).filter(x=>x.ctx==='#group'&&(x.by_email||'').toLowerCase()===me).pop();if(r)ui.chId=r.id}}
+    b.disabled=false;if(!ok)return;$('#dialog').innerHTML='';render();toast(g?'Group updated':'Group created')};
+  if($('#gDel'))$('#gDel').onclick=async()=>{if(!await ask({title:`Delete “${g.name}”?`,msg:'All of its messages are deleted for everyone.',ok:'Delete group',danger:true}))return;const r=await SB.from('team_messages').delete().eq('id',g.id);if(r.error){toast("Couldn't delete — "+r.error.message,'bad');return}PLAT.chat=(PLAT.chat||[]).filter(m=>m.id!==g.id&&m.reply_to!==g.id);ui.chId=PHONE()?null:'all';$('#dialog').innerHTML='';render();toast('Group deleted')};
+  if($('#gLeave'))$('#gLeave').onclick=async()=>{if(!await ask({title:`Leave “${g.name}”?`,ok:'Leave',danger:true}))return;const ok=await chatPost(g.name,{reply:g.id,ctx:'#group-edit',mentions:g.members.filter(x=>x!==me)});if(!ok)return;ui.chId=PHONE()?null:'all';$('#dialog').innerHTML='';render();toast('You left the group')}}
 // type @ in the chat, a job note or a progress note: pick who to tag
-const TAGBOX='#chatT,#thrT,#inT,#ceNote';
+const TAGBOX='#chatT,#inT,#ceNote';
+document.addEventListener('input',ev=>{const t=ev.target;if(t&&t.id==='chatT'&&t.closest('.wacomp')){t.style.height='auto';t.style.height=Math.min(t.scrollHeight,140)+'px'}});
 function tagPop(t){const pos=t.selectionStart||0,before=t.value.slice(0,pos),m=before.match(/(^|\s)@([^\s@]{0,24})$/);let box=$('#tagpop');
   if(!m||!chatOn()){if(box)box.remove();return}
   const q=m[2].toLowerCase(),L=[{email:'*',name:'all'}].concat(tagPeople().filter(p=>p.email!==myEmail())).filter(p=>p.name.toLowerCase().includes(q)).slice(0,6);
@@ -7133,7 +7191,7 @@ function tagPop(t){const pos=t.selectionStart||0,before=t.value.slice(0,pos),m=b
   box.onclick=ev=>{const b=ev.target.closest('[data-tag]');if(!b)return;const nm=b.dataset.tag,st=pos-m[2].length-1;t.value=t.value.slice(0,st)+'@'+nm+' '+t.value.slice(pos);const c=st+nm.length+2;t.focus();try{t.setSelectionRange(c,c)}catch(e){}box.remove()}}
 document.addEventListener('input',ev=>{const t=ev.target;if(t&&t.matches&&t.matches(TAGBOX))tagPop(t)});
 document.addEventListener('focusout',ev=>{const t=ev.target;if(t&&t.matches&&t.matches(TAGBOX))setTimeout(()=>{const b=$('#tagpop');if(b)b.remove()},180)});
-document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&!ev.shiftKey&&!PHONE()&&ev.target&&(ev.target.id==='chatT'||ev.target.id==='thrT')&&!$('#tagpop')){ev.preventDefault();ev.target.id==='thrT'?A.chatReply():A.chatSend()}});
+document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&!ev.shiftKey&&!PHONE()&&ev.target&&ev.target.id==='chatT'&&!$('#tagpop')){ev.preventDefault();A.chatSend()}});
 function viewQuoteForm(){const q=qfCfg(),url=qfUrl(),ed=can('settings'),online=qfReady(),setup=PLAT.qfErr==='setup',s=S.settings,
     nWeb=(S.leads||[]).filter(L=>L.web).length,f=(k,l,ph,ta)=>`<label class="f">${l}${ta?`<textarea class="in" id="qf-${k}" ${ed?'':'disabled'} placeholder="${esc(ph)}" style="min-height:64px">${esc(q[k]||'')}</textarea>`:`<input class="in" id="qf-${k}" value="${esc(q[k]||'')}" ${ed?'':'disabled'} placeholder="${esc(ph)}">`}</label>`;
   return`${coHead('quoteform','A quote request form for your website. Every request lands in Leads by itself.')}
@@ -7900,12 +7958,13 @@ const A={
  waUnsign:async()=>{const e=curEst();if(!e||!e.wa||!e.wa.signed)return;if(!await ask({title:'Remove the work authorization signature?',msg:'You can have it signed again.',ok:'Remove',danger:true}))return;delete e.wa.signed;touch(e);save();render()},
  signSend:()=>{const e=curEst();if(e)sendSign(e,'estimate',null)},
  cloSend:()=>{const e=curEst();if(e)sendSign(e,'close',null)},
- chatSend:async()=>{const t=$('#chatT');if(!t)return;const v=t.value.trim();if(!v){t.focus();return}const b=document.querySelector('[data-a="chatSend"]');if(b)b.disabled=true;const ok=await chatPost(v,{est:($('#chatJob')||{}).value||null});if(b)b.disabled=false;if(ok){const t2=$('#chatT');if(t2){t2.value='';if(!PHONE())t2.focus()}}},
+ chatSend:async()=>{const t=$('#chatT');if(!t)return;const v=t.value.trim();if(!v){t.focus();return}const b=document.querySelector('[data-a="chatSend"]');if(b)b.disabled=true;const cid=ui.chId||'all',g=cid!=='all'&&chatGroups().find(x=>x.id===cid);
+   const ok=await chatPost(v,{est:($('#chatJob')||{}).value||null,reply:g?g.id:null});if(b)b.disabled=false;if(ok){const t2=$('#chatT');if(t2){t2.value='';t2.style.height='';if(!PHONE())t2.focus()}const m=$('#waMsgs');if(m)m.scrollTop=m.scrollHeight}},
+ chatOpen:a=>{const v=a.dataset.id;ui.chId=v===''?null:v==='all'?'all':+v;render();if(PHONE())window.scrollTo(0,0);else setTimeout(()=>{const t=$('#chatT');t&&t.focus()},30)},
+ chatGNew:()=>chatGDialog(null),
+ chatGEdit:a=>{const g=chatGroups().find(x=>x.id===+a.dataset.id);if(g)chatGDialog(g)},
  chatJob:a=>{const e=S.estimates.find(x=>x.id===a.dataset.id);if(!e)return;V={view:'est',id:e.id,tab:'home',from:'chat'};render();scrollTo(0,0)},
- chatThr:a=>{ui.chThr=a.dataset.id?+a.dataset.id:null;render();if(ui.chThr){const b=document.querySelector('.chthb');if(b)b.scrollTop=b.scrollHeight;if(!PHONE())setTimeout(()=>{const t=$('#thrT');t&&t.focus()},30)}else if(PHONE())window.scrollTo(0,0)},
- chatReply:async()=>{const t=$('#thrT');if(!t||!ui.chThr)return;const v=t.value.trim();if(!v){t.focus();return}const b=document.querySelector('[data-a="chatReply"]');if(b)b.disabled=true;const p=PLAT.chat.find(x=>x.id===ui.chThr);
-   const ok=await chatPost(v,{reply:ui.chThr,est:p&&p.est_id||null});if(b)b.disabled=false;if(ok){const t2=$('#thrT');if(t2){t2.value='';if(!PHONE())t2.focus()}const bb=document.querySelector('.chthb');if(bb)bb.scrollTop=bb.scrollHeight}},
- chatDel:async a=>{const id=+a.dataset.id,nr=(PLAT.chat||[]).filter(m=>m.reply_to===id).length;if(!await ask({title:'Delete this message?',msg:nr?`Its ${nr} repl${nr>1?'ies are':'y is'} deleted too.`:'',ok:'Delete',danger:true}))return;const r=await SB.from('team_messages').delete().eq('id',id);if(r.error){toast("Couldn't delete — "+r.error.message,'bad');return}PLAT.chat=(PLAT.chat||[]).filter(m=>m.id!==id&&m.reply_to!==id);if(ui.chThr===id)ui.chThr=null;render()},
+ chatDel:async a=>{const id=+a.dataset.id;if(!await ask({title:'Delete this message?',ok:'Delete',danger:true}))return;const r=await SB.from('team_messages').delete().eq('id',id);if(r.error){toast("Couldn't delete — "+r.error.message,'bad');return}PLAT.chat=(PLAT.chat||[]).filter(m=>m.id!==id&&m.reply_to!==id);render()},
  payLink:a=>{const e=curEst(),inv=e&&e.invoices.find(i=>i.id===a.dataset.id);if(inv)sendPay(e,inv)},
  pvPay:()=>{if(!PVSOW)return;const e=S.estimates.find(x=>x.id===PVSOW.est),inv=e&&e.invoices.find(i=>i.id===PVSOW.inv);if(inv)sendPay(e,inv)},
  payCancel:async a=>{const e=curEst(),inv=e&&e.invoices.find(i=>i.id===a.dataset.id),L=inv&&activePay(e,inv);if(!L)return;
