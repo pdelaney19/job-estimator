@@ -157,8 +157,8 @@ async function calendar(c: any, action: string, body: any) {
 const EMAIL = /^[^\s@<>(),;:"]+@[^\s@<>(),;:"]+\.[^\s@<>(),;:"]+$/;
 const escH = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 // plain text → simple HTML: keeps line breaks, makes web links clickable
-// a line like "Review and sign here: https://…" or "Pay online here: https://…" becomes a big button
-const BTN_LINE = /^(Review and sign[^:\n]{0,40}|Pay online[^:\n]{0,40}): *(https:\/\/\S+)$/gm;
+// a line like "Review and sign here: https://…" or "View and pay: https://…" becomes a big button
+const BTN_LINE = /^(Review and sign[^:\n]{0,40}|Pay online[^:\n]{0,40}|View and pay[^:\n]{0,40}): *(https:\/\/\S+)$/gm;
 const button = (label: string, url: string, color: string) =>
   `<table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:14px 0"><tr><td bgcolor="${color}" style="border-radius:8px;background:${color}">` +
   `<a href="${url}" target="_blank" style="display:inline-block;padding:13px 26px;font-family:Segoe UI,Arial,sans-serif;font-size:16px;font-weight:600;color:#ffffff;text-decoration:none;border-radius:8px">${label}</a>` +

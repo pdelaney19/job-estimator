@@ -1062,9 +1062,9 @@ html.dark .rv-pre{--rc:#5eead4;--rc-bg:rgba(94,234,212,.12)}html.dark .rv-end{--
 .blist{padding:0;overflow:hidden}.bir{display:grid;grid-template-columns:minmax(0,1fr) 160px 110px 310px;align-items:center;gap:6px 14px;padding:14px 16px;border-top:1px solid var(--line)}.blist .rvh+.bir{border-top:0}
 .birdue{background:color-mix(in srgb,var(--bad) 4%,transparent)}.bim{border:0;background:none;padding:0;text-align:left;font:inherit;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;gap:1px;min-width:0}.bim b{font-size:15px;font-weight:600}.bim:hover b{color:var(--acc)}.bim small,.bia small{font-size:13px;color:var(--ink2)}
 .bia{display:flex;flex-direction:column;text-align:right}.bia>b{font-size:15.5px}.bir>.pill{justify-self:center;white-space:nowrap}.bib{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
-.bil{grid-column:1/-1;display:flex;gap:16px;flex-wrap:wrap;align-items:center;font-size:13.5px}.bdel{color:var(--bad)!important}.bfull{grid-column:1/-1}.bir .invpays,.bir .budwarn{margin:0}.bir .invpays svg{width:12px;height:12px;color:var(--ok);vertical-align:-1px;margin-right:4px}
+.bil{grid-column:1/-1;display:flex;gap:16px;flex-wrap:wrap;align-items:center;font-size:13.5px}.bdel{color:var(--bad)!important}.bseen{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:600;color:var(--ok);margin-top:2px}.bseen svg{width:14px;height:14px}.bnot{color:var(--ink3);font-weight:500}.bfull{grid-column:1/-1}.bir .invpays,.bir .budwarn{margin:0}.bir .invpays svg{width:12px;height:12px;color:var(--ok);vertical-align:-1px;margin-right:4px}
 .bbud>summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:14px;color:var(--ink2);padding:6px 2px}.bbud>summary::-webkit-details-marker{display:none}.bbud>summary svg{width:15px;height:15px}.bbud>summary::after{content:'▸';font-size:12px}.bbud[open]>summary::after{content:'▾'}.bbud[open]>.card{margin-top:8px}
-@media (max-width:760px){.bir{grid-template-columns:minmax(0,1fr) auto}.bsk{grid-template-columns:1fr 1fr}.bia{text-align:left;grid-column:1}.bir>.pill{grid-column:2;grid-row:1;align-self:start}.bib{grid-column:1/-1;justify-content:flex-start}.bseg{align-self:stretch}.bseg button{flex:1;justify-content:center;flex-wrap:wrap}}
+@media (max-width:1180px){.bir{grid-template-columns:minmax(0,1fr) auto}.bia{text-align:left;grid-column:1}.bir>.pill{grid-column:2;grid-row:1;align-self:start}.bib{grid-column:1/-1;justify-content:flex-start}}@media (max-width:760px){.bsk{grid-template-columns:1fr 1fr}.bseg{align-self:stretch}.bseg button{flex:1;justify-content:center;flex-wrap:wrap}}
 .schneed{display:flex;flex-direction:column;gap:4px;font-size:13.5px;color:var(--ink2);text-align:right}.schneed b{color:var(--warn)}
 .schbar2{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 12px}.schseg button{display:inline-flex;align-items:center;gap:6px}.schseg svg{width:15px;height:15px}
 .sltab{padding:0;overflow:hidden}
@@ -6784,7 +6784,7 @@ function mailCompose(o){const m=ui.mail||{},pv=!!$('#preview').innerHTML,fname=(
     <label class="f span2">To<input class="in" id="mlTo" type="email" multiple value="${esc(o.to||'')}" placeholder="name@example.com"></label>
     <label class="f span2">Subject<input class="in" id="mlSub" value="${esc(o.subject||'')}"></label>
     <label class="f span2">Message<textarea class="in" id="mlTxt" style="min-height:170px;font-size:14px">${esc(o.text||'')}</textarea></label>
-    ${o.pay?`<label class="span2" style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" id="mlPay" checked> Include the link to pay online (card or bank)</label>`:''}
+    ${o.pay?`<label class="span2" style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" id="mlPay" checked> Include a “View and pay” button (card or bank)</label>`:''}
     ${o.sign?`<label class="span2" style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" id="mlSign" ${o.sign.on===false?'':'checked'}> Include the link to review &amp; sign online</label>`:''}
     ${pv?`<label class="span2" style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" id="mlAtt" ${o.attach?'checked':''}> Attach PDF: <b style="font-weight:600">${esc(fname)}</b></label>`:''}
     <div class="span2 muted" id="mlMsg" style="font-size:13.5px"></div></div>
@@ -6799,7 +6799,7 @@ function mailCompose(o){const m=ui.mail||{},pv=!!$('#preview').innerHTML,fname=(
     try{if(att){msg.textContent='Making the PDF…';const b=await pvPdfBlob();if(b){if(b.size>2.9e6){msg.textContent='That PDF is too big to email. Untick the attachment to send the message alone.';msg.style.color='var(--bad)';go.disabled=false;return}attachments.push({name:fname,type:'application/pdf',data:await blob64(b)})}}}
     catch(e){msg.textContent='Couldn’t make the PDF. Untick the attachment to send the message alone.';msg.style.color='var(--bad)';go.disabled=false;return}
     let body=text;if(o.sign&&$('#mlSign')&&$('#mlSign').checked){msg.textContent='Getting the signing link…';const L=await signLinkFor(o.sign.e,o.sign.kind,o.sign.co||null);if(!L){go.disabled=false;msg.textContent='Couldn’t make the signing link. Untick it to send without it.';msg.style.color='var(--bad)';return}const u=signUrl(L.token);if(!body.includes(u))body=body.replace(/\s+$/,'')+`\n\nReview and sign here: ${u}`}
-    if(o.pay&&$('#mlPay')&&$('#mlPay').checked){msg.textContent='Getting the payment link…';const L=await payLinkFor(o.pay.e,o.pay.inv);if(!L){go.disabled=false;msg.textContent='Couldn’t make the payment link. Untick it to send without it.';msg.style.color='var(--bad)';return}const u=payUrl(L.token);if(!body.includes(u))body=body.replace(/\s+$/,'')+`\n\nPay online by card or bank: ${u}`}
+    if(o.pay&&$('#mlPay')&&$('#mlPay').checked){msg.textContent='Getting the payment link…';const L=await payLinkFor(o.pay.e,o.pay.inv);if(!L){go.disabled=false;msg.textContent='Couldn’t make the payment link. Untick it to send without it.';msg.style.color='var(--bad)';return}const u=payUrl(L.token);if(!body.includes(u))body=body.replace(/\s+$/,'')+`\n\nView and pay: ${u}`}
     msg.textContent='Sending…';const r=await mailFn({action:'send',to,subject,text:body,attachments,accent:(curTheme()||{}).acc||''});
     if(!r.ok){go.disabled=false;msg.textContent=mailErr(r.error);msg.style.color='var(--bad)';if(r.error==='reconnect'||r.error==='not_connected'){ui.mail=null;mailStatus(true)}return}
     const e=mailJob();if(e){(e.mailLog=e.mailLog||[]).push({at:new Date().toISOString(),to,subject,by:meLabel(),from:r.from||m.email||'',file:att?fname:''});
@@ -7493,6 +7493,10 @@ const payUrl=t=>location.origin+location.pathname+'?pay='+encodeURIComponent(t);
 const payFnUrl=()=>String(CFG&&CFG.supabaseUrl||'').replace(/\/$/,'')+'/functions/v1/pay';
 async function payFn(body){let r;try{r=await fetch(payFnUrl(),{method:'POST',headers:{'Content-Type':'application/json',apikey:CFG.supabaseKey},body:JSON.stringify(body)})}catch(e){return{error:'network'}}
   let d={};try{d=await r.json()}catch(e){}if(!r.ok&&!d.error)d.error=r.status===404?'not_deployed':'http_'+r.status;return d}
+// did the customer open the invoice? read from its latest View-and-pay link
+function invSeenH(e,inv){const L=(e.payLinks||[]).filter(x=>x.inv===inv.id).slice(-1)[0];if(!L)return'';
+  const t=x=>{const d=new Date(x);return fshort(locD(x))+' '+d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})};
+  return L.viewedAt||L.views?`<span class="bseen">${ICON.eye}Viewed ${t(L.lastViewedAt||L.viewedAt)}${L.views>1?` · ${L.views} times`:''}</span>`:`<span class="bseen bnot">${ICON.eye}Not viewed yet</span>`}
 function activePay(e,inv){return(e.payLinks||[]).filter(x=>x.inv===inv.id&&!x.revoked&&x.status!=='paid').slice(-1)[0]||null}
 async function sendPay(e,inv){const L=await payLinkFor(e,inv);if(L)payShareDialog(e,inv,L)}
 // the invoice's open pay link for the amount due: reuses it if it still matches, else makes a new one (null + a message if it can't)
@@ -7511,10 +7515,10 @@ async function payLinkFor(e,inv){
   const L={token,inv:inv.id,amount:due,created:new Date().toISOString(),by:meLabel(),status:'open'};(e.payLinks=e.payLinks||[]).push(L);
   if(!inv.sentAt)inv.sentAt=today();touch(e);save();render();return L}
 function payShareDialog(e,inv,L){const url=payUrl(L.token),first=custFirst(e.customer),co=S.settings.company||'',
-    msg=`Hi${first?' '+first:''}, here is invoice ${inv.num} for ${estName(e)} — ${money(L.amount)} due${inv.due?' by '+fshort(inv.due):''}. You can pay online by card or bank here: ${url}${co?' Thank you! '+co:''}`,
+    msg=`Hi${first?' '+first:''}, here is invoice ${inv.num} for ${estName(e)} — ${money(L.amount)} due${inv.due?' by '+fshort(inv.due):''}. View and pay online (card or bank): ${url}${co?' Thank you! '+co:''}`,
     subj=`Invoice ${inv.num}${co?' from '+co:''}`,ph=(e.customer.phone||'').replace(/[^\d+]/g,''),em=e.customer.email||'';
   ui.signMsg={msg,url,subj};
-  $('#dialog').innerHTML=`<div class="mback" style="z-index:85"><div class="modal" style="width:480px;height:auto"><div class="mh"><div><h3>Pay online link</h3><p>${esc(inv.num)} · ${money(L.amount)} due</p></div><button class="ib" data-dc title="Close">${ICON.x}</button></div>
+  $('#dialog').innerHTML=`<div class="mback" style="z-index:85"><div class="modal" style="width:480px;height:auto"><div class="mh"><div><h3>View and pay link</h3><p>${esc(inv.num)} · ${money(L.amount)} due</p></div><button class="ib" data-dc title="Close">${ICON.x}</button></div>
    <div class="mbd stackf"><p style="margin:0;font-size:14px">Your customer opens this link, sees the invoice and pays by card or bank on Stripe's secure page. The payment is recorded on this invoice automatically.</p>
     <div class="signlink"><input class="in" id="sgUrl" value="${esc(url)}" readonly><button class="btn sm" data-a="signCopy">${ICON.copy}Copy link</button></div>
     <div class="signsend"><a class="btn ${ph?'pri':''}" href="sms:${esc(ph)}?&body=${encodeURIComponent(msg)}">Text${ph?' '+esc(e.customer.phone):' message'}</a>
@@ -7525,7 +7529,7 @@ function payShareDialog(e,inv,L){const url=payUrl(L.token),first=custFirst(e.cus
 function payBarH(e,inv){if(!SUPA)return'';const L=activePay(e,inv);if(!L)return'';const d=x=>x?fshort(locD(x)):'';
   if(L.status==='processing')return`<div class="signbar">${ICON.money}<span><b>Bank payment processing</b> · ${money(L.amount)} — usually clears in a few business days</span></div>`;
   if(L.status==='failed')return`<div class="signbar sbad">${ICON.flag}<span><b>Online payment failed</b> · the customer can try again with the same link</span><button class="btn sm ghost" data-a="payLink" data-id="${inv.id}">Link</button></div>`;
-  return`<div class="signbar">${ICON.link}<span><b>Pay link sent</b> · ${money(L.amount)} · ${d(L.created)}${viewTxt(L)}</span><button class="btn sm ghost" data-a="payCancel" data-id="${inv.id}">Cancel</button></div>`}
+  return`<div class="signbar">${ICON.link}<span><b>View and pay link sent</b> · ${money(L.amount)} · ${d(L.created)}</span><button class="btn sm ghost" data-a="payCancel" data-id="${inv.id}">Cancel</button></div>`}
 // pick up payments: on start, when the app comes back to the front, and every minute while open
 async function checkPays(){if(!SUPA||!SB||PLAT.legacy||PLAT.state!=='ready'||PLAT.offBoot||!navigator.onLine||PLAT.chkPay)return;
   const open=[];S.estimates.forEach(e=>(e.payLinks||[]).forEach(L=>{if(!L.revoked&&(L.status==='open'||L.status==='processing'||L.status==='failed'))open.push([e,L])}));if(!open.length)return;
@@ -7614,11 +7618,11 @@ function viewBilling(e){
   if(seg==='subs')return`<div class="bwrap">${segH}${viewSubPay(e)}${foot}</div>`;
   const co=coSums(e),nb=r2(Math.max(b.toInv,0));
   const row=i=>{const st=invStatus(i),paid=invPaid(i),due=r2(i.amount-paid);
-    return`<div class="bir"><button class="bim" data-a="invEdit" data-id="${i.id}" title="Edit invoice"><b><span class="mono">${esc(i.num)}</span> · ${esc(i.type)}</b><small>${esc(i.desc||'')}</small><small>${i.sentAt?'Sent '+fshort(i.sentAt):'Not sent yet'}${i.due?' · due '+fshort(i.due):''}</small></button>
+    return`<div class="bir"><button class="bim" data-a="invEdit" data-id="${i.id}" title="Edit invoice"><b><span class="mono">${esc(i.num)}</span> · ${esc(i.type)}</b><small>${esc(i.desc||'')}</small><small>${i.sentAt?'Sent '+fshort(i.sentAt):'Not sent yet'}${i.due?' · due '+fshort(i.due):''}</small>${invSeenH(e,i)}</button>
      <div class="bia"><b>${money(i.amount)}</b><small>${st==='Paid'?'paid in full':paid?`${money(paid)} paid · <b>${money(due)}</b> due`:'nothing paid yet'}</small></div>
      <span class="pill ${INV_CLS[st]}">${st}</span>
      <div class="bib"><button class="btn sm pri" data-a="invOpen" data-id="${i.id}">${ICON.doc}Open &amp; send</button>${st!=='Paid'?`<button class="btn sm" data-a="payNew" data-id="${i.id}">${ICON.money}Record payment</button>`:''}</div>
-     <div class="bil">${st!=='Paid'&&payOn()?`<button class="linkbtn" data-a="payLink" data-id="${i.id}">${activePay(e,i)?'Pay link':'Pay online link'}</button>`:''}<button class="linkbtn" data-a="invEdit" data-id="${i.id}">Edit</button><button class="linkbtn" data-a="invSent" data-id="${i.id}">${i.sentAt?'Sent '+fshort(i.sentAt)+' (change)':'Mark sent'}</button>${paid?'':`<button class="linkbtn bdel" data-a="invDel" data-id="${i.id}">Delete</button>`}</div>
+     <div class="bil">${st!=='Paid'&&payOn()?`<button class="linkbtn" data-a="payLink" data-id="${i.id}">${activePay(e,i)?'View and pay link':'Get View and pay link'}</button>`:''}<button class="linkbtn" data-a="invEdit" data-id="${i.id}">Edit</button><button class="linkbtn" data-a="invSent" data-id="${i.id}">${i.sentAt?'Sent '+fshort(i.sentAt)+' (change)':'Mark sent'}</button>${paid?'':`<button class="linkbtn bdel" data-a="invDel" data-id="${i.id}">Delete</button>`}</div>
      ${(i.payments||[]).length?`<div class="invpays bfull">${i.payments.map(p=>`<div class="invpay" data-a="payEdit" data-inv="${i.id}" data-id="${p.id}" title="Edit payment"><span>${ICON.check}${fshort(p.date)} · ${esc(p.method)}${p.ref?' #'+esc(p.ref):''}</span><span>${money(+p.amount)} <button class="ib del" data-a="payDel" data-inv="${i.id}" data-id="${p.id}" title="Remove payment">${ICON.trash}</button></span></div>`).join('')}</div>`:''}
      ${(h=>h?`<div class="bfull">${h}</div>`:'')(payBarH(e,i))}</div>`};
   return`<div class="bwrap">${segH}
@@ -7707,7 +7711,7 @@ function invDoc(e,inv){
   ${st.payInstr?`<div class="dnotes"><div class="lb">How to pay</div><p>${esc(st.payInstr)}</p></div>`:''}
   ${st.invoiceNote?`<div class="dnotes"><p>${esc(st.invoiceNote)}</p></div>`:''}</div>`}
 function invMessage(e,inv,noLink){const due=r2(inv.amount-invPaid(inv)),first=custFirst(e.customer);
-  const L=!noLink&&activePay(e,inv),pl=L&&L.status==='open'&&Math.abs(L.amount-due)<.005?` Pay online by card or bank: ${payUrl(L.token)}`:'';
+  const L=!noLink&&activePay(e,inv),pl=L&&L.status==='open'&&Math.abs(L.amount-due)<.005?` View and pay: ${payUrl(L.token)}`:'';
   return`Hi${first?' '+first:''}, attached is invoice ${inv.num} for ${estName(e)}: ${inv.desc||inv.type} — ${money(due)} due${inv.due?' by '+fshort(inv.due):''}.${pl} ${S.settings.payInstr||''} Thank you! ${S.settings.company||''}`.replace(/\s+/g,' ').trim()}
 // the invoice goes out with the original estimate and every approved change order behind it, so everyone is looking at the same numbers
 function estOrigDoc(e){return estDoc(Object.assign({},e,{rooms:e.rooms.filter(r=>!r.coArea).map(r=>Object.assign({},r,{items:r.items.filter(li=>!li.co)}))}))}
