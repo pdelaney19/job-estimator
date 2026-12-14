@@ -2508,7 +2508,7 @@ document.addEventListener('keydown',ev=>{if(!(ev.ctrlKey||ev.metaKey)||ev.altKey
 function save(){
   if(!UNDO.skip)try{undoNote()}catch(x){}
   if(PLAT.state==='local'){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Could not save — browser storage is unavailable','bad')}return}
-  if(PLAT.state==='ready'){clearTimeout(PLAT.timer);PLAT.timer=setTimeout(flush,350);setSync('saving');if(typeof qboAuto==='function')qboAuto()}}
+  if(PLAT.state==='ready'){clearTimeout(PLAT.timer);PLAT.timer=setTimeout(flush,350);setSync('saving');if(typeof qboAuto==='function')qboAuto();try{if(olTrMode()!=='off'||Object.keys(olTrMap()).length)olTrSoon()}catch(x){}}}
 window.addEventListener('pagehide',()=>{if(PLAT.state==='ready'){clearTimeout(PLAT.timer);flush()}});
 document.addEventListener('change',ev=>{const t=ev.target;if(!t||!t.dataset||!t.dataset.nhn)return;const n=t.value.trim();if(!n){render();return}navHeadsSet(navHeads().map(h=>h.id===t.dataset.nhn?Object.assign({},h,{name:n.slice(0,30)}):h))});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&PLAT.state==='ready'){clearTimeout(PLAT.timer);flush()}});
@@ -5726,10 +5726,35 @@ function viewMyCal(){if(ui.calAll===undefined)ui.calAll=can('all_projects');cons
       <div class="moday"><div class="modh"><b>${SD.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}</b><button class="btn sm" data-a="evNew" data-v="${sel}">${ICON.plus}Event</button></div>${SL.length?`<div class="modl">${SL.map(card).join('')}</div>`:'<div class="muted" style="font-size:14px;padding:4px 2px">Nothing on this day.</div>'}</div>`})()
    :`<div class="wkgrid">${days.map(d=>{const L=items.filter(x=>x.date===d).sort((a,b)=>(a.start?1:0)-(b.start?1:0)||(a.start||'').localeCompare(b.start||''));const D=pD(d);
      return`<div class="wkday ${d===t0?'today':''} ${isWEraw(D)?'we':''}"><div class="wkh"><span>${D.toLocaleDateString('en-US',{weekday:'short'})}</span><b>${D.getDate()}</b><button class="ib wkadd" data-a="evNew" data-v="${d}" aria-label="Add an event on ${D.toLocaleDateString('en-US',{weekday:'long'})}">${ICON.plus}</button></div>${L.length?L.map(card).join(''):'<div class="wknone">—</div>'}</div>`}).join('')}</div>`}
+   ${SUPA?`<div class="card calshare"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b style="font-size:14.5px">Put scheduled trades on my Outlook calendar</b><div class="seg">${[['off','Off'],['mine','Jobs I manage'],...(can('all_projects')?[['all','All jobs']]:[])].map(([k,l])=>`<button data-a="olTrMode" data-v="${k}" class="${olTrMode()===k?'on':''}">${l}</button>`).join('')}</div></div><span class="muted" style="font-size:13.5px">${!mailOn()?'Connect your email in Settings → My account first.':olTrMode()==='off'?'Each trade shows as an all-day event for the days it’s on site, and moves when you reschedule it. Outlook puts it on your iPhone too.':`${Object.keys(olTrMap()).length} trade${Object.keys(olTrMap()).length===1?'':'s'} on your Outlook calendar · they move when you reschedule and come off when a trade is removed.`}</span></div>`:''}
    <div class="card calshare"><label class="ck2" style="margin:0"><input type="checkbox" id="calShareMe" ${calShares(me)?'checked':''}> Share my calendar with teammates</label><span class="muted" style="font-size:13.5px">${calShares(me)?'Teammates can turn on your calendar to plan around you. Private events show to them as “Busy”.':'Only you see it. Events you invite people to still show on theirs.'}</span>${others.length?'':`<span class="muted" style="font-size:13.5px">${calPeople().length>1?'No teammate shares their calendar yet.':'Add teammates under Settings → Team & logins to share calendars and invite them.'}</span>`}</div>`}
 // who's busy around an event's time (only calendars you can see: your own, shared ones, and anyone already on the event)
 function calClash(ev){const out=[];[ev.owner,...(ev.invitees||[])].forEach(k=>{if(k!==calMe()&&!calShares(k))return;calItemsFor(k,ev.date,ev.date).forEach(x=>{if(x.kind==='ev'&&x.ev.id===ev.id)return;if(x.kind==='trade')return;
   if(!ev.allDay&&x.start&&ev.start){const a1=ev.start,a2=ev.end||ev.start,b1=x.start,b2=x.end||x.start;if(a1>b2||b1>a2)return}out.push(`${calName(k)}: ${x.title}${x.start?' '+tm12(x.start)+(x.end?'–'+tm12(x.end):''):' (all day)'}`)})});return[...new Set(out)]}
+// scheduled trades → your Outlook calendar (all-day events for the days on site). Per person; the list of what's there is kept with the company data so each device knows.
+const olTrMode=()=>((S.settings.olTr||{})[calMe()])||'off';
+const olTrMap=()=>((S.settings.olTrMap||{})[calMe()])||{};
+function olTrMapSet(m){S.settings.olTrMap=Object.assign({},S.settings.olTrMap||{},{[calMe()]:m})}
+function olTrWanted(){const mode=olTrMode(),me=calMe(),from=addDays(todayL(),-30),out={};if(mode==='off')return out;
+  S.estimates.filter(e=>e.status==='Approved'&&e.project&&e.project.status!=='Complete'&&(mode==='all'?can('all_projects'):e.project.pm===me)).forEach(e=>{wkFor(e);(e.schedule||[]).forEach(t=>{if(!t.start||t.status==='Done')return;const en=t.end||t.start;if(en<from)return;
+    const addr=[e.address,e.city,[e.st,e.zip].filter(Boolean).join(' ')].filter(Boolean).join(', '),who=subLabel(t.subId),sp=(S.subs.find(s=>s.id===t.subId)||{}).phone;
+    const b={title:`${t.name}${who?' ('+who+')':''} — ${estName(e)}`,date:t.start,endDate:en,allDay:true,loc:addr,notes:[`${t.name} — ${t.days||1} workday${t.days==1?'':'s'}`,`Job: ${estName(e)} (EST-${e.num})`,who?`Sub: ${who}${sp?' · '+sp:''}`:'No sub assigned yet',e.project.pm?`PM: ${teamName(e.project.pm)}`:'',location.origin+location.pathname].filter(Boolean).join('\n')};
+    out[t.id]={b,sig:[b.title,b.date,b.endDate,b.loc,b.notes].join('|'),e,t}})});WK.on=false;return out}
+let OLTR={busy:false,timer:0,warned:false};
+function olTrSoon(ms){clearTimeout(OLTR.timer);OLTR.timer=setTimeout(olTrSync,ms||4000)}
+async function olTrSync(){if(OLTR.busy||!mailOn()||PLAT.state!=='ready')return;const want=olTrWanted(),map=Object.assign({},olTrMap());
+  const todo=[...Object.keys(want).filter(k=>!map[k]||map[k].sig!==want[k].sig),...Object.keys(map).filter(k=>!want[k])];if(!todo.length)return;
+  OLTR.busy=true;let n=0,changed=false;const tz=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone}catch(e){return'UTC'}})();
+  try{for(const k of todo.slice(0,25)){const w=want[k],m=map[k];let r;
+      if(!w){// trade removed, unscheduled, finished or moved off your list: a finished trade stays in Outlook, the rest come off
+        const st=calFindTrade(k);if(st&&st.t.status==='Done'){delete map[k];changed=true;continue}
+        r=await mailFn({action:'calDel',id:m.id});if(r&&r.ok){delete map[k];changed=true;n++}}
+      else{r=m?await mailFn(Object.assign({action:'calUpdate',id:m.id,tz},w.b)):null;if(!r||r.error==='gone')r=await mailFn(Object.assign({action:'calAdd',tz},w.b));if(r&&r.ok){map[k]={id:r.id||m.id,sig:w.sig};changed=true;n++}}
+      if(r&&r.error){if(r.error==='reconnect'&&!OLTR.warned){OLTR.warned=true;toast('To put trades on Outlook, reconnect your email once (Settings → My account) and allow calendar access.','bad')}if(['reconnect','not_connected','not_deployed','network','signin'].includes(r.error))break}}}
+  finally{OLTR.busy=false}
+  if(changed){olTrMapSet(map);save();if(V.view==='calendar')render()}
+  if(todo.length>25&&n)olTrSoon(1500)}
+function calFindTrade(id){for(const e of S.estimates){const t=(e.schedule||[]).find(x=>x.id===id);if(t)return{e,t}}return null}
 // Outlook calendar: through the connected Microsoft 365 email (mail function); without it, a calendar file to open in Outlook
 const olPref=v=>{try{if(v===undefined)return localStorage.getItem('olAdd')!=='0';localStorage.setItem('olAdd',v?'1':'0')}catch(e){}return true};
 function evIcs(o){const d=o.date.replace(/-/g,''),t=x=>x.replace(':','')+'00',stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
@@ -6566,7 +6591,7 @@ async function mailFn(body){let tok='';try{const s=SB&&(await SB.auth.getSession
   let d={};try{d=await r.json()}catch(e){}if(!r.ok&&!d.error)d.error=r.status===404?'not_deployed':'http_'+r.status;return d}
 const mailErr=e=>({not_deployed:'The email helper isn’t set up on your server yet.',not_configured:'The Microsoft keys aren’t set in Supabase yet.',network:'Couldn’t reach your server — check your connection.',signin:'Sign in again, then retry.',not_connected:'Connect your email first: Settings → My account.',reconnect:'Your email connection needs renewing — reconnect it in Settings → My account.',server:'The email helper hit an error.',bad_return:'Open the app from its normal address, then try again.'}[e]||e||'Something went wrong');
 async function mailStatus(force){if(!SUPA||PLAT.legacy||PLAT.state!=='ready'||!navigator.onLine)return;if(ui.mail&&!force&&Date.now()-ui.mail.at<300000)return;
-  ui.mail=Object.assign({},ui.mail||{},{at:Date.now(),loading:true});const r=await mailFn({action:'status'});ui.mail=Object.assign({at:Date.now()},r);if(V.view==='profile')render()}
+  ui.mail=Object.assign({},ui.mail||{},{at:Date.now(),loading:true});const r=await mailFn({action:'status'});ui.mail=Object.assign({at:Date.now()},r);if(V.view==='profile')render();if(r&&r.connected)olTrSoon(2500)}
 const mailOn=()=>!!(SUPA&&ui.mail&&ui.mail.connected);
 setInterval(()=>{if(!ui.mailBoot&&SUPA&&!PLAT.legacy&&PLAT.state==='ready'){ui.mailBoot=1;mailStatus(true)}},5000);
 function mailCardH(){const m=ui.mail,adm=PLAT.role==='owner'||PLAT.role==='admin';
@@ -8171,6 +8196,8 @@ const A={
  ldWinP:async a=>{const L=(S.leads||[]).find(x=>x.id===a.dataset.id),e=L&&leadEst(L);if(!e)return;if(await ask({title:`Mark ${L.name||'this lead'} as won?`,msg:`EST-${e.num} becomes an approved project at ${money(totals(e).total)}, ready to schedule.`,ok:'Won — start project'}))leadWin(L)},
  ldEst:a=>{const L=(S.leads||[]).find(x=>x.id===a.dataset.id);if(L)leadToEst(L)},
  ldT:a=>{ui.ldT=a.dataset.v;render()},
+ olTrMode:a=>{const v=a.dataset.v;if(v!=='off'&&!mailOn()){toast('Connect your email first: Settings → My account','bad');return}S.settings.olTr=Object.assign({},S.settings.olTr||{},{[calMe()]:v});save();render();
+   if(v==='off'){const n=Object.keys(olTrMap()).length;if(n)toast(`Taking ${n} trade${n>1?'s':''} off your Outlook calendar…`);olTrSoon(300)}else{toast('Adding scheduled trades to your Outlook calendar…');olTrSoon(300)}},
  evNew:a=>{closeSheet();evDialog(null,a&&a.dataset&&a.dataset.v)},
  evOpen:a=>{const ev=(S.events||[]).find(x=>x.id===a.dataset.id);if(ev)evDialog(ev)},
  calWk:a=>{const n=+a.dataset.v;ui.calWk=n?addDays(ui.calWk||calWeek(todayL()),n):calWeek(todayL());render()},

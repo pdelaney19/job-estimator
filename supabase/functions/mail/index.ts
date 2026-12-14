@@ -109,7 +109,11 @@ function evGraph(b: any) {
   const tz = /^[A-Za-z_]+(\/[A-Za-z0-9_+\-]+){0,2}$/.test(String(b.tz ?? "")) ? String(b.tz) : "UTC";
   const plus = (d: string, days: number) => { const x = new Date(d + "T00:00:00Z"); x.setUTCDate(x.getUTCDate() + days); return x.toISOString().slice(0, 10); };
   let start: string, end: string;
-  if (b.allDay) { start = `${date}T00:00:00`; end = `${plus(date, 1)}T00:00:00`; }
+  if (b.allDay) {
+    // endDate: last day of a multi-day item (a trade on site several days); defaults to the same day
+    const last = /^\d{4}-\d{2}-\d{2}$/.test(String(b.endDate ?? "")) && String(b.endDate) >= date ? String(b.endDate) : date;
+    start = `${date}T00:00:00`; end = `${plus(last, 1)}T00:00:00`;
+  }
   else {
     const s = HHMM.test(String(b.start)) ? String(b.start) : "09:00";
     let e = HHMM.test(String(b.end)) ? String(b.end) : "";
