@@ -1025,6 +1025,27 @@ html:has(#modal .mback) body,html:has(#dialog .mback) body,html:has(#msheet .msc
 @media (max-width:760px){.cbar.cbig{padding:3px 4px}.cbar.cbig b{font-size:12px}.cbar.cbig small{font-size:11px}.calcard .calhd{flex-direction:column;align-items:stretch}.calnav{flex-wrap:wrap;gap:6px}}
 /* schedule v2 */
 .schwrap{display:flex;flex-direction:column}
+.rvwrap{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:start;max-width:920px}.rvmain{display:flex;flex-direction:column;gap:14px;min-width:0}
+.rvtop{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between;font-size:15px}
+.rvh{display:flex;align-items:center;gap:8px;padding:12px 16px;font-weight:700;font-size:14.5px;border-bottom:1px solid var(--line)}.rvh svg{width:16px;height:16px}
+.rvnow{padding:0;overflow:hidden;border-color:color-mix(in srgb,var(--bad) 35%,var(--line))}.rvhnow{color:var(--bad);background:var(--badbg)}
+.rvlater,.rvfield{padding:0;overflow:hidden}.rvok{display:flex;align-items:center;gap:10px;padding:16px;color:var(--ok);font-weight:600}.rvok svg{width:18px;height:18px}
+.rvday{display:grid;grid-template-columns:62px minmax(0,1fr);border-top:2px solid var(--line)}.rvday:first-of-type{border-top:0}
+.rvd{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 4px;background:var(--line2);border-right:1px solid var(--line);line-height:1.1}.rvd b{font-size:20px}.rvd small{font-size:11.5px;color:var(--ink2);text-transform:uppercase;letter-spacing:.04em}
+.rvr{display:flex;align-items:center;gap:12px;padding:11px 14px}.rvlist .rvr+.rvr,.rvnow .rvr+.rvr{border-top:1px solid var(--line2)}
+.rvi{flex:none;width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:var(--rc-bg);color:var(--rc)}.rvi svg{width:16px;height:16px}
+.rvm{flex:1;min-width:0;border:0;background:none;padding:0;text-align:left;font:inherit;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;gap:1px}
+.rvm b{font-weight:600;font-size:14.5px}.rvm small{font-size:13px;color:var(--ink2)}.rvtag{font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--rc)}
+.rvis{color:var(--bad)!important}.rvis svg{width:12px;height:12px;vertical-align:-1px}
+.rvb{display:flex;gap:4px;align-items:center;flex:none}.rvbig{padding:14px 16px}.rvbig .rvm b{font-size:15.5px}
+.rv-pre{--rc:#0f766e;--rc-bg:#e2f3f0}.rv-end{--rc:#6d28d9;--rc-bg:#efe9fd}.rv-late{--rc:#b42318;--rc-bg:#fde8e6}.rv-pay{--rc:#b45309;--rc-bg:#fdf0dc}.rv-warr{--rc:#1d4ed8;--rc-bg:#e7eefc}
+html.dark .rv-pre{--rc:#5eead4;--rc-bg:rgba(94,234,212,.12)}html.dark .rv-end{--rc:#c4b5fd;--rc-bg:rgba(196,181,253,.12)}html.dark .rv-late{--rc:#fca5a5;--rc-bg:rgba(252,165,165,.12)}html.dark .rv-pay{--rc:#fcd34d;--rc-bg:rgba(252,211,77,.12)}html.dark .rv-warr{--rc:#93c5fd;--rc-bg:rgba(147,197,253,.12)}
+.rvflag{background:color-mix(in srgb,var(--bad) 5%,transparent)}.rvhelp{font-size:13px;color:var(--ink2);text-align:center}
+.rvn{display:flex;flex-direction:column;gap:3px;width:100%;text-align:left;border:0;border-top:1px solid var(--line2);background:none;padding:12px 16px;font:inherit;color:var(--ink);cursor:pointer}.rvn:first-of-type{border-top:0}.rvn:hover,.rvm:hover b{color:var(--acc)}
+.rvnt{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--ink2);text-transform:uppercase;letter-spacing:.04em}.rvnt i{width:8px;height:8px;border-radius:50%}
+.rvnb{font-size:14px;line-height:1.4}.rvn small{font-size:12px;color:var(--ink3)}.rvnf .rvnb{color:var(--bad)}.rvnone{padding:16px;font-size:13.5px;color:var(--ink2)}
+
+@media (max-width:640px){.rvr{flex-wrap:wrap}.rvm{flex-basis:calc(100% - 44px)}.rvb{margin-left:44px}.rvday{grid-template-columns:48px minmax(0,1fr)}.rvd b{font-size:17px}}
 .schneed{display:flex;flex-direction:column;gap:4px;font-size:13.5px;color:var(--ink2);text-align:right}.schneed b{color:var(--warn)}
 .schbar2{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 12px}.schseg button{display:inline-flex;align-items:center;gap:6px}.schseg svg{width:15px;height:15px}
 .sltab{padding:0;overflow:hidden}
@@ -4859,16 +4880,30 @@ function remRow(r,showProj){const pm=teamName(r.e.project.pm),t=r.t,who=subLabel
    <div class="rembtns"><button class="btn sm remiss" data-a="remIssue" data-id="${r.e.id}" data-v="${esc(r.key)}" title="Flag a problem — saved to this trade's progress notes">${ICON.flag}${flag?'Update issue':'Issue'}</button>
     ${r.kind==='pay'?`<button class="btn sm remok" data-a="subPay" data-id="${r.e.id}" data-sow="${r.sow.id}" title="Record what you paid">${ICON.check}Record payment</button>`
      :`<button class="btn sm remok" data-a="remDone" data-id="${r.e.id}" data-v="${esc(r.key)}" title="${k.done} — clears this reminder">${ICON.check}${flag?'Resolved':k.done}</button>`}</div></div>`}
-// project Reminders tab: what's due, coming up, and the latest notes from the field
-function viewRem(e){const rs=remindersFor(e),t0=todayL(),now=rs.filter(r=>r.over||r.today||(e.project.remFlag||{})[r.key]),later=rs.filter(r=>!now.includes(r));
+// project Reminders tab: "needs attention now" on top, then "coming up" by day; field notes kept apart on the side
+const RVIC={pre:'phone',end:'pin',late:'flag',pay:'money',warr:'shield'};
+function rvRow(r,big){const t=r.t,who=subLabel(t.subId),k=REMK[r.kind],flag=(r.e.project.remFlag||{})[r.key],sp=t.subId?(S.subs.find(s=>s.id===t.subId)||{}).phone:'';
+  const what=r.kind==='warr'?remShort(r):r.kind==='pay'?`Pay ${who||r.sow.subCompany||r.sow.subName||'the sub'} ${money(r.bal)}`:r.kind==='pre'?(who?`Call ${who} to confirm ${t.name}`:`Pick a sub for ${t.name}`)
+    :r.kind==='end'?`Check that ${t.name} is finished`:`${t.name} is past due`;
+  const det=r.kind==='warr'?'':r.kind==='pay'?`${t.name} · ${r.sow.num}`:r.kind==='pre'?`Starts ${fday(t.start)}${sp?' · '+sp:''}`:r.kind==='end'?`Due ${fday(t.end)}${who?' · '+who:''}`:`Was due ${fday(t.end)} — confirm it’s done or move the dates`;
+  const when=r.kind==='late'?'Overdue':r.over?'Overdue':r.today?'Today':'';
+  return`<div class="rvr rv-${r.kind} ${flag?'rvflag':''} ${big?'rvbig':''}"><span class="rvi">${ICON[RVIC[r.kind]]||ICON.bell}</span>
+   <button class="rvm" data-a="remOpen" data-id="${r.e.id}" data-v="${esc(r.key)}" title="Open — notes, photos, dates"><span class="rvtag">${k.tag}${when&&big&&r.kind!=='late'?` · ${when}`:''}</span><b>${esc(what)}</b>${det?`<small>${esc(det)}</small>`:''}${flag?`<small class="rvis">${ICON.flag}Issue: ${esc(flag)}</small>`:''}</button>
+   <span class="rvb">${r.kind==='pay'?`<button class="btn sm ${big?'pri':''}" data-a="subPay" data-id="${r.e.id}" data-sow="${r.sow.id}">${ICON.check}Record payment</button>`:`<button class="btn sm ${big?'pri':''}" data-a="remDone" data-id="${r.e.id}" data-v="${esc(r.key)}" title="Clears this reminder">${ICON.check}${flag?'Resolved':k.done}</button>`}
+    <button class="ib" data-a="remIssue" data-id="${r.e.id}" data-v="${esc(r.key)}" title="${flag?'Update the issue':'Flag a problem'}">${ICON.flag}</button><button class="ib" data-a="remIcs" data-id="${r.e.id}" data-v="${esc(r.key)}" title="Add to my calendar">${ICON.cal}</button></span></div>`}
+function viewRem(e){const rs=remindersFor(e),t0=todayL(),tm=addDays(t0,1),fl=e.project.remFlag||{},now=rs.filter(r=>r.over||r.today||fl[r.key]),later=rs.filter(r=>!now.includes(r));
+  ui.agList=rs.map(r=>r.key);
   const log=e.schedule.flatMap(t=>(t.log||[]).map(n=>({t,n}))).sort((a,b)=>b.n.at.localeCompare(a.n.at)).slice(0,12);
-  const pm=teamName(e.project.pm);
-  return`<div class="grid" style="gap:16px"><div>
-  ${pm?`<div class="muted ptip">Reminders for ${esc(pm)} — made from the trade dates on the Schedule tab</div>`:''}
-  ${agendaH(rs)}</div>
-  <div class="card"><div class="ch"><h3>Latest updates from the field</h3><span class="muted" style="font-size:13.5px">Notes, check-ins and issues from each trade</span></div>
-   ${log.length?`<div class="remlist">${log.map(({t,n})=>`<div class="remrow ${n.flag?'flagged':''}"><div class="remt" data-a="taskLog" data-id="${t.id}"><div class="remtop"><span class="remtag rk-${n.flag?'late':'pre'}">${esc(t.name)}</span><em class="remdue">${new Date(n.at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}${n.by?' · '+esc(n.by):''}</em></div><b style="font-weight:500">${esc(n.note)}</b></div></div>`).join('')}</div>`
-   :`<div class="empty" style="padding:22px 16px"><p>No notes yet. Add notes and photos from a trade on the Schedule tab or the calendar.</p></div>`}</div></div>`}
+  const pm=teamName(e.project.pm),days=[...new Set(later.map(r=>r.date))].sort();
+  const dl=d=>{const D=pD(d);return`<span class="rvd"><small>${d===tm?'Tmrw':D.toLocaleDateString('en-US',{weekday:'short'})}</small><b>${D.getDate()}</b><small>${D.toLocaleDateString('en-US',{month:'short'})}</small></span>`};
+  return`<div class="rvwrap"><div class="rvmain">
+   <div class="rvtop"><div><b>${now.length?`${now.length} need${now.length===1?'s':''} attention now`:'Nothing due right now'}</b><span class="muted"> · ${later.length} coming up${pm?' · for '+esc(pm):''}</span></div>${rs.length?`<button class="btn sm" data-a="remIcsAll">${ICON.cal}Add all to my calendar</button>`:''}</div>
+   ${now.length?`<div class="card rvnow"><div class="rvh rvhnow">${ICON.flag}Needs attention now</div>${now.map(r=>rvRow(r,true)).join('')}</div>`:`<div class="card rvok">${ICON.check}<span>You’re all caught up on this job</span></div>`}
+   ${later.length?`<div class="card rvlater"><div class="rvh">Coming up</div>${days.map(d=>`<div class="rvday">${dl(d)}<div class="rvlist">${later.filter(r=>r.date===d).map(r=>rvRow(r,false)).join('')}</div></div>`).join('')}</div>`:''}
+   <div class="rvhelp">Reminders come from the trade dates on the Schedule. Click one to open the trade.</div></div>
+  <aside class="card rvfield"><div class="rvh">${ICON.note||ICON.doc}Notes from the field</div>
+   ${log.length?log.map(({t,n})=>`<button class="rvn ${n.flag?'rvnf':''}" data-a="taskLog" data-id="${t.id}"><span class="rvnt"><i style="background:${tradeColor(t.trade)}"></i>${esc(t.name)}</span><span class="rvnb">${esc(n.note)}</span><small>${new Date(n.at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}${n.by?' · '+esc(n.by):''}</small></button>`).join('')
+   :`<div class="rvnone">No notes yet. Notes and photos added to a trade show here.</div>`}</aside></div>`}
 function remCard(list,title,showProj){return list.length?`<div class="card remcard"><div class="ch"><h3>${title}</h3><span class="muted" style="font-size:13.5px">${list.filter(r=>r.over||r.today).length} due now</span></div><div class="remlist">${list.map(r=>remRow(r,showProj)).join('')}</div></div>`:''}
 const cls=s=>String(s).replace(/\s/g,'');
 const pad2=n=>String(n).padStart(2,'0');
