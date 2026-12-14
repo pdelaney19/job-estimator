@@ -1359,7 +1359,7 @@ body.kpfull #view>.card{margin:24px}
 .kpwrap iframe{width:100%;height:100%;border:0;display:block}
 @media(max-width:760px){.kpwrap{height:calc(100vh - 200px);min-height:480px;border-radius:12px}.kpsum .btn{width:100%;justify-content:center}}
 .navpin{margin-top:auto;padding-top:10px;border-top:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column;gap:3px}
-.navh{font-size:12.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#7d8aa3;padding:10px 14px 3px}
+.navempty{font-size:12.5px;color:rgba(255,255,255,.35);padding:4px 14px 6px;font-style:italic}.navh{font-size:12.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#7d8aa3;padding:10px 14px 3px}
 .side .foot{font-size:13px;flex:none;padding:12px 18px}.side .fpl{margin-top:10px}@media(max-height:1000px){.side .fpl{display:none}}
 .sidets{display:flex;align-items:center;gap:4px;margin-bottom:14px}.sidets>span{flex:1;color:#aeb9cc;font-weight:600;font-size:14px}
 .sidets button{all:unset;cursor:pointer;width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font-weight:700;color:#cbd5e1;background:rgba(255,255,255,.06);line-height:1}.sidets button.on{background:var(--acc);color:#fff}
@@ -2481,6 +2481,7 @@ function save(){
   if(PLAT.state==='local'){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Could not save — browser storage is unavailable','bad')}return}
   if(PLAT.state==='ready'){clearTimeout(PLAT.timer);PLAT.timer=setTimeout(flush,350);setSync('saving');if(typeof qboAuto==='function')qboAuto()}}
 window.addEventListener('pagehide',()=>{if(PLAT.state==='ready'){clearTimeout(PLAT.timer);flush()}});
+document.addEventListener('change',ev=>{const t=ev.target;if(!t||!t.dataset||!t.dataset.nhn)return;const n=t.value.trim();if(!n){render();return}navHeadsSet(navHeads().map(h=>h.id===t.dataset.nhn?Object.assign({},h,{name:n.slice(0,30)}):h))});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&PLAT.state==='ready'){clearTimeout(PLAT.timer);flush()}});
 let V={view:'today',id:null,tab:'items',from:'today'};
 // reopen where you left off after a refresh (this device only)
@@ -2736,8 +2737,11 @@ const NAVDEF=[['today','Home','home'],['chat','Team chat','chat'],['calendar','C
 // pinned to the bottom of the side menu, not part of the drag order
 const NAVPIN=[['company','Settings','gear'],['help','Help','bulb']];
 // side menu sections (one plain list for now; add [key,heading,items] entries to bring headings back). Dragging under a heading moves an item there (per login)
-const NAVSEC=[['','',NAVDEF.map(n=>n[0])]];
-const navGrpOf=k=>{const o=((S.settings.navGrp||{})[navKey()])||{};if(k in o&&NAVSEC.some(s=>s[0]===o[k]))return o[k];const s=NAVSEC.find(s=>s[2].includes(k));return s?s[0]:'office'};
+// each person can add their own headings (Settings > Side menu); items with no heading sit at the top
+const navHeads=()=>((S.settings.navHead||{})[navKey()])||[];
+const navSecs=()=>[['','',NAVDEF.map(n=>n[0])],...navHeads().map(h=>[h.id,h.name,[]])];
+function navHeadsSet(list){S.settings.navHead=Object.assign({},S.settings.navHead||{},{[navKey()]:list});save();render()}
+const navGrpOf=k=>{const o=((S.settings.navGrp||{})[navKey()])||{};if(k in o&&navSecs().some(s=>s[0]===o[k]))return o[k];return ''};
 const COVIEWS=['settings','prices','plan','files','profile','quoteform'];
 const navKey=()=>PLAT.uid||'local';
 function navOrdered(){const o=((S.settings.navOrder||{})[navKey()])||[],ix=k=>{const i=o.indexOf(k);return i<0?100+NAVDEF.findIndex(n=>n[0]===k):i};return NAVDEF.slice().sort((a,b)=>ix(a[0])-ix(b[0]))}
@@ -2749,8 +2753,8 @@ let NAV_DRAG=null,NAV_SUPPRESS=false;
     if(st.touch){clearTimeout(hold);hold=setTimeout(begin,380)}});
   window.addEventListener('pointermove',ev=>{if(!st||ev.pointerId!==st.id)return;const dy=ev.clientY-st.y;
     if(!NAV_DRAG){if(st.touch){if(Math.abs(dy)>8){clearTimeout(hold);st=null}return}if(Math.abs(dy)<6)return;begin()}
-    ev.preventDefault();const bs=[...nav.querySelectorAll('button[data-nk]')].filter(x=>x!==NAV_DRAG.btn),after=bs.find(x=>{const r=x.getBoundingClientRect();return ev.clientY<r.top+r.height/2});
-    if(after)nav.insertBefore(NAV_DRAG.btn,after);else nav.appendChild(NAV_DRAG.btn)},{passive:false});
+    ev.preventDefault();const bs=[...nav.querySelectorAll('button[data-nk],.navh')].filter(x=>x!==NAV_DRAG.btn),after=bs.find(x=>{const r=x.getBoundingClientRect();return ev.clientY<r.top+r.height/2});
+    if(after)nav.insertBefore(NAV_DRAG.btn,after);else nav.insertBefore(NAV_DRAG.btn,nav.querySelector('.navpin'))},{passive:false});
   const end=ev=>{clearTimeout(hold);if(!st||(ev&&ev.pointerId!==st.id))return;const d=NAV_DRAG;st=null;if(!d)return;
     d.btn.classList.remove('navdrag');nav.classList.remove('navdragging');NAV_DRAG=null;
     const vis=[],grp={};let g='';[...nav.children].forEach(x=>{if(x.classList.contains('navh'))g=x.dataset.ng||'';else if(x.dataset&&x.dataset.nk){vis.push(x.dataset.nk);grp[x.dataset.nk]=g}});
@@ -2769,7 +2773,7 @@ function renderNav(){
   const cu=chatUnread(),chbadge=cu.n?`<em class="nbadge" title="${cu.n} new message${cu.n>1?"s":""}${cu.me?" · you were tagged":""}">${cu.n}</em>`:"";
   const ni=(S.events||[]).filter(ev=>(ev.invitees||[]).includes(calMe())&&!(ev.rsvp||{})[calMe()]&&ev.date>=todayL()).length,cbadge=ni?`<em class="nbadge" title="${ni} invite${ni>1?'s':''} to answer">${ni}</em>`:'';
   const ready0=PLAT.state==='ready'||PLAT.state==='local';
-  if(!NAV_DRAG)$('#nav').innerHTML=(can('estimates')||can('mitigation')?`<button class="navnew" data-a="newAny" ${ready0?'':'disabled'}>${ICON.plus}New</button>`:'')+(()=>{const vis=it.filter(([k])=>(!VPERM[k]||can(VPERM[k]))&&(k!=='kitchen'||addonOn('kitchen'))&&(k!=='chat'||(SUPA&&!PLAT.legacy)));return NAVSEC.map(([g,h])=>{const its=vis.filter(([k])=>navGrpOf(k)===g);return its.length?(h?`<div class="navh" data-ng="${g}">${h}</div>`:'')+its.map(([k,l,i])=>`<button data-a="nav" data-v="${k}" data-nk="${k}" class="${cv===k?'on':''}" title="Drag to move it up or down the menu">${ICON[i]}<span>${l}</span>${k==='projects'?badge:k==='calendar'?cbadge:k==='chat'?chbadge:''}</button>`).join(''):''}).join('')})()
+  if(!NAV_DRAG)$('#nav').innerHTML=(can('estimates')||can('mitigation')?`<button class="navnew" data-a="newAny" ${ready0?'':'disabled'}>${ICON.plus}New</button>`:'')+(()=>{const vis=it.filter(([k])=>(!VPERM[k]||can(VPERM[k]))&&(k!=='kitchen'||addonOn('kitchen'))&&(k!=='chat'||(SUPA&&!PLAT.legacy)));return navSecs().map(([g,h])=>{const its=vis.filter(([k])=>navGrpOf(k)===g);return its.length||g?(h?`<div class="navh" data-ng="${g}">${esc(h)}</div>`:'')+(!its.length?`<div class="navempty">Drag items here</div>`:'')+its.map(([k,l,i])=>`<button data-a="nav" data-v="${k}" data-nk="${k}" class="${cv===k?'on':''}" title="Drag to move it up or down the menu">${ICON[i]}<span>${l}</span>${k==='projects'?badge:k==='calendar'?cbadge:k==='chat'?chbadge:''}</button>`).join(''):''}).join('')})()
     +`<div class="navpin">${NAVPIN.map(([k,l,i])=>`<button data-a="nav" data-v="${k}" class="${cv===k?'on':''}">${ICON[i]}<span>${l}</span>${k==='company'?sbadge:''}</button>`).join('')}</div>`;
   $('#brandName').innerHTML=`${esc(S.settings.company||'Delkos Portal')}<small>Estimates &amp; jobs</small>`;
   $('#sideFoot').innerHTML=`${PLAT.me?`<button class="acct" data-a="nav" data-v="profile" title="Your profile"><img src="${esc(meAvatar())}" alt=""><span><b>${esc(PLAT.me.name||'Signed in')}</b><small>Claude account</small></span></button>`:''}<div class="syncState" id="syncState">${syncLabel()}</div><div class="fpl">Price list active<b>${monTag(CUR)} · ${monLong(CUR)}</b>Next update ${new Date(new Date().getFullYear(),new Date().getMonth()+1,1).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</div>`;
@@ -3890,7 +3894,9 @@ function viewProfile(){const me=PLAT.me,nPh=S.estimates.reduce((n,e)=>n+(e.photo
    <label class="ck2" style="margin:0"><input type="checkbox" id="tipsOn" data-a="tipsOn" ${tipState().off?'':'checked'}> Show tips for new users on this device</label><span style="flex:1"></span><button class="btn sm" data-a="tipsReset">Show all tips again</button></div></div>
   <div class="card"><div class="ch"><h3>${ICON.grid}Phone layout</h3></div><div class="cb" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><span class="muted" style="flex:1 1 240px;font-size:14.5px">How the app looks on a phone, on this device. <b>New</b> is the app-style layout with Today, Jobs, Customers and Menu tabs; <b>Classic</b> is the earlier layout.</span>
    <div class="seg">${[['new','New'],['classic','Classic']].map(([k,l])=>`<button data-a="phoneUI" data-v="${k}" class="${phoneUI()===k?'on':''}">${l}</button>`).join('')}</div></div></div>
-  ${PHONE()?'':`<div class="card"><div class="ch"><h3>${ICON.list}Side menu</h3></div><div class="cb" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><span class="muted" style="flex:1 1 260px;font-size:14.5px">Drag any item in the menu on the left up or down to put it where you want it. Your order is saved to your login.</span><button class="btn sm" data-a="navReset">Put it back in the original order</button></div></div>`}</div>`}
+  ${PHONE()?'':`<div class="card"><div class="ch"><h3>${ICON.list}Side menu</h3></div><div class="cb" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><span class="muted" style="flex:1 1 260px;font-size:14.5px">Drag any item in the menu on the left up or down to put it where you want it. Add headings to group them, then drag items under a heading. Saved to your login.</span><button class="btn sm" data-a="navReset">Put it back in the original order</button>
+    <div style="flex-basis:100%;display:flex;flex-direction:column;gap:8px">${navHeads().map((h,i,a)=>`<div style="display:flex;gap:6px;align-items:center"><input class="in" data-nhn="${h.id}" value="${esc(h.name)}" aria-label="Heading name" style="flex:1;max-width:320px"><button class="ib" data-a="navHMove" data-id="${h.id}" data-v="-1" ${i?'':'disabled'} title="Move up">${ICON.up||'↑'}</button><button class="ib" data-a="navHMove" data-id="${h.id}" data-v="1" ${i<a.length-1?'':'disabled'} title="Move down">${ICON.down||'↓'}</button><button class="ib" data-a="navHDel" data-id="${h.id}" title="Delete heading">${ICON.trash||ICON.x}</button></div>`).join('')}
+    <div style="display:flex;gap:6px"><input class="in" id="navHNew" placeholder="New heading, e.g. Sales" style="flex:1;max-width:320px"><button class="btn sm" data-a="navHAdd">${ICON.plus}Add heading</button></div></div></div></div>`}</div>`}
 function viewSettingsCo(s,f,k){return`
   <div class="card"><div class="ch"><h3>Company</h3></div><div class="cb grid g3">
    <div class="span3 logorow"><div class="logobox">${s.logo?`<img src="${esc(s.logo)}" alt="Company logo">`:'<span class="muted">No logo</span>'}</div><div><b>Logo</b><div class="muted" style="font-size:13.5px">Prints at the top of estimates, scopes of work, work orders, invoices and photo reports. PNG with a clear background looks best.</div>
@@ -7818,7 +7824,10 @@ const A={
  aiNew:()=>{closeModal();closeSheet();aiDialog(null)},
  impNew:()=>{closeModal();closeSheet();importDialog()},
  aiAdd:()=>{closeSheet();const e=curEst();if(e)aiDialog(e)},
- navReset:()=>{const o=Object.assign({},S.settings.navOrder||{});delete o[navKey()];S.settings.navOrder=o;const og=Object.assign({},S.settings.navGrp||{});delete og[navKey()];S.settings.navGrp=og;save();render();toast('Menu is back in the original order')},
+ navHAdd:()=>{const i=$('#navHNew'),n=(i&&i.value||'').trim();if(!n){toast('Type a name for the heading','bad');i&&i.focus();return}navHeadsSet([...navHeads(),{id:uid(),name:n.slice(0,30)}]);toast('Heading added — drag menu items under it')},
+ navHDel:a=>{const h=navHeads().find(x=>x.id===a.dataset.id);if(!h)return;const og=Object.assign({},((S.settings.navGrp||{})[navKey()])||{});Object.keys(og).forEach(k=>{if(og[k]===h.id)og[k]=''});S.settings.navGrp=Object.assign({},S.settings.navGrp||{},{[navKey()]:og});navHeadsSet(navHeads().filter(x=>x.id!==h.id));toast('Heading removed — its items moved to the top')},
+ navHMove:a=>{const l=navHeads().slice(),i=l.findIndex(x=>x.id===a.dataset.id),j=i+(+a.dataset.v);if(i<0||j<0||j>=l.length)return;[l[i],l[j]]=[l[j],l[i]];navHeadsSet(l)},
+ navReset:()=>{const o=Object.assign({},S.settings.navOrder||{});delete o[navKey()];S.settings.navOrder=o;const og=Object.assign({},S.settings.navGrp||{});delete og[navKey()];S.settings.navGrp=og;const oh=Object.assign({},S.settings.navHead||{});delete oh[navKey()];S.settings.navHead=oh;save();render();toast('Menu is back in the original order')},
  dryNew:()=>{closeModal();closeSheet();dryJobDialog()},
  quickNew:()=>{closeModal();closeSheet();quickJobDialog()},
  invOnlyNew:()=>{closeModal();closeSheet();quickInvDialog()},
