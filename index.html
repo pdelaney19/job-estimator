@@ -498,6 +498,7 @@ html.dark .wa,html.dark .wahd,html.dark .wacomp,html.dark .waday span{background
 .cgrid{border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .cweek{position:relative;border-top:1px solid var(--line2)}.cweek:first-child{border-top:0}
 .cday{position:absolute;top:0;bottom:0;border-left:1px solid var(--line2);padding:3px 6px;font-size:13px;color:var(--ink2);box-sizing:border-box}
+.cadd .cday{cursor:pointer}.cadd .cday:hover{background:color-mix(in srgb,var(--acc) 7%,transparent)}.cadd .cday:hover::after{content:'+ Add trade';position:absolute;right:6px;bottom:5px;font-size:12px;font-weight:600;color:var(--acc)}
 .cday:first-child{border-left:0}.cday.we{background:#f6f7f4}.cday.om{color:var(--ink3);background:#fbfbf9}
 .cday.td span{background:var(--bad);color:#fff;border-radius:99px;padding:1px 6px;font-weight:700}
 .cday.hl{background:color-mix(in srgb,var(--acc) 16%,#fff)!important;box-shadow:inset 0 0 0 2px #7fa2f0}
@@ -2762,7 +2763,7 @@ function render(){
   if(V.view==='settings')setSecApply();
   if(ready)rememberPlace();
   // the schedule's Timeline tab hosts the drag-and-drop calendar right in the page
-  if(ready&&V.view==='est'&&V.tab==='sched'&&ui.schedV==='time'&&$('#calInline')&&!$('#modal .calm')&&curEst()){if(CAL.scope!==curEst().id){CAL.month=null;CAL.wk=null}CAL.inline=true;CAL.scope=curEst().id;CAL.view=CAL.view||'2w';renderCal()}
+  if(ready&&V.view==='est'&&V.tab==='sched'&&ui.schedV!=='list'&&$('#calInline')&&!$('#modal .calm')&&curEst()){if(CAL.scope!==curEst().id){CAL.month=null;CAL.wk=null}CAL.inline=true;CAL.scope=curEst().id;CAL.view=CAL.view||'2w';renderCal()}
   if(ready)hydratePhotos();
   // keep the tab slider where it was (re-renders used to snap it back to the start)
   const tb=v.querySelector('.tabs');if(tb){const on=tb.querySelector('.on');tb.scrollLeft=TABSCROLL!=null?TABSCROLL:0;if(on&&(on.offsetLeft<tb.scrollLeft||on.offsetLeft+on.offsetWidth>tb.scrollLeft+tb.clientWidth))tb.scrollLeft=on.offsetLeft-8;
@@ -4990,7 +4991,7 @@ function weekMini(e){const t0=todayL(),days=Array.from({length:7},(_,i)=>addDays
     return`<button class="wmbar ${t.status==='Done'?'cdone':''} ${t.start<t0?'cont':''} ${(t.end||t.start)>last?'more':''} ${lt?'wmlate':''}" ${lt?`data-late="was due ${fshort(t.end||t.start)}"`:''} style="grid-column:${s+1}/${en+2};background:${tradeColor(t.trade)}" data-a="tkWin" data-id="${e.id}" data-v="${t.id}" title="${esc(t.name)} · ${fshort(t.start)} – ${fshort(t.end||t.start)}"><b>${t.status==='Done'?'✓ ':''}${esc(t.name)}</b><small>${esc(subLabel(t.subId)||'No sub yet')}</small></button>`}).join('');
   return`<div class="card wmini"><div class="wmh"><b>Next 7 days</b><button class="linkbtn" data-a="schedV" data-v="time">Open calendar to move trades ›</button></div>
    <div class="wmgrid">${head}${rows||`<div class="wmnone">Nothing scheduled in the next 7 days</div>`}</div></div>`}
-function schedV2(e){const p=e.project,end=projEnd(e),pct=projPct(e),t0=todayL(),L=e.schedule,sv=ui.schedV==='time'?'time':'list';
+function schedV2(e){const p=e.project,end=projEnd(e),pct=projPct(e),t0=todayL(),L=e.schedule,sv=ui.schedV==='list'?'list':'time';
   const done=L.filter(t=>t.status==='Done'),live=L.filter(t=>t.status!=='Done');
   const prog=live.filter(t=>t.status==='In progress'||(t.start&&t.start<=t0&&(t.end||t.start)>=t0));
   const next=live.filter(t=>!prog.includes(t)&&t.start).sort((a,b)=>a.start.localeCompare(b.start)),uns=live.filter(t=>!t.start);
@@ -5009,7 +5010,7 @@ function schedV2(e){const p=e.project,end=projEnd(e),pct=projPct(e),t0=todayL(),
     <label class="f">Project manager<select class="in" id="pj-pm" data-c="pm">${pmOpts(p.pm)}</select></label>
     <label class="ck2 span3"><input type="checkbox" data-a="projWknd" ${p.weekends?'checked':''}> Weekend work — schedule trades on Saturdays and Sundays too</label></div>`:''}${p.weekends&&!ui.projEdit?'<div class="wkndtag">Weekend work on — Saturdays and Sundays count as workdays</div>':''}</div>`;
   const ss=schedSentInfo(e);
-  const bar=`<div class="schbar2"><div class="seg schseg"><button data-a="schedV" data-v="list" class="${sv==='list'?'on':''}">${ICON.list}List</button><button data-a="schedV" data-v="time" class="${sv==='time'?'on':''}">${ICON.cal}Calendar</button></div><span style="flex:1"></span>
+  const bar=`<div class="schbar2"><div class="seg schseg"><button data-a="schedV" data-v="time" class="${sv==='time'?'on':''}">${ICON.cal}Calendar</button><button data-a="schedV" data-v="list" class="${sv==='list'?'on':''}">${ICON.list}List</button></div><span style="flex:1"></span>
    <button class="btn sm" data-a="addTask">${ICON.plus}Add trade</button><button class="btn sm" data-a="autoSched" title="Line up the trades back-to-back from the start date">Line them up</button>
    ${ss.n?`<button class="btn sm ${ss.changed||!ss.last?'pri':''}" data-a="schedSend" title="${ss.last?`Last sent ${fshort(locD(ss.last.at))}`:'Text or email the customer when each trade is coming'}">${ICON.send}${ss.last?(ss.changed?'Send update to customer':'Sent '+fshort(locD(ss.last.at))):'Send schedule to customer'}</button>`:''}</div>`;
   let body='';
@@ -5975,7 +5976,7 @@ function renderCal(){
   const legend=[...new Set(items.map(x=>x.t.trade))].map(c=>`<span class="clg"><i style="background:${tradeColor(c)}"></i>${esc(CATS[c]||c)}</span>`).join('')+`<span class="clg clgs"><i class="clgprog"></i>In progress</span><span class="clg clgs"><i class="clgdone"></i>✓ Done</span>`;
   const we=addDays(isoD(gs),13),rng=wv?`${pD(isoD(gs)).toLocaleDateString('en-US',{month:'short',day:'numeric'})} – ${pD(we).toLocaleDateString('en-US',{month:pD(we).getMonth()===gs.getMonth()?undefined:'short',day:'numeric'})}`:first.toLocaleDateString('en-US',{month:'long',year:'numeric'});
   const inner=`
-   <div class="calhd"><div class="calt"><h3>${CAL.inline?'Schedule calendar':esc(title)}</h3><p>Drag a trade to move it · drag its right edge to change the length · tap to open it</p></div>
+   <div class="calhd"><div class="calt"><h3>${CAL.inline?'Schedule calendar':esc(title)}</h3><p>Drag a trade to move it · drag its right edge to change the length · tap to open it${CAL.scope!=='*'?' · click an empty day to add a trade':''}</p></div>
     <div class="calnav"><div class="seg calv"><button data-a="calView" data-v="2w" class="${wv?'on':''}">2 weeks</button><button data-a="calView" data-v="month" class="${wv?'':'on'}">Month</button></div>
      <button class="ib" data-a="calNav" data-v="-1" title="Previous">${ICON.chevL}</button><b>${rng}</b><button class="ib" data-a="calNav" data-v="1" title="Next">${ICON.chevR}</button>
      <button class="btn sm" data-a="calToday">Today</button>${CAL.inline?'':`<button class="ib" data-a="closeModal" title="Close">${ICON.x}</button>`}</div></div>
@@ -5985,7 +5986,12 @@ function renderCal(){
   if(host)host.innerHTML=inner;else $('#modal').innerHTML=`<div class="mback" data-a="bg"><div class="modal calm">${inner}</div></div>`;
   const body=document.querySelector(host?'#calInline .calbody':'#modal .calbody');
   body.addEventListener('pointerdown',calDown);body.addEventListener('pointermove',calMove);body.addEventListener('pointerup',calUp);body.addEventListener('pointercancel',()=>{calGhostOff(CAL.drag);CAL.drag=null});
+  // click an empty day (on one job's calendar) to add a trade starting that day, then pick the trade, sub and length in its window
+  if(CAL.scope!=='*'&&ests.length===1){body.classList.add('cadd');body.addEventListener('click',ev=>{if(ev.target.closest('[data-cal],button,a'))return;const c=ev.target.closest('.cday');if(!c||!c.dataset.day)return;calAddOn(ests[0],c.dataset.day)})}
 }
+function calAddOn(e,day){if(!can('projects')){denied();return}wkFor(e);const t=newTask('CUS');t.name='New task';t.start=nextWD(day);t.days=1;t.end=t.start;t.status='Scheduled';e.schedule.push(t);
+  if(e.project&&(!e.project.start||t.start<e.project.start))e.project.start=t.start;touch(e);save();render();calRefresh();calEdit(e.id+'|'+t.id,null,true);
+  setTimeout(()=>{const tr=$('#ceTr');if(tr)tr.focus()},60)}
 function calFind(id){const[eid,tid]=id.split('|');const e=S.estimates.find(x=>x.id===eid);return e?{e,t:e.schedule.find(x=>x.id===tid)}:{}}
 function calDayAt(x,y){const el=document.elementsFromPoint(x,y).find(n=>n.dataset&&n.dataset.day);return el?el.dataset.day:null}
 function calHL(days){document.querySelectorAll('.cday.hl').forEach(c=>c.classList.remove('hl'));days.forEach(d=>{const c=document.querySelector(`.cday[data-day="${d}"]`);if(c)c.classList.add('hl')})}
