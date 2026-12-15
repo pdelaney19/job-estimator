@@ -2511,7 +2511,7 @@ async function startSupa(user,resume){
     toast(qv==='connected'?'QuickBooks connected — tap Sync now to send your invoices and payments':`QuickBooks wasn't connected${why==='cancelled'||why==='access_denied'?' (cancelled)':why?' ('+why+')':''}`,qv==='connected'?'':'bad')}}catch(e){}
   // back from connecting your email
   try{const qp=new URLSearchParams(location.search),mv=qp.get('mail');if(mv){let why=qp.get('why')||'';if(/AADSTS7000215/.test(why))why='the app secret in Supabase is wrong: paste the secret Value, not the Secret ID, as MS_CLIENT_SECRET';else if(/AADSTS7000222/.test(why))why='the app secret has expired: make a new one in Microsoft Entra and paste its Value as MS_CLIENT_SECRET';history.replaceState(null,'',location.pathname);V={view:'profile',id:null,tab:'items',from:'profile'};ui.mail=null;ui.mailBoot=1;render();mailStatus(true);    toast(mv==='connected'?'Email connected — Email buttons now send from your address':`Your email wasn't connected${why==='cancelled'||why==='access_denied'?' (cancelled)':why?' ('+why+')':''}`,mv==='connected'?'':'bad')}}catch(e){}
-  if(!PLAT.legacy){setTimeout(()=>{checkSigns();checkPays();checkWebLeads();qfSync();checkDocUploads();loadChat();loadMembers();bkAuto()},800);if(!PLAT.chatChan)try{PLAT.chatChan=SB.channel('estimator-chat').on('postgres_changes',{event:'INSERT',schema:'public',table:'team_messages',filter:`owner_id=eq.${me}`},p=>chatIn(p.new)).subscribe()}catch(e){}if(!PLAT.webChan)try{PLAT.webChan=SB.channel('estimator-web').on('postgres_changes',{event:'INSERT',schema:'public',table:'web_leads',filter:`owner_id=eq.${me}`},()=>setTimeout(checkWebLeads,300)).subscribe()}catch(e){}if(!PLAT.signChan)try{PLAT.signChan=SB.channel('estimator-sign').on('postgres_changes',{event:'UPDATE',schema:'public',table:'sign_links',filter:`owner_id=eq.${me}`},()=>setTimeout(checkSigns,300)).on('postgres_changes',{event:'UPDATE',schema:'public',table:'pay_links',filter:`owner_id=eq.${me}`},()=>setTimeout(checkPays,300)).subscribe()}catch(e){}}
+  if(!PLAT.legacy){setTimeout(()=>{checkSigns();checkPays();setTimeout(stripeFees,4000);checkWebLeads();qfSync();checkDocUploads();loadChat();loadMembers();bkAuto()},800);if(!PLAT.chatChan)try{PLAT.chatChan=SB.channel('estimator-chat').on('postgres_changes',{event:'INSERT',schema:'public',table:'team_messages',filter:`owner_id=eq.${me}`},p=>chatIn(p.new)).subscribe()}catch(e){}if(!PLAT.webChan)try{PLAT.webChan=SB.channel('estimator-web').on('postgres_changes',{event:'INSERT',schema:'public',table:'web_leads',filter:`owner_id=eq.${me}`},()=>setTimeout(checkWebLeads,300)).subscribe()}catch(e){}if(!PLAT.signChan)try{PLAT.signChan=SB.channel('estimator-sign').on('postgres_changes',{event:'UPDATE',schema:'public',table:'sign_links',filter:`owner_id=eq.${me}`},()=>setTimeout(checkSigns,300)).on('postgres_changes',{event:'UPDATE',schema:'public',table:'pay_links',filter:`owner_id=eq.${me}`},()=>setTimeout(checkPays,300)).subscribe()}catch(e){}}
   if(S.settings.lastMonth!==CUR){const prev=S.settings.lastMonth;S.settings.lastMonth=CUR;save();toast(`New monthly price list active: ${monTag(CUR)} (was ${monTag(prev)})`)}
   if(PLAT.chan)return;
   // live updates from your other devices
@@ -6705,7 +6705,7 @@ function subPayDialog(e,s){const due=r2((+s.wo.pay||0)-woPaid(s));
 /* ============================================================
    FINANCES — money in, money out, profit by period and by job, expenses with receipts
    ============================================================ */
-const EXPCATS=['Materials','Subcontractor (other)','Equipment rental','Tools','Fuel & vehicle','Dumpster & disposal','Permits & fees','Insurance','Office & software','Marketing','Labor / payroll','Other'];
+const EXPCATS=['Materials','Subcontractor (other)','Equipment rental','Tools','Fuel & vehicle','Dumpster & disposal','Permits & fees','Insurance','Office & software','Marketing','Labor / payroll','Payment processing fees','Other'];
 function finRange(){const p=ui.finP||'month',t=todayL(),y=+t.slice(0,4),m=+t.slice(5,7);
   if(p==='all')return{from:'',to:'9999',label:'All time'};
   if(p==='year')return{from:`${y}-01-01`,to:`${y}-12-31`,label:String(y)};
@@ -7670,8 +7670,21 @@ async function checkPays(){if(!SUPA||!SB||PLAT.legacy||PLAT.state!=='ready'||PLA
   // invoices paid some other way: switch off their open links so nobody pays twice
   S.estimates.forEach(e=>(e.payLinks||[]).forEach(L=>{const inv=e.invoices.find(i=>i.id===L.inv);if(!L.revoked&&L.status==='open'&&(!inv||invPaid(inv)>=inv.amount-.005)){L.revoked=true;touch(e);ch=true;SB.from('pay_links').update({revoked:true}).eq('token',L.token).then(()=>{},()=>{})}}));
   if(ch){save();render()}}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkPays()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){checkPays();stripeFees()}});
 setInterval(()=>{if(document.visibilityState==='visible')checkPays()},60000);
+setInterval(()=>{if(document.visibilityState==='visible')stripeFees()},15*60000);
+// Stripe's fee on each paid online payment → a job expense ("Payment processing fees"), so the books match the bank deposit
+// bank payments only get their fee once Stripe settles them, so those are asked again every few hours
+async function stripeFees(){if(!SUPA||!SB||PLAT.legacy||PLAT.state!=='ready'||PLAT.offBoot||!navigator.onLine||PLAT.chkFee||!(can('billing')||can('finance')))return;
+  const now=Date.now(),todo=[];S.estimates.forEach(e=>(e.payLinks||[]).forEach(L=>{if(L.status==='paid'&&!L.feeDone&&!(L.feeChk&&now-L.feeChk<3*36e5))todo.push([e,L])}));if(!todo.length)return;
+  PLAT.chkFee=true;let tok='';try{const s=(await SB.auth.getSession()).data.session;tok=s?s.access_token:''}catch(x){}
+  try{for(const[e,L]of todo.slice(0,20)){let d={};try{const r=await fetch(payFnUrl(),{method:'POST',headers:{'Content-Type':'application/json',apikey:CFG.supabaseKey,Authorization:'Bearer '+tok},body:JSON.stringify({action:'fee',token:L.token})});d=await r.json().catch(()=>({}))}catch(x){d={error:'network'}}
+    L.feeChk=Date.now();if(d.error==='unknown action'||d.error==='not_deployed'){PLAT.feeOld=true;break}if(d.pending||d.error||d.fee==null)continue;
+    const inv=e.invoices.find(i=>i.id===L.inv),num=inv?inv.num:'invoice',sur=r2(+d.surcharge||0),fee=r2(+d.fee||0),net=r2(Math.max(0,fee-sur)),how=d.type==='us_bank_account'?'bank (ACH)':d.type==='card'?'card':'online';
+    L.fee=fee;L.feeNet=r2(+d.net||0);L.feeDone=true;
+    if(net>0&&!(S.expenses||[]).some(x=>x.payLink===L.token))(S.expenses=S.expenses||[]).push({id:uid(),by:'Automatic',added:new Date().toISOString(),auto:true,payLink:L.token,date:L.paidAt?locD(L.paidAt):today(),amount:net,vendor:'Stripe',category:'Payment processing fees',job:e.id,method:'Taken out of the Stripe payout',receipt:'',
+      note:`Stripe fee on ${num} — the customer paid ${money(+d.gross||0)} by ${how}. Stripe kept ${money(fee)} and deposits ${money(+d.net||0)}.${sur>0?` The customer paid a ${money(sur)} card fee on top, so the cost to you is ${money(net)}.`:''}`});
+    touch(e)}save();if(['est','finance','today'].includes(V.view))render()}finally{PLAT.chkFee=false}}
 function payCardH(){const s=S.settings,res=ui.payPing;
   return`<div class="card"><div class="ch"><h3>${ICON.money}Online payments</h3>${s.payOn?'<span class="pill s-Approved">On</span>':''}</div><div class="cb stackf">
    <label class="ck2" style="margin:0"><input type="checkbox" id="payOn" data-a="payOnT" ${s.payOn?'checked':''}> Offer “Pay online” links on invoices (card and bank, through Stripe)</label>
@@ -7744,7 +7757,7 @@ function viewBilling(e){
      <span class="pill ${INV_CLS[st]}">${st}</span>
      <div class="bib"><button class="btn sm pri" data-a="invOpen" data-id="${i.id}">${ICON.doc}Open &amp; send</button>${st!=='Paid'?`<button class="btn sm" data-a="payNew" data-id="${i.id}">${ICON.money}Record payment</button>`:''}</div>
      <div class="bil">${st!=='Paid'&&payOn()?`<button class="linkbtn" data-a="payLink" data-id="${i.id}">${activePay(e,i)?'View and pay link':'Get View and pay link'}</button>`:''}<button class="linkbtn" data-a="invEdit" data-id="${i.id}">Edit</button><button class="linkbtn" data-a="invSent" data-id="${i.id}">${i.sentAt?'Sent '+fshort(i.sentAt)+' (change)':'Mark sent'}</button>${paid?'':`<button class="linkbtn bdel" data-a="invDel" data-id="${i.id}">Delete</button>`}</div>
-     ${(i.payments||[]).length?`<div class="invpays bfull">${i.payments.map(p=>`<div class="invpay" data-a="payEdit" data-inv="${i.id}" data-id="${p.id}" title="Edit payment"><span>${ICON.check}${fshort(p.date)} · ${esc(p.method)}${p.ref?' #'+esc(p.ref):''}</span><span>${money(+p.amount)} <button class="ib del" data-a="payDel" data-inv="${i.id}" data-id="${p.id}" title="Remove payment">${ICON.trash}</button></span></div>`).join('')}</div>`:''}
+     ${(i.payments||[]).length?`<div class="invpays bfull">${i.payments.map(p=>`<div class="invpay" data-a="payEdit" data-inv="${i.id}" data-id="${p.id}" title="Edit payment"><span>${ICON.check}${fshort(p.date)} · ${esc(p.method)}${p.ref?' #'+esc(p.ref):''}${(L=>L&&L.fee!=null?` · Stripe fee ${money(L.fee)}, deposit ${money(L.feeNet)}`:'')(p.link&&(e.payLinks||[]).find(x=>x.token===p.link))}</span><span>${money(+p.amount)} <button class="ib del" data-a="payDel" data-inv="${i.id}" data-id="${p.id}" title="Remove payment">${ICON.trash}</button></span></div>`).join('')}</div>`:''}
      ${(h=>h?`<div class="bfull">${h}</div>`:'')(payBarH(e,i))}</div>`};
   return`<div class="bwrap">${segH}
   <div class="card bsum"><div class="bsh"><div class="bsbig"><small>Collected from the customer</small><div><b style="color:var(--ok)">${money(b.paid)}</b><span> of ${money(b.c)}</span></div></div>

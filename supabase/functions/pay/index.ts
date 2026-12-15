@@ -5,6 +5,7 @@
 //   • status   — after paying, the customer's page asks Stripe whether the payment went through and records it
 //   • webhook  — Stripe tells this function about payments (including bank payments that take a few days)
 //   • ping     — the app's Settings → Online payments → "Test connection"
+//   • fee      — what Stripe kept from a paid link (only for someone logged into the same company); the app files it as a job expense
 //
 // Secrets (Supabase → Edge Functions → Secrets). Never put these in the app or on GitHub:
 //   STRIPE_SECRET_KEY      your Stripe secret key (sk_test_… while testing, sk_live_… when you go live)
@@ -16,6 +17,7 @@
 const STRIPE_KEY = Deno.env.get("STRIPE_SECRET_KEY") ?? "";
 const WEBHOOK_SECRET = Deno.env.get("STRIPE_WEBHOOK_SECRET") ?? "";
 const SUPA_URL = Deno.env.get("SUPABASE_URL") ?? "";
+const ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? Deno.env.get("SERVICE_KEY") ?? "";
 
 const CORS = {
@@ -133,6 +135,22 @@ Deno.serve(async (req) => {
     const token = String(body.token || "");
     const link = await getLink(token);
     if (!link || link.revoked) return json({ error: "missing" }, 404);
+
+    if (action === "fee") {
+      // only a logged-in person from the same company may see what Stripe kept
+      const auth = req.headers.get("authorization") ?? "";
+      let owner: string | null = null;
+      if (auth && ANON_KEY) {
+        const c = await fetch(`${SUPA_URL}/rest/v1/rpc/my_company`, { method: "POST", headers: { apikey: ANON_KEY, Authorization: auth, "Content-Type": "application/json" }, body: "{}" });
+        if (c.ok) owner = await c.json().catch(() => null);
+      }
+      if (!owner || owner !== link.owner_id) return json({ error: "forbidden" }, 403);
+      if (link.status !== "paid" || !link.stripe_pi) return json({ pending: true });
+      const p = await stripe(`payment_intents/${link.stripe_pi}?expand[]=latest_charge.balance_transaction`);
+      const ch = p.latest_charge, bt = ch && ch.balance_transaction;
+      if (!bt || typeof bt !== "object") return json({ pending: true });
+      return json({ fee: bt.fee / 100, gross: bt.amount / 100, net: bt.net / 100, available_on: bt.available_on ?? null, type: ch.payment_method_details?.type ?? "", surcharge: Math.max(0, Number(p.metadata?.fee_cents) || 0) / 100 });
+    }
 
     if (action === "checkout") {
       if (link.status === "paid" || link.status === "processing") return json({ status: link.status });
