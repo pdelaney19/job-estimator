@@ -1081,7 +1081,7 @@ html.dark .rv-pre{--rc:#5eead4;--rc-bg:rgba(94,234,212,.12)}html.dark .rv-end{--
 .tcrn{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.tcrn b{font-size:14.5px;font-weight:600}.tcrn small{font-size:13px;color:var(--ink2)}.tcrh{font-weight:700;font-size:15px;white-space:nowrap}.tcopen{background:color-mix(in srgb,var(--ok) 5%,transparent)}
 .pill.ppend{background:var(--warnbg);color:var(--warn);white-space:nowrap}.bpendt{color:var(--warn)!important;font-weight:650}.signbar.spend{background:var(--warnbg);border-color:transparent}.signbar.spend svg{color:var(--warn)}
 .finpend{margin-bottom:14px;border-left:4px solid var(--warn)}.finpend h3{display:flex;align-items:center;gap:8px}.finpend h3 svg{width:18px;height:18px;color:var(--warn)}.finpr{width:100%;background:none;border:0;border-top:1px solid var(--line2);text-align:left;cursor:pointer;font:inherit;color:inherit}.finpr:hover{background:var(--panel)}.findot.fd-pend{background:var(--warn)}
-[data-evd]{cursor:grab;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.dragsrc{opacity:.35}
+[data-evd],[data-trd]{cursor:grab;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.dragsrc{opacity:.35}
 .cdghost{position:fixed;z-index:200;pointer-events:none;opacity:.92;box-shadow:0 10px 28px rgba(15,23,42,.25);transform:rotate(-2deg);cursor:grabbing;margin:0;max-height:70px;overflow:hidden}
 .mocell.ddover,.wkday.ddover{outline:2px dashed var(--acc);outline-offset:-2px;background:var(--accbg)}
 .jckw{padding:0;overflow:hidden;margin:0 0 14px}.jck{display:flex;align-items:center;gap:12px;padding:12px 16px;flex-wrap:wrap}.jckm{flex:1;min-width:160px;display:flex;flex-direction:column}.jckm b{font-size:15px}.jckm small{font-size:13px;color:var(--ink2)}
@@ -5854,10 +5854,10 @@ function viewMyCal(){if(ui.calAll===undefined)ui.calAll=can('all_projects');cons
   const seen=new Set();items=items.filter(x=>{if(x.kind!=='ev')return true;const id=x.ev.id;if(seen.has(id))return false;seen.add(id);return true});
   const pend=(S.events||[]).filter(ev=>(ev.invitees||[]).includes(me)&&!(ev.rsvp||{})[me]&&ev.date>=t0).length;
   const days=[...Array(7)].map((_,i)=>addDays(ws,i));
-  const dg=x=>x.kind==='ev'&&x.ev.owner===me?` data-evd="${x.ev.id}"`:'';
+  const dg=x=>x.kind==='ev'&&x.ev.owner===me?` data-evd="${x.ev.id}"`:x.kind==='trade'&&can('projects')&&x.t.start&&x.t.status!=='Done'?` data-trd="${x.e.id}|${x.t.id}" data-from="${x.date}"`:'';
   const card=x=>{const c=x.kind==='trade'?tradeColor(x.t.trade):calCol(x.k),attr=x.kind==='ev'?`data-a="evOpen" data-id="${x.ev.id}"`:x.kind==='trade'?`data-a="tkWin" data-id="${x.e.id}" data-v="${x.t.id}"`:`data-a="ldEdit" data-id="${x.L.id}"`;
     return`<button class="calit ${x.kind} ${x.pending?'pend':''}" ${attr}${dg(x)} style="--c:${c}"><span class="calt">${x.start?tm12(x.start)+(x.end?' – '+tm12(x.end):''):x.kind==='trade'?'On site':'All day'}${shown.size>1&&x.kind!=='trade'?` · ${esc(calName(x.k))}`:''}</span><b>${esc(x.title)}</b>${x.sub?`<small>${esc(x.sub)}</small>`:''}${x.pending?'<em>Reply</em>':''}</button>`};
-  return`<div class="ph" style="flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px"><div><h1>Calendar</h1>${PHONE()?'':'<p class="sub">Your events and meetings, the trades on jobs you manage and appointments you set. Drag one of your events to another day to move it. To move trade dates, use the Schedule board on Jobs.</p>'}</div><button class="btn pri" style="flex:none" data-a="evNew">${ICON.plus}Event</button></div>
+  return`<div class="ph" style="flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px"><div><h1>Calendar</h1>${PHONE()?'':'<p class="sub">Your events and meetings, the trades on jobs you manage and appointments you set. Drag one of your events or a trade to another day to move it.</p>'}</div><button class="btn pri" style="flex:none" data-a="evNew">${ICON.plus}Event</button></div>
    ${pend?`<div class="signbar sbad" style="margin-bottom:10px">${ICON.mail}<span><b>${pend} invite${pend>1?'s':''} waiting for your reply</b> · tap one marked Reply</span></div>`:''}
    <div class="calbar"><div class="seg calvw">${[['month','Month'],['week','Week']].map(([k,l])=>`<button data-a="calV" data-v="${k}" class="${(mv?'month':'week')===k?'on':''}">${l}</button>`).join('')}</div>
     <div class="calnav2">${mv?`<button class="ib" data-a="calMon" data-v="-1" aria-label="Previous month">${ICON.chevL}</button><b>${pD(mFirst).toLocaleDateString('en-US',{month:'long',year:'numeric'})}</b><button class="ib" data-a="calMon" data-v="1" aria-label="Next month">${ICON.chevR}</button><button class="btn sm" data-a="calMon" data-v="0">Today</button>`
@@ -5911,7 +5911,7 @@ document.addEventListener('click',e=>{if(Date.now()-CDX.at<400){e.stopPropagatio
 function cdEnd(){clearTimeout(CD.t);if(CD.g)CD.g.remove();document.querySelectorAll('.ddover').forEach(x=>x.classList.remove('ddover'));if(CD.src)CD.src.classList.remove('dragsrc');Object.keys(CD).forEach(k=>delete CD[k])}
 function cdStart(){const r=CD.src.getBoundingClientRect(),g=CD.src.cloneNode(true);g.className+=' cdghost';g.style.width=Math.max(120,Math.min(240,r.width))+'px';document.body.appendChild(g);CD.g=g;CD.on=true;CD.src.classList.add('dragsrc');try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}}
 function cdMove(x,y){if(!CD.on)return;CD.g.style.left=(x+8)+'px';CD.g.style.top=(y+8)+'px';const el=document.elementFromPoint(x,y),c=el&&el.closest('[data-dd]');document.querySelectorAll('.ddover').forEach(z=>{if(z!==c)z.classList.remove('ddover')});if(c)c.classList.add('ddover');CD.to=c?c.dataset.dd:null}
-document.addEventListener('pointerdown',ev=>{if(V.view!=='calendar'||ev.button>0)return;const s=ev.target.closest&&ev.target.closest('[data-evd]');if(!s)return;cdEnd();if(ev.pointerType==="mouse")ev.preventDefault();CD.src=s;CD.id=s.dataset.evd;CD.x=ev.clientX;CD.y=ev.clientY;CD.touch=ev.pointerType!=='mouse';
+document.addEventListener('pointerdown',ev=>{if(V.view!=='calendar'||ev.button>0)return;const s=ev.target.closest&&ev.target.closest('[data-evd],[data-trd]');if(!s)return;cdEnd();if(ev.pointerType==="mouse")ev.preventDefault();CD.src=s;CD.id=s.dataset.evd;CD.trd=s.dataset.trd;CD.from=s.dataset.from;CD.x=ev.clientX;CD.y=ev.clientY;CD.touch=ev.pointerType!=='mouse';
   if(CD.touch)CD.t=setTimeout(()=>{if(CD.src){cdStart();cdMove(CD.x,CD.y)}},420)});
 document.addEventListener('pointermove',ev=>{if(!CD.src)return;const far=Math.abs(ev.clientX-CD.x)+Math.abs(ev.clientY-CD.y);
   if(!CD.on){if(CD.touch){if(far>10)cdEnd();return}if(far>6)cdStart();else return}cdMove(ev.clientX,ev.clientY)});
@@ -5919,7 +5919,10 @@ document.addEventListener('touchmove',ev=>{if(CD.on){ev.preventDefault();const t
 document.addEventListener('pointercancel',()=>{if(!CD.on)cdEnd()});
 document.addEventListener('touchend',ev=>{if(CD.on&&CD.touch){const t=ev.changedTouches[0];if(t)cdMove(t.clientX,t.clientY);cdDrop()}});
 document.addEventListener('pointerup',()=>{if(CD.on)cdDrop();else cdEnd()});
-function cdDrop(){const id=CD.id,to=CD.to,ev=(S.events||[]).find(x=>x.id===id);cdEnd();
+function cdDrop(){const id=CD.id,to=CD.to,trd=CD.trd,from0=CD.from,ev=(S.events||[]).find(x=>x.id===id);cdEnd();CDX.at=Date.now();
+  // a trade: shift it by the days it was dragged (grabbed on day 2 and dropped a day later = starts a day later), same workdays; calApply offers to move the trades after it
+  if(trd){const[eid,tid]=trd.split('|'),e=S.estimates.find(x=>x.id===eid),t=e&&(e.schedule||[]).find(x=>x.id===tid);if(!t||!to||!from0||to===from0||!t.start)return;wkFor(e);
+    const ns=nextWD(addDays(t.start,Math.round((pD(to)-pD(from0))/864e5)));if(ns===t.start)return;if(ui.calV!=='week')ui.calDay=ns;calApply(e,t,ns,addWD(ns,Math.max(1,t.days||1)-1));return}
   // a drag isn't a click: don't also open the event
   CDX.at=Date.now();
   if(!ev||!to||to===ev.date)return;const from=ev.date;ev.date=to;if((ev.invitees||[]).length)ev.rsvp={};ev.moved=new Date().toISOString();
