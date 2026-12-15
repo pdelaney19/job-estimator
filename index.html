@@ -5922,7 +5922,7 @@ function evDialog(ev,date){const me=calMe(),isNew=!ev,own=!ev||ev.owner===me;ev=
    <div class="mbd grid g2"><label class="f span2">What<input class="in" id="evT" value="${esc(ev.title)}" placeholder="Walkthrough with adjuster, supplier meeting, day off"></label>
     <label class="f">Date<input class="in" type="date" id="evD" value="${esc(ev.date)}"></label><label class="ck2" style="align-self:end;padding-bottom:9px"><input type="checkbox" id="evAll" ${ev.allDay?'checked':''}> All day</label>
     <label class="f evtime">Starts<input class="in" type="time" id="evS" value="${esc(ev.start||'')}"></label><label class="f evtime">Ends<input class="in" type="time" id="evE" value="${esc(ev.end||'')}"></label>
-    <label class="f span2">Where<input class="in" id="evL" value="${esc(ev.loc||'')}" placeholder="Address or job"></label>
+    <label class="f span2">Where<input class="in" id="evL" value="${esc(ev.loc||'')}" placeholder="Start typing an address, or a job name" autocomplete="off"></label>
     ${ppl.length?`<div class="span2"><div class="f" style="margin-bottom:6px">Invite</div><div class="evppl">${ppl.map(p=>`<label class="ck2"><input type="checkbox" data-inv="${p.key}" ${(ev.invitees||[]).includes(p.key)?'checked':''}> ${esc(p.name)}${(ev.rsvp||{})[p.key]?` <span class="muted">· ${{yes:'going',maybe:'maybe',no:'can’t go'}[ev.rsvp[p.key]]}</span>`:''}</label>`).join('')}</div></div>`:''}
     <div class="span2" id="evClash"></div>
     <label class="f span2">Notes<textarea class="in" id="evN" style="min-height:56px">${esc(ev.notes||'')}</textarea></label>
@@ -8909,7 +8909,7 @@ async function addrPhoton(q,num,sig){const r=await fetch(`https://photon.komoot.
 async function addrNominatim(q,num,sig){const r=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=6&countrycodes=us&viewbox=-84.9,42.1,-80.4,38.3&q=${encodeURIComponent(q)}`,{signal:sig,headers:{Accept:'application/json'}});if(!r.ok)throw new Error('nominatim '+r.status);const d=await r.json();
   return(d||[]).map(x=>x.address||{}).filter(a=>a.road).map(a=>({line1:[a.house_number||num,a.road].filter(Boolean).join(' '),city:a.city||a.town||a.village||a.hamlet||a.suburb||a.county||'',st:US_ST[(a.state||'').toLowerCase()]||a.state||'',zip:(a.postcode||'').slice(0,5)}))}
 async function addrLookup(q){if(AS.ctl)AS.ctl.abort();const ctl=AS.ctl=new AbortController(),inp=AS.inp;
-  const e=curEst(),num=(q.match(/^\s*(\d+[A-Za-z]?)\b/)||[])[1]||'',cityEl=inp&&inp.id!=='e-address'&&$('#'+inp.id.slice(0,3)+'city'),city=inp&&inp.id!=='e-address'?(cityEl&&cityEl.value.trim())||'':(e&&e.city)||'',near=city&&!new RegExp(city.replace(/[^\w ]/g,''),'i').test(q)?city:'',full=addrExpand(q)+(near?' '+near:'');
+  const e=curEst(),num=(q.match(/^\s*(\d+[A-Za-z]?)\b/)||[])[1]||'',cityEl=inp&&inp.id!=='e-address'&&inp.id!=='evL'&&$('#'+inp.id.slice(0,3)+'city'),city=inp&&inp.id==='evL'?homeCity():inp&&inp.id!=='e-address'?(cityEl&&cityEl.value.trim())||'':(e&&e.city)||'',near=city&&!new RegExp(city.replace(/[^\w ]/g,''),'i').test(q)?city:'',full=addrExpand(q)+(near?' '+near:'');
   const timed=(ms)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);ctl.signal.addEventListener('abort',()=>c.abort());return{sig:c.signal,done:()=>clearTimeout(t)}};
   let res=null;
   if(!(AS.photonDown&&Date.now()-AS.photonDown<6e5)){const t=timed(3000);try{res=await addrPhoton(full,num,t.sig)}catch(err){if(ctl.signal.aborted){t.done();return}AS.photonDown=Date.now()}t.done()}
@@ -8917,7 +8917,11 @@ async function addrLookup(q){if(AS.ctl)AS.ctl.abort();const ctl=AS.ctl=new Abort
     const wait=Math.max(0,1100-(Date.now()-(AS.nomAt||0)));if(wait)await new Promise(r=>setTimeout(r,wait));if(ctl.signal.aborted)return;AS.nomAt=Date.now();
     const t=timed(6000);try{res=await addrNominatim(full,num,t.sig);if(!res.length&&near){t.done();await new Promise(r=>setTimeout(r,1100));if(ctl.signal.aborted)return;AS.nomAt=Date.now();const t2=timed(6000);try{res=await addrNominatim(addrExpand(q),num,t2.sig)}finally{t2.done()}}}catch(err){t.done();if(ctl.signal.aborted)return;if(!AS.warned){AS.warned=1;toast("Address suggestions aren’t responding right now — type the address in","bad")}return}t.done()}
   if(ctl.signal.aborted)return;AS.res=addrUniq(res);AS.i=-1;addrDraw()}
+// the city most of your jobs are in: used to keep suggestions local where a box has no city of its own
+function homeCity(){const n={};S.estimates.forEach(e=>{const c=String(e.city||'').trim();if(c)n[c]=(n[c]||0)+1});return(Object.entries(n).sort((a,b)=>b[1]-a[1])[0]||[''])[0]}
 function addrPick(i){const a=AS.list[i];if(!a)return;
+  // one-line boxes (a calendar event's "Where"): put the whole address in the box
+  if(AS.inp&&AS.inp.id==='evL'){AS.inp.value=[a.line1,a.city,[a.st,a.zip].filter(Boolean).join(' ')].filter(Boolean).join(', ');addrClose();return}
   if(AS.inp&&AS.inp.id!=='e-address'){const pf=AS.inp.id.slice(0,3),sv=(k,v)=>{const el=$('#'+pf+k);if(el&&v)el.value=v};sv('address',a.line1);sv('city',a.city);sv('st',a.st);sv('zip',a.zip);addrClose();return}
   const e=curEst();if(!e)return;e.address=a.line1;if(a.city)e.city=a.city;if(a.st)e.st=a.st;if(a.zip)e.zip=a.zip;addrClose();touch(e);save();render();toast('Address filled in'+(a.zip?' — prices use zip '+a.zip:''))}
 document.addEventListener('input',ev=>{const t=ev.target;if(!ADDRF.includes(t.id))return;AS.inp=t;clearTimeout(AS.t);AS.res=[];addrClose();if(AS.ctl)AS.ctl.abort();const q=t.value.trim();
@@ -8925,7 +8929,7 @@ document.addEventListener('input',ev=>{const t=ev.target;if(!ADDRF.includes(t.id
 document.addEventListener('keydown',ev=>{if(!ADDRF.includes(ev.target.id)||!AS.list.length)return;
   if(ev.key==='ArrowDown'||ev.key==='ArrowUp'){ev.preventDefault();AS.i=(AS.i+(ev.key==='ArrowDown'?1:-1)+AS.list.length)%AS.list.length;addrDraw()}
   else if(ev.key==='Enter'&&AS.i>=0){ev.preventDefault();addrPick(AS.i)}else if(ev.key==='Escape')addrClose()},true);
-const ADDRF=['e-address','ld-address','jd-address','qj-address','qi-address'];
+const ADDRF=['e-address','ld-address','jd-address','qj-address','qi-address','evL'];
 document.addEventListener('focusout',ev=>{if(ADDRF.includes(ev.target.id))setTimeout(addrClose,150)});
 window.addEventListener('scroll',()=>{if(document.getElementById('addrSug'))addrDraw()},true);
 document.addEventListener('input',ev=>{const t=ev.target;if(t.id==='tsMg')tsRefresh(t.closest('#modal,#msheet'));
