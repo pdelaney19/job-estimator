@@ -6917,7 +6917,7 @@ function mailCompose(o){const m=ui.mail||{},pv=!!$('#preview').innerHTML,fname=(
     try{if(att){msg.textContent='Making the PDF…';const b=await pvPdfBlob();if(b){if(b.size>2.9e6){msg.textContent='That PDF is too big to email. Untick the attachment to send the message alone.';msg.style.color='var(--bad)';go.disabled=false;return}attachments.push({name:fname,type:'application/pdf',data:await blob64(b)})}}}
     catch(e){msg.textContent='Couldn’t make the PDF. Untick the attachment to send the message alone.';msg.style.color='var(--bad)';go.disabled=false;return}
     let body=text;if(o.sign&&$('#mlSign')&&$('#mlSign').checked){msg.textContent='Getting the signing link…';const L=await signLinkFor(o.sign.e,o.sign.kind,o.sign.co||null);if(!L){go.disabled=false;msg.textContent='Couldn’t make the signing link. Untick it to send without it.';msg.style.color='var(--bad)';return}const u=signUrl(L.token);if(!body.includes(u))body=body.replace(/\s+$/,'')+`\n\nReview and sign here: ${u}`}
-    if(o.pay&&$('#mlPay')&&$('#mlPay').checked){msg.textContent='Getting the payment link…';const L=await payLinkFor(o.pay.e,o.pay.inv);if(!L){go.disabled=false;msg.textContent='Couldn’t make the payment link. Untick it to send without it.';msg.style.color='var(--bad)';return}const u=payUrl(L.token);if(!body.includes(u))body=body.replace(/\s+$/,'')+`\n\nView and pay: ${u}`}
+    if(o.pay&&$('#mlPay')&&$('#mlPay').checked){msg.textContent='Getting the payment link…';const L=await payLinkFor(o.pay.e,o.pay.inv);if(!L){go.disabled=false;msg.textContent=(PLAT.payErr?PLAT.payErr.replace(/\.?$/,'.')+' ':'Couldn’t make the payment link. ')+'Untick it to send without it.';msg.style.color='var(--bad)';return}const u=payUrl(L.token);if(!body.includes(u))body=body.replace(/\s+$/,'')+`\n\nView and pay: ${u}`}
     msg.textContent='Sending…';const r=await mailFn({action:'send',to,subject,text:body,attachments,accent:(curTheme()||{}).acc||''});
     if(!r.ok){go.disabled=false;msg.textContent=mailErr(r.error);msg.style.color='var(--bad)';if(r.error==='reconnect'||r.error==='not_connected'){ui.mail=null;mailStatus(true)}return}
     const e=mailJob();if(e){(e.mailLog=e.mailLog||[]).push({at:new Date().toISOString(),to,subject,by:meLabel(),from:r.from||m.email||'',file:att?fname:''});
@@ -7618,20 +7618,23 @@ function invSeenH(e,inv){const L=(e.payLinks||[]).filter(x=>x.inv===inv.id).slic
 function activePay(e,inv){return(e.payLinks||[]).filter(x=>x.inv===inv.id&&!x.revoked&&x.status!=='paid').slice(-1)[0]||null}
 async function sendPay(e,inv){const L=await payLinkFor(e,inv);if(L)payShareDialog(e,inv,L)}
 // the invoice's open pay link for the amount due: reuses it if it still matches, else makes a new one (null + a message if it can't)
-async function payLinkFor(e,inv){
-  if(!payOn()){toast('Turn on online payments in Settings first','bad');return}
-  if(PLAT.legacy){toast('Run the database update (supabase/migrations) in Supabase first','bad');return}
-  if(!SB||PLAT.state!=='ready'||PLAT.offBoot||!navigator.onLine){toast('Connect to the internet to create a payment link','bad');return}
-  const due=r2(inv.amount-invPaid(inv));if(due<=0){toast(`${inv.num} is already paid`);return}
+async function payLinkFor(e,inv){PLAT.payErr='';try{return await payLinkFor0(e,inv)}catch(x){payFail("Couldn't create the link — "+(x&&x.message||x));return}}
+async function payLinkFor0(e,inv){
+  if(!payOn()){payFail('Turn on online payments in Settings first','bad');return}
+  if(PLAT.legacy){payFail('Run the database update (supabase/migrations) in Supabase first','bad');return}
+  if(!SB||PLAT.state!=='ready'||PLAT.offBoot||!navigator.onLine){payFail('Connect to the internet to create a payment link','bad');return}
+  const due=r2(inv.amount-invPaid(inv));if(due<=0){payFail(`${inv.num} is already paid`);return}
   const old=activePay(e,inv);
-  if(old&&old.status==='processing'){toast('A bank payment on this invoice is already processing','bad');return}
+  if(old&&old.status==='processing'){payFail('A bank payment on this invoice is already processing','bad');return}
   if(old&&old.status==='open'&&Math.abs(old.amount-due)<.005)return old;
   const st=S.settings,doc={html:await docSignPhotos(invPackDoc(e,inv)),company:st.company||'',phone:st.phone||'',email:st.email||'',inv_num:inv.num,desc:inv.desc||inv.type,project:estName(e),customer:e.customer.name||'',cust_email:e.customer.email||'',due_date:inv.due||'',card_fee:Math.max(0,Math.min(10,+st.cardFee||0)),zelle_to:String(st.zelleTo||'').trim().slice(0,120),zelle_name:String(st.zelleName||'').trim().slice(0,120)};
   const token=newToken(),r=await SB.from('pay_links').insert({token,owner_id:PLAT.owner,est_id:e.id,inv_id:inv.id,amount:due,doc});
-  if(r.error){toast(/pay_links|relation|schema|does not exist/i.test(r.error.message)?'Run the database update (supabase/migrations) in Supabase to turn on payment links':"Couldn't create the link — "+r.error.message,'bad');return}
+  if(r.error){payFail(/pay_links|relation|schema|does not exist/i.test(r.error.message)?'Run the database update (supabase/migrations) in Supabase to turn on payment links':"Couldn't create the link — "+r.error.message,'bad');return}
   if(old){old.revoked=true;SB.from('pay_links').update({revoked:true}).eq('token',old.token).then(()=>{},()=>{})}
   const L={token,inv:inv.id,amount:due,created:new Date().toISOString(),by:meLabel(),status:'open'};(e.payLinks=e.payLinks||[]).push(L);
   if(!inv.sentAt)inv.sentAt=today();touch(e);save();render();return L}
+// the reason a link couldn't be made: shown as a pop-up and kept for the email window
+function payFail(m){PLAT.payErr=String(m||'');toast(m,'bad')}
 function payShareDialog(e,inv,L){const url=payUrl(L.token),first=custFirst(e.customer),co=S.settings.company||'',
     msg=`Hi${first?' '+first:''}, here is invoice ${inv.num} for ${estName(e)} — ${money(L.amount)} due${inv.due?' by '+fshort(inv.due):''}. View and pay online (card or bank): ${url}${co?' Thank you! '+co:''}`,
     subj=`Invoice ${inv.num}${co?' from '+co:''}`,ph=(e.customer.phone||'').replace(/[^\d+]/g,''),em=e.customer.email||'';
