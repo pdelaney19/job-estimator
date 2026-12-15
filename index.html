@@ -1079,6 +1079,9 @@ html.dark .rv-pre{--rc:#5eead4;--rc-bg:rgba(94,234,212,.12)}html.dark .rv-end{--
 .tcsum{display:flex;flex-wrap:wrap;gap:10px 26px;padding:14px 16px}.tcsum>div{display:flex;flex-direction:column}.tcsum span{font-size:12.5px;color:var(--ink2)}.tcsum b{font-size:17px}.tcsum small{font-size:12px;color:var(--ink3)}.tcsum>div:first-child b{font-size:22px;color:var(--acc)}
 .tclist{padding:0;overflow:hidden}.tcr{display:flex;align-items:center;gap:12px;width:100%;border:0;border-top:1px solid var(--line2);background:none;padding:12px 16px;font:inherit;color:var(--ink);text-align:left;cursor:pointer}.tcr:disabled{cursor:default;color:var(--ink)}.tclist .rvh+.tcr{border-top:0}.tcr:not(:disabled):hover .tcrn b{color:var(--acc)}
 .tcrn{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.tcrn b{font-size:14.5px;font-weight:600}.tcrn small{font-size:13px;color:var(--ink2)}.tcrh{font-weight:700;font-size:15px;white-space:nowrap}.tcopen{background:color-mix(in srgb,var(--ok) 5%,transparent)}
+.jckw{padding:0;overflow:hidden;margin:0 0 14px}.jck{display:flex;align-items:center;gap:12px;padding:12px 16px;flex-wrap:wrap}.jckm{flex:1;min-width:160px;display:flex;flex-direction:column}.jckm b{font-size:15px}.jckm small{font-size:13px;color:var(--ink2)}
+.jckc{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;padding:10px 16px;border-top:1px solid var(--line2);font-size:13.5px;color:var(--ink2)}.jckc b{color:var(--ink)}.jckp{display:inline-flex;align-items:center;gap:6px;color:var(--ink)}.jckp i{width:8px;height:8px;border-radius:50%;background:var(--ok)}.jckc .linkbtn{margin-left:auto}
+@media (max-width:760px){.jck .btn{flex:1 1 100%}}
 .tcflag,.tcok,.tcno{display:inline-flex;align-items:center;gap:3px;font-size:12.5px}.tcflag{color:var(--bad);font-weight:600}.tcok{color:var(--ok)}.tcno{color:var(--ink3)}.tcflag svg,.tcok svg{width:12px;height:12px}
 @media (max-width:760px){.tcbt{width:100%}.tcbt select{flex:1 1 100%;max-width:none;min-width:0}.tcbt .btn{flex:1}}
 .schneed{display:flex;flex-direction:column;gap:4px;font-size:13.5px;color:var(--ink2);text-align:right}.schneed b{color:var(--warn)}
@@ -3025,6 +3028,7 @@ function jobOverview(e){const approved=e.status==='Approved',secs=jobSecs(e),st=
   return`<div class="jov">
    <div class="jovtop">${e.custId||e.customer.name?`<button class="jwho2 jwhol" data-a="custOfEst" title="Open the customer profile to see or edit their details"><b>${esc(e.customer.name||'No customer yet')}${ICON.chevR}</b><span>${esc(addr||'No address yet')} · ${money(totals(e).total)}</span>${e.by||e.rep?`<small class="byline">${e.by?'Created by '+esc(e.by)+(e.byAt?' on '+fshort(locD(e.byAt)):''):''}${e.by&&e.rep?' · ':''}${e.rep?'Salesperson: '+esc(e.rep):''}</small>`:''}</button>`:`<div class="jwho2"><b>No customer yet</b><span>${esc(addr||'No address yet')} · ${money(totals(e).total)}</span></div>`}
     <div class="jqas">${q(!!ph,`href="tel:${esc(ph)}"`,'phone','Call')}${q(!!ph,`href="sms:${esc(ph)}"`,'mail','Text')}${q(!!addr,`href="https://maps.google.com/?q=${encodeURIComponent(addr)}" target="_blank" rel="noopener"`,'pin','Directions')}${q(true,'data-a="tab" data-v="photos"','camera','Photos')}</div></div>
+   ${jobClockH(e)}
    <section class="jovcard">${track}
     <div class="jnext"><em>${ci<st.length&&e.status!=='Declined'?'NEXT STEP':'WHERE IT STANDS'}</em><h3>${esc(nt)}</h3><p>${esc(np)}</p>${nb?`<div class="hmbtns">${nb}</div>`:''}</div></section>
    <h2 class="hmh2">Everything for this job</h2><div class="jtls">${secs.map(tile).join('')}    ${e.custId||e.customer.name?`<button class="jtl" data-a="custOfEst"><span class="jtli">${ICON.user}</span><b>Customer</b><small>Past jobs, documents</small></button>`:''}</div>
@@ -6512,6 +6516,14 @@ function tcDialog(x){const isNew=!x;const d=x?tcDay(x.inAt):todayL(),hm=iso=>{co
     const inAt=new Date(day+'T'+i).toISOString();let outAt=o?new Date(day+'T'+o):null;if(outAt&&outAt<=new Date(inAt))outAt=new Date(outAt.getTime()+864e5);
     const y=x||{id:uid()};const k=$('#teP').value;Object.assign(y,{who:k,name:tcName(k),est:$('#teJ').value,inAt,outAt:outAt?outAt.toISOString():null,note:$('#teN').value.trim(),edited:meLabel()||true});
     if(isNew)TC().push(y);save();$('#dialog').innerHTML='';render();toast('Saved')}}
+// on a job's Overview: clock in / out / switch right here, plus crew time for managers
+function jobClockH(e){if(e.status!=='Approved')return'';const o=tcOpen(),here=o&&o.est===e.id,boss=tcBoss(),L=TC().filter(x=>x.est===e.id),on=L.filter(x=>!x.outAt&&x.who!==tcMe()),c=tcJob(e);
+  const live=x=>`<span class="tclive" data-in="${x.inAt}">${tcFmtH(tcHrs(x))}</span>`;
+  const top=here?`<div class="jck"><span class="tcdot"></span><span class="jckm"><b>You’re on the clock here</b><small>Since ${tcT(o.inAt)} · ${live(o)}</small></span><button class="btn pri" data-a="tcOut">${ICON.clock}Clock out</button></div>`
+   :o?`<div class="jck"><span class="tci">${ICON.clock}</span><span class="jckm"><b>You’re on the clock at ${esc(tcJobName(o.est))}</b><small>Since ${tcT(o.inAt)} · ${live(o)}</small></span><button class="btn" data-a="tcHere" data-id="${e.id}">Switch to this job</button></div>`
+   :`<div class="jck"><span class="tci">${ICON.clock}</span><span class="jckm"><b>Working here?</b><small>Clock in to start your time on this job</small></span><button class="btn pri" data-a="tcHere" data-id="${e.id}">${ICON.clock}Clock in here</button></div>`;
+  const crew=boss&&(L.length||on.length)?`<div class="jckc"><span>Crew time on this job <b>${tcFmtH(c.hrs)}</b>${c.cost?' · '+money(c.cost):''}</span>${on.map(x=>`<span class="jckp"><i></i>${esc(tcName(x.who))} · since ${tcT(x.inAt)}</span>`).join('')}<button class="linkbtn" data-a="nav" data-v="time">Timesheets</button></div>`:'';
+  return`<div class="card jckw ${here?'tcon':''}">${top}${crew}</div>`}
 // hours and cost on a job (closed and open entries)
 function tcJob(e){const L=TC().filter(x=>x.est===e.id);const hrs=r2(L.reduce((a,x)=>a+tcHrs(x),0)),cost=r2(L.reduce((a,x)=>a+tcHrs(x)*tcRate(x.who),0));return{hrs,cost,n:L.length}}
 function tcCsv(){const w0=tcWk(),w1=addDays(w0,6),who=ui.tcP||'',L=TC().filter(x=>{const d=tcDay(x.inAt);return d>=w0&&d<=w1&&(!who||x.who===who)}).sort((a,b)=>a.inAt.localeCompare(b.inAt));
@@ -8351,6 +8363,7 @@ const A={
  tcEdit:a=>{if(!tcBoss())return;const x=TC().find(y=>y.id===a.dataset.id);if(x)tcDialog(x)},
  tcAdd:()=>{if(tcBoss())tcDialog(null)},
  tcCsv:()=>tcCsv(),
+ tcHere:a=>{const id=a.dataset.id,o=tcOpen();if(o&&o.est===id)return;if(o)tcClockOut('');tcClockIn(id)},
  budTog:a=>{const d=a.closest("details");ui.budOpen=d?!d.open:false},
  subPay:a=>{const e=S.estimates.find(x=>x.id===a.dataset.id)||curEst(),s=e&&e.sows.find(x=>x.id===a.dataset.sow);if(s&&s.wo)subPayDialog(e,s)},
  subPayDel:async a=>{const e=curEst(),s=e.sows.find(x=>x.id===a.dataset.sow);if(!s||!s.wo)return;if(!await ask({title:'Remove this payment?',ok:'Remove',danger:true}))return;s.wo.payments=(s.wo.payments||[]).filter(p=>p.id!==a.dataset.id);touch(e);save();render()},
