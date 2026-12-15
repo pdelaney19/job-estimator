@@ -1071,6 +1071,16 @@ html.dark .rv-pre{--rc:#5eead4;--rc-bg:rgba(94,234,212,.12)}html.dark .rv-end{--
 .bil{grid-column:1/-1;display:flex;gap:16px;flex-wrap:wrap;align-items:center;font-size:13.5px}.bdel{color:var(--bad)!important}.bseen{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:600;color:var(--ok);margin-top:2px}.bseen svg{width:14px;height:14px}.bnot{color:var(--ink3);font-weight:500}.bfull{grid-column:1/-1}.bir .invpays,.bir .budwarn{margin:0}.bir .invpays svg{width:12px;height:12px;color:var(--ok);vertical-align:-1px;margin-right:4px}
 .bbud>summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:14px;color:var(--ink2);padding:6px 2px}.bbud>summary::-webkit-details-marker{display:none}.bbud>summary svg{width:15px;height:15px}.bbud>summary::after{content:'▸';font-size:12px}.bbud[open]>summary::after{content:'▾'}.bbud[open]>.card{margin-top:8px}
 @media (max-width:1180px){.bir{grid-template-columns:minmax(0,1fr) auto}.bia{text-align:left;grid-column:1}.bir>.pill{grid-column:2;grid-row:1;align-self:start}.bib{grid-column:1/-1;justify-content:flex-start}}@media (max-width:760px){.bsk{grid-template-columns:1fr 1fr}.bseg{align-self:stretch}.bseg button{flex:1;justify-content:center;flex-wrap:wrap}}
+.tcc{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:space-between;padding:14px 16px;margin-bottom:14px}.tcon{border-color:color-mix(in srgb,var(--ok) 45%,var(--line));background:color-mix(in srgb,var(--ok) 6%,var(--panel))}
+.tcm{display:flex;align-items:center;gap:12px;min-width:0}.tcm b{font-size:15.5px;display:block}.tcm small{font-size:13px;color:var(--ink2)}.tci{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:var(--accbg);color:var(--acc);flex:none}.tci svg{width:20px;height:20px}
+.tcdot{width:12px;height:12px;border-radius:50%;background:var(--ok);flex:none;box-shadow:0 0 0 0 color-mix(in srgb,var(--ok) 50%,transparent);animation:tcp 2s infinite}@keyframes tcp{70%{box-shadow:0 0 0 9px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.tcbt{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.tcbt select{min-width:220px;max-width:340px}.tcbig{padding-left:18px;padding-right:18px}
+.tcwrap{display:flex;flex-direction:column;gap:14px;max-width:900px}.tcwrap .tcc{margin:0}.tcbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.tcbar .tcsel{width:auto;flex:0 1 220px;min-width:150px}.tcbar .sp{flex:1}
+.tcsum{display:flex;flex-wrap:wrap;gap:10px 26px;padding:14px 16px}.tcsum>div{display:flex;flex-direction:column}.tcsum span{font-size:12.5px;color:var(--ink2)}.tcsum b{font-size:17px}.tcsum small{font-size:12px;color:var(--ink3)}.tcsum>div:first-child b{font-size:22px;color:var(--acc)}
+.tclist{padding:0;overflow:hidden}.tcr{display:flex;align-items:center;gap:12px;width:100%;border:0;border-top:1px solid var(--line2);background:none;padding:12px 16px;font:inherit;color:var(--ink);text-align:left;cursor:pointer}.tcr:disabled{cursor:default;color:var(--ink)}.tclist .rvh+.tcr{border-top:0}.tcr:not(:disabled):hover .tcrn b{color:var(--acc)}
+.tcrn{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.tcrn b{font-size:14.5px;font-weight:600}.tcrn small{font-size:13px;color:var(--ink2)}.tcrh{font-weight:700;font-size:15px;white-space:nowrap}.tcopen{background:color-mix(in srgb,var(--ok) 5%,transparent)}
+.tcflag,.tcok,.tcno{display:inline-flex;align-items:center;gap:3px;font-size:12.5px}.tcflag{color:var(--bad);font-weight:600}.tcok{color:var(--ok)}.tcno{color:var(--ink3)}.tcflag svg,.tcok svg{width:12px;height:12px}
+@media (max-width:760px){.tcbt{width:100%}.tcbt select{flex:1 1 100%;max-width:none;min-width:0}.tcbt .btn{flex:1}}
 .schneed{display:flex;flex-direction:column;gap:4px;font-size:13.5px;color:var(--ink2);text-align:right}.schneed b{color:var(--warn)}
 .schbar2{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 12px}.schseg button{display:inline-flex;align-items:center;gap:6px}.schseg svg{width:15px;height:15px}
 .sltab{padding:0;overflow:hidden}
@@ -2804,7 +2814,7 @@ function render(){
   renderNav();
   const v=$('#view');
   const auth=PLAT.state==='login'||PLAT.state==='newpass'||PLAT.state==='pending';document.body.classList.toggle('authscreen',auth);
-  v.innerHTML=auth?viewLogin():PLAT.state==='loading'||PLAT.state==='error'?viewLoading():V.view==='est'&&curEst()?viewEst():V.view==='today'?(finFocus()?viewToday():viewHome()):V.view==='projects'?viewProjects():V.view==='finance'?viewFinance():V.view==='leads'?viewLeads():V.view==='files'?viewFiles():V.view==='mitigation'||V.view==='drying'||V.view==='equipment'?viewMitigation():V.view==='prices'?viewPrices():V.view==='company'?viewSetHome():V.view==='settings'?viewSettings():V.view==='chat'?viewChat():V.view==='quoteform'?viewQuoteForm():V.view==='profile'?viewProfile():V.view==='menu'?(NEWPH()?viewMenu():viewToday()):V.view==='calendar'?viewMyCal():V.view==='lead'?viewLead():V.view==='help'?viewHelp():V.view==='kitchen'?viewKitchenDesigner():V.view==='plan'?viewPlanBilling():V.view==='customers'?viewCustomers():V.view==='customer'?viewCustomer():V.view==='subs'?viewSubs():viewList();
+  v.innerHTML=auth?viewLogin():PLAT.state==='loading'||PLAT.state==='error'?viewLoading():V.view==='est'&&curEst()?viewEst():V.view==='today'?(finFocus()?viewToday():viewHome()):V.view==='projects'?viewProjects():V.view==='finance'?viewFinance():V.view==='leads'?viewLeads():V.view==='files'?viewFiles():V.view==='mitigation'||V.view==='drying'||V.view==='equipment'?viewMitigation():V.view==='prices'?viewPrices():V.view==='company'?viewSetHome():V.view==='settings'?viewSettings():V.view==='chat'?viewChat():V.view==='quoteform'?viewQuoteForm():V.view==='profile'?viewProfile():V.view==='menu'?(NEWPH()?viewMenu():viewToday()):V.view==='calendar'?viewMyCal():V.view==='time'?viewTime():V.view==='lead'?viewLead():V.view==='help'?viewHelp():V.view==='kitchen'?viewKitchenDesigner():V.view==='plan'?viewPlanBilling():V.view==='customers'?viewCustomers():V.view==='customer'?viewCustomer():V.view==='subs'?viewSubs():viewList();
   const ready=PLAT.state==='ready'||PLAT.state==='local';
   if(ready&&V.view==='est'&&V.tab==='plan'&&curEst())initPlan();
   if(ui.sheet)renderSheet();
@@ -2830,7 +2840,7 @@ ICON.user='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="c
 ICON.spark='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>';
 ICON.box='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>';
 // side menu: default order; each person can drag it into their own order (saved with the company data, per login)
-const NAVDEF=[['today','Home','home'],['chat','Team chat','chat'],['calendar','Calendar','cal'],['leads','Leads','phone'],['list','Estimates','list'],['projects','Jobs','briefcase'],['mitigation','Drying jobs','drop'],['kitchen','Kitchen Designer','box'],['customers','Customers','user'],['subs','Subs','users'],['finance','Money','money']];
+const NAVDEF=[['today','Home','home'],['chat','Team chat','chat'],['calendar','Calendar','cal'],['time','Time clock','clock'],['leads','Leads','phone'],['list','Estimates','list'],['projects','Jobs','briefcase'],['mitigation','Drying jobs','drop'],['kitchen','Kitchen Designer','box'],['customers','Customers','user'],['subs','Subs','users'],['finance','Money','money']];
 // pinned to the bottom of the side menu, not part of the drag order
 const NAVPIN=[['company','Settings','gear'],['help','Help','bulb']];
 // side menu sections (one plain list for now; add [key,heading,items] entries to bring headings back). Dragging under a heading moves an item there (per login)
@@ -2876,7 +2886,7 @@ function renderNav(){
   $('#sideFoot').innerHTML=`${PLAT.me?`<button class="acct" data-a="nav" data-v="profile" title="Your profile"><img src="${esc(meAvatar())}" alt=""><span><b>${esc(PLAT.me.name||'Signed in')}</b><small>Claude account</small></span></button>`:''}<div class="syncState" id="syncState">${syncLabel()}</div><div class="fpl">Price list active<b>${monTag(CUR)} · ${monLong(CUR)}</b>Next update ${new Date(new Date().getFullYear(),new Date().getMonth()+1,1).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</div>`;
   const more=['prices','subs','company'].includes(cv),ready=PLAT.state==='ready'||PLAT.state==='local';
   if(NEWPH()){const jv=ui.jobsV&&can(ui.jobsV==='list'?'estimates':'projects')?ui.jobsV:can('projects')?'projects':'list',ev=V.view==='est'&&V.from!=='customers'&&V.from!=='leads'&&V.from!=='mitigation'&&V.from!=='today',
-      onJobs=['projects','list'].includes(cv)||ev,onMenu=['menu','chat','help','leads','lead','mitigation','kitchen','subs','prices','finance','company','customers','customer'].includes(cv),T=(v,ic,l,on,extra)=>`<button data-a="nav" data-v="${v}" class="${on?'on':''}" style="position:relative">${ICON[ic]}<span>${l}</span>${extra||''}</button>`;
+      onJobs=['projects','list'].includes(cv)||ev,onMenu=['menu','time','chat','help','leads','lead','mitigation','kitchen','subs','prices','finance','company','customers','customer'].includes(cv),T=(v,ic,l,on,extra)=>`<button data-a="nav" data-v="${v}" class="${on?'on':''}" style="position:relative">${ICON[ic]}<span>${l}</span>${extra||''}</button>`;
     document.body.classList.add('ph2');
     $('#mnav').innerHTML=T('today','home','Home',cv==='today')
       +(techMode()?T('mitigation','drop','Drying',cv==='mitigation'):(can('projects')||can('estimates'))?T(jv,'briefcase','Jobs',onJobs&&!onMenu,badge):'')
@@ -3027,7 +3037,7 @@ const jobsSeg=cur=>NEWPH()&&(can('projects')&&can('estimates'))?`<div class="seg
 function viewMenu(){const np=canTeam()&&PLAT.members?PLAT.members.filter(m=>m.role==='pending').length:0,cdw=(S.cdocs||[]).filter(d=>{const s=cdStat(d);return s&&s.k!=='ok'}).length;
   const row=(v,ic,l,sub,tone,attr)=>`<button class="jrow" ${attr||`data-a="nav" data-v="${v}"`}><span class="jri ${tone||''}">${ICON[ic]}</span><span class="jrm"><b>${l}</b><small>${sub}</small></span>${ICON.chevR}</button>`;
   const inv=(S.events||[]).filter(ev=>(ev.invitees||[]).includes(calMe())&&!(ev.rsvp||{})[calMe()]&&ev.date>=todayL()).length;
-  const cu=chatUnread(),work=[SUPA&&!PLAT.legacy&&row('chat','chat','Team chat',cu.me?`${cu.me} tagged you`:cu.n?`${cu.n} new message${cu.n>1?'s':''}`:'Talk to the team · tag people with @','tb'),can('estimates')&&row('leads','phone','Leads',(n=>n?n+' waiting to hear back':'People who called, before there’s an estimate')((S.leads||[]).filter(L=>['New','Contacted','Appointment set','Estimating'].includes(leadStat(L))).length),'ta'),
+  const cu=chatUnread(),work=[row('time','clock','Time clock',(o=>o?'On the clock since '+tcT(o.inAt):'Clock in and out of jobs')(tcOpen()),'tg'),SUPA&&!PLAT.legacy&&row('chat','chat','Team chat',cu.me?`${cu.me} tagged you`:cu.n?`${cu.n} new message${cu.n>1?'s':''}`:'Talk to the team · tag people with @','tb'),can('estimates')&&row('leads','phone','Leads',(n=>n?n+' waiting to hear back':'People who called, before there’s an estimate')((S.leads||[]).filter(L=>['New','Contacted','Appointment set','Estimating'].includes(leadStat(L))).length),'ta'),
     can('estimates')&&row('customers','user','Customers','Everyone you’ve worked for, with their jobs','tb'),
     can('mitigation')&&row('mitigation','drop','Drying jobs',(n=>n?n+' drying now · equipment':'Water jobs, equipment and readings')(mitJobs().filter(e=>dryStat(e).active).length),'tb'),
     can('estimates')&&addonOn('kitchen')&&row('kitchen','box','Kitchen Designer','Lay out a kitchen for a customer','tb'),
@@ -3126,7 +3136,7 @@ function viewHome(){const{L,act}=todayItems(),t0=todayL(),me=meTeam(),hr=new Dat
   return`<div class="hm"><div class="hmhead"><div><small>${new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}</small><h1>${hr<12?'Good morning':hr<17?'Good afternoon':'Good evening'}${name?', '+esc(name):''}</h1></div>
    <div class="hmtools"><button class="hmb sm" data-a="nav" data-v="help">${ICON.bulb}Show me how</button>
     ${(can('estimates')||can('mitigation'))&&!np?`<button class="hmb pri sm" data-a="newAny">${ICON.plus}New</button>`:''}</div></div>
-   ${barCardH()}<div class="hmsearch"><label>${ICON.search}<input id="hq" type="search" autocomplete="off" placeholder="Find a customer, job, address or phone" aria-label="Search" value="${esc(ui.hq||'')}"></label><div class="hmres" id="hqRes" ${homeFind(ui.hq)?'':'hidden'}>${homeFind(ui.hq)}</div></div>
+   ${clockCardH()}${barCardH()}<div class="hmsearch"><label>${ICON.search}<input id="hq" type="search" autocomplete="off" placeholder="Find a customer, job, address or phone" aria-label="Search" value="${esc(ui.hq||'')}"></label><div class="hmres" id="hqRes" ${homeFind(ui.hq)?'':'hidden'}>${homeFind(ui.hq)}</div></div>
    ${setupH()}
    <div class="hmgrid"><div><h2 class="hmh2">Do these next ${L.length?`<span>${L.length}</span>`:''}</h2>
     ${top.length?top.map(hmCard).join(''):`<article class="hmc hmdone"><span class="jri tg">${ICON.check}</span><div><h3>You’re all caught up</h3><p>Nothing needs you right now. New leads, reminders and money due will show up here.</p></div></article>`}
@@ -4745,10 +4755,11 @@ function personDialog(m){const isNew=!m;m=m||{id:uid(),name:'',role:'Project man
   $('#dialog').innerHTML=`<div class="mback" style="z-index:80"><div class="modal" style="width:480px;height:auto"><div class="mh"><div><h3>${isNew?'Add a person':esc(m.name||'Team member')}</h3><p>Someone on your team — project manager, office, technician</p></div><button class="ib" data-dc title="Close">${ICON.x}</button></div>
    <div class="mbd grid g2"><label class="f span2">Name<input class="in" id="pp-name" value="${esc(m.name||'')}" placeholder="Full name"></label>
     <label class="f">Role<select class="in" id="pp-role">${ROLES.filter(r=>r!=='Technician'||addonOn('mitigation')).map(r=>`<option ${r===m.role?'selected':''}>${r}</option>`).join('')}</select></label><label class="f">Phone<input class="in" id="pp-phone" type="tel" value="${esc(m.phone||'')}"></label>
+    ${canTeam()?`<label class="f span2">Hourly cost <span class="muted" style="font-weight:400">— optional, what an hour of their time costs you; adds their clocked hours to job budgets</span><input class="in" id="pp-rate" inputmode="decimal" value="${m.rate||''}" placeholder="e.g. 32.50"></label>`:''}
     <label class="f span2">Email — the one they'll log in with<input class="in" id="pp-email" type="email" inputmode="email" value="${esc(m.email||'')}" placeholder="name@company.com"></label>
     ${SUPA?`<p class="muted span2" style="margin:0;font-size:13.5px">Invite them and they get a link to create their own login with this email. They'll show under <b>Logins &amp; access</b> marked “Invited” — approve them there.</p>`:''}</div>
    <div class="mf"><button class="btn" data-dc>Cancel</button><button class="btn ${SUPA?'':'pri'}" id="ppOk">Save</button>${SUPA?`<button class="btn pri" id="ppInv">${ICON.send}Save &amp; send invite</button>`:''}</div></div></div>`;
-  const grab=()=>{const n=$('#pp-name').value.trim();if(!n){toast('Add their name','bad');$('#pp-name').focus();return false}m.name=n;m.role=$('#pp-role').value;m.phone=$('#pp-phone').value.trim();m.email=$('#pp-email').value.trim();m.loginRole=ROLE2LOGIN[m.role]||'pm';if(!team().includes(m))team().push(m);save();return true};
+  const grab=()=>{const n=$('#pp-name').value.trim();if(!n){toast('Add their name','bad');$('#pp-name').focus();return false}m.name=n;m.role=$('#pp-role').value;m.phone=$('#pp-phone').value.trim();m.email=$('#pp-email').value.trim();if($('#pp-rate'))m.rate=r2(num($('#pp-rate').value)||0);m.loginRole=ROLE2LOGIN[m.role]||'pm';if(!team().includes(m))team().push(m);save();return true};
   $('#ppOk').onclick=()=>{if(!grab())return;$('#dialog').innerHTML='';render();toast(isNew?'Added to the team':'Saved')};
   if($('#ppInv'))$('#ppInv').onclick=()=>{if(!grab())return;if(!m.email){toast('Add their email so they can log in','bad');$('#pp-email').focus();return}inviteDialog(m)};
   setTimeout(()=>{const el=$('#pp-name');el&&!el.value&&el.focus()},40)}
@@ -6417,9 +6428,96 @@ function jobBudget(e){const t=totals(e),rev=r2(t.sub+t.oh+t.pr),sb=subBill(e),co
   const openPay=open.length?subBudget(e,open,e.rooms.map(r=>r.id),'lm',S.settings.subMargin??30).pay:0;
   const matList=r2((e.materials||[]).reduce((a,m)=>a+matCost(m),0)),matWO=r2(sb.wos.reduce((a,s)=>a+(s.wo.type==='labor'?(+s.wo.mat||0):0),0)),mat=matList||matWO;
   const ref=refFee(e);
-  const cost=r2(sb.committed+openPay+mat+(ref?ref.amt:0)),profit=r2(rev-cost);
+  const crew=tcJob(e);
+  const cost=r2(sb.committed+openPay+mat+(ref?ref.amt:0)+crew.cost),profit=r2(rev-cost);
   const bought=r2((e.materials||[]).filter(m=>m.status!=='To buy').reduce((a,m)=>a+matCost(m),0)),cb=billSum(e);
-  return{rev,ref,sb,open,openPay,mat,matFrom:matList?'materials list':matWO?'work orders (est.)':'',cost,profit,pct:rev?Math.round(profit/rev*100):0,collected:cb.paid,cash:r2(cb.paid-sb.paid-bought),bought}}
+  return{rev,ref,sb,open,openPay,mat,crew,matFrom:matList?'materials list':matWO?'work orders (est.)':'',cost,profit,pct:rev?Math.round(profit/rev*100):0,collected:cb.paid,cash:r2(cb.paid-sb.paid-bought),bought}}
+/* ---------- time clock: everyone with a login clocks in and out of a job; managers and finance see and fix timesheets ---------- */
+ICON.clock=ICON.clock||'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+const TC=()=>{if(!Array.isArray(S.time))S.time=[];return S.time};
+const tcMe=()=>{const m=meTeam();return m?m.id:(PLAT.me&&PLAT.me.email?'u:'+String(PLAT.me.email).toLowerCase():'me')};
+const tcName=k=>{const m=team().find(x=>x.id===k);if(m)return m.name||m.email||'Team member';const t=TC().find(x=>x.who===k&&x.name);return t?t.name:'Me'};
+const tcOpen=k=>TC().find(x=>x.who===(k||tcMe())&&!x.outAt)||null;
+const tcBoss=()=>canTeam()||can('finance');
+const tcHrs=x=>{const a=new Date(x.inAt),b=x.outAt?new Date(x.outAt):new Date();return Math.max(0,(b-a)/36e5)};
+const tcFmtH=h=>{const m=Math.round(h*60);return Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')+'m'};
+const tcT=iso=>new Date(iso).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+const tcDay=iso=>{const d=new Date(iso);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const tcRate=k=>{const m=team().find(x=>x.id===k);return m&&+m.rate||0};
+const tcJobName=id=>{const e=id&&S.estimates.find(x=>x.id===id);return e?estName(e):id?'Job removed':'Shop / office'};
+const tcAddr=e=>[e.address,e.city,e.zip].filter(Boolean).join(', ');
+// jobs to clock into: approved and not complete; ones with a trade on site today first
+function tcJobs(){const t0=todayL(),L=S.estimates.filter(e=>e.status==='Approved'&&!(e.project&&e.project.status==='Complete'));
+  const today=e=>(e.schedule||[]).some(t=>t.start&&t.start<=t0&&(t.end||t.start)>=t0&&t.status!=='Done');
+  return L.sort((a,b)=>(today(b)-today(a))||estName(a).localeCompare(estName(b))).map(e=>({e,today:today(e)}))}
+function tcJobOpts(sel){const L=tcJobs(),last=(TC().filter(x=>x.who===tcMe()).slice(-1)[0]||{}).est;sel=sel!==undefined?sel:(L.find(x=>x.today)||L.find(x=>x.e.id===last)||L[0]||{e:{}}).e.id||'';
+  return L.map(({e,today})=>`<option value="${e.id}" ${e.id===sel?'selected':''}>${esc(estName(e))}${e.address?' — '+esc(e.address):''}${today?' · on site today':''}</option>`).join('')+`<option value="" ${sel===''?'selected':''}>Shop / office (no job)</option>`}
+// phone location: best effort, never blocks clocking in
+function tcPos(){return new Promise(res=>{if(!navigator.geolocation)return res(null);let done=false;const fin=v=>{if(!done){done=true;res(v)}};setTimeout(()=>fin(null),10000);
+  try{navigator.geolocation.getCurrentPosition(p=>fin({lat:+p.coords.latitude.toFixed(6),lng:+p.coords.longitude.toFixed(6),acc:Math.round(p.coords.accuracy||0)}),()=>fin(null),{enableHighAccuracy:true,timeout:9000,maximumAge:60000})}catch(x){fin(null)}})}
+async function tcJobLL(e){if(!e||!tcAddr(e))return null;if(e.geoLL&&e.geoAddr===tcAddr(e))return e.geoLL;try{const ll=await geocode(tcAddr(e));if(ll){e.geoLL=ll;e.geoAddr=tcAddr(e);touch(e)}return ll}catch(x){return null}}
+const tcDist=(a,b)=>{const R=6371e3,r=x=>x*Math.PI/180,dLa=r(b[0]-a[0]),dLo=r(b[1]-a[1]),h=Math.sin(dLa/2)**2+Math.cos(r(a[0]))*Math.cos(r(b[0]))*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
+const tcMi=m=>m<160?'at the job':(m/1609.34).toFixed(m<16093?1:0)+' mi away';
+// far = more than a quarter mile from the job address (plus the phone's own accuracy)
+async function tcStamp(x,side){const pos=await tcPos();if(!pos){x[side+'Loc']=null;x[side+'NoLoc']=true;save();if(V.view==='time')render();return}
+  x[side+'Loc']=pos;const e=x.est&&S.estimates.find(y=>y.id===x.est),ll=await tcJobLL(e);if(ll){const d=Math.round(tcDist([pos.lat,pos.lng],ll));x[side+'M']=d;x[side+'Far']=d>400+Math.min(pos.acc||0,1000)}
+  save();if(V.view==='time'||V.view==='today')render();if(x[side+'Far']&&x.who===tcMe())toast(`Heads up: you look ${tcMi(x[side+'M'])} from ${tcJobName(x.est)}`,'bad')}
+function tcLocH(x,side){if(x[side+'Far'])return`<span class="tcflag" title="Phone location when clocking ${side}">${ICON.flag}${tcMi(x[side+'M'])}</span>`;
+  if(x[side+'M']!=null)return`<span class="tcok" title="Phone location when clocking ${side}">${ICON.pin}${tcMi(x[side+'M'])}</span>`;
+  if(x[side+'NoLoc'])return`<span class="tcno" title="The phone didn't share its location">no location</span>`;return''}
+// the clock card (Home and Time clock page)
+function clockCardH(){const o=tcOpen();
+  if(o)return`<div class="card tcc tcon"><div class="tcm"><span class="tcdot"></span><div><b>On the clock · ${esc(tcJobName(o.est))}</b><small>Since ${tcT(o.inAt)} · <span class="tclive" data-in="${o.inAt}">${tcFmtH(tcHrs(o))}</span>${tcLocH(o,'in')?' · '+tcLocH(o,'in'):''}</small></div></div>
+    <div class="tcbt"><button class="btn" data-a="tcSwitch">Switch job</button><button class="btn pri tcbig" data-a="tcOut">${ICON.clock}Clock out</button></div></div>`;
+  return`<div class="card tcc"><div class="tcm"><span class="tci">${ICON.clock}</span><div><b>You’re not clocked in</b><small>Pick the job you’re at</small></div></div>
+   <div class="tcbt"><select class="in" id="tcJob" aria-label="Job">${tcJobOpts()}</select><button class="btn pri tcbig" data-a="tcIn">${ICON.clock}Clock in</button></div></div>`}
+document.addEventListener('change',ev=>{const t=ev.target;if(t&&t.dataset&&t.dataset.tcp){ui.tcP=t.value;render()}});
+setInterval(()=>{document.querySelectorAll('.tclive').forEach(s=>{s.textContent=tcFmtH(tcHrs({inAt:s.dataset.in}))})},30000);
+function tcClockIn(est){if(tcOpen()){toast('You’re already clocked in','bad');return}
+  const x={id:uid(),who:tcMe(),name:meLabel()||'Me',est:est||'',inAt:new Date().toISOString(),outAt:null};TC().push(x);save();render();toast(`Clocked in${est?' at '+tcJobName(est):''} · ${tcT(x.inAt)}`);tcStamp(x,'in')}
+function tcClockOut(note){const o=tcOpen();if(!o)return;o.outAt=new Date().toISOString();if(note)o.note=note;save();render();toast(`Clocked out · ${tcFmtH(tcHrs(o))} on ${tcJobName(o.est)}`);tcStamp(o,'out');return o}
+// week (Mon–Sun) shown on the Time clock page
+const tcWk=()=>{const d=pD(todayL()),dow=(d.getDay()+6)%7;return addDays(todayL(),-dow+7*(ui.tcW||0))};
+function viewTime(){const boss=tcBoss(),me=tcMe(),w0=tcWk(),w1=addDays(w0,6),who=boss?(ui.tcP||''):me;
+  const inWk=x=>{const d=tcDay(x.inAt);return d>=w0&&d<=w1},L=TC().filter(x=>inWk(x)&&(!who||x.who===who)).sort((a,b)=>a.inAt.localeCompare(b.inAt));
+  const people=[...new Set(TC().map(x=>x.who))],now=boss?TC().filter(x=>!x.outAt&&x.who!==me):[];
+  const tot=r2(L.reduce((a,x)=>a+tcHrs(x),0)),byP={},byJ={};L.forEach(x=>{byP[x.who]=(byP[x.who]||0)+tcHrs(x);byJ[x.est||'']=(byJ[x.est||'']||0)+tcHrs(x)});
+  const days=[...new Set(L.map(x=>tcDay(x.inAt)))];
+  const row=x=>`<button class="tcr ${x.outAt?'':'tcopen'}" ${boss?`data-a="tcEdit" data-id="${x.id}"`:'disabled'}><span class="tcrn"><b>${esc(boss?tcName(x.who):tcJobName(x.est))}</b><small>${boss?esc(tcJobName(x.est))+' · ':''}${tcT(x.inAt)} – ${x.outAt?tcT(x.outAt):'<b style="color:var(--ok)">now</b>'}${x.note?' · '+esc(x.note):''}${x.edited?' · edited':''}</small><small class="tcloc">${[tcLocH(x,'in')&&'In: '+tcLocH(x,'in'),tcLocH(x,'out')&&'Out: '+tcLocH(x,'out')].filter(Boolean).join(' &nbsp; ')}</small></span><span class="tcrh">${tcFmtH(tcHrs(x))}</span></button>`;
+  const wl=`${fshort(w0)} – ${fshort(w1)}`;
+  return`<div class="ph"><div><h1>Time clock</h1><p class="sub">${boss?'Clock in and out, and see everyone’s hours by job':'Clock in when you get to a job and out when you leave'}</p></div></div>
+  <div class="tcwrap">${clockCardH()}
+  ${now.length?`<div class="card tclist"><div class="rvh">${ICON.users}On the clock now<span class="muted" style="font-weight:400">· ${now.length}</span></div>${now.map(row).join('')}</div>`:''}
+  <div class="tcbar"><div class="seg"><button data-a="tcW" data-v="-1" title="Previous week">‹</button><button data-a="tcW" data-v="0" class="${ui.tcW?'':'on'}">${ui.tcW?wl:'This week'}</button><button data-a="tcW" data-v="1" title="Next week" ${(ui.tcW||0)>=0?'disabled':''}>›</button></div>
+   ${boss?`<select class="in tcsel" data-tcp="1" aria-label="Person"><option value="">Everyone</option>${[...new Set([...team().map(m=>m.id),...people])].map(k=>`<option value="${esc(k)}" ${k===ui.tcP?'selected':''}>${esc(tcName(k))}</option>`).join('')}</select><span class="sp"></span><button class="btn sm" data-a="tcAdd">${ICON.plus}Add time</button><button class="btn sm" data-a="tcCsv" ${L.length?'':'disabled'}>${ICON.doc}Download for payroll</button>`:''}</div>
+  <div class="card tcsum"><div><span>${ui.tcW?wl:'This week'}</span><b>${tcFmtH(tot)}</b></div>
+   ${boss&&!who?Object.entries(byP).sort((a,b)=>b[1]-a[1]).map(([k,h])=>`<div><span>${esc(tcName(k))}</span><b>${tcFmtH(h)}</b>${tcRate(k)?`<small>${money(r2(h*tcRate(k)))}</small>`:''}</div>`).join(''):''}
+   ${Object.entries(byJ).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([k,h])=>`<div><span>${esc(tcJobName(k))}</span><b>${tcFmtH(h)}</b></div>`).join('')}</div>
+  ${days.length?days.map(d=>`<div class="card tclist"><div class="rvh">${fday(d)}<span class="muted" style="font-weight:400">· ${tcFmtH(L.filter(x=>tcDay(x.inAt)===d).reduce((a,x)=>a+tcHrs(x),0))}</span></div>${L.filter(x=>tcDay(x.inAt)===d).map(row).join('')}</div>`).join('')
+   :`<div class="card"><div class="remnone" style="color:var(--ink2)">${ICON.clock}No time ${ui.tcW?'that week':'this week'} yet</div></div>`}
+  ${boss?'<p class="muted" style="font-size:13px;text-align:center;margin:0">Tap an entry to fix the times or the job. Hourly cost per person is set under Settings › Team; it adds to each job’s budget.</p>':''}</div>`}
+// edit / add an entry (managers and finance)
+function tcDialog(x){const isNew=!x;const d=x?tcDay(x.inAt):todayL(),hm=iso=>{const t=new Date(iso);return String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0')};
+  const people=[...new Set([...team().map(m=>m.id),...TC().map(y=>y.who)])];
+  $('#dialog').innerHTML=`<div class="mback" style="z-index:80"><div class="modal" style="width:440px;height:auto"><div class="mh"><div><h3>${isNew?'Add time':'Time entry'}</h3><p>${isNew?'For someone who forgot to clock in':esc(tcName(x.who))}</p></div><button class="ib" data-dc title="Close">${ICON.x}</button></div>
+   <div class="mbd grid g2"><label class="f span2">Person<select class="in" id="teP">${people.map(k=>`<option value="${esc(k)}" ${x&&k===x.who?'selected':''}>${esc(tcName(k))}</option>`).join('')}</select></label>
+    <label class="f span2">Job<select class="in" id="teJ">${tcJobOpts(x?x.est:undefined)}${x&&x.est&&!tcJobs().some(j=>j.e.id===x.est)?`<option value="${esc(x.est)}" selected>${esc(tcJobName(x.est))}</option>`:''}</select></label>
+    <label class="f span2">Date<input type="date" class="in" id="teD" value="${d}"></label>
+    <label class="f">Clock in<input type="time" class="in" id="teI" value="${x?hm(x.inAt):'07:00'}"></label><label class="f">Clock out<input type="time" class="in" id="teO" value="${x&&x.outAt?hm(x.outAt):x?'':'15:30'}"></label>
+    <label class="f span2">Note<input class="in" id="teN" value="${esc(x&&x.note||'')}" placeholder="Optional"></label>
+    ${x&&(x.inLoc||x.outLoc)?`<div class="span2 muted" style="font-size:13px">${[tcLocH(x,'in')&&'In: '+tcLocH(x,'in'),tcLocH(x,'out')&&'Out: '+tcLocH(x,'out')].filter(Boolean).join(' · ')}</div>`:''}</div>
+   <div class="mf">${x?`<button class="btn danger" id="teDel" style="margin-right:auto">${ICON.trash}Delete</button>`:''}<button class="btn" data-dc>Cancel</button><button class="btn pri" id="teOk">Save</button></div></div></div>`;
+  if($('#teDel'))$('#teDel').onclick=async()=>{if(!await ask({title:'Delete this time entry?',ok:'Delete',danger:true}))return;S.time=TC().filter(y=>y!==x);save();$('#dialog').innerHTML='';render();toast('Deleted')};
+  $('#teOk').onclick=()=>{const day=$('#teD').value,i=$('#teI').value,o=$('#teO').value;if(!day||!i){toast('Add the date and clock-in time','bad');return}
+    const inAt=new Date(day+'T'+i).toISOString();let outAt=o?new Date(day+'T'+o):null;if(outAt&&outAt<=new Date(inAt))outAt=new Date(outAt.getTime()+864e5);
+    const y=x||{id:uid()};const k=$('#teP').value;Object.assign(y,{who:k,name:tcName(k),est:$('#teJ').value,inAt,outAt:outAt?outAt.toISOString():null,note:$('#teN').value.trim(),edited:meLabel()||true});
+    if(isNew)TC().push(y);save();$('#dialog').innerHTML='';render();toast('Saved')}}
+// hours and cost on a job (closed and open entries)
+function tcJob(e){const L=TC().filter(x=>x.est===e.id);const hrs=r2(L.reduce((a,x)=>a+tcHrs(x),0)),cost=r2(L.reduce((a,x)=>a+tcHrs(x)*tcRate(x.who),0));return{hrs,cost,n:L.length}}
+function tcCsv(){const w0=tcWk(),w1=addDays(w0,6),who=ui.tcP||'',L=TC().filter(x=>{const d=tcDay(x.inAt);return d>=w0&&d<=w1&&(!who||x.who===who)}).sort((a,b)=>a.inAt.localeCompare(b.inAt));
+  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',rows=[['Person','Date','Job','Address','Clock in','Clock out','Hours','Note','In location','Out location']];
+  L.forEach(x=>{const e=S.estimates.find(y=>y.id===x.est);rows.push([tcName(x.who),tcDay(x.inAt),tcJobName(x.est),e?tcAddr(e):'',tcT(x.inAt),x.outAt?tcT(x.outAt):'still clocked in',tcHrs(x).toFixed(2),x.note||'',x.inM!=null?tcMi(x.inM):'',x.outM!=null?tcMi(x.outM):''])});
+  download(`Timesheet ${w0} to ${w1}.csv`,rows.map(r=>r.map(q).join(',')).join('\r\n'),'text/csv')}
 function budgetCard(e){const j=jobBudget(e);
   return`<div class="card"><div class="ch"><h3>Job budget</h3><span class="muted" style="font-size:13.5px">Contract before tax, minus what the work costs you</span></div>
    <div class="cb grid g4 matsum">
@@ -6429,7 +6527,7 @@ function budgetCard(e){const j=jobBudget(e);
     <div><div class="k">Projected profit</div><div class="v" style="color:${j.profit>=0?'var(--ok)':'var(--bad)'}">${money(j.profit)}</div><div class="h">${j.pct}% of contract</div></div>
    </div>
    ${j.ref?`<div class="refrow"><span>${ICON.users||''}Referral fee${j.ref.to?' to <b>'+esc(j.ref.to)+'</b>':''} · ${j.ref.mode==='pct'?j.ref.pct+'% of contract':'set amount'}</span><b>${money(j.ref.amt)}</b>${j.ref.paid?`<span class="pill s-Approved">Paid ${fshort(j.ref.paidOn)}${j.ref.method?' · '+esc(j.ref.method):''}</span>`:'<span class="pill s-Sent">Not paid</span>'}${can('billing')?`<button class="linkbtn" data-a="refEdit">${j.ref.paid?'Edit':'Edit / mark paid'}</button>`:''}</div>`:''}
-   <div class="budcash"><span>Collected from customer <b>${money(j.collected)}</b></span><span>Paid to subs <b>${money(j.sb.paid)}</b></span>${j.bought?`<span>Materials bought <b>${money(j.bought)}</b></span>`:''}<span>Cash on this job <b style="color:${j.cash>=0?'var(--ok)':'var(--bad)'}">${money(j.cash)}</b></span>${j.sb.owed>0?`<span>Still owed to subs <b style="color:var(--warn)">${money(j.sb.owed)}</b></span>`:''}${(n=>n?`<span>Job expenses <b>${money(n)}</b></span>`:'')(jobExp(e))}${can('finance')?`<button class="linkbtn" data-a="expAdd">+ Add job expense / receipt</button>`:''}${!j.ref&&can('billing')?`<button class="linkbtn" data-a="refEdit">+ Referral fee</button>`:''}</div></div>`}
+   <div class="budcash"><span>Collected from customer <b>${money(j.collected)}</b></span><span>Paid to subs <b>${money(j.sb.paid)}</b></span>${j.bought?`<span>Materials bought <b>${money(j.bought)}</b></span>`:''}${j.crew.hrs?`<span>Crew time <b>${tcFmtH(j.crew.hrs)}${j.crew.cost?' · '+money(j.crew.cost):''}</b></span>`:''}<span>Cash on this job <b style="color:${j.cash>=0?'var(--ok)':'var(--bad)'}">${money(j.cash)}</b></span>${j.sb.owed>0?`<span>Still owed to subs <b style="color:var(--warn)">${money(j.sb.owed)}</b></span>`:''}${(n=>n?`<span>Job expenses <b>${money(n)}</b></span>`:'')(jobExp(e))}${can('finance')?`<button class="linkbtn" data-a="expAdd">+ Add job expense / receipt</button>`:''}${!j.ref&&can('billing')?`<button class="linkbtn" data-a="refEdit">+ Referral fee</button>`:''}</div></div>`}
 function viewSubPay(e){const sb=subBill(e);
   if(!sb.wos.length)return`<div class="card"><div class="empty"><div class="ic">${ICON.users}</div><h3>No work orders yet</h3><p>Create a scope &amp; work order for a sub on the Work orders tab. Its amount shows up here so you can record what you pay them.</p>${can('projects')?`<button class="btn pri" data-a="tab" data-v="wo">Go to Work orders</button>`:''}</div></div>`;
   const pct=sb.committed?Math.round(sb.paid/sb.committed*100):0;
@@ -8244,6 +8342,15 @@ const A={
      if(ex)ex.role=lab;else team().push({id:uid(),name:m.name||'',role:lab,phone:'',email:m.email});save()}
    renderNav();render();toast(role==='declined'?'Access removed':`${m.name||m.email} — ${roleLabel(role)}`)},
  billSeg:a=>{ui.billSeg=a.dataset.v;render()},
+ tcIn:()=>{const s=$('#tcJob');tcClockIn(s?s.value:'')},
+ tcOut:async()=>{const o=tcOpen();if(!o)return;const n=await ask({title:`Clock out of ${tcJobName(o.est)}?`,msg:`${tcFmtH(tcHrs(o))} so far. Add a note if you like — what got done (optional).`,ok:'Clock out',input:''});if(n===null||n===false)return;tcClockOut(String(n).trim())},
+ tcSwitch:()=>{const o=tcOpen();if(!o)return;$('#dialog').innerHTML=`<div class="mback" style="z-index:80"><div class="modal" style="width:420px;height:auto"><div class="mh"><div><h3>Switch job</h3><p>Clocks you out of ${esc(tcJobName(o.est))} and into the new one</p></div><button class="ib" data-dc title="Close">${ICON.x}</button></div><div class="mbd"><label class="f">Job<select class="in" id="tcSw">${tcJobOpts(o.est)}</select></label></div><div class="mf"><button class="btn" data-dc>Cancel</button><button class="btn pri" id="tcSwOk">Switch</button></div></div></div>`;
+  $('#tcSwOk').onclick=()=>{const v=$('#tcSw').value;$('#dialog').innerHTML='';if(v===o.est)return;tcClockOut('');tcClockIn(v)}},
+ tcW:a=>{const v=+a.dataset.v;ui.tcW=v===0?0:Math.min(0,(ui.tcW||0)+v);render()},
+
+ tcEdit:a=>{if(!tcBoss())return;const x=TC().find(y=>y.id===a.dataset.id);if(x)tcDialog(x)},
+ tcAdd:()=>{if(tcBoss())tcDialog(null)},
+ tcCsv:()=>tcCsv(),
  budTog:a=>{const d=a.closest("details");ui.budOpen=d?!d.open:false},
  subPay:a=>{const e=S.estimates.find(x=>x.id===a.dataset.id)||curEst(),s=e&&e.sows.find(x=>x.id===a.dataset.sow);if(s&&s.wo)subPayDialog(e,s)},
  subPayDel:async a=>{const e=curEst(),s=e.sows.find(x=>x.id===a.dataset.sow);if(!s||!s.wo)return;if(!await ask({title:'Remove this payment?',ok:'Remove',danger:true}))return;s.wo.payments=(s.wo.payments||[]).filter(p=>p.id!==a.dataset.id);touch(e);save();render()},
