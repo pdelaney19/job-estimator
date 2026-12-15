@@ -4810,7 +4810,7 @@ const PLANS=[['starter','Starter',79,'Up to 3 users',['Estimates priced by zip c
 const subOf=()=>Object.assign({plan:'pro',status:'founder',cycle:'month'},S.settings.sub||{});
 const BILLING_LIVE=false; // turns on with phase 4 (Stripe subscriptions)
 // add-ons that are off until a company turns them on (the rest are on unless turned off)
-const ADDON_OPTIN=['kitchen','render3d'];
+const ADDON_OPTIN=['kitchen','render3d','ai'];  // ai: needs an Anthropic API key (paid separately), so it's off until someone turns it on
 const addonOn=k=>{const a=S.settings&&S.settings.addons;if(ADDON_OPTIN.includes(k))return!!(a&&a[k]===true);return!a||a[k]!==false};
 function can(p){if(p==='mitigation'&&!addonOn('mitigation'))return false;return can0(p)}
 function can0(p){const r=PLAT.testRole||PLAT.role;if(!PLAT.testRole&&(!SUPA||PLAT.legacy||!r||r==='owner'))return true;if(r==='owner')return true;
@@ -8189,7 +8189,7 @@ function tplChooser(start){const est=can('estimates'),dry=can('mitigation'),bill
   const G={lead:est?[row('ldNew','#7c3aed',ICON.users,'New lead','Save the caller’s name, phone and what they need. Turn it into an estimate later')]:[],
     est:est?[`<button class="tplrow" data-a="tplUse" data-id="blank"><span class="tplic" style="background:var(--ink)">${ICON.plus}</span><span class="tplm"><b>Blank estimate</b><small>One empty room, priced for your home zip</small></span></button>`,
       addonOn('ai')?row('aiNew','linear-gradient(135deg,#7c3aed,#2457d6)',ICON.spark,'Describe it to the AI','Type or talk through the rooms, sizes and work. Get a draft to check and finish'):'',
-      SUPA?row('impNew','#475569',ICON.doc,'From a PDF or photo','Made in another program, or a paper one. The AI copies the customer and every line with its price'):''].filter(Boolean):[],
+      SUPA&&addonOn('ai')?row('impNew','#475569',ICON.doc,'From a PDF or photo','Made in another program, or a paper one. The AI copies the customer and every line with its price'):''].filter(Boolean):[],
     job:[est?row('quickNew','#059669',ICON.flag,'Quick job','Small, urgent or time-and-materials work. The customer signs a short work authorization before you start'):'',
       dry?row('dryNew','#0284c7',ICON.drop,'Drying job','Water loss on site. Customer, address and affected rooms, then place equipment'):''].filter(Boolean),
     inv:bill?[row('invOnlyNew','#0ea5e9',ICON.doc,'Invoice only','No estimate or job. A service call, a small repair, materials. Add the charges and send it')]:[]};
