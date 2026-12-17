@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>See your space remodeled</title>
+<meta name="description" content="Upload a photo of your room and see it remodeled.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<style>
+:root{--bg:#f6f3ef;--card:#fff;--ink:#231b17;--ink2:#6b5f58;--line:#e7dfd8;--acc:#56443f;--acc2:#3f312d;--accbg:#f1e9e3;--bad:#c62828;--ok:#15803d}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,-apple-system,Segoe UI,sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:720px;margin:0 auto;padding:20px 16px 56px}
+.top{display:flex;align-items:center;gap:14px;margin:6px 0 18px}
+.top img{max-height:56px;max-width:170px;object-fit:contain}
+.top .co b{display:block;font-size:19px;font-weight:800;letter-spacing:-.01em}
+.top .co a{color:var(--ink2);text-decoration:none;font-weight:600}
+h1{font-size:30px;line-height:1.12;margin:0 0 6px;letter-spacing:-.02em}
+.lead{color:var(--ink2);margin:0 0 20px;font-size:16.5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:14px;box-shadow:0 1px 2px rgba(35,27,23,.04)}
+.card h2{font-size:14px;text-transform:uppercase;letter-spacing:.07em;color:var(--ink2);margin:0 0 14px;font-weight:700}
+label.f{display:block;font-weight:600;font-size:15px;margin-bottom:14px}
+label.f:last-child{margin-bottom:0}
+.opt{color:var(--ink2);font-weight:500}
+input,textarea,select{display:block;width:100%;margin-top:6px;font:inherit;color:inherit;background:#fff;border:1.5px solid var(--line);border-radius:11px;padding:12px 13px;min-height:48px;outline:none}
+textarea{min-height:90px;resize:vertical}
+input:focus,textarea:focus,select:focus{border-color:#a38b80;box-shadow:0 0 0 3px var(--accbg)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:480px){.row{grid-template-columns:1fr}h1{font-size:26px}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:10px 16px;font:inherit;font-weight:600;font-size:15px;color:var(--ink);cursor:pointer;min-height:44px}
+.chip[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#fff}
+.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border:2px dashed #cdbfb5;border-radius:16px;padding:28px 16px;text-align:center;cursor:pointer;background:#fbf9f7;color:var(--ink2);font-weight:600}
+.drop svg{color:var(--acc)}
+.drop b{color:var(--ink);font-size:17px}
+.pick{position:relative;border-radius:14px;overflow:hidden;background:#eee}
+.pick img{display:block;width:100%;max-height:360px;object-fit:cover}
+.pick button{position:absolute;right:10px;bottom:10px;border:0;border-radius:10px;background:rgba(0,0,0,.65);color:#fff;font:inherit;font-weight:600;padding:8px 12px;cursor:pointer}
+.go{width:100%;border:0;border-radius:14px;background:var(--acc);color:#fff;font:inherit;font-weight:700;font-size:18px;padding:16px;min-height:58px;cursor:pointer}
+.go:hover{background:var(--acc2)}.go:disabled{opacity:.6;cursor:default}
+.go.sec{background:#fff;color:var(--acc);border:1.5px solid var(--acc)}
+.err{color:var(--bad);font-weight:600;margin:10px 0 0;display:none}
+.small{color:var(--ink2);font-size:13px;margin-top:12px;text-align:center}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.msg{padding:40px 20px;text-align:center;color:var(--ink2)}
+.wait{text-align:center;padding:40px 20px}
+.spin{width:46px;height:46px;border-radius:50%;border:4px solid var(--accbg);border-top-color:var(--acc);margin:0 auto 16px;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+/* before / after slider */
+.ba{position:relative;border-radius:16px;overflow:hidden;background:#ddd;user-select:none;touch-action:pan-y}
+.ba img{display:block;width:100%;height:auto;pointer-events:none}
+.ba .bef{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--x,50%)) 0 0)}
+.ba .bef img{width:100%;height:100%;object-fit:cover}
+.ba .ln{position:absolute;top:0;bottom:0;left:var(--x,50%);width:3px;margin-left:-1.5px;background:#fff;box-shadow:0 0 6px rgba(0,0,0,.4);pointer-events:none}
+.ba .kn{position:absolute;top:50%;left:var(--x,50%);width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.35);display:grid;place-items:center;color:var(--acc);pointer-events:none}
+.ba .tg{position:absolute;top:12px;padding:4px 10px;border-radius:99px;background:rgba(0,0,0,.6);color:#fff;font-size:13px;font-weight:700;pointer-events:none}
+.ba .tg.l{left:12px}.ba .tg.r{right:12px}
+.ba input[type=range]{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;min-height:0;border:0;padding:0}
+.thumbs{display:flex;gap:8px;overflow-x:auto;margin-top:10px}
+.thumbs button{flex:none;border:2px solid transparent;border-radius:10px;padding:0;overflow:hidden;cursor:pointer;background:none}
+.thumbs button[aria-pressed="true"]{border-color:var(--acc)}
+.thumbs img{display:block;width:84px;height:62px;object-fit:cover}
+.note{font-size:13px;color:var(--ink2);margin:10px 0 0}
+.acts{display:grid;gap:10px;margin-top:14px}
+.done{text-align:center;padding:36px 22px}
+.done .ck{width:64px;height:64px;border-radius:50%;background:#dcfce7;color:var(--ok);display:grid;place-items:center;margin:0 auto 14px}
+.callbtn{display:inline-block;margin-top:16px;background:var(--acc);color:#fff;text-decoration:none;font-weight:700;border-radius:12px;padding:13px 22px}
+.req{color:var(--bad)}
+.consent{font-size:13px;color:var(--ink2);margin:12px 0 0}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><div class="msg">Loading…</div></div>
+<script>
+(function(){
+const CFG = window.ESTIMATOR_CONFIG || {}, Q = new URLSearchParams(location.search);
+const OWNER = (Q.get('c') || '').trim();
+const $ = s => document.querySelector(s), app = $('#app');
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const telHref = p => 'tel:' + String(p || '').replace(/[^\d+]/g, '');
+const started = Date.now();
+const SID = (() => { try { let s = sessionStorage.getItem('vizSid'); if (!s) { const a = new Uint8Array(18); crypto.getRandomValues(a); s = btoa(String.fromCharCode(...a)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); sessionStorage.setItem('vizSid', s); } return s; } catch (e) { return 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 12); } })();
+const ICAM = '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+const IARR = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6-6 6 6 6"/><path d="m15 6 6 6-6 6"/></svg>';
+let F = {}, st = {photo: null, room: '', style: '', idea: '', name: '', phone: '', email: '', zip: '', afters: [], cur: 0, left: 4};
+
+async function call(body){
+  const r = await fetch(CFG.supabaseUrl.replace(/\/$/, '') + '/functions/v1/visualize', {method:'POST',
+    headers:{'Content-Type':'application/json', apikey:CFG.supabaseKey, Authorization:'Bearer ' + CFG.supabaseKey}, body:JSON.stringify(Object.assign({owner:OWNER}, body))});
+  let d = {}; try { d = await r.json(); } catch (e) {}
+  if (!r.ok && !d.error) d.error = 'http_' + r.status;
+  return d;
+}
+const callUs = () => F.phone ? ` Or call us at ${F.phone}.` : '';
+const ERR = {
+  photo: 'That photo couldn’t be used. Try a JPG or a photo from your camera.',
+  contact: 'Please check your name and phone number.',
+  busy: 'We’ve made a lot of pictures today. Please try again tomorrow.',
+  limit: 'You’ve tried all the styles we can make for you today.',
+  slow: 'That one took too long. Please try again.',
+  render: 'We couldn’t make that picture. Please try again, or try another photo.',
+  setup: 'This tool isn’t quite ready yet.',
+  off: 'This tool isn’t available right now.',
+};
+const errText = e => (ERR[e] || 'Something went wrong. Please try again.') + callUs();
+
+function header(){
+  const phone = F.phone ? `<a href="${esc(telHref(F.phone))}">${esc(F.phone)}</a>` : '';
+  return `<div class="top">${F.logo && /^data:image\/|^https:\/\//.test(F.logo) ? `<img src="${esc(F.logo)}" alt="">` : ''}<div class="co"><b>${esc(F.company || '')}</b>${phone}</div></div>`;
+}
+function chips(list, cur, name){ return `<div class="chips" data-ch="${name}">${list.map(s => `<button type="button" class="chip" aria-pressed="${s === cur}" data-v="${esc(s)}">${esc(s)}</button>`).join('')}</div>`; }
+function bindChips(cb){ document.querySelectorAll('[data-ch]').forEach(box => box.addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return;
+  box.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false')); st[box.dataset.ch] = b.dataset.v; if (cb) cb(); })); }
+
+// step 1: photo, room, style, contact
+function form(){
+  app.innerHTML = `${header()}
+  <h1>See your space remodeled</h1>
+  <p class="lead">Upload a photo of your room, pick a style, and see what it could look like. Free, and it takes about half a minute.</p>
+  <div class="card"><h2>1. Your photo</h2>
+   ${st.photo ? `<div class="pick"><img src="${st.photo}" alt="Your photo"><button type="button" id="chg">Change photo</button></div>`
+     : `<label class="drop" for="file">${ICAM}<b>Take or upload a photo</b><span>Stand in a corner and fit as much of the room as you can</span></label>`}
+   <input type="file" id="file" accept="image/*" hidden>
+  </div>
+  <div class="card"><h2>2. The room and the look</h2>
+   <div style="font-weight:600;margin-bottom:14px">Which room?${chips(F.rooms, st.room, 'room')}</div>
+   <div style="font-weight:600;margin-bottom:14px">What style?${chips(F.styles, st.style, 'style')}</div>
+   <label class="f">Anything specific? <span class="opt">(optional)</span><input id="idea" maxlength="300" value="${esc(st.idea)}" placeholder="e.g. white cabinets, gray quartz, wood floors"></label>
+  </div>
+  <div class="card"><h2>3. Where can we reach you?</h2>
+   <label class="f">Your name <span class="req">*</span><input id="name" autocomplete="name" maxlength="120" value="${esc(st.name)}"></label>
+   <div class="row"><label class="f">Phone <span class="req">*</span><input id="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" value="${esc(st.phone)}"></label>
+    <label class="f">Email <span class="opt">(optional)</span><input id="email" type="email" inputmode="email" autocomplete="email" maxlength="160" value="${esc(st.email)}"></label></div>
+   <label class="f">Zip code <span class="opt">(optional)</span><input id="zip" inputmode="numeric" autocomplete="postal-code" maxlength="10" value="${esc(st.zip)}" style="max-width:180px"></label>
+   <div class="hp" aria-hidden="true"><label>Leave this empty<input id="website" tabindex="-1" autocomplete="off"></label></div>
+  </div>
+  <button class="go" id="go" type="button">Show me my new space</button>
+  <p class="err" id="err" role="alert"></p>
+  <p class="consent">By continuing you agree that ${esc(F.company || 'we')} may contact you about your project. The picture is an AI-generated idea, not a design, a quote or a promise of the finished work.</p>`;
+  bindChips();
+  $('#file').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; if (f) loadPhoto(f); });
+  if ($('#chg')) $('#chg').onclick = () => $('#file').click();
+  $('#go').onclick = submit;
+}
+function keep(){ ['idea','name','phone','email','zip'].forEach(k => { const el = $('#' + k); if (el) st[k] = el.value.trim(); }); }
+async function loadPhoto(file){
+  keep();
+  try {
+    let bmp;
+    try { bmp = await createImageBitmap(file, {imageOrientation:'from-image'}); } catch (e) { bmp = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = URL.createObjectURL(file); }); }
+    const w = bmp.width, h = bmp.height, sc = Math.min(1, 1440 / Math.max(w, h));
+    const c = document.createElement('canvas'); c.width = Math.round(w * sc); c.height = Math.round(h * sc);
+    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(bmp, 0, 0, c.width, c.height);
+    if (c.width < 300 || c.height < 300) throw new Error('small');
+    st.photo = c.toDataURL('image/jpeg', .86); st.afters = []; st.cur = 0; form();
+  } catch (e) { form(); fail(e.message === 'small' ? 'That photo is too small. Try a bigger one.' : ERR.photo); }
+}
+function fail(msg){ const er = $('#err'); if (!er) return; er.textContent = msg; er.style.display = 'block'; }
+
+async function submit(){
+  keep(); $('#err').style.display = 'none';
+  if (!st.photo) return fail('Add a photo of your room first.');
+  if (!st.room) return fail('Pick which room it is.');
+  if (!st.style) return fail('Pick a style.');
+  if (!st.name) return fail('Please add your name.');
+  if (st.phone.replace(/\D/g, '').length < 10) return fail('Please add a phone number we can reach you at (10 digits).');
+  if (st.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(st.email)) return fail('That email doesn’t look right. Check it or leave it blank.');
+  if ($('#website').value || Date.now() - started < 3000) return fail(ERR.render);
+  render();
+}
+
+function waiting(){ window.scrollTo(0, 0); app.innerHTML = `${header()}<div class="card wait"><div class="spin"></div><h1 style="font-size:24px">Designing your ${esc(st.room === 'Outside of the house' ? 'home' : st.room.toLowerCase())}…</h1><p class="lead" style="margin:0">${esc(st.style)} style. This takes about 20 to 40 seconds.</p></div>`; }
+async function render(){
+  const back = st.afters.length ? result : form;
+  waiting();
+  const d = await call({action:'render', sid:SID, image:st.photo, room:st.room, style:st.style, idea:st.idea, name:st.name, phone:st.phone, email:st.email, zip:st.zip, page:document.referrer ? String(document.referrer).slice(0, 200) : ''});
+  if (!d.after){ back(); fail(errText(d.error)); return; }
+  st.afters.push({img:d.after, style:st.style, idea:st.idea}); st.cur = st.afters.length - 1; st.left = d.left == null ? st.left - 1 : d.left;
+  result();
+}
+
+// step 2: before / after
+function result(){
+  window.scrollTo(0, 0);
+  const a = st.afters[st.cur];
+  app.innerHTML = `${header()}
+  <h1>Your ${esc(st.room === 'Outside of the house' ? 'home' : st.room.toLowerCase())}, reimagined</h1>
+  <p class="lead">Drag the slider to compare. ${esc(a.style)} style${a.idea ? ': ' + esc(a.idea) : ''}.</p>
+  <div class="ba" id="ba" style="--x:50%"><img src="${a.img}" alt="After"><div class="bef"><img src="${st.photo}" alt="Before"></div>
+   <div class="ln"></div><div class="kn">${IARR}</div><span class="tg l">Before</span><span class="tg r">After</span>
+   <input type="range" min="0" max="100" value="50" aria-label="Compare before and after"></div>
+  ${st.afters.length > 1 ? `<div class="thumbs">${st.afters.map((x, i) => `<button type="button" data-i="${i}" aria-pressed="${i === st.cur}" title="${esc(x.style)}"><img src="${x.img}" alt="${esc(x.style)}"></button>`).join('')}</div>` : ''}
+  <p class="note">An AI-generated idea to help you picture the possibilities. Your real project is designed and priced with you.</p>
+  <div class="acts">
+   <button class="go" id="quote" type="button">Get a free quote for this</button>
+   ${st.left > 0 ? `<div class="card" style="margin:0"><h2>Try another style <span class="opt" style="text-transform:none;letter-spacing:0">(${st.left} more)</span></h2>${chips(F.styles.filter(s => !st.afters.some(x => x.style === s && !x.idea)), '', 'style')}
+     <label class="f" style="margin-top:12px">Anything specific? <span class="opt">(optional)</span><input id="idea" maxlength="300" placeholder="e.g. navy cabinets, brass hardware"></label>
+     <button class="go sec" id="again" type="button" style="margin-top:12px">Show this style</button><p class="err" id="err" role="alert"></p></div>` : '<p class="err" id="err" role="alert"></p>'}
+   <a class="go sec" id="save" style="text-align:center;text-decoration:none;display:block" href="${a.img}" download="my-${esc(st.room.toLowerCase().replace(/\W+/g, '-'))}-idea.jpg">Save this picture</a>
+  </div>`;
+  const ba = $('#ba'), rg = ba.querySelector('input');
+  rg.addEventListener('input', () => ba.style.setProperty('--x', rg.value + '%'));
+  document.querySelectorAll('.thumbs button').forEach(b => b.onclick = () => { st.cur = +b.dataset.i; result(); });
+  st.style = '';
+  bindChips();
+  if ($('#again')) $('#again').onclick = () => { st.idea = ($('#idea').value || '').trim(); if (!st.style && !st.idea) return fail('Pick a style, or describe what you’d like.'); if (!st.style) st.style = a.style; render(); };
+  $('#quote').onclick = quoteForm;
+}
+
+// step 3: ask for a quote
+function quoteForm(){
+  window.scrollTo(0, 0);
+  app.innerHTML = `${header()}<h1>Get a free quote</h1><p class="lead">We already have your name and phone. Tell us where the project is and anything else we should know.</p>
+  <div class="card"><label class="f">Street address<input id="address" autocomplete="street-address" maxlength="200"></label>
+   <label class="f">City<input id="city" autocomplete="address-level2" maxlength="80"></label>
+   <label class="f">Anything else? <span class="opt">(optional)</span><textarea id="details" maxlength="2000" placeholder="Timing, budget, what you liked in the picture…"></textarea></label>
+   <label class="f">Best time to reach you<select id="best"><option value="">Anytime</option><option>Morning</option><option>Afternoon</option><option>Evening</option></select></label></div>
+  <button class="go" id="send" type="button">Send my request</button><p class="err" id="err" role="alert"></p>
+  <button class="go sec" id="back" type="button" style="margin-top:10px">Back to my picture</button>`;
+  $('#back').onclick = result;
+  $('#send').onclick = async () => {
+    const b = $('#send'); b.disabled = true; b.textContent = 'Sending…';
+    const d = await call({action:'request', sid:SID, address:$('#address').value, city:$('#city').value, details:$('#details').value, best:$('#best').value});
+    if (d.ok) return thanks();
+    b.disabled = false; b.textContent = 'Send my request'; fail(errText(d.error));
+  };
+}
+function thanks(){
+  window.scrollTo(0, 0);
+  app.innerHTML = `${header()}<div class="card done"><div class="ck"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
+   <h1 style="font-size:26px">Thanks, we got it!</h1><p class="lead" style="margin:0">We’ll reach out shortly to talk about your project. Your pictures came with your request.</p>
+   ${F.phone ? `<a class="callbtn" href="${esc(telHref(F.phone))}">Need us sooner? Call ${esc(F.phone)}</a>` : ''}</div>`;
+}
+
+async function start(){
+  if (!CFG.supabaseUrl || !CFG.supabaseKey || !/^[0-9a-f-]{36}$/i.test(OWNER)){ app.innerHTML = '<div class="msg">This link isn’t complete. Please contact the company directly.</div>'; return; }
+  const d = await call({action:'config'});
+  if (d.status === 'open'){ F = d; document.title = 'See your space remodeled' + (F.company ? ' | ' + F.company : ''); return form(); }
+  app.innerHTML = d.error === 'http_404' || !d.status ? '<div class="msg">Couldn’t load this page. Check your connection and refresh.</div>' : '<div class="msg">This tool isn’t available right now. Please contact the company directly.</div>';
+}
+start();
+})();
+</script>
+</body>
+</html>

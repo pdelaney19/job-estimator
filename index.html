@@ -272,6 +272,7 @@ table.dt{width:100%;border-collapse:collapse}
 .altl{display:flex;flex-direction:column;max-height:60vh;overflow:auto;margin:0 -6px}.altr{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;padding:11px 8px;border-radius:10px;border-bottom:1px solid var(--line2)}.altr:hover{background:var(--line2)}.altd{flex:0 0 8px;height:8px;border-radius:50%;background:transparent}.altr.new .altd{background:var(--acc)}.altr.bad .altd{background:#dc2626}.altm{flex:1;display:flex;flex-direction:column;gap:2px;font-size:14.5px;line-height:1.35}.altr.new .altm span{font-weight:650}.altm small{color:var(--ink3);font-size:12.5px}.altr>svg{width:16px;height:16px;color:var(--ink3)}
 .pushbox{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.pushbox:empty{display:none}.pushh{display:flex;gap:10px;align-items:flex-start;font-size:14px}.pushh svg{width:20px;height:20px;flex:none;margin-top:1px;color:var(--ink3)}.pushh.on svg{color:var(--ok)}.pushh span{display:flex;flex-direction:column;gap:2px}.pushh small{color:var(--ink3);font-size:12.5px}
 .pa-wrap{overflow:auto;max-height:52vh;border:1px solid var(--line);border-radius:10px}.pa-t{width:100%;border-collapse:collapse;font-size:14px}.pa-t th{position:sticky;top:0;background:var(--bg2,#f7f5f2);text-align:left;font-size:12px;font-weight:600;color:var(--ink3);padding:6px 8px}.pa-t td{padding:4px 6px;border-top:1px solid var(--line)}.pa-t .in{min-height:34px;padding:4px 8px;font-size:14px}.pa-t td:nth-child(3) .in,.pa-t td:nth-child(4) .in{width:84px}.pa-t tr.off td{opacity:.45}.pa-t .pa-sf{text-align:right;white-space:nowrap}
+.vzba{position:relative;border-radius:12px;overflow:hidden;background:#222;user-select:none}.vzba img{display:block;width:100%;max-height:70vh;object-fit:contain;pointer-events:none}.vzba .vzbef{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--x,50%)) 0 0)}.vzba .vzbef img{width:100%;height:100%;object-fit:contain;max-height:none}.vzba .vzln{position:absolute;top:0;bottom:0;left:var(--x,50%);width:3px;margin-left:-1.5px;background:#fff;box-shadow:0 0 6px rgba(0,0,0,.5);pointer-events:none}.vzba .vztg{position:absolute;top:10px;padding:3px 9px;border-radius:99px;background:rgba(0,0,0,.6);color:#fff;font-size:12.5px;font-weight:700;pointer-events:none}.vzba .vztg.l{left:10px}.vzba .vztg.r{right:10px}.vzba input[type=range]{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
 .woSg{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:600;color:#92400e;margin-top:3px}.woSg svg{width:14px;height:14px}.woSg.ok{color:var(--ok)}.woSg.bad{color:var(--bad,#b91c1c)}.sig.sigd{border-top:0;padding-top:0}.sigd .sigup{min-height:56px;display:flex;align-items:flex-end;padding:0 4px 3px;font-size:14px;color:#1d1715}.sigd .sigup img{height:56px;max-width:100%;display:block}.sigd .sigln{border-top:1px solid #1d1715;padding-top:5px}
 .box{border:1px solid #d4d7d0;border-radius:8px;padding:10px 12px;background:#fafafa}
 .ck{display:inline-block;width:12px;height:12px;border:1.3px solid #7a6f68;border-radius:2px}
@@ -5830,11 +5831,12 @@ function viewLead(){const L=(S.leads||[]).find(x=>x.id===V.id);if(!L){V={view:'l
     <div class="jlist">${log.length?log.map(c=>`<div class="jrow jnone ldc"><span class="jri ${c.outcome==='Reached them'||c.outcome==='Set appointment'?'tg':c.outcome==='Not interested'?'tr':'tn'}">${c.type==='Email'?ICON.mail:c.type==='Text'?ICON.send:c.type==='Site visit'?ICON.pin:c.type==='Note'?ICON.doc:ICON.phone}</span><span class="jrm"><b>${esc(c.type)}${c.outcome?' · '+esc(c.outcome):''}</b><small>${new Date(c.at).toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}${c.by?' · '+esc(c.by):''}</small>${c.notes?`<p>${esc(c.notes)}</p>`:''}</span></div>`).join(''):`<div class="jrow jnone"><span class="jri tn">${ICON.phone}</span><span class="jrm"><b>No contacts logged yet</b><small>Log each call, text, email or visit so anyone can pick up where you left off</small></span></div>`}</div></div>
    <div><div class="jsec">Details</div><div class="card kvcard">${row('Phone',esc(phPretty(L.phone)))}${row('Email',esc(L.email||''))}${row('Property',esc(addr))}${row('Appointment',L.appt?esc(fday(L.appt.slice(0,10))+(L.appt.length>10?' · '+tm12(L.appt.slice(11,16)):'')):'')}${row('Follow up on',L.follow?esc(fday(L.follow)):'')}${row('Found us',esc(L.source||''))}${row('Insurance',L.ins?'Yes':'')}
      ${L.notes?`<div class="kvn"><span>Notes</span><p>${esc(L.notes)}</p></div>`:''}</div>
+    ${(L.photos||[]).length?`<div class="jsec">Photos <span>${L.photos.length}</span>${L.photos.length>1&&/^Before/.test(L.photos[0].caption||'')?`<button class="btn sm" data-a="ldBA" data-id="${L.id}" style="margin-left:auto;text-transform:none;letter-spacing:0">Before / after</button>`:''}</div><div class="card"><div class="ppgrid">${L.photos.map(p=>`<button class="ppth" data-a="ldPhoto" data-id="${L.id}" data-v="${p.id}"><img src="${photoSrc(p)}" data-asset="${esc(p.asset)}" alt="${esc(p.caption||'Photo')}" loading="lazy"><small>${esc(p.caption||'')}</small></button>`).join('')}</div></div>`:''}
     ${e?`<div class="jsec">Estimate</div><div class="jlist"><button class="jrow" data-a="open" data-id="${e.id}"><span class="jri tb">${ICON.doc}</span><span class="jrm"><b>EST-${e.num} · ${esc(estName(e))}</b><small>${e.status} · ${money(totals(e).total)}</small></span>${ICON.chevR}</button></div>`:''}
     ${L.custId&&custById(L.custId)?`<div class="jlist" style="margin-top:10px"><button class="jrow" data-a="custOpen" data-id="${L.custId}"><span class="jri tn">${ICON.user}</span><span class="jrm"><b>Customer profile</b><small>Past jobs, documents, warranties</small></span>${ICON.chevR}</button></div>`:''}</div></div>`}
 function leadToEst(L){if(!can('estimates')){denied();return}newEst();const e=curEst();if(!e)return;
   e.customer={name:L.name||'',phone:L.phone||'',email:L.email||'',biz:!!L.biz,contact:L.contact||''};e.address=L.address||'';e.city=L.city||'';if(L.st)e.st=L.st;if(L.zip){e.zip=L.zip;e.factor=lookupZip(L.zip);if(!L.st&&e.factor.state)e.st=e.factor.state}
-  e.title=L.need||'';if(L.ins)e.insJob=true;e.leadId=L.id;e.rep=leadOwner(L);L.estId=e.id;L.status='Estimating';touch(e);save();render();toast('Estimate started from the lead. Customer and address filled in')}
+  e.title=L.need||'';if(L.ins)e.insJob=true;e.leadId=L.id;if((L.photos||[]).length){e.photos=e.photos||[];L.photos.forEach(p=>{if(!e.photos.some(q=>q.asset===p.asset))e.photos.push({id:uid(),asset:p.asset,caption:p.caption||'',room:'',at:p.at||new Date().toISOString()})})}e.rep=leadOwner(L);L.estId=e.id;L.status='Estimating';touch(e);save();render();toast('Estimate started from the lead. Customer and address filled in')}
 /* ============================================================
    CUSTOMERS: one profile per customer that outlives any one job: every estimate, project, lead,
    signed document and warranty, so a repeat call starts from their history
@@ -7581,10 +7583,11 @@ setInterval(()=>{if(document.visibilityState==='visible'){checkSigns();checkWebL
 /* ---------- website quote form: quote.html sends requests to web_leads; they're moved into Leads here ----------
    The form's public details (company name, phone, logo, services, wording) are copied to quote_forms. */
 const QF_SERVICES=['Water or storm damage','Roofing','Siding','Kitchen','Bathroom','Basement','Other'];
-const qfCfg=()=>Object.assign({on:false,title:'',intro:'',thanks:'',services:QF_SERVICES.slice()},S.settings.qform||{});
+const qfCfg=()=>Object.assign({on:false,title:'',intro:'',thanks:'',services:QF_SERVICES.slice(),viz:false,vizCap:40},S.settings.qform||{});
+const vzUrl=()=>PLAT.owner?location.origin+location.pathname.replace(/[^/]*$/,'')+'viz.html?c='+PLAT.owner:'';
 const qfUrl=()=>PLAT.owner?location.origin+location.pathname.replace(/[^/]*$/,'')+'quote.html?c='+PLAT.owner:'';
 const qfReady=()=>SUPA&&!!SB&&!PLAT.legacy&&PLAT.state==='ready'&&!!PLAT.owner;
-function qfPublic(){const s=S.settings,q=qfCfg();return{company:s.company||'',phone:s.phone||'',logo:s.logo||'',title:q.title||'',intro:q.intro||'',thanks:q.thanks||'',services:(q.services||[]).filter(Boolean)}}
+function qfPublic(){const s=S.settings,q=qfCfg();return{company:s.company||'',phone:s.phone||'',logo:s.logo||'',title:q.title||'',intro:q.intro||'',thanks:q.thanks||'',services:(q.services||[]).filter(Boolean),viz:!!q.viz,vizCap:Math.max(1,Math.min(500,Math.round(+q.vizCap||40)))}}
 // copy the form's details to the database when they change (owner and admins only)
 async function qfSync(force){if(!qfReady()||!can('settings'))return;const q=qfCfg();if(!S.settings.qform&&!force)return;
   const d=qfPublic(),h=strHash(JSON.stringify(d)+'|'+!!q.on);if(!force&&q.pub===h)return;
@@ -7597,13 +7600,26 @@ async function checkWebLeads(){if(!qfReady()||!can('estimates')||!navigator.onLi
     if(!r.error)for(const row of r.data||[]){const L=webLead(row);
       const c=await SB.from('web_leads').update({imported_at:new Date().toISOString(),lead_id:L.id}).eq('id',row.id).is('imported_at',null).select('id');
       if(c.error||!c.data||!c.data.length)continue;
-      if((S.leads||[]).some(x=>x.web===row.id))continue;(S.leads=S.leads||[]).push(L);added.push(L)}}
+      if((S.leads||[]).some(x=>x.web===row.id))continue;(S.leads=S.leads||[]).push(L);added.push(L)}
+    const ups=await syncWebLeadUpdates();if(ups.n){save();render()}ups.q.forEach(L=>notify(`${L.name||L.phone} asked for a free quote after trying the before/after tool`))}
   catch(e){}PLAT.chkWeb=false;
   if(added.length){custSync();save();render();notify(added.length===1?`New website request: ${added[0].name||added[0].phone}. It’s in Leads`:`${added.length} new website requests. They’re in Leads`)}}
 function webLead(row){const d=row.data||{},t=v=>String(v==null?'':v).trim().slice(0,3000),sv=Array.isArray(d.services)?d.services.map(t).filter(Boolean):[];
   const notes=[t(d.details),d.best?'Best time to reach: '+t(d.best):'',d.heard?'Heard about us: '+t(d.heard):'',d.insurance==='Not sure'?'Insurance claim: not sure':''].filter(Boolean).join('\n');
-  return{id:uid(),name:t(d.name),phone:t(d.phone),email:t(d.email),address:t(d.address),city:t(d.city),st:'',zip:t(d.zip),need:sv.join(', '),source:'Website',ins:d.insurance==='Yes',
-    notes,status:'New',appt:'',follow:'',created:row.created_at||new Date().toISOString(),by:'Website form',web:row.id}}
+  const viz=d.source==='visualizer',n2=viz&&d.wantsQuote?(notes?notes+'\n':'')+'Asked for a free quote.':notes;
+  return{id:uid(),name:t(d.name),phone:t(d.phone),email:t(d.email),address:t(d.address),city:t(d.city),st:'',zip:t(d.zip),need:sv.join(', '),source:viz?'Website before/after':'Website',ins:d.insurance==='Yes',
+    notes:n2,webNotes:n2,photos:webPhotos(d),webAt:row.updated_at||row.created_at||'',status:'New',appt:'',follow:'',created:row.created_at||new Date().toISOString(),by:viz?'Website before/after tool':'Website form',web:row.id}}
+const webPhotos=d=>(Array.isArray(d.photos)?d.photos:[]).filter(p=>p&&typeof p.path==='string'&&PLAT.owner&&p.path.startsWith(PLAT.owner+'/web/')).slice(0,20).map(p=>({id:'w'+strHash(p.path),asset:p.path,caption:String(p.caption||'').slice(0,200),at:p.at||''}));
+// a visitor made more pictures or asked for a quote after their request was already in Leads
+async function syncWebLeadUpdates(){const since=new Date(Date.now()-14*864e5).toISOString();
+  const r=await SB.from('web_leads').select('id,data,created_at,updated_at').eq('owner_id',PLAT.owner).not('imported_at','is',null).gt('updated_at',since).limit(50);
+  if(r.error)return{q:[],n:0};const ch=[];let n=0;
+  for(const row of r.data||[]){const L=(S.leads||[]).find(x=>x.web===row.id);if(!L||(L.webAt||'')>=row.updated_at)continue;const W=webLead(row);
+    L.photos=L.photos||[];W.photos.forEach(p=>{if(!L.photos.some(q=>q.asset===p.asset))L.photos.push(p)});
+    if(!L.address&&W.address){L.address=W.address;L.city=W.city}
+    if(W.webNotes!==L.webNotes){L.notes=L.webNotes&&(L.notes||'').includes(L.webNotes)?L.notes.replace(L.webNotes,W.webNotes):[L.notes,W.webNotes].filter(Boolean).join('\n');const q=(row.data||{}).wantsQuote&&!/Asked for a free quote/.test(L.webNotes||'');L.webNotes=W.webNotes;if(q)ch.push(L)}
+    L.webAt=row.updated_at;n++}
+  return{q:ch,n}}
 /* ============================================================
    TEAM CHAT: one conversation for the whole team, plus @tags from job notes and schedule progress notes
    Stored in team_messages (supabase/migrations/0005); only your company can read it. New messages arrive live.
@@ -7730,6 +7746,13 @@ function viewQuoteForm(){const q=qfCfg(),url=qfUrl(),ed=can('settings'),online=q
    ${ed&&online?`<div style="display:flex;gap:8px;flex-wrap:wrap">${q.on?`<button class="btn ghost danger" data-a="qfOff">Turn off</button>`:`<button class="btn pri" data-a="qfOn">Turn on the form</button>`}</div>`:!ed?'<div class="muted" style="font-size:13.5px">The owner or an admin can turn the form on and change its wording.</div>':''}
    ${nWeb?`<div class="muted" style="font-size:13.5px">${nWeb} request${nWeb===1?'':'s'} from the form so far.</div>`:''}
   </div></div>
+  ${SUPA?`<div class="card"><div class="ch"><h3>${ICON.spark}Before / after tool</h3>${q.viz?'<span class="pill qfpill on">On</span>':'<span class="pill qfpill">Off</span>'}</div><div class="cb stackf">
+   <div class="muted" style="font-size:14.5px">Homeowners upload a photo of a room, pick a style and see an AI picture of it remodeled, next to their photo. To see it they leave their name and phone, so it lands in <b>Leads</b> with their photos.</div>
+   ${q.viz&&vzUrl()?`<div class="signlink"><input class="in" id="vzUrl" value="${esc(vzUrl())}" readonly><button class="btn sm" data-a="vzCopy">${ICON.copy}Copy link</button><a class="btn sm" href="${esc(vzUrl())}" target="_blank" rel="noopener">Open</a></div>
+    <div class="muted" style="font-size:14px"><b>Put it on your website:</b> in Houzz Pro go to Company → Website → Edit Site, add a Button like “See your space remodeled”, set its link to <b>Web Address</b> and paste this link.</div>`:''}
+   <label class="f" style="max-width:320px">Most pictures a day<input class="in" id="vz-cap" type="number" min="1" max="500" value="${esc(q.vizCap||40)}" ${ed?'':'disabled'} inputmode="numeric"><small class="muted" style="font-weight:400">Each picture costs a few cents at Replicate. Each visitor can make up to 4.</small></label>
+   ${ed&&online?`<div style="display:flex;gap:8px;flex-wrap:wrap">${q.viz?`<button class="btn" data-a="vzCapSave">Save limit</button><button class="btn ghost danger" data-a="vzOff">Turn off</button>`:`<button class="btn pri" data-a="vzOn">Turn on the before/after tool</button>`}</div>`:''}
+  </div></div>`:''}
   <div class="card"><div class="ch"><h3>${ICON.doc}What it says</h3>${ed?`<button class="btn sm pri" data-a="qfSave">Save</button>`:''}</div><div class="cb stackf">
    <div class="muted" style="font-size:14px">Your company name${s.logo?', logo':''} and phone come from <a href="#" data-a="setGo" data-v="co">Company info</a>${s.company&&s.phone?'':' — add them there so customers know who they’re contacting'}.</div>
    ${f('title','Heading','Request a free quote')}${f('intro','Intro line','Tell us a little about your project and we’ll get back to you quickly.','ta')}
@@ -8566,6 +8589,19 @@ const A={
    if(!await ask({title:'Cancel the signing link?',msg:'The customer won\'t be able to open or sign it anymore. You can send a new one later.',ok:'Cancel link',cancel:'Keep it',danger:true}))return;
    if(SB){const r=await SB.from('sign_links').update({revoked:true}).eq('token',L.token);if(r.error){toast("Couldn't cancel the link. Check your connection",'bad');return}}
    L.revoked=true;touch(e);save();render();if(ui.co)renderCO();toast('Signing link cancelled')},
+ vzCopy:async()=>{const u=vzUrl();try{await navigator.clipboard.writeText(u);toast('Link copied: paste it into your website’s button')}catch(e){const i=$('#vzUrl');if(i){i.focus();i.select()}toast('Select the link and copy it','bad')}},
+ vzOn:async()=>{if(!can('settings'))return;const cap=Math.max(1,Math.min(500,Math.round(+($('#vz-cap')||{}).value||40)));S.settings.qform=Object.assign(qfCfg(),{viz:true,vizCap:cap});const ok=await qfSync(true);
+   if(ok===false){S.settings.qform=Object.assign(qfCfg(),{viz:false});save();render();toast(PLAT.qfErr==='setup'?'Run database update 0004 first':'Couldn’t turn it on: '+PLAT.qfErr,'bad');return}render();toast('The before/after tool is on. Copy its link to your website')},
+ vzOff:async()=>{if(!can('settings'))return;if(!await ask({title:'Turn off the before/after tool?',msg:'Anyone who opens the link sees a note to contact you directly. You can turn it back on anytime. The link stays the same.',ok:'Turn off',danger:true}))return;
+   S.settings.qform=Object.assign(qfCfg(),{viz:false});await qfSync(true);render()},
+ vzCapSave:async()=>{if(!can('settings'))return;const cap=Math.max(1,Math.min(500,Math.round(+($('#vz-cap')||{}).value||40)));S.settings.qform=Object.assign(qfCfg(),{vizCap:cap});const ok=await qfSync(true);render();toast(ok===false?'Saved here: couldn’t update it online yet':`Limit saved: up to ${cap} pictures a day`)},
+ ldPhoto:(b)=>{const L=(S.leads||[]).find(x=>x.id===b.dataset.id),p=L&&(L.photos||[]).find(x=>x.id===b.dataset.v);if(!p)return;
+   $('#dialog').innerHTML=`<div class="mback" style="z-index:80"><div class="modal" style="width:900px;height:auto;max-height:94vh"><div class="mh"><div><h3>${esc(p.caption||'Photo')}</h3><p>${esc(L.name||'')}</p></div><button class="ib" data-dc title="Close">${ICON.x}</button></div><div class="mbd" style="padding:0"><img src="${photoSrc(p)}" data-asset="${esc(p.asset)}" alt="" style="display:block;width:100%;max-height:78vh;object-fit:contain;background:#111"></div></div></div>`;hydratePhotos()},
+ ldBA:(b)=>{const L=(S.leads||[]).find(x=>x.id===b.dataset.id);if(!L)return;const ph=L.photos||[],bef=ph[0],afs=ph.slice(1);if(!bef||!afs.length)return;let i=afs.length-1;
+   const draw=()=>{$('#dialog').innerHTML=`<div class="mback" style="z-index:80"><div class="modal" style="width:900px;height:auto;max-height:94vh"><div class="mh"><div><h3>Before / after</h3><p>${esc(afs[i].caption||'')}</p></div><button class="ib" data-dc title="Close">${ICON.x}</button></div>
+     <div class="mbd"><div class="vzba" style="--x:50%"><img src="${photoSrc(afs[i])}" data-asset="${esc(afs[i].asset)}" alt="After"><div class="vzbef"><img src="${photoSrc(bef)}" data-asset="${esc(bef.asset)}" alt="Before"></div><div class="vzln"></div><span class="vztg l">Before</span><span class="vztg r">After</span><input type="range" min="0" max="100" value="50" aria-label="Compare"></div>
+     ${afs.length>1?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">${afs.map((a,j)=>`<button class="btn sm ${j===i?'pri':''}" data-vzi="${j}">${esc((a.caption||'').replace(/^After idea: /,'').slice(0,40)||'Idea '+(j+1))}</button>`).join('')}</div>`:''}</div></div></div>`;
+     const bx=$('#dialog .vzba'),rg=bx.querySelector('input');rg.oninput=()=>bx.style.setProperty('--x',rg.value+'%');$('#dialog').querySelectorAll('[data-vzi]').forEach(x=>x.onclick=()=>{i=+x.dataset.vzi;draw()});hydratePhotos()};draw()},
  qfCopy:async()=>{const u=qfUrl();try{await navigator.clipboard.writeText(u);toast('Link copied: paste it into your website’s button')}catch(e){const i=$('#qfUrl');if(i){i.focus();i.select()}toast('Select the link and copy it','bad')}},
  qfSave:async()=>{if(!can('settings'))return;const g=k=>{const el=$('#qf-'+k);return el?el.value.trim():''};
    S.settings.qform=Object.assign(qfCfg(),{title:g('title'),intro:g('intro'),thanks:g('thanks'),services:g('services').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,20)});save();
