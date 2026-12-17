@@ -3586,7 +3586,7 @@ function sowModal(o={}){
    <label class="f span2" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="sw-photos" ${reportPhotos(e).length?'checked':'disabled'}> Attach photos of these areas${reportPhotos(e).length?'':' (no photos)'}</label>
    <label class="f span2" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="sw-plan" ${e.plan.items.length?'checked':'disabled'}> Include floor plan${e.plan.items.length?'':' (none drawn)'}</label></div>
   </div>
-  <div class="mf"><button class="btn" data-a="closeModal">Cancel</button><button class="btn pri" data-a="genSow">${ICON.clip}Generate scope of work</button></div></div></div>`;
+  <div class="mf"><button class="btn" data-a="closeModal">Cancel</button><button class="btn" data-a="genSow" data-pv="1">${ICON.doc}Preview</button><button class="btn pri" data-a="genSow">${ICON.clip}Generate scope of work</button></div></div></div>`;
   const fill=id=>{const s=S.subs.find(x=>x.id===id);['name','co','ph','em'].forEach((k,i)=>$('#sw-'+k).value=s?s[['name','company','phone','email'][i]]||'':'')};
   // picking a saved sub checks only the trades that match what they do (e.g. "Flooring" → floor categories)
   const autoTrades=id=>{const s=S.subs.find(x=>x.id===id);if(!s||!s.trade)return;const toks=s.trade.toLowerCase().split(/[^a-z]+/).filter(t=>t.length>=4).map(t=>t.slice(0,4));if(!toks.length)return;
@@ -8662,14 +8662,15 @@ const A={
    sxWire($('#sxD'),e.rooms);if(!(s.extra||[]).length)$('#sxD .sxadd').click();
    $('#sxOk').onclick=()=>{const was=sxPay(s.extra);s.extra=sxRead($('#sxD'));sxApply(s);if(!s.extra.length)delete s.extra;touch(e);save();$('#dialog').innerHTML='';render();
      const d=sxPay(s.extra)-was;toast(`Saved${d&&s.wo?` — sub pay now ${money(s.wo.pay)}`:''}${s.sentAt?' · resend the scope so they have the update':''}`)}},
- genSow:()=>{const e=curEst();const trades=[...document.querySelectorAll('.sw-cat:checked')].map(x=>x.value),rooms=[...document.querySelectorAll('.sw-room:checked')].map(x=>x.value);
+ genSow:a=>{const pv=a&&a.dataset&&a.dataset.pv;const e=curEst();const trades=[...document.querySelectorAll('.sw-cat:checked')].map(x=>x.value),rooms=[...document.querySelectorAll('.sw-room:checked')].map(x=>x.value);
    const count=e.rooms.filter(r=>rooms.includes(r.id)).reduce((s,r)=>s+r.items.filter(li=>trades.includes(li.cat)).length,0),extra=sxRead($('#sw-x'));
    if(!count&&!extra.length){toast('Select at least one trade and area with line items, or add an extra line','bad');return}
    const nums=e.sows.map(x=>+String(x.num).split('-').pop()||0);
-   const s={id:uid(),num:`SOW-${e.num}-${(nums.length?Math.max(...nums):0)+1}`,created:new Date().toISOString(),subId:$('#sw-sub').value||'',subName:$('#sw-name').value.trim(),subCompany:$('#sw-co').value.trim(),subPhone:$('#sw-ph').value.trim(),subEmail:$('#sw-em').value.trim(),trades,rooms,start:$('#sw-start').value,end:$('#sw-end').value,instr:$('#sw-ins').value.trim(),notes:$('#sw-notes').checked,plan:$('#sw-plan').checked,photos:!!($('#sw-photos')&&$('#sw-photos').checked),qty:!!($('#sw-qty')&&$('#sw-qty').checked),count};
+   const s={id:pv?'pv':uid(),num:pv?'PREVIEW':`SOW-${e.num}-${(nums.length?Math.max(...nums):0)+1}`,created:new Date().toISOString(),subId:$('#sw-sub').value||'',subName:$('#sw-name').value.trim(),subCompany:$('#sw-co').value.trim(),subPhone:$('#sw-ph').value.trim(),subEmail:$('#sw-em').value.trim(),trades,rooms,start:$('#sw-start').value,end:$('#sw-end').value,instr:$('#sw-ins').value.trim(),notes:$('#sw-notes').checked,plan:$('#sw-plan').checked,photos:!!($('#sw-photos')&&$('#sw-photos').checked),qty:!!($('#sw-qty')&&$('#sw-qty').checked),count};
    if($('#sw-wo').checked){const type=$('#sw-pt').value,margin=num($('#sw-mg').value)??0,b=subBudget(e,trades,rooms,type,margin);const pay=Math.max(0,Math.round(num($('#sw-pay').value)??b.pay));
      s.wo={type,margin:b.margin,calc:b.pay,pay,custRev:b.rev,mat:type==='labor'?b.mat:0,split:splitPay(b.byTrade,pay)};const tm=$('#sw-terms').value.trim();if(tm!==(S.settings.woTerms||'').trim())s.wo.terms=tm}
    if(extra.length){s.extra=extra;sxApply(s)}
+   if(pv){const who=s.subCompany||s.subName;preview(`Preview${who?' · '+who:''} · ${estName(e)}`,sowPackage(e,s));return}
    if(!$('#sw-sub').value&&(s.subName||s.subCompany)&&!S.subs.some(x=>(x.company||'')===s.subCompany&&(x.name||'')===s.subName))S.subs.push({id:uid(),name:s.subName,company:s.subCompany,phone:s.subPhone,email:s.subEmail,trade:trades.map(t=>CATS[t]).slice(0,2).join(', ')});
    e.sows.push(s);touch(e);save();closeModal();render();openSow(e,s)},
  viewSow:a=>{const e=curEst();const s=e.sows.find(x=>x.id===a.dataset.id);openSow(e,s)},
