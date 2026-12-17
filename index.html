@@ -266,6 +266,10 @@ table.dt{width:100%;border-collapse:collapse}
 .sig{border-top:1px solid #1d1715;padding-top:5px;font-size:11.5px;color:#574c46}
 .sigs.signed{margin-top:22px;align-items:end}
 .swli{border:1px solid var(--line);border-radius:10px;max-height:260px;overflow:auto;padding:4px 10px}.swlh{font-size:12.5px;font-weight:700;color:var(--ink2);text-transform:uppercase;letter-spacing:.04em;margin:8px 0 2px}.swlx{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:14px;cursor:pointer;border-top:1px solid var(--line2)}.swlx span{flex:1}.swlx small{color:var(--ink3);white-space:nowrap}.swlx:has(input:not(:checked)) span{text-decoration:line-through;color:var(--ink3)}
+.bellb{position:relative}.bellc{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#dc2626;color:#fff;font-size:11px;font-weight:800;line-height:18px;text-align:center;box-sizing:border-box}
+.sideb{all:unset;box-sizing:border-box;cursor:pointer;flex:0 0 auto;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:#efe7e1;margin-left:auto;position:relative}.sideb:hover{background:rgba(255,255,255,.1)}.sideb svg{width:20px;height:20px}
+.hmtools .hmb.sm.hmbell{flex:0 0 auto;padding:0 14px;position:relative}.hmbell svg{width:20px;height:20px}
+.altl{display:flex;flex-direction:column;max-height:60vh;overflow:auto;margin:0 -6px}.altr{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;padding:11px 8px;border-radius:10px;border-bottom:1px solid var(--line2)}.altr:hover{background:var(--line2)}.altd{flex:0 0 8px;height:8px;border-radius:50%;background:transparent}.altr.new .altd{background:var(--acc)}.altr.bad .altd{background:#dc2626}.altm{flex:1;display:flex;flex-direction:column;gap:2px;font-size:14.5px;line-height:1.35}.altr.new .altm span{font-weight:650}.altm small{color:var(--ink3);font-size:12.5px}.altr>svg{width:16px;height:16px;color:var(--ink3)}
 .woSg{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:600;color:#92400e;margin-top:3px}.woSg svg{width:14px;height:14px}.woSg.ok{color:var(--ok)}.woSg.bad{color:var(--bad,#b91c1c)}.sig.sigd{border-top:0;padding-top:0}.sigd .sigup{min-height:56px;display:flex;align-items:flex-end;padding:0 4px 3px;font-size:14px;color:#1d1715}.sigd .sigup img{height:56px;max-width:100%;display:block}.sigd .sigln{border-top:1px solid #1d1715;padding-top:5px}
 .box{border:1px solid #d4d7d0;border-radius:8px;padding:10px 12px;background:#fafafa}
 .ck{display:inline-block;width:12px;height:12px;border:1.3px solid #7a6f68;border-radius:2px}
@@ -1845,7 +1849,7 @@ html.dark .tsset button.on span{color:color-mix(in srgb,var(--acc) 50%,#fff)}
 <body>
 <div class="app">
   <aside class="side">
-    <div class="brand"><img class="blogo" src="brand/logo-cream.png" alt="Delkos Home Services" width="170" height="40"><div id="brandName" hidden>Delkos Portal</div></div>
+    <div class="brand"><img class="blogo" src="brand/logo-cream.png" alt="Delkos Home Services" width="170" height="40"><div id="brandName" hidden>Delkos Portal</div><button class="bellb sideb" data-a="bellOpen" title="Notifications" aria-label="Notifications"></button></div>
     <nav class="nav" id="nav"></nav>
     <div class="foot" id="sideFoot"></div>
   </aside>
@@ -2323,7 +2327,7 @@ const REMOTE=SUPA||CLOUD;
 const PLAT={db:null,assets:null,dl:null,state:REMOTE?'loading':'local',slow:false,AT:{},BASE:{},LAST:{},chain:Promise.resolve(),timer:null,sync:'saved'};
 let S=REMOTE?defaults():load();
 const stable=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.keys(x).sort().reduce((o,kk)=>(o[kk]=x[kk],o),{}):x);
-const mainDoc=()=>({settings:S.settings,edits:S.edits,custom:S.custom,customZips:S.customZips,subs:S.subs,expenses:S.expenses||[],leads:S.leads||[],equipment:S.equipment||[],cdocs:S.cdocs||[],customers:S.customers||[],events:S.events||[],templates:S.templates==null?null:S.templates});
+const mainDoc=()=>({settings:S.settings,edits:S.edits,custom:S.custom,customZips:S.customZips,subs:S.subs,expenses:S.expenses||[],leads:S.leads||[],equipment:S.equipment||[],cdocs:S.cdocs||[],customers:S.customers||[],events:S.events||[],alerts:S.alerts||[],templates:S.templates==null?null:S.templates});
 function setSync(s){PLAT.sync=s;if(s==='saved'&&PLAT.state==='ready')PLAT.lastSaved=new Date();document.querySelectorAll('.syncState').forEach(el=>el.innerHTML=syncLabel());offBar()}
 const pendN=()=>PLAT.pending.size+(PLAT.photoQ||0);
 function syncLabel(){if(PLAT.state==='local')return'<span class="dot" style="background:#94a3b8"></span>Saved on this device';
@@ -2394,7 +2398,7 @@ async function bootCloud(){
     if(S.settings.lastMonth!==CUR){const prev=S.settings.lastMonth;S.settings.lastMonth=CUR;save();toast(`New monthly price list active: ${monTag(CUR)} (was ${monTag(prev)})`)}}};
   const fail=err=>{clearTimeout(slow);if(PLAT.state==='loading'){PLAT.state='error';render()}else toast('Lost the connection to your saved data. Reload the page','bad')};
   db.doc('app/main').onSnapshot(snap=>{const d=snap.exists?snap.data():null;const s=d?stable(d):null;
-    if(s&&s!==PLAT.LAST['app/main']){PLAT.LAST['app/main']=s;const c=JSON.parse(s),df=defaults();S.settings=Object.assign(df.settings,c.settings||{});S.edits=c.edits||{};S.custom=c.custom||[];S.customZips=c.customZips||{};S.subs=c.subs||[];S.expenses=c.expenses||[];S.leads=c.leads||[];S.equipment=c.equipment||[];S.cdocs=c.cdocs||[];S.customers=c.customers||[];S.events=c.events||[];S.templates=c.templates==null?null:c.templates;invalidate();if(PLAT.state==='ready')render()}
+    if(s&&s!==PLAT.LAST['app/main']){PLAT.LAST['app/main']=s;const c=JSON.parse(s),df=defaults();S.settings=Object.assign(df.settings,c.settings||{});S.edits=c.edits||{};S.custom=c.custom||[];S.customZips=c.customZips||{};S.subs=c.subs||[];S.expenses=c.expenses||[];S.leads=c.leads||[];S.equipment=c.equipment||[];S.cdocs=c.cdocs||[];S.customers=c.customers||[];S.events=c.events||[];S.alerts=c.alerts||[];S.templates=c.templates==null?null:c.templates;invalidate();if(PLAT.state==='ready')render()}
     if(!snap.metadata.fromCache){gotMain=true;settle()}},fail);
   db.collection('estimates').onSnapshot(qs=>{let changed=false;
     qs.docChanges().forEach(ch=>{const id=ch.doc.id,p='estimates/'+id;
@@ -2419,7 +2423,7 @@ let SB=null;
 const SUPA_LIB='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.0/dist/umd/supabase.min.js';
 function applyMain(c){const s=stable(c);PLAT.LAST['app/main']=s;c=JSON.parse(s);const df=defaults();
   const oldSup=c.settings&&c.settings.suppliers&&!c.settings.supplierDefaultsV;
-  S.settings=Object.assign(df.settings,c.settings||{});if(oldSup){S.settings.supplierDefaultsV=1;upgradeSuppliers(S.settings);PLAT.needSave=true}S.edits=c.edits||{};S.custom=c.custom||[];S.customZips=c.customZips||{};S.subs=c.subs||[];S.expenses=c.expenses||[];S.leads=c.leads||[];S.equipment=c.equipment||[];S.cdocs=c.cdocs||[];S.customers=c.customers||[];S.events=c.events||[];S.templates=c.templates==null?null:c.templates;invalidate()}
+  S.settings=Object.assign(df.settings,c.settings||{});if(oldSup){S.settings.supplierDefaultsV=1;upgradeSuppliers(S.settings);PLAT.needSave=true}S.edits=c.edits||{};S.custom=c.custom||[];S.customZips=c.customZips||{};S.subs=c.subs||[];S.expenses=c.expenses||[];S.leads=c.leads||[];S.equipment=c.equipment||[];S.cdocs=c.cdocs||[];S.customers=c.customers||[];S.events=c.events||[];S.alerts=c.alerts||[];S.templates=c.templates==null?null:c.templates;invalidate()}
 function initialsAvatar(txt){const t=(String(txt||'?').trim()[0]||'?').toUpperCase();
   return'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" rx="20" fill="#2457d6"/><text x="20" y="26" font-family="Segoe UI,Arial" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">${t.replace(/[<&>]/g,'')}</text></svg>`)}
 async function bootSupa(){
@@ -2888,7 +2892,7 @@ let NAV_DRAG=null,NAV_SUPPRESS=false;
   window.addEventListener('pointerup',end);window.addEventListener('pointercancel',end);
   nav.addEventListener('touchmove',ev=>{if(NAV_DRAG)ev.preventDefault()},{passive:false});
   nav.addEventListener('contextmenu',ev=>{if(ev.target.closest('button[data-nk]')&&ev.pointerType!=='mouse')ev.preventDefault()})})();
-function renderNav(){
+function renderNav(){setTimeout(bellPaint,0);const sb=document.querySelector('.sideb');if(sb&&!sb.innerHTML)sb.innerHTML=ICON.bell;
   const it=navOrdered();
   let cv=V.view==='est'?(V.from||'list'):V.view;if(cv==='drying'||cv==='equipment')cv='mitigation';if(COVIEWS.includes(cv))cv='company';if(cv==='customer')cv='customers';if(cv==='lead')cv='leads';
   let due=0;try{due=can('projects')?dueCount():0}catch(err){}const badge=due?`<em class="nbadge" title="${due} reminder${due>1?'s':''} due">${due}</em>`:'';
@@ -3063,7 +3067,8 @@ function viewMenu(){const np=canTeam()&&PLAT.members?PLAT.members.filter(m=>m.ro
   const money=[can('finance')&&row('finance','money','Money','Who owes you, what you owe, what’s left','tg')].filter(Boolean);
   return`<div class="ph"><div><h1>More</h1></div></div>
    ${work.length?`<div class="jsec">Work</div><div class="jlist">${work.join('')}</div>`:''}${money.length?`<div class="jsec">Money</div><div class="jlist">${money.join('')}</div>`:''}
-   <div class="jsec">Setup</div><div class="jlist">${row('company','gear','Settings',np?`${np} waiting for approval`:cdw?`${cdw} document${cdw>1?'s':''} expiring`:can('settings')?'Company, price list, text size, your profile':'Text size and your profile','tn')}
+   <div class="jsec">Setup</div><div class="jlist">${row('','bell','Notifications',(n=>n?n+' new':'Approvals, signatures and payments')(alertUnread()),'tb','data-a="bellOpen"')}
+    ${row('company','gear','Settings',np?`${np} waiting for approval`:cdw?`${cdw} document${cdw>1?'s':''} expiring`:can('settings')?'Company, price list, text size, your profile':'Text size and your profile','tn')}
     ${row('help','bulb','Show me how','Quick answers and how to reach a person','tn')}
     ${row('','grid','Phone layout','New layout: tap to switch back to classic','tn','data-a="phoneUI" data-v="classic"')}</div>
    <div class="muted" style="font-size:13.5px;padding:14px 4px 0">${syncLabel()}</div>`}
@@ -3152,7 +3157,7 @@ function viewHome(){const{L,act}=todayItems(),t0=todayL(),me=meTeam(),hr=new Dat
   const money=bill?`<h2 class="hmh2">Money</h2><div class="hmmoney"><button class="hmmr" data-a="finAR"><span><small>Customers owe you</small><b>${money0(owedIn)}</b></span><em class="${late?'bad':''}">${late?`${late} late: see who`:'See who ›'}</em></button>
     <button class="hmmr" data-a="nav" data-v="finance"><span><small>You owe your subs</small><b>${money0(owedSub)}</b></span><em>${ready?`${ready} ready to pay`:'See bills ›'}</em></button></div>`:'';
   return`<div class="hm"><div class="hmhead"><div><h1>${new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}</h1></div>
-   <div class="hmtools"><button class="hmb sm" data-a="nav" data-v="help">${ICON.bulb}Show me how</button>
+   <div class="hmtools"><button class="hmb sm bellb hmbell" data-a="bellOpen" aria-label="Notifications">${ICON.bell}</button><button class="hmb sm" data-a="nav" data-v="help">${ICON.bulb}Show me how</button>
     ${(can('estimates')||can('mitigation'))&&!np?`<button class="hmb pri sm" data-a="newAny">${ICON.plus}New</button>`:''}</div></div>
    ${clockCardH()}${barCardH()}<div class="hmsearch"><label>${ICON.search}<input id="hq" type="search" autocomplete="off" placeholder="Find a customer, job, address or phone" aria-label="Search" value="${esc(ui.hq||'')}"></label><div class="hmres" id="hqRes" ${homeFind(ui.hq)?'':'hidden'}>${homeFind(ui.hq)}</div></div>
    ${setupH()}
@@ -7374,6 +7379,23 @@ function woShareDialog(e,s,L){const url=signUrl(L.token),first=(s.subName||'').t
 function woSignTxt(e,s){if(!s.wo)return'';const d=x=>x?fshort(locD(x)):'';if(s.subSigned)return`<span class="woSg ok">${ICON.check}Signed by ${esc(s.subSigned.name)} ${d(s.subSigned.at)}</span>`;
   const L=SUPA&&activeLink(e,'wo',s.id);if(!L)return'';if(L.status==='declined')return`<span class="woSg bad">Sub declined ${d(L.declinedAt)}${L.note?': “'+esc(L.note)+'”':''}</span>`;
   return`<span class="woSg">Waiting for the sub to sign${L.viewedAt?' · opened':''}</span>`}
+/* ---------- notifications: approvals, signatures and payments land here (and pop up if allowed) ---------- */
+function notify(text,o){o=o||{};toast(text,o.bad?'bad':undefined);const a={id:uid(),at:new Date().toISOString(),text,est:o.est||null,bad:!!o.bad};S.alerts=[a].concat(S.alerts||[]).slice(0,80);
+  try{if(document.hidden&&'Notification' in window&&Notification.permission==='granted'){const n=new Notification(S.settings.company||'Delkos Portal',{body:text,icon:'icon-192.png',tag:a.id});n.onclick=()=>{try{window.focus()}catch(e){}alertGo(a.id);n.close()}}}catch(e){}
+  bellPaint()}
+const alertSeen=()=>{try{return localStorage.getItem('alertSeen')||''}catch(e){return''}};
+function alertUnread(){const s=alertSeen();return(S.alerts||[]).filter(a=>a.at>s).length}
+function bellPaint(){const n=alertUnread();document.querySelectorAll('.bellb').forEach(b=>{let c=b.querySelector('.bellc');if(n){if(!c){c=document.createElement('span');c.className='bellc';b.appendChild(c)}c.textContent=n>9?'9+':n}else if(c)c.remove()})}
+function alertWhen(x){const d=new Date(x),m=Math.round((Date.now()-d)/60000);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' hr ago':fshort(locD(x))+' '+d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}
+function alertGo(id){const a=(S.alerts||[]).find(x=>x.id===id);$('#dialog').innerHTML='';if(a&&a.est&&S.estimates.some(e=>e.id===a.est)){V={view:'est',id:a.est,tab:'items'};render();window.scrollTo(0,0)}}
+function bellOpen(){const seen=alertSeen(),list=S.alerts||[];try{localStorage.setItem('alertSeen',new Date().toISOString())}catch(e){}
+  const perm='Notification' in window?Notification.permission:'none';
+  $('#dialog').innerHTML=`<div class="mback" style="z-index:80"><div class="modal" style="width:520px;height:auto"><div class="mh"><div><h3>Notifications</h3><p>Approvals, signatures and payments</p></div><button class="ib" data-dc title="Close">${ICON.x}</button></div>
+   <div class="mbd" style="padding-top:4px">${list.length?`<div class="altl">${list.map(a=>`<button class="altr${a.at>seen?' new':''}${a.bad?' bad':''}" data-a="alertGo" data-id="${a.id}"><span class="altd"></span><span class="altm"><span>${esc(a.text)}</span><small>${alertWhen(a.at)}</small></span>${a.est?ICON.chevR:''}</button>`).join('')}</div>`
+     :'<div class="muted" style="padding:18px 4px;font-size:14.5px">Nothing yet. When a customer signs or pays, or a sub signs a work order, it shows up here.</div>'}
+    ${perm==='default'?`<button class="btn sm" data-a="alertPerm" style="margin-top:12px">${ICON.bell}Also pop up on this device when the app is in the background</button>`:perm==='denied'?'<p class="muted" style="font-size:13px;margin:12px 0 0">Pop-ups are blocked for this site in your browser settings.</p>':''}</div>
+   <div class="mf">${list.length?'<button class="btn ghost" data-a="alertClear">Clear all</button><span class="sp" style="flex:1"></span>':''}<button class="btn" data-dc>Close</button></div></div></div>`;
+  bellPaint()}
 function signShareDialog(e,L,kind,co){const url=signUrl(L.token),first=custFirst(e.customer),what=kind==='co'?'change order '+co.num:kind==='wa'?'work authorization':kind==='close'?'completion sign-off':'estimate',
     msg=`Hi${first?' '+first:''}, here is your ${what} from ${S.settings.company||'us'} for ${estName(e)}. You can review it and sign on your phone here: ${url}`,
     subj=`${kind==='co'?'Change order '+co.num:kind==='wa'?'Work authorization':kind==='close'?'Completion sign-off':'Estimate EST-'+e.num}${S.settings.company?' from '+S.settings.company:''}`,ph=(e.customer.phone||'').replace(/[^\d+]/g,''),em=e.customer.email||'';
@@ -7402,24 +7424,24 @@ async function checkSigns(){if(!SUPA||!SB||PLAT.legacy||PLAT.state!=='ready'||PL
   PLAT.chkSign=true;let r;const sc='token,viewed_at,signed_at,signed_name,signature,declined_at,decline_note',tk=open.map(x=>x[1].token);try{r=await SB.from('sign_links').select(sc+(PLAT.noViews?'':',view_count,last_viewed_at')).in('token',tk);if(r&&r.error&&!PLAT.noViews){PLAT.noViews=1;r=await SB.from('sign_links').select(sc).in('token',tk)}}catch(err){}PLAT.chkSign=false;
   if(!r||r.error||!r.data)return;let ch=false;
   r.data.forEach(row=>{const it=open.find(x=>x[1].token===row.token);if(!it)return;const[e,L]=it;
-    if(row.viewed_at&&!L.viewedAt){L.viewedAt=row.viewed_at;touch(e);ch=true;if(!row.signed_at&&!row.declined_at)toast(`${L.kind==='wo'?'The sub':(e.customer.name||'The customer').split(' ')[0]} opened ${L.kind==='wo'?'the work order':L.kind==='co'?'the change order':L.kind==='wa'?'the work authorization':L.kind==='close'?'the sign-off':'the estimate'} · ${estName(e)}`)}
+    if(row.viewed_at&&!L.viewedAt){L.viewedAt=row.viewed_at;touch(e);ch=true;if(!row.signed_at&&!row.declined_at)notify(`${L.kind==='wo'?'The sub':(e.customer.name||'The customer').split(' ')[0]} opened ${L.kind==='wo'?'the work order':L.kind==='co'?'the change order':L.kind==='wa'?'the work authorization':L.kind==='close'?'the sign-off':'the estimate'} · ${estName(e)}`,{est:e.id})}
     if(row.view_count!=null&&(row.view_count!==(L.views||0)||(row.last_viewed_at||null)!==(L.lastViewedAt||null))){L.views=row.view_count;L.lastViewedAt=row.last_viewed_at;touch(e);ch=true}
     if(row.signed_at){signApply(e,L,row);ch=true}
     else if(row.declined_at){L.status='declined';L.declinedAt=row.declined_at;L.note=row.decline_note||'';const co=L.kind==='co'&&e.changeOrders.find(c=>c.id===L.ref);
       if(co){if(co.status!=='Approved')co.status='Declined'}else if(L.kind==='estimate'&&e.status!=='Approved')e.status='Declined';touch(e);ch=true;
-      toast(`${estName(e)}: ${L.kind==='wo'?'the sub declined the work order':'the customer declined '+(co?co.num:L.kind==='wa'?'the work authorization':L.kind==='close'?'the completion sign-off':'the estimate')}`,'bad')}});
+      notify(`${estName(e)}: ${L.kind==='wo'?'the sub declined the work order':'the customer declined '+(co?co.num:L.kind==='wa'?'the work authorization':L.kind==='close'?'the completion sign-off':'the estimate')}`,{est:e.id,bad:true})}});
   if(ch){save();if(ui.co)renderCO();render()}}
 function signApply(e,L,row){L.status='signed';L.signedAt=row.signed_at;L.name=row.signed_name;
   const sg={name:row.signed_name,at:row.signed_at,sig:row.signature,via:'e-signature'};
   if(L.kind==='co'){const co=e.changeOrders.find(c=>c.id===L.ref);if(!co)return;co.signed=sg;
     if(co.status!=='Approved'){coApply(e,co);co.status='Approved';co.approvedAt=row.signed_at;
       if(e.status==='Approved'){const have=new Set(e.schedule.map(x=>x.trade));tradesIn(e).filter(c=>!have.has(c)).forEach(c=>e.schedule.push(newTask(c)))}}
-    toast(`${row.signed_name} signed ${co.num}. Contract is now ${money(totals(e).total)}`)}
-  else if(L.kind==='close'){const c=e.closeout=e.closeout||{};if(!c.signedAt){const open=(e.punch||[]).filter(x=>!x.done);c.signedBy=row.signed_name;c.signedAt=locD(row.signed_at)+'T'+new Date(row.signed_at).toTimeString().slice(0,8);c.sig=row.signature;c.openAtSign=open.length;c.signedVia='e-signature';open.forEach(x=>x.atSign=true)}toast(`${row.signed_name} signed off on ${estName(e)}. Warranty starts`)}
-  else if(L.kind==='wo'){const s=e.sows.find(x=>x.id===L.ref);if(s)s.subSigned=sg;toast(`${row.signed_name} signed work order ${s?s.num.replace(/^SOW/,'WO'):''} · ${estName(e)}`)}
-  else if(L.kind==='wa'){e.wa=Object.assign(e.wa||{},{signed:sg});toast(`${row.signed_name} signed the work authorization for ${estName(e)}`)}
+    notify(`${row.signed_name} signed ${co.num} for ${estName(e)}. Contract is now ${money(totals(e).total)}`,{est:e.id})}
+  else if(L.kind==='close'){const c=e.closeout=e.closeout||{};if(!c.signedAt){const open=(e.punch||[]).filter(x=>!x.done);c.signedBy=row.signed_name;c.signedAt=locD(row.signed_at)+'T'+new Date(row.signed_at).toTimeString().slice(0,8);c.sig=row.signature;c.openAtSign=open.length;c.signedVia='e-signature';open.forEach(x=>x.atSign=true)}notify(`${row.signed_name} signed off on ${estName(e)}. Warranty starts`,{est:e.id})}
+  else if(L.kind==='wo'){const s=e.sows.find(x=>x.id===L.ref);if(s)s.subSigned=sg;notify(`${row.signed_name} signed work order ${s?s.num.replace(/^SOW/,'WO'):''} · ${estName(e)}`,{est:e.id})}
+  else if(L.kind==='wa'){e.wa=Object.assign(e.wa||{},{signed:sg});notify(`${row.signed_name} signed the work authorization for ${estName(e)}`,{est:e.id})}
   // stamped with the version they were sent; if it was changed after sending, touch() below asks for a new signature
-  else{sg.fp=L.fp||estSigFp(e);e.signed=sg;delete e.resign;const was=e.status==='Approved';if(!was){e.status='Approved';initProject(e)}toast(`${row.signed_name} signed ${estName(e)}${was?' again':' — it\'s now a project'}`)}
+  else{sg.fp=L.fp||estSigFp(e);e.signed=sg;delete e.resign;const was=e.status==='Approved';if(!was){e.status='Approved';initProject(e)}notify(`${row.signed_name} approved and signed ${estName(e)}${was?' again':'. It\'s now a project'}`,{est:e.id})}
   touch(e)}
 /* ---------- work authorization: the customer authorizes the work (and, on insurance jobs, payment to you) ---------- */
 const WA_DEFAULT='I am the owner of the property above, or am authorized by the owner to approve work there. I authorize {company} to perform the work described in estimate {estimate}, including any emergency or temporary repairs needed to protect the property, and any changes I approve later in writing (change orders).\n\nI agree to pay for the work as described in the estimate and any approved change orders, under the payment terms on the estimate.\n\n{insurance}I understand that work not described in the estimate or an approved change order is not included.';
@@ -7485,7 +7507,7 @@ async function checkWebLeads(){if(!qfReady()||!can('estimates')||!navigator.onLi
       if(c.error||!c.data||!c.data.length)continue;
       if((S.leads||[]).some(x=>x.web===row.id))continue;(S.leads=S.leads||[]).push(L);added.push(L)}}
   catch(e){}PLAT.chkWeb=false;
-  if(added.length){custSync();save();render();toast(added.length===1?`New website request: ${added[0].name||added[0].phone}. It’s in Leads`:`${added.length} new website requests. They’re in Leads`)}}
+  if(added.length){custSync();save();render();notify(added.length===1?`New website request: ${added[0].name||added[0].phone}. It’s in Leads`:`${added.length} new website requests. They’re in Leads`)}}
 function webLead(row){const d=row.data||{},t=v=>String(v==null?'':v).trim().slice(0,3000),sv=Array.isArray(d.services)?d.services.map(t).filter(Boolean):[];
   const notes=[t(d.details),d.best?'Best time to reach: '+t(d.best):'',d.heard?'Heard about us: '+t(d.heard):'',d.insurance==='Not sure'?'Insurance claim: not sure':''].filter(Boolean).join('\n');
   return{id:uid(),name:t(d.name),phone:t(d.phone),email:t(d.email),address:t(d.address),city:t(d.city),st:'',zip:t(d.zip),need:sv.join(', '),source:'Website',ins:d.insurance==='Yes',
@@ -7782,9 +7804,9 @@ async function checkPays(){if(!SUPA||!SB||PLAT.legacy||PLAT.state!=='ready'||PLA
     if(row.status===L.status)return;
     if(row.status==='paid'&&inv){L.status='paid';L.paidAt=row.paid_at;const ref=row.stripe_pi||row.token.slice(0,10);
       if(!(inv.payments||[]).some(p=>p.link===L.token)){(inv.payments=inv.payments||[]).push({id:uid(),amount:r2(+row.paid_amount||L.amount),date:locD(row.paid_at||new Date().toISOString()),method:row.method||'Online payment',ref:ref.slice(-8),online:true,link:L.token})}
-      toast(`${e.customer.name||estName(e)} paid ${money(+row.paid_amount||L.amount)} online — ${inv.num}${invStatus(inv)==='Paid'?' is paid in full':''}`)}
-    else if(row.status==='processing'){L.status='processing';L.procAt=new Date().toISOString();toast(`${e.customer.name||estName(e)} started a bank payment of ${money(L.amount)}. It takes a few business days`)}
-    else if(row.status==='failed'){L.status='failed';toast(`${inv?inv.num:'An'} online payment failed`,'bad')}
+      notify(`${e.customer.name||estName(e)} paid ${money(+row.paid_amount||L.amount)} online for ${inv.num}${invStatus(inv)==='Paid'?'. It\'s paid in full':''}`,{est:e.id})}
+    else if(row.status==='processing'){L.status='processing';L.procAt=new Date().toISOString();notify(`${e.customer.name||estName(e)} started a bank payment of ${money(L.amount)}. It takes a few business days`,{est:e.id})}
+    else if(row.status==='failed'){L.status='failed';notify(`${inv?inv.num:'An'} online payment failed · ${estName(e)}`,{est:e.id,bad:true})}
     else L.status=row.status;
     touch(e);ch=true});
   // invoices paid some other way: switch off their open links so nobody pays twice
@@ -8413,6 +8435,10 @@ const A={
  delEst:async()=>{const e=curEst();if(!await ask({title:`Delete EST-${e.num}?`,msg:`${estName(e)} and its photos will be deleted. This can't be undone.`,ok:'Delete estimate',danger:true}))return;if(PLAT.assets)(e.photos||[]).forEach(p=>PLAT.assets.delete(p.asset).catch(()=>{}));S.estimates=S.estimates.filter(x=>x!==e);save();V={view:'list'};render()},
  printEst:()=>{const e=curEst();preview(`EST-${e.num} ${estName(e)}`,estDoc(e)+(e.printPhotos?photoDoc(e,reportPhotos(e),'Estimate EST-'+e.num):''),{est:e.id,sign:'estimate'})},
  pvRepSign:()=>repSignDialog(),
+ bellOpen:()=>bellOpen(),
+ alertGo:a=>alertGo(a.dataset.id),
+ alertPerm:async()=>{try{const p=await Notification.requestPermission();toast(p==='granted'?'Pop-ups are on for this device':'Pop-ups weren’t allowed',p==='granted'?undefined:'bad')}catch(e){}bellOpen()},
+ alertClear:async()=>{if(!await ask({title:'Clear all notifications?',msg:'The list is emptied for everyone on your team.',ok:'Clear all'}))return;S.alerts=[];save();bellOpen()},
  woSign:async a=>{let e,s;if(a&&a.dataset&&a.dataset.id){e=curEst();s=e&&e.sows.find(x=>x.id===a.dataset.id)}else if(PVSOW&&PVSOW.sow){e=S.estimates.find(x=>x.id===PVSOW.est);s=e&&e.sows.find(x=>x.id===PVSOW.sow)}
    if(!e||!s)return;const L=await woLinkFor(e,s);if(L)woShareDialog(e,s,L)},
  pvSign:()=>{if(!PVSOW)return;const e=S.estimates.find(x=>x.id===PVSOW.est);if(!e)return;const co=PVSOW.co&&e.changeOrders.find(x=>x.id===PVSOW.co);sendSign(e,co?'co':PVSOW.sign==='wa'?'wa':'estimate',co||null)},
