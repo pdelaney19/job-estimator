@@ -8622,7 +8622,7 @@ const A={
    touch(e);save();render();if(!PHONE())A.tradeList({dataset:{}});
    toast(`${st.tr.length} trade${st.tr.length>1?'s':''} ${id?'assigned to '+subLabel(id):'unassigned'}${changed.length?' · updated '+[...new Set(changed)].join(', '):''}`);if(id)setTimeout(()=>insWarn(id),1800)},
  tradeScopeSel:a=>{const box=a.closest('#modal,#msheet'),st=tsState(box);if(!st.tr.length){toast('Check one or more trades','bad');return}
-   if(PHONE())closeSheet();scopePreview(curEst(),st.tr,null,'','',a.dataset.wo?st:null)},
+   scopePreview(curEst(),st.tr,null,'','',a.dataset.wo?st:null)},
  subPeek:a=>{const e=curEst(),x=subGroups(e).find(g=>g.subId===a.dataset.sub);if(!x)return;scopePreview(e,x.trades,S.subs.find(s=>s.id===x.subId),x.start,x.end)},
  subSow:a=>{const e=curEst(),x=subGroups(e).find(g=>g.subId===a.dataset.sub);if(!x)return;if(!x.trades.length){toast('No line items for this sub\'s trades yet','bad');return}
    sowModal({trades:x.trades,subId:x.subId,start:x.start,end:x.end})},
