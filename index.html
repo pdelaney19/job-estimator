@@ -5928,7 +5928,7 @@ const calName=k=>k===calMe()?'You':((calPeople().find(p=>p.key===k)||{}).name||'
 const calCol=k=>{const ix=[calMe(),...calPeople().map(p=>p.key).filter(x=>x!==calMe())].indexOf(k);return CALCOL[(ix<0?0:ix)%CALCOL.length]};
 const calShares=k=>!!(S.settings.calShare||{})[k];
 const tm12=t=>{if(!t)return'';const[h,m]=t.split(':').map(Number);return`${(h%12)||12}${m?':'+String(m).padStart(2,'0'):''} ${h<12?'AM':'PM'}`};
-const calWeek=d=>{const D=pD(d);D.setDate(D.getDate()-((D.getDay()+6)%7));return isoD(D)};
+const calWeek=d=>{const D=pD(d);D.setDate(D.getDate()-D.getDay());return isoD(D)};
 // everything on one person's calendar between two dates: their events, invites, trades on jobs they manage, lead appointments they set
 function calItemsFor(k,from,to,opts){const out=[],me=k===calMe(),pname=calName(k)==='You'?meLabel():calName(k);
   (S.events||[]).forEach(ev=>{if(ev.date<from||ev.date>to)return;const own=ev.owner===k,inv=(ev.invitees||[]).includes(k);if(!own&&!inv)return;const rs=(ev.rsvp||{})[k];if(inv&&!own&&rs==='no')return;
@@ -5941,7 +5941,7 @@ function calItemsFor(k,from,to,opts){const out=[],me=k===calMe(),pname=calName(k
     out.push({kind:'appt',date:d,start:L.appt.length>10?L.appt.slice(11,16):'',end:'',title:`Appointment: ${L.name||'lead'}`,sub:[L.need,[L.address,L.city].filter(Boolean).join(', ')].filter(Boolean).join(' · '),L,k})});
   return out}
 function viewMyCal(){if(ui.calAll===undefined)ui.calAll=can('all_projects');const me=calMe(),t0=todayL(),mv=ui.calV!=='week';
-  const ws=ui.calWk||calWeek(t0),mon=ui.calMon||t0.slice(0,7);ui.calWk=ws;ui.calMon=mon;
+  const ws=calWeek(ui.calWk||t0),mon=ui.calMon||t0.slice(0,7);ui.calWk=ws;ui.calMon=mon;
   const mFirst=mon+'-01',mLast=isoD(new Date(+mon.slice(0,4),+mon.slice(5,7),0)),gs=calWeek(mFirst),rows=Math.ceil((Math.round((pD(mLast)-pD(gs))/864e5)+1)/7),ge=addDays(gs,rows*7-1);
   const from=mv?gs:ws,to=mv?ge:addDays(ws,6),we=addDays(ws,6);
   const shown=new Set([me,...(ui.calWith||[]).filter(k=>calShares(k))]),others=calPeople().filter(p=>p.key!==me&&calShares(p.key));
@@ -5960,7 +5960,7 @@ function viewMyCal(){if(ui.calAll===undefined)ui.calAll=can('all_projects');cons
      :`<button class="ib" data-a="calWk" data-v="-7" aria-label="Previous week">${ICON.chevL}</button><b>${pD(ws).toLocaleDateString('en-US',{month:'short',day:'numeric'})} – ${pD(we).toLocaleDateString('en-US',{month:pD(we).getMonth()===pD(ws).getMonth()?undefined:'short',day:'numeric'})}</b><button class="ib" data-a="calWk" data-v="7" aria-label="Next week">${ICON.chevR}</button><button class="btn sm" data-a="calWk" data-v="0">Today</button>`}</div>
     <div class="calwho"><span class="calchip on" style="--c:${calCol(me)}"><i></i>You</span>${others.map(p=>`<button class="calchip ${shown.has(p.key)?'on':''}" data-a="calWith" data-v="${p.key}" style="--c:${calCol(p.key)}"><i></i>${esc(p.name)}</button>`).join('')}${can('all_projects')?`<button class="calchip ${ui.calAll?'on':''}" data-a="calAll" style="--c:#64748b"><i></i>All company trades</button>`:''}</div></div>
    ${mv?(()=>{const sel=ui.calDay&&ui.calDay>=gs&&ui.calDay<=ge?ui.calDay:(t0>=mFirst&&t0<=mLast?t0:mFirst),dayL=d=>items.filter(x=>x.date===d).sort((a,b)=>(a.start?1:0)-(b.start?1:0)||(a.start||'').localeCompare(b.start||'')),SL=dayL(sel),SD=pD(sel);
-     return`<div class="mogrid"><div class="modow">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<span>${PHONE()?d[0]:d}</span>`).join('')}</div>
+     return`<div class="mogrid"><div class="modow">${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d=>`<span>${PHONE()?d[0]:d}</span>`).join('')}</div>
       <div class="mocells">${[...Array(rows*7)].map((_,i)=>{const d=addDays(gs,i),D=pD(d),L=dayL(d),out=d<mFirst||d>mLast;
        return`<div class="mocell ${out?'out':''} ${d===t0?'today':''} ${d===sel?'sel':''} ${isWEraw(D)?'we':''}" data-a="calDay" data-v="${d}" data-dd="${d}"><b>${D.getDate()}</b>
         <div class="mochips">${L.slice(0,3).map(x=>`<span class="mochip ${x.kind} ${x.pending?'pend':''}"${dg(x)} style="--c:${x.kind==='trade'?tradeColor(x.t.trade):calCol(x.k)}">${x.start?`<i>${tm12(x.start).replace(':00','').replace(' ','').toLowerCase()}</i> `:''}${esc(x.title)}${x.kind==='trade'&&x.e?`<small>${esc(estName(x.e))}</small>`:''}</span>`).join('')}${L.length>3?`<span class="momore">+${L.length-3} more</span>`:''}</div>
