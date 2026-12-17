@@ -36,3 +36,23 @@ self.addEventListener('fetch', e => {
       .catch(() => caches.match(e.request, { ignoreSearch: true }).then(r => r || net.catch(() => caches.match('./index.html'))))
   );
 });
+
+// Push notifications: a customer or sub signed, a payment came in, a website request arrived (sent by the "push" function)
+self.addEventListener('push', e => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (x) { d = { body: e.data ? e.data.text() : '' }; }
+  e.waitUntil(self.registration.showNotification(d.title || 'Delkos Portal', {
+    body: d.body || '', icon: 'icon-192.png', badge: 'icon-192.png', tag: d.tag || undefined,
+    data: { est: d.est || '', view: d.view || '' }
+  }));
+});
+// tapping it opens the app on that job (or brings the open app forward and switches to it)
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const d = e.notification.data || {}, q = d.est ? '?est=' + encodeURIComponent(d.est) : d.view ? '?view=' + encodeURIComponent(d.view) : '';
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
+    const c = list.find(w => new URL(w.url).origin === location.origin);
+    if (c) { c.postMessage({ type: 'open', est: d.est || '', view: d.view || '' }); return c.focus(); }
+    return self.clients.openWindow('./' + q);
+  }));
+});

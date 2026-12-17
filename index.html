@@ -270,6 +270,7 @@ table.dt{width:100%;border-collapse:collapse}
 .sideb{all:unset;box-sizing:border-box;cursor:pointer;flex:0 0 auto;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:#efe7e1;margin-left:auto;position:relative}.sideb:hover{background:rgba(255,255,255,.1)}.sideb svg{width:20px;height:20px}
 .hmtools .hmb.sm.hmbell{flex:0 0 auto;padding:0 14px;position:relative}.hmbell svg{width:20px;height:20px}
 .altl{display:flex;flex-direction:column;max-height:60vh;overflow:auto;margin:0 -6px}.altr{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;padding:11px 8px;border-radius:10px;border-bottom:1px solid var(--line2)}.altr:hover{background:var(--line2)}.altd{flex:0 0 8px;height:8px;border-radius:50%;background:transparent}.altr.new .altd{background:var(--acc)}.altr.bad .altd{background:#dc2626}.altm{flex:1;display:flex;flex-direction:column;gap:2px;font-size:14.5px;line-height:1.35}.altr.new .altm span{font-weight:650}.altm small{color:var(--ink3);font-size:12.5px}.altr>svg{width:16px;height:16px;color:var(--ink3)}
+.pushbox{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.pushbox:empty{display:none}.pushh{display:flex;gap:10px;align-items:flex-start;font-size:14px}.pushh svg{width:20px;height:20px;flex:none;margin-top:1px;color:var(--ink3)}.pushh.on svg{color:var(--ok)}.pushh span{display:flex;flex-direction:column;gap:2px}.pushh small{color:var(--ink3);font-size:12.5px}
 .woSg{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:600;color:#92400e;margin-top:3px}.woSg svg{width:14px;height:14px}.woSg.ok{color:var(--ok)}.woSg.bad{color:var(--bad,#b91c1c)}.sig.sigd{border-top:0;padding-top:0}.sigd .sigup{min-height:56px;display:flex;align-items:flex-end;padding:0 4px 3px;font-size:14px;color:#1d1715}.sigd .sigup img{height:56px;max-width:100%;display:block}.sigd .sigln{border-top:1px solid #1d1715;padding-top:5px}
 .box{border:1px solid #d4d7d0;border-radius:8px;padding:10px 12px;background:#fafafa}
 .ck{display:inline-block;width:12px;height:12px;border:1.3px solid #7a6f68;border-radius:2px}
@@ -2818,8 +2819,14 @@ function applyTheme(){if(!['ready','local','sign'].includes(PLAT.state))return; 
   r.setProperty('--acc',t.acc);r.setProperty('--acc2',t.acc2);r.setProperty('--accbg',t.accbg);r.setProperty('--side',t.side);const m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',t.side);
   // remembered on this device so the next start shows these colors right away (see the script at the top of the page)
   if(PLAT.state!=='sign')try{localStorage.setItem('themeCache',JSON.stringify({acc:t.acc,acc2:t.acc2,accbg:t.accbg,side:t.side,dk:t.dk||'',dk2:t.dk2||''}))}catch(e){}}
+// a tapped push notification opens the app with ?est=<job> or ?view=leads
+let OPENQ=(()=>{try{const q=new URLSearchParams(location.search);return q.get('est')||q.get('view')?{est:q.get('est')||'',view:q.get('view')||''}:null}catch(e){return null}})();
+function openFromPush(d){if(d.est&&S.estimates.some(e=>e.id===d.est))V={view:'est',id:d.est,tab:'items'};else if(d.view==='leads')V={view:'leads'};else return false;
+  $('#dialog').innerHTML='';$('#preview').innerHTML='';closeModal();return true}
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',ev=>{const d=ev.data||{};if(d.type==='open'&&openFromPush(d)){render();window.scrollTo(0,0)}});
 function render(){
   if(PLAT.state==='sign')return;
+  if(OPENQ&&(!SUPA||PLAT.state==='ready')){const d=OPENQ;OPENQ=null;try{history.replaceState(null,'',location.pathname)}catch(e){}openFromPush(d)}
   setTimeout(()=>{try{undoBase();undoBtns()}catch(x){}},0);
   if(kpHold())return;
   document.body.classList.toggle('kpfull',V.view==='kitchen'&&!!kdCust()&&addonOn('kitchen')&&can('estimates')&&KP.ok===true);
@@ -7381,21 +7388,52 @@ function woSignTxt(e,s){if(!s.wo)return'';const d=x=>x?fshort(locD(x)):'';if(s.s
   return`<span class="woSg">Waiting for the sub to sign${L.viewedAt?' · opened':''}</span>`}
 /* ---------- notifications: approvals, signatures and payments land here (and pop up if allowed) ---------- */
 function notify(text,o){o=o||{};toast(text,o.bad?'bad':undefined);const a={id:uid(),at:new Date().toISOString(),text,est:o.est||null,bad:!!o.bad};S.alerts=[a].concat(S.alerts||[]).slice(0,80);
-  try{if(document.hidden&&'Notification' in window&&Notification.permission==='granted'){const n=new Notification(S.settings.company||'Delkos Portal',{body:text,icon:'icon-192.png',tag:a.id});n.onclick=()=>{try{window.focus()}catch(e){}alertGo(a.id);n.close()}}}catch(e){}
+  try{if(document.hidden&&!localStorage.getItem('pushOn')&&'Notification' in window&&Notification.permission==='granted'){const n=new Notification(S.settings.company||'Delkos Portal',{body:text,icon:'icon-192.png',tag:a.id});n.onclick=()=>{try{window.focus()}catch(e){}alertGo(a.id);n.close()}}}catch(e){}
   bellPaint()}
+const pushFnUrl=()=>CFG.supabaseUrl.replace(/\/$/,'')+'/functions/v1/push';
+async function pushFn(body){let tok='';try{const s=SB&&(await SB.auth.getSession()).data.session;tok=s?s.access_token:''}catch(e){}
+  let r;try{r=await fetch(pushFnUrl(),{method:'POST',headers:{'Content-Type':'application/json',apikey:CFG.supabaseKey,...(tok?{Authorization:'Bearer '+tok}:{})},body:JSON.stringify(body)})}catch(e){return{error:'network'}}
+  let d={};try{d=await r.json()}catch(e){}if(!r.ok&&!d.error)d.error=r.status===404?'not_deployed':'http_'+r.status;return d}
+const pushOk=()=>SUPA&&'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const iosBrowser=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)&&!(navigator.standalone||matchMedia('(display-mode: standalone)').matches);
+async function pushSub(){try{const reg=await navigator.serviceWorker.getRegistration();return reg?await reg.pushManager.getSubscription():null}catch(e){return null}}
+const b64uBytes=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const b=atob(s),o=new Uint8Array(b.length);for(let i=0;i<b.length;i++)o[i]=b.charCodeAt(i);return o};
+async function pushOn(){
+  if(iosBrowser()){toast('On iPhone, add the app to your Home Screen first (Share → Add to Home Screen), open it from there, then turn this on','bad');return}
+  if(!pushOk()){toast('This browser can’t get push notifications','bad');return}
+  if(!navigator.onLine){toast('Connect to the internet first','bad');return}
+  const p=await Notification.requestPermission();if(p!=='granted'){toast('Notifications weren’t allowed. You can allow them in your browser or phone settings','bad');bellOpen();return}
+  const k=await pushFn({action:'key'});if(!k.key){toast(k.error==='not_deployed'?'The push helper isn’t set up on your server yet':'Couldn’t turn on push. Try again in a moment','bad');return}
+  try{const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
+    if(sub&&sub.options&&sub.options.applicationServerKey){const cur=b64u0(sub.options.applicationServerKey);if(cur!==k.key){await sub.unsubscribe();sub=null}}
+    if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64uBytes(k.key)});
+    const j=sub.toJSON(),r=await SB.from('push_subs').upsert({endpoint:j.endpoint,owner_id:PLAT.owner,p256dh:j.keys.p256dh,auth:j.keys.auth,device:navigator.userAgent.slice(0,140)},{onConflict:'endpoint'});
+    if(r.error){toast(/push_subs|relation|schema/i.test(r.error.message)?'Run database update 0012 (supabase/migrations/0012_push.sql) in Supabase first':'Couldn’t save this device: '+r.error.message,'bad');return}
+    try{localStorage.setItem('pushOn','1')}catch(e){}toast('Push notifications are on for this device');bellOpen()}
+  catch(e){toast('Couldn’t turn on push on this device','bad')}}
+const b64u0=buf=>{const b=new Uint8Array(buf);let s='';for(const x of b)s+=String.fromCharCode(x);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+async function pushOff(){const sub=await pushSub();if(sub){try{await SB.from('push_subs').delete().eq('endpoint',sub.endpoint)}catch(e){}try{await sub.unsubscribe()}catch(e){}}
+  try{localStorage.removeItem('pushOn')}catch(e){}toast('Push notifications are off for this device');bellOpen()}
+async function pushPaint(){const el=$('#pushBox');if(!el)return;
+  if(!SUPA){el.innerHTML=('Notification' in window&&Notification.permission==='default')?`<button class="btn sm" data-a="alertPerm">${ICON.bell}Pop up on this device when the app is in the background</button>`:'';return}
+  if(iosBrowser()){el.innerHTML=`<div class="pushh">${ICON.bell}<span><b>Get these on your iPhone</b><small>Add the app to your Home Screen first: tap Share, then Add to Home Screen. Open it from there and turn on push here.</small></span></div>`;return}
+  if(!pushOk()){el.innerHTML='<p class="muted" style="font-size:13px;margin:0">This browser can’t get push notifications.</p>';return}
+  const sub=await pushSub(),on=!!sub&&Notification.permission==='granted';if(!$('#pushBox'))return;
+  el.innerHTML=on?`<div class="pushh on">${ICON.check}<span><b>Push is on for this device</b><small>You'll get these even when the app is closed.</small></span></div><div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn sm" data-a="pushTest">Send a test</button><button class="btn sm ghost" data-a="pushOff">Turn off on this device</button></div>`
+    :Notification.permission==='denied'?'<p class="muted" style="font-size:13px;margin:0">Notifications are blocked for this site. Allow them in your browser or phone settings, then come back here.</p>'
+    :`<button class="btn pri sm" data-a="pushOn">${ICON.bell}Turn on push notifications for this device</button><p class="muted" style="font-size:12.5px;margin:6px 0 0">Get these on this phone or computer even when the app is closed. Each device is turned on separately.</p>`}
 const alertSeen=()=>{try{return localStorage.getItem('alertSeen')||''}catch(e){return''}};
 function alertUnread(){const s=alertSeen();return(S.alerts||[]).filter(a=>a.at>s).length}
 function bellPaint(){const n=alertUnread();document.querySelectorAll('.bellb').forEach(b=>{let c=b.querySelector('.bellc');if(n){if(!c){c=document.createElement('span');c.className='bellc';b.appendChild(c)}c.textContent=n>9?'9+':n}else if(c)c.remove()})}
 function alertWhen(x){const d=new Date(x),m=Math.round((Date.now()-d)/60000);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' hr ago':fshort(locD(x))+' '+d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}
 function alertGo(id){const a=(S.alerts||[]).find(x=>x.id===id);$('#dialog').innerHTML='';if(a&&a.est&&S.estimates.some(e=>e.id===a.est)){V={view:'est',id:a.est,tab:'items'};render();window.scrollTo(0,0)}}
 function bellOpen(){const seen=alertSeen(),list=S.alerts||[];try{localStorage.setItem('alertSeen',new Date().toISOString())}catch(e){}
-  const perm='Notification' in window?Notification.permission:'none';
   $('#dialog').innerHTML=`<div class="mback" style="z-index:80"><div class="modal" style="width:520px;height:auto"><div class="mh"><div><h3>Notifications</h3><p>Approvals, signatures and payments</p></div><button class="ib" data-dc title="Close">${ICON.x}</button></div>
    <div class="mbd" style="padding-top:4px">${list.length?`<div class="altl">${list.map(a=>`<button class="altr${a.at>seen?' new':''}${a.bad?' bad':''}" data-a="alertGo" data-id="${a.id}"><span class="altd"></span><span class="altm"><span>${esc(a.text)}</span><small>${alertWhen(a.at)}</small></span>${a.est?ICON.chevR:''}</button>`).join('')}</div>`
      :'<div class="muted" style="padding:18px 4px;font-size:14.5px">Nothing yet. When a customer signs or pays, or a sub signs a work order, it shows up here.</div>'}
-    ${perm==='default'?`<button class="btn sm" data-a="alertPerm" style="margin-top:12px">${ICON.bell}Also pop up on this device when the app is in the background</button>`:perm==='denied'?'<p class="muted" style="font-size:13px;margin:12px 0 0">Pop-ups are blocked for this site in your browser settings.</p>':''}</div>
+    <div id="pushBox" class="pushbox"></div></div>
    <div class="mf">${list.length?'<button class="btn ghost" data-a="alertClear">Clear all</button><span class="sp" style="flex:1"></span>':''}<button class="btn" data-dc>Close</button></div></div></div>`;
-  bellPaint()}
+  bellPaint();pushPaint()}
 function signShareDialog(e,L,kind,co){const url=signUrl(L.token),first=custFirst(e.customer),what=kind==='co'?'change order '+co.num:kind==='wa'?'work authorization':kind==='close'?'completion sign-off':'estimate',
     msg=`Hi${first?' '+first:''}, here is your ${what} from ${S.settings.company||'us'} for ${estName(e)}. You can review it and sign on your phone here: ${url}`,
     subj=`${kind==='co'?'Change order '+co.num:kind==='wa'?'Work authorization':kind==='close'?'Completion sign-off':'Estimate EST-'+e.num}${S.settings.company?' from '+S.settings.company:''}`,ph=(e.customer.phone||'').replace(/[^\d+]/g,''),em=e.customer.email||'';
@@ -8436,6 +8474,9 @@ const A={
  printEst:()=>{const e=curEst();preview(`EST-${e.num} ${estName(e)}`,estDoc(e)+(e.printPhotos?photoDoc(e,reportPhotos(e),'Estimate EST-'+e.num):''),{est:e.id,sign:'estimate'})},
  pvRepSign:()=>repSignDialog(),
  bellOpen:()=>bellOpen(),
+ pushOn:()=>pushOn(),
+ pushOff:()=>pushOff(),
+ pushTest:async()=>{const r=await pushFn({action:'test'});toast(r.error?(r.error==='not_deployed'?'The push helper isn’t set up on your server yet':'Couldn’t send the test'):r.sent?`Test sent to ${r.sent} device${r.sent>1?'s':''}`:'No devices to send to',r.error||!r.sent?'bad':undefined)},
  alertGo:a=>alertGo(a.dataset.id),
  alertPerm:async()=>{try{const p=await Notification.requestPermission();toast(p==='granted'?'Pop-ups are on for this device':'Pop-ups weren’t allowed',p==='granted'?undefined:'bad')}catch(e){}bellOpen()},
  alertClear:async()=>{if(!await ask({title:'Clear all notifications?',msg:'The list is emptied for everyone on your team.',ok:'Clear all'}))return;S.alerts=[];save();bellOpen()},
