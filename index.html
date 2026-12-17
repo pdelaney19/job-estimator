@@ -3231,7 +3231,7 @@ function viewEst0(){
     ${e.sows.map(s=>`<div class="sowl"><div><b class="mono">${s.num}</b> · ${esc(s.subCompany||s.subName||'Subcontractor')}
       <div class="muted" style="font-size:13.5px">${s.trades.map(c=>CATS[c]||c).join(', ')} · ${s.count} line items${(s.extra||[]).length?` + ${s.extra.length} extra`:''}${s.wo?` · <b style="color:var(--ink)">${money(s.wo.pay)}</b> ${s.wo.type==='labor'?'labor only':'labor & materials'}`:''}</div></div>
       <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end"><button class="pill ${s.sentAt?'s-Approved':'s-Draft'}" style="border:0;cursor:pointer" data-a="markSent" data-id="${s.id}" title="${s.sentAt?'Click to mark as not sent':'Click to mark as sent'}">${s.sentAt?'Sent '+fshort(s.sentAt):'Not sent'}</button>
-      <button class="btn sm" data-a="viewSow" data-id="${s.id}">${ICON.print}Open &amp; send</button> <button class="btn sm ghost" data-a="sowX" data-id="${s.id}" title="Add work for the sub that isn't on the customer's estimate">${ICON.plus}Extra work</button> <button class="btn sm ghost" data-a="sowQty" data-id="${s.id}">${ICON.list}Materials</button> <button class="ib del" data-a="delSow" data-id="${s.id}">${ICON.trash}</button></div></div>`).join('')}</div>`})():'';
+      <button class="btn sm" data-a="viewSow" data-id="${s.id}">${ICON.print}Open &amp; send</button> <button class="btn sm ghost" data-a="sowX" data-id="${s.id}" title="Add work for the sub that isn't on the customer's estimate">${ICON.plus}Extra work</button>${s.wo?` <button class="btn sm ghost" data-a="sowTerms" data-id="${s.id}">${ICON.money}Payment terms</button>`:''} <button class="btn sm ghost" data-a="sowQty" data-id="${s.id}">${ICON.list}Materials</button> <button class="ib del" data-a="delSow" data-id="${s.id}">${ICON.trash}</button></div></div>`).join('')}</div>`})():'';
   const sumH=`<div class="plbox"><div class="k">Price list</div><div class="n">${plName(e)}</div><div class="loc">${esc(e.factor.label)}${e.factor.custom?' · manual factors':''}</div>
     <div class="fac"><label>Labor factor<input class="in" id="f-l" data-c="est" data-k="factor.l" value="${e.factor.l}"></label><label>Material factor<input class="in" id="f-m" data-c="est" data-k="factor.m" value="${e.factor.m}"></label></div>
     ${e.plMonth!==CUR?`<div class="upd"><span>${monTag(CUR)} pricing is available</span><button class="btn sm" data-a="updPL">Update</button></div>`:''}
@@ -3576,6 +3576,7 @@ function sowModal(o={}){
     <div class="span2 wocalc" id="woCalc"></div>
     <label class="f">Pay the sub<input class="in num" id="sw-pay" inputmode="decimal"></label>
     <div style="display:flex;align-items:flex-end;padding-bottom:6px"><button class="btn sm ghost" type="button" id="sw-payReset">Use calculated amount</button></div>
+    <label class="f span2">Payment terms <span class="muted" style="font-weight:500">for this sub only. Your usual terms are in Settings</span><textarea class="in" id="sw-terms" rows="3">${esc(S.settings.woTerms||'')}</textarea></label>
    </div>
    <div class="sec">Schedule &amp; instructions</div>
    <div class="grid g2"><label class="f">Start date<input type="date" class="in" id="sw-start"></label><label class="f">Completion date<input type="date" class="in" id="sw-end"></label>
@@ -3725,7 +3726,7 @@ function woDoc(e,s){
   <div class="droom"><h4>Payment<span></span></h4><table class="dt"><thead><tr><th>Trade</th><th class="r" style="width:90px">Line items</th><th class="r" style="width:120px">Amount</th></tr></thead><tbody>
    ${w.split.map(x=>`<tr><td>${x.cat==='_extra'?'Additional work':esc(CATS[x.cat]||x.cat)}</td><td class="r">${x.items}</td><td class="r">${money(x.amt)}</td></tr>`).join('')}</tbody></table>
   <table class="dsum"><tr class="gt"><td>Total to be paid</td><td>${money(w.pay)}</td></tr></table></div>
-  ${S.settings.woTerms?`<div class="dnotes"><div class="lb">Payment terms</div><p>${esc(S.settings.woTerms)}</p></div>`:''}
+  ${(tm=>tm?`<div class="dnotes"><div class="lb">Payment terms</div><p>${esc(tm)}</p></div>`:'')(w.terms??S.settings.woTerms)}
   <div class="sigs"><div class="sig">Contractor — ${esc(S.settings.company||'')} &nbsp; / &nbsp; Date</div><div class="sig">Subcontractor — I accept this work order &nbsp; / &nbsp; Date</div></div></div>`;
 }
 // newest saved scope that includes this trade
@@ -6616,7 +6617,7 @@ function viewWOs(e){const wos=activeWOs(e),scopes=e.sows.filter(s=>!s.wo),bill=c
        <div class="wochk"><span class="${s.sentAt?'ok':''}">${s.sentAt?ICON.check:ICON.doc}${s.sentAt?'Sent to sub '+fshort(s.sentAt):'Not sent to sub yet'}</span>${w?`<span class="${iv?'ok':''}">${iv?ICON.check:ICON.doc}${iv} invoice${iv===1?'':'s'}</span><span class="${fin?'ok':''}">${fin?ICON.check:ICON.doc}${fin?'Final lien waiver':lw?lw+' lien waiver'+(lw>1?'s':''):'No lien waiver'}</span>`:''}</div>
        ${w?woPaperH(e,s):''}
        <div class="wobtn"><button class="btn sm pri" data-a="viewSow" data-id="${s.id}">${ICON.print}Open ${w?'scope &amp; work order':'scope'}</button>${w&&bill&&sst!=='Paid'?`<button class="btn sm" data-a="subPay" data-id="${e.id}" data-sow="${s.id}">${ICON.money}Record payment</button>`:''}
-        <span class="wolinks">${w?`<button class="linkbtn" data-a="woDoc" data-k="inv" data-sow="${s.id}">+ Their invoice</button><button class="linkbtn" data-a="woDoc" data-k="lw" data-sow="${s.id}">+ Signed lien waiver</button><button class="linkbtn" data-a="lwGen" data-sow="${s.id}">Lien waiver form</button>`:''}<button class="linkbtn" data-a="sowQty" data-id="${s.id}">Materials</button><button class="linkbtn" data-a="sowX" data-id="${s.id}">Extra work</button></span></div></div>`};
+        <span class="wolinks">${w?`<button class="linkbtn" data-a="woDoc" data-k="inv" data-sow="${s.id}">+ Their invoice</button><button class="linkbtn" data-a="woDoc" data-k="lw" data-sow="${s.id}">+ Signed lien waiver</button><button class="linkbtn" data-a="lwGen" data-sow="${s.id}">Lien waiver form</button>`:''}<button class="linkbtn" data-a="sowQty" data-id="${s.id}">Materials</button><button class="linkbtn" data-a="sowX" data-id="${s.id}">Extra work</button>${s.wo?`<button class="linkbtn" data-a="sowTerms" data-id="${s.id}">Payment terms</button>`:''}</span></div></div>`};
     return`<div class="card wosub"><div class="wosh"><span class="subav" style="background:${sub?subCol(sub):'#8a9a97'}">${esc(subInit(sub||{company:name}))}</span>
       <div class="wosn"><b>${esc(name)}</b><small>${[full&&full!==name?esc(full):'',ph?esc(ph):''].filter(Boolean).join(' · ')}</small><small>${line}</small></div>
       <span class="pill ${stc}">${st}</span></div>
@@ -8647,6 +8648,13 @@ const A={
    const s={id:'peek',num:'PREVIEW',created:new Date().toISOString(),subName:sub.name||'',subCompany:sub.company||'',subPhone:sub.phone||'',subEmail:sub.email||'',trades:[t.trade],rooms,start:t.start,end:t.end,instr:'',notes:true,plan:false,count};
    preview(`Preview · ${t.name}`,sowDoc(e,s))},
  taskSow:a=>{const e=curEst(),t=e.schedule.find(x=>x.id===a.dataset.id);sowModal({trades:[t.trade],subId:t.subId,start:t.start,end:t.end})},
+ sowTerms:a=>{const e=curEst(),s=e&&e.sows.find(x=>x.id===a.dataset.id);if(!s||!s.wo)return;
+   $('#dialog').innerHTML=`<div class="mback" style="z-index:80"><div class="modal" style="width:560px;height:auto"><div class="mh"><div><h3>Payment terms: ${esc(s.num.replace(/^SOW/,'WO'))}</h3><p>${esc(s.subCompany||s.subName||'Subcontractor')} · ${money(s.wo.pay)}</p></div><button class="ib" data-dc title="Close">${ICON.x}</button></div>
+    <div class="mbd"><label class="f">Payment terms for this work order<textarea class="in" id="stmT" rows="5">${esc(s.wo.terms??S.settings.woTerms??'')}</textarea></label>
+    <button class="btn sm ghost" type="button" id="stmD" style="margin-top:8px">Use my usual terms</button></div>
+    <div class="mf"><button class="btn" data-dc>Cancel</button><button class="btn pri" id="stmOk">Save</button></div></div></div>`;
+   $('#stmD').onclick=()=>{$('#stmT').value=S.settings.woTerms||''};
+   $('#stmOk').onclick=()=>{const v=$('#stmT').value.trim();if(v===(S.settings.woTerms||'').trim())delete s.wo.terms;else s.wo.terms=v;touch(e);save();$('#dialog').innerHTML='';render();toast('Payment terms saved'+(s.sentAt?' · resend the work order so they have the update':''))}},
  sowX:a=>{const e=curEst(),s=e&&e.sows.find(x=>x.id===a.dataset.id);if(!s)return;
    $('#dialog').innerHTML=`<div class="mback" style="z-index:80"><div class="modal" style="width:680px;height:auto"><div class="mh"><div><h3>Extra work — ${esc(s.num)}</h3><p>${esc(s.subCompany||s.subName||'Subcontractor')} · not charged to the customer</p></div><button class="ib" data-dc title="Close">${ICON.x}</button></div>
     <div class="mbd" id="sxD">${sxBoxH(s.extra||[],e.rooms)}${s.wo?'':'<div class="muted" style="font-size:13px;margin-top:6px">This scope has no work order, so pay amounts aren’t used.</div>'}</div>
@@ -8660,7 +8668,7 @@ const A={
    const nums=e.sows.map(x=>+String(x.num).split('-').pop()||0);
    const s={id:uid(),num:`SOW-${e.num}-${(nums.length?Math.max(...nums):0)+1}`,created:new Date().toISOString(),subId:$('#sw-sub').value||'',subName:$('#sw-name').value.trim(),subCompany:$('#sw-co').value.trim(),subPhone:$('#sw-ph').value.trim(),subEmail:$('#sw-em').value.trim(),trades,rooms,start:$('#sw-start').value,end:$('#sw-end').value,instr:$('#sw-ins').value.trim(),notes:$('#sw-notes').checked,plan:$('#sw-plan').checked,photos:!!($('#sw-photos')&&$('#sw-photos').checked),qty:!!($('#sw-qty')&&$('#sw-qty').checked),count};
    if($('#sw-wo').checked){const type=$('#sw-pt').value,margin=num($('#sw-mg').value)??0,b=subBudget(e,trades,rooms,type,margin);const pay=Math.max(0,Math.round(num($('#sw-pay').value)??b.pay));
-     s.wo={type,margin:b.margin,calc:b.pay,pay,custRev:b.rev,mat:type==='labor'?b.mat:0,split:splitPay(b.byTrade,pay)}}
+     s.wo={type,margin:b.margin,calc:b.pay,pay,custRev:b.rev,mat:type==='labor'?b.mat:0,split:splitPay(b.byTrade,pay)};const tm=$('#sw-terms').value.trim();if(tm!==(S.settings.woTerms||'').trim())s.wo.terms=tm}
    if(extra.length){s.extra=extra;sxApply(s)}
    if(!$('#sw-sub').value&&(s.subName||s.subCompany)&&!S.subs.some(x=>(x.company||'')===s.subCompany&&(x.name||'')===s.subName))S.subs.push({id:uid(),name:s.subName,company:s.subCompany,phone:s.subPhone,email:s.subEmail,trade:trades.map(t=>CATS[t]).slice(0,2).join(', ')});
    e.sows.push(s);touch(e);save();closeModal();render();openSow(e,s)},
