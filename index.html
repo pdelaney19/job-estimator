@@ -3720,7 +3720,7 @@ function sowDoc(e,s){
   ${s.plan&&e.plan.items.length?`<div class="dplan"><div class="dnotes" style="margin:0 0 6px"><div class="lb">Floor plan</div></div>${planStatic(e.plan)}</div>`:''}
   ${s.instr?`<div class="dnotes box"><div class="lb">Special instructions</div><p>${esc(s.instr)}</p></div>`:''}
   ${S.settings.sowTerms?`<div class="dnotes"><div class="lb">General requirements</div><p>${esc(S.settings.sowTerms)}</p></div>`:''}
-  <div class="sigs"><div class="sig">Contractor — ${esc(S.settings.company||'')} &nbsp; / &nbsp; Date</div><div class="sig">Subcontractor — I agree to complete the scope above &nbsp; / &nbsp; Date</div></div></div>`;
+  ${subSigsH(s,'I agree to complete the scope above')}</div>`;
 }
 function woDoc(e,s){
   const w=s.wo,co=S.settings.company||'the contractor';
@@ -3735,7 +3735,7 @@ function woDoc(e,s){
    ${w.split.map(x=>`<tr><td>${x.cat==='_extra'?'Additional work':esc(CATS[x.cat]||x.cat)}</td><td class="r">${x.items}</td><td class="r">${money(x.amt)}</td></tr>`).join('')}</tbody></table>
   <table class="dsum"><tr class="gt"><td>Total to be paid</td><td>${money(w.pay)}</td></tr></table></div>
   ${(tm=>tm?`<div class="dnotes"><div class="lb">Payment terms</div><p>${esc(tm)}</p></div>`:'')(w.terms??S.settings.woTerms)}
-  <div class="sigs"><div class="sig">Contractor — ${esc(S.settings.company||'')} &nbsp; / &nbsp; Date</div><div class="sig">Subcontractor — I accept this work order &nbsp; / &nbsp; Date</div></div></div>`;
+  ${subSigsH(s,'I accept this work order')}</div>`;
 }
 // newest saved scope that includes this trade
 function sowFor(e,trade){for(let i=e.sows.length-1;i>=0;i--)if(e.sows[i].trades.includes(trade))return e.sows[i];return null}
@@ -3764,7 +3764,7 @@ try{let vm=document.querySelector('meta[name=viewport]');if(!vm){vm=document.cre
 // iPhone/iPad: stop pinch-zoom of the page (the floor plan has its own zoom buttons)
 ['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,ev=>{if(innerWidth<=760)ev.preventDefault()},{passive:false}));
 let PVBACK=null;
-function repTarget0(sow){const e=S.estimates.find(x=>x.id===sow.est);if(!e)return null;return sow.sign==='co'?e.changeOrders.find(x=>x.id===sow.co):sow.sign==='wa'?(e.wa||{}):e}
+function repTarget0(sow){const e=S.estimates.find(x=>x.id===sow.est);if(!e)return null;if(sow.sow)return e.sows.find(x=>x.id===sow.sow);return sow.sign==='co'?e.changeOrders.find(x=>x.id===sow.co):sow.sign==='wa'?(e.wa||{}):e}
 function preview(title,html,sow){PVT=title;PVSOW=sow||null;PVBACK=null;
   setTimeout(fitPreview,0);
   $('#preview').innerHTML=`<div class="pvbar"><button class="btn ghost" data-a="closePv">${ICON.back}Back</button><b class="pvt">${esc(title)}</b><span class="sp"></span>
@@ -3772,7 +3772,7 @@ function preview(title,html,sow){PVT=title;PVSOW=sow||null;PVBACK=null;
    ${sow&&(sow.sow||sow.inv)?`<button class="btn" data-a="copyMsg">${ICON.copy}Copy message</button>`:''}
    ${sow&&sow.inv&&payOn()&&can('billing')&&(()=>{const e=S.estimates.find(x=>x.id===sow.est),i=e&&e.invoices.find(x=>x.id===sow.inv);return i&&invStatus(i)!=='Paid'})()?`<button class="btn" data-a="pvPay">${ICON.money}Pay online link</button>`:''}
    ${sow&&sow.sign&&SUPA&&can('estimates')&&(()=>{const e=S.estimates.find(x=>x.id===sow.est),co=e&&sow.co&&e.changeOrders.find(x=>x.id===sow.co);return e&&!(co?co.signed||co.status==='Approved':sow.sign==='wa'?e.wa&&e.wa.signed:e.signed)})()?`<button class="btn pri" data-a="pvSign">${ICON.link}Send for signature</button>`:''}
-   ${sow&&sow.sign&&can('estimates')?(()=>{const t=repTarget0(sow);return t&&!(t.ourSig&&t.ourSig.sig)?`<button class="btn" data-a="pvRepSign">${ICON.note}Add my signature</button>`:''})():''}
+   ${sow&&(sow.sign||sow.sow)&&can('estimates')?(()=>{const t=repTarget0(sow);return t&&!(t.ourSig&&t.ourSig.sig)?`<button class="btn" data-a="pvRepSign">${ICON.note}Add my signature</button>`:''})():''}
    ${mailOn()&&sow&&sow.est?`<button class="btn" data-a="pvMail">${ICON.mail}Email</button>`:''}
    ${CLOUD?`<button class="btn pri" id="pdfBtn" data-a="pdf">${ICON.print}${sow&&sow.inv?'Send PDF to customer':sow&&sow.sow?'Send PDF to sub':'Download PDF'}</button>`
     :SUPA?`<button class="btn" data-a="doPrint">${ICON.print}Print</button><button class="btn ${sow&&sow.sign?'':'pri'}" id="pdfBtn" data-a="pdf">${ICON.doc}${sow&&sow.inv?'Send PDF to customer':sow&&sow.sow?'Send PDF to sub':'Download PDF'}</button>`
@@ -7583,7 +7583,11 @@ function viewQuoteForm(){const q=qfCfg(),url=qfUrl(),ed=can('settings'),online=q
 const sigBlockH=(img,above,below)=>`<div class="sig sigd"><div class="sigup">${img?`<img src="${esc(img)}" alt="Signature">`:above||''}</div><div class="sigln">${below}</div></div>`;
 // your own signature on a document, as the company
 function repSigH(r){const co=esc(S.settings.company||'Contractor');return r&&r.sig?`<div class="sigs signed">${sigBlockH(r.sig,'',`${co}, ${esc(r.name)}, authorized signature`)}${sigBlockH('',`<b>${fdate(locD(r.at))}</b>`,'Date')}</div>`:`<div class="sigs"><div class="sig">${co}, authorized signature</div><div class="sig">Date</div></div>`}
-function repTarget(){if(!PVSOW||!PVSOW.sign)return null;const e=S.estimates.find(x=>x.id===PVSOW.est);if(!e)return null;
+// contractor line on a sub's scope or work order: your signature once you've signed it
+function subSigsH(s,agree){const g=s.ourSig,co=esc(S.settings.company||'');return`<div class="sigs${g&&g.sig?' signed':''}">${g&&g.sig?sigBlockH(g.sig,'',`Contractor: ${[co,esc(g.name)].filter(Boolean).join(", ")} · ${fdate(locD(g.at))}`):`<div class="sig">Contractor — ${co} &nbsp; / &nbsp; Date</div>`}<div class="sig">Subcontractor — ${agree} &nbsp; / &nbsp; Date</div></div>`}
+function repTarget(){if(!PVSOW)return null;const e=S.estimates.find(x=>x.id===PVSOW.est);if(!e)return null;
+  if(PVSOW.sow){const s=e.sows.find(x=>x.id===PVSOW.sow);return s&&{e,o:s,html:()=>sowPackage(e,s),what:s.num}}
+  if(!PVSOW.sign)return null;
   if(PVSOW.sign==='co'){const co=e.changeOrders.find(x=>x.id===PVSOW.co);return co&&{e,o:co,html:()=>coDoc(e,co),what:co.num}}
   if(PVSOW.sign==='wa'){e.wa=e.wa||{};return{e,o:e.wa,html:()=>waDoc(e),what:'the work authorization'}}
   return{e,o:e,html:()=>estDoc(e)+(e.printPhotos?photoDoc(e,reportPhotos(e),'Estimate EST-'+e.num):''),what:'EST-'+e.num}}
