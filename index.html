@@ -271,6 +271,7 @@ table.dt{width:100%;border-collapse:collapse}
 .hmtools .hmb.sm.hmbell{flex:0 0 auto;padding:0 14px;position:relative}.hmbell svg{width:20px;height:20px}
 .altl{display:flex;flex-direction:column;max-height:60vh;overflow:auto;margin:0 -6px}.altr{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;padding:11px 8px;border-radius:10px;border-bottom:1px solid var(--line2)}.altr:hover{background:var(--line2)}.altd{flex:0 0 8px;height:8px;border-radius:50%;background:transparent}.altr.new .altd{background:var(--acc)}.altr.bad .altd{background:#dc2626}.altm{flex:1;display:flex;flex-direction:column;gap:2px;font-size:14.5px;line-height:1.35}.altr.new .altm span{font-weight:650}.altm small{color:var(--ink3);font-size:12.5px}.altr>svg{width:16px;height:16px;color:var(--ink3)}
 .pushbox{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.pushbox:empty{display:none}.pushh{display:flex;gap:10px;align-items:flex-start;font-size:14px}.pushh svg{width:20px;height:20px;flex:none;margin-top:1px;color:var(--ink3)}.pushh.on svg{color:var(--ok)}.pushh span{display:flex;flex-direction:column;gap:2px}.pushh small{color:var(--ink3);font-size:12.5px}
+.pa-wrap{overflow:auto;max-height:52vh;border:1px solid var(--line);border-radius:10px}.pa-t{width:100%;border-collapse:collapse;font-size:14px}.pa-t th{position:sticky;top:0;background:var(--bg2,#f7f5f2);text-align:left;font-size:12px;font-weight:600;color:var(--ink3);padding:6px 8px}.pa-t td{padding:4px 6px;border-top:1px solid var(--line)}.pa-t .in{min-height:34px;padding:4px 8px;font-size:14px}.pa-t td:nth-child(3) .in,.pa-t td:nth-child(4) .in{width:84px}.pa-t tr.off td{opacity:.45}.pa-t .pa-sf{text-align:right;white-space:nowrap}
 .woSg{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:600;color:#92400e;margin-top:3px}.woSg svg{width:14px;height:14px}.woSg.ok{color:var(--ok)}.woSg.bad{color:var(--bad,#b91c1c)}.sig.sigd{border-top:0;padding-top:0}.sigd .sigup{min-height:56px;display:flex;align-items:flex-end;padding:0 4px 3px;font-size:14px;color:#1d1715}.sigd .sigup img{height:56px;max-width:100%;display:block}.sigd .sigln{border-top:1px solid #1d1715;padding-top:5px}
 .box{border:1px solid #d4d7d0;border-radius:8px;padding:10px 12px;background:#fafafa}
 .ck{display:inline-block;width:12px;height:12px;border:1.3px solid #7a6f68;border-radius:2px}
@@ -4755,7 +4756,7 @@ function renderPlanSide(){
     side.innerHTML=`<h4>Floor plan</h4>${bg?`<div class="bgbox"><div class="kv"><span>Plan image</span><b>${esc(bg.name||'Imported plan')}</b></div>
       <div class="kv"><span>Scale</span><b>${bg.scaled?'set ✓':'<span style="color:var(--warn)">not set yet</span>'}</b></div>
       <label class="f">Image strength<input type="range" id="pp-bgop" min="0.15" max="1" step="0.05" value="${bg.op??.6}"></label>
-      <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm ${bg.scaled?'':'pri'}" data-a="ptool" data-v="scale">${bg.scaled?'Re-set scale':'Set scale'}</button><button class="btn sm ${bg.scaled?'pri':''}" data-a="ptool" data-v="shape">Trace a room</button><button class="btn sm ghost danger" data-a="pbgdel">Remove image</button></div></div>`:''}<div><div class="kv"><span>Rooms</span><b>${rooms.length}</b></div><div class="kv"><span>Total floor area</span><b>${fq(tot)} SF</b></div>${e.plan.items.some(i=>i.type==='block')?`<div class="kv"><span>Blocks</span><b>${e.plan.items.filter(i=>i.type==='block').length}</b></div>`:''}</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm ${bg.scaled?'':'pri'}" data-a="ptool" data-v="scale">${bg.scaled?'Re-set scale':'Set scale'}</button><button class="btn sm ${bg.scaled?'pri':''}" data-a="ptool" data-v="shape">Trace a room</button><button class="btn sm aibtn" data-a="planAuto">${ICON.spark}Read rooms automatically</button><button class="btn sm ghost danger" data-a="pbgdel">Remove image</button></div></div>`:''}<div><div class="kv"><span>Rooms</span><b>${rooms.length}</b></div><div class="kv"><span>Total floor area</span><b>${fq(tot)} SF</b></div>${e.plan.items.some(i=>i.type==='block')?`<div class="kv"><span>Blocks</span><b>${e.plan.items.filter(i=>i.type==='block').length}</b></div>`:''}</div>
      ${rooms.length?`<div class="rlist">${rooms.map(r=>`<button data-a="psel" data-id="${r.id}"><span>${esc(r.name)}</span><span class="muted">${fq(roomNet(e.plan,r))} SF</span></button>`).join('')}</div>`:`<p class="muted" style="margin:0;font-size:14px">${bg?'Use <b>Trace room</b> to tap the corners of each room on the plan.':'Draw rooms with <b>Room</b> (rectangles) or <b>Trace room</b> (any shape), or use <b>Import plan</b> to bring in a Houzz scan PDF and trace over it.'}</p>`}
      ${unl?`<button class="btn sm" data-a="plinkAll">${ICON.plus}Add ${unl} room${unl>1?'s':''} to estimate</button>`:''}
      <p class="muted" style="margin:0;font-size:13px">Rooms added to the estimate stay in sync. Change a size here and the area's measurements update automatically.</p>
@@ -4784,6 +4785,59 @@ function renderPlanSide(){
      <div><div class="kv"><span>Area</span><b>${fq(it.w*it.h)} SF</b></div>${hits.map(r=>`<div class="kv"><span>Off ${esc(r.name)}</span><b>− ${fq(overlapArea(r,it))} SF</b></div>`).join('')||'<div class="muted" style="font-size:13.5px">Move it inside a room to take its area off that room’s floor.</div>'}</div>${del}`;return}
   if(it.type==='label'){side.innerHTML=`<h4>Text</h4>${inp('text','Text',it.text)}${inp('size','Size',it.size||.8)}${del}`}
 }
+// ---- read the rooms off an imported plan with the AI ----
+async function planImgB64(bg){const u=bgUrl(bg);if(!u)return null;
+  const blob=await (await fetch(u)).blob(),bmp=await createImageBitmap(blob),sc=Math.min(1,2000/Math.max(bmp.width,bmp.height));
+  const c=document.createElement('canvas');c.width=Math.round(bmp.width*sc);c.height=Math.round(bmp.height*sc);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bmp,0,0,c.width,c.height);
+  return c.toDataURL('image/jpeg',.9).split(',')[1]}
+async function aiPlanRead(b64){if(!SUPA)return{error:'Reading plans works with your online account.'};if(!navigator.onLine)return{error:'Connect to the internet to read the plan.'};
+  let tok='';try{const s=SB&&(await SB.auth.getSession()).data.session;tok=s?s.access_token:''}catch(e){}
+  let r;try{r=await fetch(aiFnUrl(),{method:'POST',headers:{'Content-Type':'application/json',apikey:CFG.supabaseKey,...(tok?{Authorization:'Bearer '+tok}:{})},body:JSON.stringify({mode:'plan',file:b64,mime:'image/jpeg'})})}catch(e){return{error:'Couldn’t reach the AI. Check your connection and try again.'}}
+  let d={};try{d=await r.json()}catch(e){}if(!r.ok&&!d.error)d.error=r.status===404?'The AI helper isn’t set up on your server yet.':'AI error '+r.status;
+  if(r.ok&&!d.plan&&!d.error)d.error='The AI helper needs updating to read plans. Redeploy the ai-estimate function in Supabase.';return d}
+let PLANAI=null;
+function planAutoDraw(body,foot){$('#dialog').innerHTML=`<div class="mback" style="z-index:80"><div class="modal" style="width:720px;height:auto;max-height:94vh"><div class="mh"><div><h3>Read rooms from the plan</h3><p>The AI reads each room and its printed size. Check them before they’re added.</p></div><button class="ib" data-dc title="Close">${ICON.x}</button></div><div class="mbd stackf">${body}</div><div class="mf">${foot}</div></div></div>`}
+async function planAuto(){const e=curEst();const bg=e&&e.plan.bg;if(!bg){toast('Import a plan first','bad');return}
+  planAutoDraw(`<div class="empty" style="padding:30px 10px"><div class="ic">${ICON.spark}</div><h3>Reading the plan…</h3><p>This usually takes 30–90 seconds.</p></div>`,`<button class="btn" data-dc>Cancel</button>`);
+  let b64=null;try{b64=await planImgB64(bg)}catch(x){}
+  const d=b64?await aiPlanRead(b64):{error:'Couldn’t load the plan image. Try again in a moment.'};if(!$('#dialog .mback'))return;
+  const rooms=d.plan&&(d.plan.rooms||[]).filter(r=>r&&r.name);
+  if(d.error||!rooms||!rooms.length){planAutoDraw(`<div class="qfwarn" style="padding:12px 14px">${esc(d.error||'No rooms were found on this plan.')}</div>${d.plan&&(d.plan.questions||[]).length?`<ul class="muted" style="margin:0;font-size:13.5px">${d.plan.questions.map(q=>`<li>${esc(q)}</li>`).join('')}</ul>`:''}`,`<button class="btn" data-dc>Close</button>`);return}
+  PLANAI={est:e.id,rooms:rooms.map(r=>({...r,on:true})),questions:d.plan.questions||[]};planAutoReview()}
+function planAutoReview(){const P=PLANAI,e=curEst();if(!P||!e)return;const bg=e.plan.bg,lv=new Set(P.rooms.map(r=>r.level||'')).size>1;
+  const rows=P.rooms.map((r,i)=>`<tr class="${r.on?'':'off'}"><td><input type="checkbox" class="pa-on" data-i="${i}" ${r.on?'checked':''}></td>
+    <td><input class="in pa-in" data-i="${i}" data-k="name" value="${esc((lv&&r.level?r.level+' · ':'')+r.name)}"></td>
+    <td><input class="in pa-in" data-i="${i}" data-k="across_ft" value="${r.across_ft>0?ft(r.across_ft):''}" placeholder="—" inputmode="decimal"></td>
+    <td><input class="in pa-in" data-i="${i}" data-k="down_ft" value="${r.down_ft>0?ft(r.down_ft):''}" placeholder="—" inputmode="decimal"></td>
+    <td class="pa-sf">${r.across_ft>0&&r.down_ft>0?fq(r.across_ft*r.down_ft):'—'}</td>
+    <td class="muted" style="font-size:12px">${r.printed?'':'estimated'}${r.shape==='other'?(r.printed?'':' · ')+'not square':''}</td></tr>`).join('');
+  const n=P.rooms.filter(r=>r.on).length;
+  planAutoDraw(`<div class="pa-wrap"><table class="pa-t"><thead><tr><th></th><th>Room</th><th>Across</th><th>Down</th><th>SF</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
+    <p class="muted" style="margin:0;font-size:13px">“Estimated” means no size was printed for that room, so check it. “Not square” rooms come in as a rectangle around their outline: trace them for an exact size.${bg.scaled?'':' The plan’s scale will be set from these sizes.'}</p>
+    ${P.questions.length?`<div class="qfwarn" style="padding:10px 12px;font-size:13.5px"><b>The AI noted:</b><ul style="margin:4px 0 0;padding-left:18px">${P.questions.map(q=>`<li>${esc(q)}</li>`).join('')}</ul></div>`:''}
+    <label class="ck2"><input type="checkbox" id="pa-link" checked> Also add them to the estimate as areas</label>`,
+    `<button class="btn" data-dc>Cancel</button><button class="btn pri" id="pa-go" ${n?'':'disabled'}>Add ${n} room${n===1?'':'s'}</button>`);
+  $('#dialog').querySelectorAll('.pa-on').forEach(c=>c.onchange=()=>{P.rooms[+c.dataset.i].on=c.checked;c.closest('tr').classList.toggle('off',!c.checked);const k=P.rooms.filter(r=>r.on).length;$('#pa-go').textContent=`Add ${k} room${k===1?'':'s'}`;$('#pa-go').disabled=!k});
+  $('#dialog').querySelectorAll('.pa-in').forEach(c=>c.onchange=()=>{const r=P.rooms[+c.dataset.i],k=c.dataset.k;
+    if(k==='name'){r.name=c.value.trim()||r.name;r.level='';return}
+    const v=c.value.trim()?parseFt(c.value):0;if(c.value.trim()&&!v){toast('Couldn’t read that size. Try 12\'4" or 12.5','bad');return}r[k]=v||0;r.edited=true;
+    c.closest('tr').querySelector('.pa-sf').textContent=r.across_ft>0&&r.down_ft>0?fq(r.across_ft*r.down_ft):'—'});
+  $('#pa-go').onclick=()=>planAutoApply($('#pa-link').checked)}
+function planAutoApply(link){const P=PLANAI,e=S.estimates.find(x=>x.id===P.est);if(!e||!e.plan.bg)return;const bg=e.plan.bg,pw=bg.pw,ph=bg.ph;
+  const box=r=>{const b=(r.box||[]).map(Number);if(b.length!==4||b.some(v=>!isFinite(v)))return null;const[l,t,rt,bt]=[Math.max(0,Math.min(b[0],b[2])),Math.max(0,Math.min(b[1],b[3])),Math.min(1,Math.max(b[0],b[2])),Math.min(1,Math.max(b[1],b[3]))];return rt-l>.005&&bt-t>.005?[l,t,rt,bt]:null};
+  const sel=P.rooms.filter(r=>r.on);
+  // set the scale from rooms with printed (or typed-in) sizes: feet per image pixel, middle value so one bad read doesn't throw it off
+  if(!bg.scaled){const ks=[];sel.forEach(r=>{const b=box(r);if(!b||!(r.printed||r.edited))return;if(r.across_ft>0)ks.push(r.across_ft/((b[2]-b[0])*pw));if(r.down_ft>0)ks.push(r.down_ft/((b[3]-b[1])*ph))});
+    if(ks.length){ks.sort((a,b)=>a-b);const m=ks[Math.floor(ks.length/2)],k=m/bg.scale,ox=bg.x||0,oy=bg.y||0;
+      e.plan.items.forEach(i=>{const sx=v=>ox+(v-ox)*k,sy=v=>oy+(v-oy)*k;if(i.type==='poly')i.pts=i.pts.map(q=>[sx(q[0]),sy(q[1])]);else if(i.type==='wall'){i.x1=sx(i.x1);i.y1=sy(i.y1);i.x2=sx(i.x2);i.y2=sy(i.y2)}else if(i.x!=null){i.x=sx(i.x);i.y=sy(i.y);if(i.type==='room'||i.type==='block'){i.w*=k;i.h*=k}}});
+      bg.scale=m;bg.scaled=true}}
+  const s=bg.scale;let n=0,lastId=null;
+  sel.forEach((r,j)=>{const b=box(r);let w=+r.across_ft||0,h=+r.down_ft||0;if(b){if(!w)w=(b[2]-b[0])*pw*s;if(!h)h=(b[3]-b[1])*ph*s}if(!(w>0&&h>0))return;
+    const x=b?(bg.x||0)+b[0]*pw*s:(bg.x||0)+pw*s+2,y=b?(bg.y||0)+b[1]*ph*s:(bg.y||0)+j*(h+1);
+    const it={id:uid(),type:'room',x:+x.toFixed(3),y:+y.toFixed(3),w:r2(w),h:r2(h),name:(r.level&&new Set(P.rooms.map(q=>q.level||'')).size>1?r.level+' · ':'')+r.name,H:+r.ceiling_ft>0?+r.ceiling_ft:8};
+    e.plan.items.push(it);if(link)planLink(e,it);n++;lastId=it.id});
+  PLANAI=null;$('#dialog').innerHTML='';PL.sel=null;PL.tool='select';delete PL.vb[e.id];planCommit();
+  toast(n?`${n} room${n===1?'':'s'} added${link?' to the plan and the estimate':' to the plan'}. Drag any that sit off their spot`:'No rooms had a size to add',n?undefined:'bad')}
 function planLink(e,p){
   // reuse a blank, unlinked interior area (like the starter "Room 1") before creating a new one
   const blank=e.rooms.find(r=>r.type==='int'&&!r.items.length&&!r.L&&!r.W&&!e.plan.items.some(x=>x.areaId===r.id));
@@ -8532,6 +8586,7 @@ const A={
  jobSendSched:()=>{const e=curEst();if(!e)return;if(!schedUp(e).length){V.tab='sched';ui.schedV='trades';render();toast('Schedule the trades first, then send them to the homeowner','bad');return}schedSendDialog(e)},
  // floor plan
  ptool:a=>{PL.tool=a.dataset.v;PL.temp=null;PL.scaleA=null;PL.cursor=null;if(PL.tool!=='select')PL.sel=null;if(PL.tool==='scale'&&!curEst().plan.bg)toast('Tip: Set scale is for an imported plan. Use Import plan first');render()},
+ planAuto:()=>planAuto(),
  pbgdel:async()=>{const e=curEst();if(!await ask({title:'Remove the plan image?',msg:'Your traced rooms stay. Only the background picture is removed.',ok:'Remove image',danger:true}))return;const bg=e.plan.bg;delete e.plan.bg;if(bg&&bg.asset&&PLAT.assets)PLAT.assets.delete(bg.asset).catch(()=>{});PL.tool='select';planCommit()},
  pzoom:a=>{const e=curEst(),vb=PL.vb[e.id];zoomAt({x:vb.x+vb.w/2,y:vb.y+vb.h/2},+a.dataset.v)},
  pfit:()=>{fitPlan(curEst());drawPlan()},

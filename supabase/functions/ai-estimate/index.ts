@@ -1,5 +1,6 @@
 // Job Estimator — AI estimate builder (Supabase Edge Function "ai-estimate")
 //
+// Also: mode "plan" reads a floor plan drawing and returns each room with its printed size and where it sits on the drawing.
 // Also: mode "import" reads an estimate made somewhere else (a PDF, or a photo of a paper one) and returns its customer and lines.
 //
 // The app sends what the user typed (rooms, measurements, scope) plus its price-list catalog (code | description | unit).
@@ -199,6 +200,86 @@ async function importEstimate(file: string, mime: string) {
     return json({ error: "Couldn't reach the AI. Check your connection and try again." }, 502);
   }
 }
+// ---- Plan: read a floor plan drawing and return its rooms with their printed sizes ----
+const SYSTEM_PLAN = `You read residential floor plans (architect drawings, real-estate floor plans, Houzz/Magicplan/CubiCasa exports, scans or photos) so a contractor can estimate from them.
+
+Return every room or space shown: bedrooms, baths, kitchen, living, dining, halls, closets, laundry, garage, porches, decks and so on.
+- name: the room's label as printed ("Primary Bedroom", "Bath 2", "W.I.C." → "Walk-in closet"). If unlabeled, describe it ("Hall", "Closet").
+- across_ft and down_ft: the room's size in feet as the drawing shows it. across_ft is the dimension that runs left-to-right on the image; down_ft runs top-to-bottom. Read printed sizes like 12'4" x 10'0" (convert inches: 12'4" = 12.333). Printed sizes are usually width x length; decide which one runs across by the room's shape on the drawing. If a size isn't printed for a room, estimate it from the drawing's printed dimensions and set printed false; if you can't, use 0.
+- printed: true only when the size was printed on the plan for that room.
+- box: where the room is on the image, as fractions of the image's width and height from the top-left corner: [left, top, right, bottom], each 0 to 1. Trace the room's walls as closely as you can.
+- level: the floor it's on if the plan shows more than one ("Main", "Upper", "Basement"), otherwise "".
+- ceiling_ft: the ceiling height if printed, otherwise null.
+- shape: "rect" for rectangular rooms, "other" for L-shaped or angled ones (the size then covers the room's overall outline).
+- Don't list the whole house, the lot, stairs symbols, or furniture.
+
+questions: anything unclear (unreadable sizes, rooms you weren't sure about). Empty if none.
+If the image isn't a floor plan, return no rooms and say so in questions.
+Always answer by calling the floor_plan tool exactly once.`;
+
+const PLAN_TOOL = {
+  name: "floor_plan",
+  description: "Return the rooms read from the floor plan.",
+  strict: true,
+  input_schema: {
+    type: "object",
+    properties: {
+      rooms: {
+        type: "array",
+        items: {
+          type: "object",
+          properties: {
+            name: { type: "string" },
+            across_ft: { type: "number" },
+            down_ft: { type: "number" },
+            printed: { type: "boolean" },
+            box: { type: "array", items: { type: "number" } },
+            level: { type: "string" },
+            ceiling_ft: { type: ["number", "null"] },
+            shape: { type: "string", enum: ["rect", "other"] },
+          },
+          required: ["name", "across_ft", "down_ft", "printed", "box", "level", "ceiling_ft", "shape"],
+          additionalProperties: false,
+        },
+      },
+      questions: { type: "array", items: { type: "string" } },
+    },
+    required: ["rooms", "questions"],
+    additionalProperties: false,
+  },
+} as const;
+
+async function readPlan(file: string, mime: string) {
+  if (!["image/jpeg", "image/png", "image/webp"].includes(mime)) return json({ error: "Send the plan as an image." }, 400);
+  if (!file || file.length < 100) return json({ error: "The plan image is empty." }, 400);
+  if (file.length > 14_000_000) return json({ error: "That plan image is too big." }, 413);
+  const client = new Anthropic();
+  try {
+    const stream = client.messages.stream({
+      model: "claude-opus-5-5",
+      max_tokens: 16000,
+      output_config: { effort: "high" },
+      system: SYSTEM_PLAN,
+      tools: [PLAN_TOOL],
+      tool_choice: { type: "auto" },
+      messages: [{ role: "user", content: [
+        { type: "image", source: { type: "base64", media_type: mime as "image/jpeg" | "image/png" | "image/webp", data: file } },
+        { type: "text", text: "Read the rooms on this floor plan." },
+      ] }],
+    });
+    const response = await stream.finalMessage();
+    if (response.stop_reason === "refusal") return json({ error: "The AI couldn't read this plan." }, 422);
+    const call = response.content.find((b) => b.type === "tool_use" && b.name === "floor_plan");
+    if (!call || call.type !== "tool_use") return json({ error: "The AI didn't return the rooms. Try again." }, 502);
+    return json({ plan: call.input, usage: response.usage });
+  } catch (err) {
+    if (err instanceof Anthropic.RateLimitError) return json({ error: "The AI is busy right now. Try again in a minute." }, 429);
+    if (err instanceof Anthropic.AuthenticationError) return json({ error: "The AI key in Supabase isn't valid. Check ANTHROPIC_API_KEY." }, 503);
+    if (err instanceof Anthropic.APIError) return json({ error: `AI error ${err.status ?? ""}: ${err.message}` }, 502);
+    return json({ error: "Couldn't reach the AI. Check your connection and try again." }, 502);
+  }
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return json({ error: "Use POST" }, 405);
@@ -208,6 +289,7 @@ Deno.serve(async (req) => {
 
   let body: { text?: string; catalog?: string; zip?: string; mode?: string; file?: string; mime?: string };
   try { body = await req.json(); } catch { return json({ error: "Bad request" }, 400); }
+  if (body.mode === "plan") return readPlan(String(body.file ?? ""), String(body.mime ?? ""));
   if (body.mode === "import") return importEstimate(String(body.file ?? ""), String(body.mime ?? ""));
   const text = String(body.text ?? "").trim().slice(0, 6000);
   const catalog = String(body.catalog ?? "").slice(0, 200000);
