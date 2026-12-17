@@ -3231,7 +3231,7 @@ function viewEst0(){
     ${e.sows.map(s=>`<div class="sowl"><div><b class="mono">${s.num}</b> · ${esc(s.subCompany||s.subName||'Subcontractor')}
       <div class="muted" style="font-size:13.5px">${s.trades.map(c=>CATS[c]||c).join(', ')} · ${s.count} line items${(s.extra||[]).length?` + ${s.extra.length} extra`:''}${s.wo?` · <b style="color:var(--ink)">${money(s.wo.pay)}</b> ${s.wo.type==='labor'?'labor only':'labor & materials'}`:''}</div></div>
       <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end"><button class="pill ${s.sentAt?'s-Approved':'s-Draft'}" style="border:0;cursor:pointer" data-a="markSent" data-id="${s.id}" title="${s.sentAt?'Click to mark as not sent':'Click to mark as sent'}">${s.sentAt?'Sent '+fshort(s.sentAt):'Not sent'}</button>
-      <button class="btn sm" data-a="viewSow" data-id="${s.id}">${ICON.print}Open &amp; send</button> <button class="btn sm ghost" data-a="sowX" data-id="${s.id}" title="Add work for the sub that isn't on the customer's estimate">${ICON.plus}Extra work</button>${s.wo?` <button class="btn sm ghost" data-a="sowTerms" data-id="${s.id}">${ICON.money}Payment terms</button>`:''} <button class="btn sm ghost" data-a="sowQty" data-id="${s.id}">${ICON.list}Materials</button> <button class="ib del" data-a="delSow" data-id="${s.id}">${ICON.trash}</button></div></div>`).join('')}</div>`})():'';
+      <button class="btn sm" data-a="viewSow" data-id="${s.id}">${ICON.print}Open &amp; send</button> <button class="btn sm ghost" data-a="sowEdit" data-id="${s.id}">${ICON.edit||ICON.pen||''}Edit</button> <button class="btn sm ghost" data-a="sowX" data-id="${s.id}" title="Add work for the sub that isn't on the customer's estimate">${ICON.plus}Extra work</button>${s.wo?` <button class="btn sm ghost" data-a="sowTerms" data-id="${s.id}">${ICON.money}Payment terms</button>`:''} <button class="btn sm ghost" data-a="sowQty" data-id="${s.id}">${ICON.list}Materials</button> <button class="ib del" data-a="delSow" data-id="${s.id}">${ICON.trash}</button></div></div>`).join('')}</div>`})():'';
   const sumH=`<div class="plbox"><div class="k">Price list</div><div class="n">${plName(e)}</div><div class="loc">${esc(e.factor.label)}${e.factor.custom?' · manual factors':''}</div>
     <div class="fac"><label>Labor factor<input class="in" id="f-l" data-c="est" data-k="factor.l" value="${e.factor.l}"></label><label>Material factor<input class="in" id="f-m" data-c="est" data-k="factor.m" value="${e.factor.m}"></label></div>
     ${e.plMonth!==CUR?`<div class="upd"><span>${monTag(CUR)} pricing is available</span><button class="btn sm" data-a="updPL">Update</button></div>`:''}
@@ -3554,7 +3554,7 @@ function sxApply(s){const x=s.extra||[];s.count=(s.count||0);if(!s.wo)return;con
 function sowModal(o={}){
   const e=curEst();const cats=[...new Set(e.rooms.flatMap(r=>r.items.map(i=>i.cat)))];
   $('#modal').innerHTML=`<div class="mback" data-a="bg"><div class="modal" style="width:680px">
-  <div class="mh"><div><h3>Create scope of work</h3><p>The scope shows work and quantities only. The work order shows just what you'll pay the sub. Never your customer pricing.</p></div><button class="ib" data-a="closeModal">${ICON.x}</button></div>
+  <div class="mh"><div><h3>${o.edit?'Edit '+esc(o.edit.num):'Create scope of work'}</h3><p>The scope shows work and quantities only. The work order shows just what you'll pay the sub. Never your customer pricing.</p></div><button class="ib" data-a="closeModal">${ICON.x}</button></div>
   <div class="mbd">
    <div class="sec" style="margin-top:4px">Subcontractor</div>
    <div class="grid g2">
@@ -3565,9 +3565,9 @@ function sowModal(o={}){
    <div class="sec">Trades this sub gets <span class="muted" style="text-transform:none;letter-spacing:0;font-weight:500">— only checked trades appear on their scope</span></div>
    <div class="checks">${cats.map(c=>`<label><input type="checkbox" class="sw-cat" value="${c}" ${(o.trades?o.trades.includes(c):c!=='FEE')?'checked':''}>${CATS[c]||c} <span class="muted">${e.rooms.reduce((n,r)=>n+r.items.filter(i=>i.cat===c).length,0)}</span></label>`).join('')}</div>
    <div class="sec">Areas to include</div>
-   <div class="checks">${e.rooms.filter(r=>r.items.length).map(r=>`<label><input type="checkbox" class="sw-room" value="${r.id}" checked>${esc(r.name)}</label>`).join('')}</div>
+   <div class="checks">${e.rooms.filter(r=>r.items.length).map(r=>`<label><input type="checkbox" class="sw-room" value="${r.id}" ${!o.rooms||o.rooms.includes(r.id)?'checked':''}>${esc(r.name)}</label>`).join('')}</div>
    <div class="sec">Extra work for this sub <span class="muted" style="text-transform:none;letter-spacing:0;font-weight:500">— not charged to the customer</span></div>
-   <div id="sw-x">${sxBoxH([],e.rooms)}</div>
+   <div id="sw-x">${sxBoxH(o.extra||[],e.rooms)}</div>
    <div class="sec">Work order &amp; pay</div>
    <label class="ck2" style="margin-bottom:10px"><input type="checkbox" id="sw-wo" checked> Create a work order with the amount you'll pay this sub</label>
    <div class="grid g2" id="woBox">
@@ -3586,7 +3586,7 @@ function sowModal(o={}){
    <label class="f span2" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="sw-photos" ${reportPhotos(e).length?'checked':'disabled'}> Attach photos of these areas${reportPhotos(e).length?'':' (no photos)'}</label>
    <label class="f span2" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="sw-plan" ${e.plan.items.length?'checked':'disabled'}> Include floor plan${e.plan.items.length?'':' (none drawn)'}</label></div>
   </div>
-  <div class="mf"><button class="btn" data-a="closeModal">Cancel</button><button class="btn" data-a="genSow" data-pv="1">${ICON.doc}Preview</button><button class="btn pri" data-a="genSow">${ICON.clip}Generate scope of work</button></div></div></div>`;
+  <div class="mf"><button class="btn" data-a="closeModal">Cancel</button><button class="btn" data-a="genSow" data-pv="1">${ICON.doc}Preview</button><button class="btn pri" data-a="genSow">${ICON.clip}${o.edit?'Save changes':'Generate scope of work'}</button></div></div></div>`;
   const fill=id=>{const s=S.subs.find(x=>x.id===id);['name','co','ph','em'].forEach((k,i)=>$('#sw-'+k).value=s?s[['name','company','phone','email'][i]]||'':'')};
   // picking a saved sub checks only the trades that match what they do (e.g. "Flooring" → floor categories)
   const autoTrades=id=>{const s=S.subs.find(x=>x.id===id);if(!s||!s.trade)return;const toks=s.trade.toLowerCase().split(/[^a-z]+/).filter(t=>t.length>=4).map(t=>t.slice(0,4));if(!toks.length)return;
@@ -3607,6 +3607,14 @@ function sowModal(o={}){
   $('#sw-mg').addEventListener('input',woCalc);
   $('#sw-pay').addEventListener('input',()=>{payEdited=true});
   $('#sw-payReset').addEventListener('click',()=>{payEdited=false;woCalc()});
+  if(o.edit){const s=o.edit;$('#modal .modal').dataset.edit=s.id;
+    if(s.subId&&S.subs.some(x=>x.id===s.subId))$('#sw-sub').value=s.subId;
+    $('#sw-name').value=s.subName||'';$('#sw-co').value=s.subCompany||'';$('#sw-ph').value=s.subPhone||'';$('#sw-em').value=s.subEmail||'';
+    $('#sw-ins').value=s.instr||'';$('#sw-notes').checked=!!s.notes;$('#sw-qty').checked=!!s.qty;
+    if(!$('#sw-photos').disabled)$('#sw-photos').checked=!!s.photos;if(!$('#sw-plan').disabled)$('#sw-plan').checked=!!s.plan;
+    $('#sw-wo').checked=!!s.wo;
+    if(s.wo){$('#sw-pt').value=s.wo.type;$('#sw-mg').value=s.wo.margin;$('#sw-terms').value=s.wo.terms??S.settings.woTerms??'';
+      const base=Math.max(0,(s.wo.pay||0)-sxPay(s.extra));if(Math.round(base)!==Math.round(s.wo.calc||0)){payEdited=true;$('#sw-pay').value=fx(base)}}}
   woCalc();
 }
 // What a scope is worth to the customer, and what you can pay the sub for it.
@@ -3755,7 +3763,8 @@ window.addEventListener('resize',()=>{if($('#preview').innerHTML)fitPreview()});
 try{let vm=document.querySelector('meta[name=viewport]');if(!vm){vm=document.createElement('meta');vm.name='viewport';document.head.appendChild(vm)}vm.content='width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover'}catch(e){}
 // iPhone/iPad: stop pinch-zoom of the page (the floor plan has its own zoom buttons)
 ['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,ev=>{if(innerWidth<=760)ev.preventDefault()},{passive:false}));
-function preview(title,html,sow){PVT=title;PVSOW=sow||null;
+let PVBACK=null;
+function preview(title,html,sow){PVT=title;PVSOW=sow||null;PVBACK=null;
   setTimeout(fitPreview,0);
   $('#preview').innerHTML=`<div class="pvbar"><button class="btn ghost" data-a="closePv">${ICON.back}Back</button><b class="pvt">${esc(title)}</b><span class="sp"></span>
    <button class="btn pvzoom" data-a="pvZoom" id="pvZoomBtn">Actual size</button>
@@ -6617,7 +6626,7 @@ function viewWOs(e){const wos=activeWOs(e),scopes=e.sows.filter(s=>!s.wo),bill=c
        <div class="wochk"><span class="${s.sentAt?'ok':''}">${s.sentAt?ICON.check:ICON.doc}${s.sentAt?'Sent to sub '+fshort(s.sentAt):'Not sent to sub yet'}</span>${w?`<span class="${iv?'ok':''}">${iv?ICON.check:ICON.doc}${iv} invoice${iv===1?'':'s'}</span><span class="${fin?'ok':''}">${fin?ICON.check:ICON.doc}${fin?'Final lien waiver':lw?lw+' lien waiver'+(lw>1?'s':''):'No lien waiver'}</span>`:''}</div>
        ${w?woPaperH(e,s):''}
        <div class="wobtn"><button class="btn sm pri" data-a="viewSow" data-id="${s.id}">${ICON.print}Open ${w?'scope &amp; work order':'scope'}</button>${w&&bill&&sst!=='Paid'?`<button class="btn sm" data-a="subPay" data-id="${e.id}" data-sow="${s.id}">${ICON.money}Record payment</button>`:''}
-        <span class="wolinks">${w?`<button class="linkbtn" data-a="woDoc" data-k="inv" data-sow="${s.id}">+ Their invoice</button><button class="linkbtn" data-a="woDoc" data-k="lw" data-sow="${s.id}">+ Signed lien waiver</button><button class="linkbtn" data-a="lwGen" data-sow="${s.id}">Lien waiver form</button>`:''}<button class="linkbtn" data-a="sowQty" data-id="${s.id}">Materials</button><button class="linkbtn" data-a="sowX" data-id="${s.id}">Extra work</button>${s.wo?`<button class="linkbtn" data-a="sowTerms" data-id="${s.id}">Payment terms</button>`:''}</span></div></div>`};
+        <span class="wolinks">${w?`<button class="linkbtn" data-a="woDoc" data-k="inv" data-sow="${s.id}">+ Their invoice</button><button class="linkbtn" data-a="woDoc" data-k="lw" data-sow="${s.id}">+ Signed lien waiver</button><button class="linkbtn" data-a="lwGen" data-sow="${s.id}">Lien waiver form</button>`:''}<button class="linkbtn" data-a="sowQty" data-id="${s.id}">Materials</button><button class="linkbtn" data-a="sowEdit" data-id="${s.id}">Edit</button><button class="linkbtn" data-a="sowX" data-id="${s.id}">Extra work</button>${s.wo?`<button class="linkbtn" data-a="sowTerms" data-id="${s.id}">Payment terms</button>`:''}</span></div></div>`};
     return`<div class="card wosub"><div class="wosh"><span class="subav" style="background:${sub?subCol(sub):'#8a9a97'}">${esc(subInit(sub||{company:name}))}</span>
       <div class="wosn"><b>${esc(name)}</b><small>${[full&&full!==name?esc(full):'',ph?esc(ph):''].filter(Boolean).join(' · ')}</small><small>${line}</small></div>
       <span class="pill ${stc}">${st}</span></div>
@@ -8666,13 +8675,19 @@ const A={
    const count=e.rooms.filter(r=>rooms.includes(r.id)).reduce((s,r)=>s+r.items.filter(li=>trades.includes(li.cat)).length,0),extra=sxRead($('#sw-x'));
    if(!count&&!extra.length){toast('Select at least one trade and area with line items, or add an extra line','bad');return}
    const nums=e.sows.map(x=>+String(x.num).split('-').pop()||0);
-   const s={id:pv?'pv':uid(),num:pv?'PREVIEW':`SOW-${e.num}-${(nums.length?Math.max(...nums):0)+1}`,created:new Date().toISOString(),subId:$('#sw-sub').value||'',subName:$('#sw-name').value.trim(),subCompany:$('#sw-co').value.trim(),subPhone:$('#sw-ph').value.trim(),subEmail:$('#sw-em').value.trim(),trades,rooms,start:$('#sw-start').value,end:$('#sw-end').value,instr:$('#sw-ins').value.trim(),notes:$('#sw-notes').checked,plan:$('#sw-plan').checked,photos:!!($('#sw-photos')&&$('#sw-photos').checked),qty:!!($('#sw-qty')&&$('#sw-qty').checked),count};
+   let s={id:pv?'pv':uid(),num:pv?'PREVIEW':`SOW-${e.num}-${(nums.length?Math.max(...nums):0)+1}`,created:new Date().toISOString(),subId:$('#sw-sub').value||'',subName:$('#sw-name').value.trim(),subCompany:$('#sw-co').value.trim(),subPhone:$('#sw-ph').value.trim(),subEmail:$('#sw-em').value.trim(),trades,rooms,start:$('#sw-start').value,end:$('#sw-end').value,instr:$('#sw-ins').value.trim(),notes:$('#sw-notes').checked,plan:$('#sw-plan').checked,photos:!!($('#sw-photos')&&$('#sw-photos').checked),qty:!!($('#sw-qty')&&$('#sw-qty').checked),count};
    if($('#sw-wo').checked){const type=$('#sw-pt').value,margin=num($('#sw-mg').value)??0,b=subBudget(e,trades,rooms,type,margin);const pay=Math.max(0,Math.round(num($('#sw-pay').value)??b.pay));
      s.wo={type,margin:b.margin,calc:b.pay,pay,custRev:b.rev,mat:type==='labor'?b.mat:0,split:splitPay(b.byTrade,pay)};const tm=$('#sw-terms').value.trim();if(tm!==(S.settings.woTerms||'').trim())s.wo.terms=tm}
    if(extra.length){s.extra=extra;sxApply(s)}
+   const edId=$('#modal .modal')&&$('#modal .modal').dataset.edit,old=edId&&e.sows.find(x=>x.id===edId);
+   if(old&&!pv){Object.assign(s,{id:old.id,num:old.num,created:old.created});if(s.wo&&old.wo){const nt=s.wo.terms;s.wo=Object.assign({},old.wo,s.wo);if(nt===undefined)delete s.wo.terms}}
    if(pv){const who=s.subCompany||s.subName;preview(`Preview${who?' · '+who:''} · ${estName(e)}`,sowPackage(e,s));return}
    if(!$('#sw-sub').value&&(s.subName||s.subCompany)&&!S.subs.some(x=>(x.company||'')===s.subCompany&&(x.name||'')===s.subName))S.subs.push({id:uid(),name:s.subName,company:s.subCompany,phone:s.subPhone,email:s.subEmail,trade:trades.map(t=>CATS[t]).slice(0,2).join(', ')});
-   e.sows.push(s);touch(e);save();closeModal();render();openSow(e,s)},
+   if(old){['wo','extra'].forEach(k=>{if(!(k in s))delete old[k]});Object.assign(old,s);s=old}else e.sows.push(s);
+   touch(e);save();closeModal();render();openSow(e,s);if(old)toast('Saved changes to '+s.num+(s.sentAt?' · send it again so the sub has the update':''));
+   // Back from this page returns to the form so you can keep adjusting it
+   PVBACK=()=>setTimeout(()=>sowModal({edit:s,trades:s.trades,rooms:s.rooms,extra:s.extra,subId:s.subId,start:s.start,end:s.end}),60)},
+ sowEdit:a=>{const e=curEst(),s=e&&e.sows.find(x=>x.id===a.dataset.id);if(s)sowModal({edit:s,trades:s.trades,rooms:s.rooms,extra:s.extra,subId:s.subId,start:s.start,end:s.end})},
  viewSow:a=>{const e=curEst();const s=e.sows.find(x=>x.id===a.dataset.id);openSow(e,s)},
  copyMsg:()=>{if(!PVSOW)return;const e=S.estimates.find(x=>x.id===PVSOW.est);if(!e)return;const s=PVSOW.sow&&e.sows.find(x=>x.id===PVSOW.sow),iv=PVSOW.inv&&e.invoices.find(x=>x.id===PVSOW.inv);if(s)copyText(sowMessage(e,s));else if(iv)copyText(invMessage(e,iv))},
  invNew:a=>{if(a.disabled)return;invDialog(curEst(),null,a.dataset.v)},
@@ -8685,7 +8700,7 @@ const A={
  payDel:async a=>{const e=curEst(),i=e.invoices.find(x=>x.id===a.dataset.inv);if(!await ask({title:'Remove this payment?',ok:'Remove',danger:true}))return;i.payments=i.payments.filter(p=>p.id!==a.dataset.id);touch(e);save();render()},
  markSent:a=>{const e=curEst(),s=e.sows.find(x=>x.id===a.dataset.id);s.sentAt=s.sentAt?'':today();touch(e);save();render()},
  delSow:async a=>{const e=curEst();if(!await ask({title:'Delete this scope of work?',ok:'Delete',danger:true}))return;e.sows=e.sows.filter(x=>x.id!==a.dataset.id);save();render()},
- closePv:()=>{$('#preview').innerHTML='';if(!CLOUD)document.title='Delkos Portal'},
+ closePv:()=>{const f=PVBACK;PVBACK=null;$('#preview').innerHTML='';if(!CLOUD)document.title='Delkos Portal';if(f)f()},
  doPrint:()=>printDoc(),
  pdf:()=>makePdf(),
  pvZoom:()=>{PVFIT=!PVFIT;fitPreview()},
