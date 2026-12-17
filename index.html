@@ -264,7 +264,8 @@ table.dt{width:100%;border-collapse:collapse}
 .dnotes p{margin:0;white-space:pre-wrap;color:#433a35}
 .sigs{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:42px;break-inside:avoid}
 .sig{border-top:1px solid #1d1715;padding-top:5px;font-size:11.5px;color:#574c46}
-.sigs.signed{margin-top:22px;align-items:end}.sig.sigd{border-top:0;padding-top:0}.sigd .sigup{min-height:56px;display:flex;align-items:flex-end;padding:0 4px 3px;font-size:14px;color:#1d1715}.sigd .sigup img{height:56px;max-width:100%;display:block}.sigd .sigln{border-top:1px solid #1d1715;padding-top:5px}
+.sigs.signed{margin-top:22px;align-items:end}
+.woSg{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:600;color:#92400e;margin-top:3px}.woSg svg{width:14px;height:14px}.woSg.ok{color:var(--ok)}.woSg.bad{color:var(--bad,#b91c1c)}.sig.sigd{border-top:0;padding-top:0}.sigd .sigup{min-height:56px;display:flex;align-items:flex-end;padding:0 4px 3px;font-size:14px;color:#1d1715}.sigd .sigup img{height:56px;max-width:100%;display:block}.sigd .sigln{border-top:1px solid #1d1715;padding-top:5px}
 .box{border:1px solid #d4d7d0;border-radius:8px;padding:10px 12px;background:#fafafa}
 .ck{display:inline-block;width:12px;height:12px;border:1.3px solid #7a6f68;border-radius:2px}
 @media print{
@@ -3229,9 +3230,9 @@ function viewEst0(){
   const sowsH=e.sows.length?(()=>{const paid=e.sows.reduce((s,x)=>s+(x.wo?x.wo.pay:0),0),mat=e.sows.reduce((s,x)=>s+(x.wo&&x.wo.mat||0),0),rev=totals(e).sub+totals(e).oh+totals(e).pr;
     return`<div class="card"><div class="ch"><h3>Scopes &amp; work orders</h3>${paid?`<span class="muted" style="font-size:13.5px">Subs: <b style="color:var(--ink)">${money(paid)}</b>${mat?` · your materials (est.): <b style="color:var(--ink)">${money(mat)}</b>`:''} · left for you: <b style="color:var(--ok)">${money(r2(rev-paid-mat))}</b> before tax</span>`:''}</div>
     ${e.sows.map(s=>`<div class="sowl"><div><b class="mono">${s.num}</b> · ${esc(s.subCompany||s.subName||'Subcontractor')}
-      <div class="muted" style="font-size:13.5px">${s.trades.map(c=>CATS[c]||c).join(', ')} · ${s.count} line items${(s.extra||[]).length?` + ${s.extra.length} extra`:''}${s.wo?` · <b style="color:var(--ink)">${money(s.wo.pay)}</b> ${s.wo.type==='labor'?'labor only':'labor & materials'}`:''}</div></div>
+      <div class="muted" style="font-size:13.5px">${s.trades.map(c=>CATS[c]||c).join(', ')} · ${s.count} line items${(s.extra||[]).length?` + ${s.extra.length} extra`:''}${s.wo?` · <b style="color:var(--ink)">${money(s.wo.pay)}</b> ${s.wo.type==='labor'?'labor only':'labor & materials'}`:''}</div>${woSignTxt(e,s)}</div>
       <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end"><button class="pill ${s.sentAt?'s-Approved':'s-Draft'}" style="border:0;cursor:pointer" data-a="markSent" data-id="${s.id}" title="${s.sentAt?'Click to mark as not sent':'Click to mark as sent'}">${s.sentAt?'Sent '+fshort(s.sentAt):'Not sent'}</button>
-      <button class="btn sm" data-a="viewSow" data-id="${s.id}">${ICON.print}Open &amp; send</button> <button class="btn sm ghost" data-a="sowEdit" data-id="${s.id}">${ICON.edit||ICON.pen||''}Edit</button> <button class="btn sm ghost" data-a="sowX" data-id="${s.id}" title="Add work for the sub that isn't on the customer's estimate">${ICON.plus}Extra work</button>${s.wo?` <button class="btn sm ghost" data-a="sowTerms" data-id="${s.id}">${ICON.money}Payment terms</button>`:''} <button class="btn sm ghost" data-a="sowQty" data-id="${s.id}">${ICON.list}Materials</button> <button class="ib del" data-a="delSow" data-id="${s.id}">${ICON.trash}</button></div></div>`).join('')}</div>`})():'';
+      <button class="btn sm" data-a="viewSow" data-id="${s.id}">${ICON.print}Open &amp; send</button>${SUPA&&s.wo&&!s.subSigned?` <button class="btn sm ghost" data-a="woSign" data-id="${s.id}">${ICON.link}Send to sign</button>`:''} <button class="btn sm ghost" data-a="sowEdit" data-id="${s.id}">${ICON.edit||ICON.pen||''}Edit</button> <button class="btn sm ghost" data-a="sowX" data-id="${s.id}" title="Add work for the sub that isn't on the customer's estimate">${ICON.plus}Extra work</button>${s.wo?` <button class="btn sm ghost" data-a="sowTerms" data-id="${s.id}">${ICON.money}Payment terms</button>`:''} <button class="btn sm ghost" data-a="sowQty" data-id="${s.id}">${ICON.list}Materials</button> <button class="ib del" data-a="delSow" data-id="${s.id}">${ICON.trash}</button></div></div>`).join('')}</div>`})():'';
   const sumH=`<div class="plbox"><div class="k">Price list</div><div class="n">${plName(e)}</div><div class="loc">${esc(e.factor.label)}${e.factor.custom?' · manual factors':''}</div>
     <div class="fac"><label>Labor factor<input class="in" id="f-l" data-c="est" data-k="factor.l" value="${e.factor.l}"></label><label>Material factor<input class="in" id="f-m" data-c="est" data-k="factor.m" value="${e.factor.m}"></label></div>
     ${e.plMonth!==CUR?`<div class="upd"><span>${monTag(CUR)} pricing is available</span><button class="btn sm" data-a="updPL">Update</button></div>`:''}
@@ -3773,6 +3774,7 @@ function preview(title,html,sow){PVT=title;PVSOW=sow||null;PVBACK=null;
    ${sow&&sow.inv&&payOn()&&can('billing')&&(()=>{const e=S.estimates.find(x=>x.id===sow.est),i=e&&e.invoices.find(x=>x.id===sow.inv);return i&&invStatus(i)!=='Paid'})()?`<button class="btn" data-a="pvPay">${ICON.money}Pay online link</button>`:''}
    ${sow&&sow.sign&&SUPA&&can('estimates')&&(()=>{const e=S.estimates.find(x=>x.id===sow.est),co=e&&sow.co&&e.changeOrders.find(x=>x.id===sow.co);return e&&!(co?co.signed||co.status==='Approved':sow.sign==='wa'?e.wa&&e.wa.signed:e.signed)})()?`<button class="btn pri" data-a="pvSign">${ICON.link}Send for signature</button>`:''}
    ${sow&&(sow.sign||sow.sow)&&can('estimates')?(()=>{const t=repTarget0(sow);return t&&!(t.ourSig&&t.ourSig.sig)?`<button class="btn" data-a="pvRepSign">${ICON.note}Add my signature</button>`:''})():''}
+   ${sow&&sow.sow&&SUPA&&can('workorders')?(()=>{const e=S.estimates.find(x=>x.id===sow.est),s=e&&e.sows.find(x=>x.id===sow.sow);return s&&s.wo&&!s.subSigned?`<button class="btn" data-a="woSign">${ICON.link}Send to sub to sign</button>`:''})():''}
    ${mailOn()&&sow&&sow.est?`<button class="btn" data-a="pvMail">${ICON.mail}Email</button>`:''}
    ${CLOUD?`<button class="btn pri" id="pdfBtn" data-a="pdf">${ICON.print}${sow&&sow.inv?'Send PDF to customer':sow&&sow.sow?'Send PDF to sub':'Download PDF'}</button>`
     :SUPA?`<button class="btn" data-a="doPrint">${ICON.print}Print</button><button class="btn ${sow&&sow.sign?'':'pri'}" id="pdfBtn" data-a="pdf">${ICON.doc}${sow&&sow.inv?'Send PDF to customer':sow&&sow.sow?'Send PDF to sub':'Download PDF'}</button>`
@@ -4835,7 +4837,7 @@ const canTeam=()=>{const r=PLAT.testRole||PLAT.role;return PLAT.testRole?['owner
 // actions and fields that need a permission
 const APERM={techWa:'mitigation',techWaSign:'mitigation',techWaSend:'mitigation',wetArea:'mitigation',dryNew:'mitigation',mkMode:'mitigation',mkUndo:'mitigation',ldForm:'estimates',ldLog:'estimates',ldStep:'estimates',ldAns:'estimates',ldReopen:'estimates',ldWinP:'estimates',finAR:'finance',arRemind:'billing',arOpen:'billing',arJob:'billing',aiNew:'estimates',aiAdd:'estimates',psAdd:'estimates',psDel:'estimates',psSaveDef:'estimates',cdNew:'settings',cdEdit:'settings',cdTpl:'settings',addonT:'settings',warrAct:'projects',warrCall:'projects',warrCallEdit:'projects',themeSet:'settings',subEdit:'subs',dryCheck:'mitigation',dryCheckEdit:'mitigation',dryEqAdd:'mitigation',dryEqOff:'mitigation',dryEqDel:'mitigation',dryPt:'mitigation',dryPtEdit:'mitigation',dryLog:'mitigation',eqNew:'mitigation',eqEdit:'mitigation',newEst:'estimates',ldNew:'estimates',ldEdit:'estimates',ldEst:'estimates',dupEst:'estimates',updPL:'estimates',delEst:'delete',sowModal:'workorders',genSow:'workorders',sowX:'workorders',subSow:'workorders',taskSow:'workorders',
  tsAssign:'projects',autoSched:'projects',syncTrades:'projects',addTask:'projects',delTask:'projects',invNew:'billing',impNew:'estimates',invOnlyNew:'billing',custInv:'billing',invOnlyEdit:'billing',invEdit:'billing',invDel:'billing',invSent:'billing',payNew:'billing',payEdit:'billing',payDel:'billing',subPay:'billing',subPayDel:'billing',
- insPay:'estimates',insPayDel:'estimates',insSup:'estimates',woDoc:'billing',woDocDel:'billing',subDocs:'subs',puAdd:'projects',warrDocV:'projects',warrAttach:'projects',warrReset:'settings',lwGen:'projects',puNew:'projects',puGo:'projects',puTog:'projects',puEdit:'projects',cloSign:'projects',cloSend:'projects',cloComplete:'projects',cloUnsign:'projects',cloClr:'projects',cloEditSign:'projects',cloReopen:'projects',tplSave:'estimates',tplDel:'estimates',tplUse:'estimates',coNew:'estimates',coAdd:'estimates',coCustom:'estimates',coDelLine:'estimates',coApprove:'estimates',coDecline:'estimates',coUndo:'estimates',coDelete:'estimates',lpDup:'estimates',lpUnapprove:'estimates',lpDel:'delete',expAdd:'finance',refEdit:'billing',expEdit:'finance',expCsv:'finance',payLink:'billing',pvPay:'billing',payCancel:'billing',payOnT:'settings',payPing:'settings',qboGoSet:'finance',qboRefresh:'finance',qboSync:'finance',qboConnect:'settings',qboOff:'settings',pvSign:'estimates',pvRepSign:'estimates',waReset:'settings',waView:'estimates',waSend:'estimates',waInPerson:'estimates',waUnsign:'estimates',signSend:'estimates',coSign:'estimates',signCancel:'estimates',qbOpen:'finance',finCalGo:'finance',finGo:'billing',qbDl:'finance',matCycle:'estimates',matAdd:'estimates',matDel:'estimates',matBuild:'estimates',importCSV:'prices',newItem:'prices',saveItem:'prices',resetItem:'prices',delItem:'prices',addZip:'prices',delZip:'prices',addSub:'subs',delSub:'subs',
+ insPay:'estimates',insPayDel:'estimates',insSup:'estimates',woDoc:'billing',woDocDel:'billing',subDocs:'subs',puAdd:'projects',warrDocV:'projects',warrAttach:'projects',warrReset:'settings',lwGen:'projects',puNew:'projects',puGo:'projects',puTog:'projects',puEdit:'projects',cloSign:'projects',cloSend:'projects',cloComplete:'projects',cloUnsign:'projects',cloClr:'projects',cloEditSign:'projects',cloReopen:'projects',tplSave:'estimates',tplDel:'estimates',tplUse:'estimates',coNew:'estimates',coAdd:'estimates',coCustom:'estimates',coDelLine:'estimates',coApprove:'estimates',coDecline:'estimates',coUndo:'estimates',coDelete:'estimates',lpDup:'estimates',lpUnapprove:'estimates',lpDel:'delete',expAdd:'finance',refEdit:'billing',expEdit:'finance',expCsv:'finance',payLink:'billing',pvPay:'billing',payCancel:'billing',payOnT:'settings',payPing:'settings',qboGoSet:'finance',qboRefresh:'finance',qboSync:'finance',qboConnect:'settings',qboOff:'settings',pvSign:'estimates',pvRepSign:'estimates',woSign:'workorders',waReset:'settings',waView:'estimates',waSend:'estimates',waInPerson:'estimates',waUnsign:'estimates',signSend:'estimates',coSign:'estimates',signCancel:'estimates',qbOpen:'finance',finCalGo:'finance',finGo:'billing',qbDl:'finance',matCycle:'estimates',matAdd:'estimates',matDel:'estimates',matBuild:'estimates',importCSV:'prices',newItem:'prices',saveItem:'prices',resetItem:'prices',delItem:'prices',addZip:'prices',delZip:'prices',addSub:'subs',delSub:'subs',
  supAdd:'settings',supDel:'settings',logoDel:'settings',teamAdd:'settings',teamDel:'settings',teamInv:'settings',projWknd:'projects',custWknd:'projects',puSheet:'projects',inAdd:'estimates',inDel:'estimates',matCmp:'estimates',matUseBest:'estimates',restore:'settings',abNow:'settings',abGet:'settings',abRestore:'settings'};
 const HPERM={pays:'estimates',ins:'estimates',clo:'projects',co:'estimates',coln:'estimates',est:'estimates',room:'estimates',item:'estimates',set:'settings',sup:'settings',team:'settings',pl:'prices',zip:'prices',sub:'subs',pm:'projects',proj:'projects',task:'projects',mat:'estimates',photo:'estimates'};
 const VPERM={kitchen:'estimates',quoteform:'estimates',lead:'estimates',customers:'estimates',customer:'estimates',files:'estimates',mitigation:'mitigation',drying:'mitigation',equipment:'mitigation',leads:'estimates',list:'estimates',projects:'projects',finance:'finance',prices:'prices',subs:'subs'};
@@ -7331,6 +7333,38 @@ async function signLinkFor(e,kind,co){
   const L={token,kind,ref:co?co.id:null,h,created:new Date().toISOString(),by:meLabel(),status:'sent'};if(kind==='estimate')L.fp=estSigFp(e);(e.esign=e.esign||[]).push(L);
   if(kind==='estimate'&&e.status==='Draft')e.status='Sent';if(co&&co.status==='Draft'){co.status='Sent';co.sentAt=new Date().toISOString()}
   touch(e);save();render();if(co&&ui.co)renderCO();return L}
+// the sub's signing link for their scope of work + work order (kind 'wo', ref = the scope)
+async function woLinkFor(e,s){
+  if(!SUPA){toast('Signing links work with your online account','bad');return}
+  if(PLAT.legacy){toast('Turn on e-signature by running the database update (supabase/migrations) in Supabase','bad');return}
+  if(!canESign()||!navigator.onLine){toast('Connect to the internet to create a signing link','bad');return}
+  if(!s.wo){toast('This scope has no work order to sign','bad');return}
+  if(s.subSigned){toast(`${s.subSigned.name} already signed this work order`,'bad');return}
+  const old=activeLink(e,'wo',s.id),html=sowDoc(e,s)+woDoc(e,s)+(s.qty?sowQty(e,s):''),total=s.wo.pay,h=strHash(html+'|'+total);
+  if(old&&old.h===h&&old.status==='sent')return old;
+  const st=S.settings,doc={html,kind:'wo',title:'Work order '+s.num.replace(/^SOW/,'WO'),project:[e.address,e.city].filter(Boolean).join(', ')||estName(e),company:st.company||'',phone:st.phone||'',email:st.email||'',
+    customer:s.subName||s.subCompany||'',total,fin_link:'',fin_name:'',accept:'I accept this work order and agree to complete the scope of work as described, for the amount and payment terms shown.'};
+  const token=newToken(),r=await SB.from('sign_links').insert({token,owner_id:PLAT.owner,est_id:e.id,kind:'wo',ref_id:s.id,doc});
+  if(r.error){toast(/check constraint|sign_links_kind/i.test(r.error.message)?'Run database update 0011 (supabase/migrations/0011_sub_sign.sql) in Supabase to turn on sub signing':"Couldn't create the link. "+r.error.message,'bad');return}
+  if(old&&old.status!=='signed'){old.revoked=true;SB.from('sign_links').update({revoked:true}).eq('token',old.token).then(()=>{},()=>{})}
+  const L={token,kind:'wo',ref:s.id,h,created:new Date().toISOString(),by:meLabel(),status:'sent'};(e.esign=e.esign||[]).push(L);
+  if(!s.sentAt)s.sentAt=new Date().toISOString();touch(e);save();render();return L}
+function woShareDialog(e,s,L){const url=signUrl(L.token),first=(s.subName||'').trim().split(' ')[0],wo=s.num.replace(/^SOW/,'WO'),where=[e.address,e.city].filter(Boolean).join(', ')||estName(e),
+    msg=`Hi${first?' '+first:''}, here is your scope of work and work order ${wo} from ${S.settings.company||'us'} for ${where}. Please review and sign here: ${url}`,
+    subj=`Work order ${wo}${S.settings.company?' from '+S.settings.company:''}`,ph=(s.subPhone||'').replace(/[^\d+]/g,''),em=s.subEmail||'';
+  ui.signMsg={msg,url,subj};
+  $('#dialog').innerHTML=`<div class="mback" style="z-index:85"><div class="modal" style="width:480px;height:auto"><div class="mh"><div><h3>Send to the sub to sign</h3><p>${esc(s.subCompany||s.subName||'Subcontractor')} · ${esc(wo)}</p></div><button class="ib" data-dc title="Close">${ICON.x}</button></div>
+   <div class="mbd stackf"><p style="margin:0;font-size:14px">The sub opens this link, reviews the scope of work and work order, and signs with their finger. Their signature shows on the work order here as soon as they sign.</p>
+    <div class="signlink"><input class="in" id="sgUrl" value="${esc(url)}" readonly><button class="btn sm" data-a="signCopy">${ICON.copy}Copy link</button></div>
+    <div class="signsend"><a class="btn ${ph?'pri':''}" href="sms:${esc(ph)}?&body=${encodeURIComponent(msg)}">Text${ph?' '+esc(s.subPhone):' message'}</a>
+     <a class="btn ${!ph&&em?'pri':''}" data-mo href="mailto:${encodeURIComponent(em)}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(msg)}">Email${em?' '+esc(em):''}</a>
+     ${navigator.share?'<button class="btn" data-a="signShare">Share…</button>':''}</div>
+    <p class="muted" style="font-size:13.5px;margin:0">The link works for 60 days. If you change the scope or work order, send it again. The old link stops working.</p></div>
+   <div class="mf"><button class="btn" data-dc>Done</button></div></div></div>`}
+// signing status line for a scope
+function woSignTxt(e,s){if(!s.wo)return'';const d=x=>x?fshort(locD(x)):'';if(s.subSigned)return`<span class="woSg ok">${ICON.check}Signed by ${esc(s.subSigned.name)} ${d(s.subSigned.at)}</span>`;
+  const L=SUPA&&activeLink(e,'wo',s.id);if(!L)return'';if(L.status==='declined')return`<span class="woSg bad">Sub declined ${d(L.declinedAt)}${L.note?': “'+esc(L.note)+'”':''}</span>`;
+  return`<span class="woSg">Waiting for the sub to sign${L.viewedAt?' · opened':''}</span>`}
 function signShareDialog(e,L,kind,co){const url=signUrl(L.token),first=custFirst(e.customer),what=kind==='co'?'change order '+co.num:kind==='wa'?'work authorization':kind==='close'?'completion sign-off':'estimate',
     msg=`Hi${first?' '+first:''}, here is your ${what} from ${S.settings.company||'us'} for ${estName(e)}. You can review it and sign on your phone here: ${url}`,
     subj=`${kind==='co'?'Change order '+co.num:kind==='wa'?'Work authorization':kind==='close'?'Completion sign-off':'Estimate EST-'+e.num}${S.settings.company?' from '+S.settings.company:''}`,ph=(e.customer.phone||'').replace(/[^\d+]/g,''),em=e.customer.email||'';
@@ -7359,12 +7393,12 @@ async function checkSigns(){if(!SUPA||!SB||PLAT.legacy||PLAT.state!=='ready'||PL
   PLAT.chkSign=true;let r;const sc='token,viewed_at,signed_at,signed_name,signature,declined_at,decline_note',tk=open.map(x=>x[1].token);try{r=await SB.from('sign_links').select(sc+(PLAT.noViews?'':',view_count,last_viewed_at')).in('token',tk);if(r&&r.error&&!PLAT.noViews){PLAT.noViews=1;r=await SB.from('sign_links').select(sc).in('token',tk)}}catch(err){}PLAT.chkSign=false;
   if(!r||r.error||!r.data)return;let ch=false;
   r.data.forEach(row=>{const it=open.find(x=>x[1].token===row.token);if(!it)return;const[e,L]=it;
-    if(row.viewed_at&&!L.viewedAt){L.viewedAt=row.viewed_at;touch(e);ch=true;if(!row.signed_at&&!row.declined_at)toast(`${(e.customer.name||'The customer').split(' ')[0]} opened ${L.kind==='co'?'the change order':L.kind==='wa'?'the work authorization':L.kind==='close'?'the sign-off':'the estimate'} · ${estName(e)}`)}
+    if(row.viewed_at&&!L.viewedAt){L.viewedAt=row.viewed_at;touch(e);ch=true;if(!row.signed_at&&!row.declined_at)toast(`${L.kind==='wo'?'The sub':(e.customer.name||'The customer').split(' ')[0]} opened ${L.kind==='wo'?'the work order':L.kind==='co'?'the change order':L.kind==='wa'?'the work authorization':L.kind==='close'?'the sign-off':'the estimate'} · ${estName(e)}`)}
     if(row.view_count!=null&&(row.view_count!==(L.views||0)||(row.last_viewed_at||null)!==(L.lastViewedAt||null))){L.views=row.view_count;L.lastViewedAt=row.last_viewed_at;touch(e);ch=true}
     if(row.signed_at){signApply(e,L,row);ch=true}
     else if(row.declined_at){L.status='declined';L.declinedAt=row.declined_at;L.note=row.decline_note||'';const co=L.kind==='co'&&e.changeOrders.find(c=>c.id===L.ref);
       if(co){if(co.status!=='Approved')co.status='Declined'}else if(L.kind==='estimate'&&e.status!=='Approved')e.status='Declined';touch(e);ch=true;
-      toast(`${estName(e)}: the customer declined ${co?co.num:L.kind==='wa'?'the work authorization':L.kind==='close'?'the completion sign-off':'the estimate'}`,'bad')}});
+      toast(`${estName(e)}: ${L.kind==='wo'?'the sub declined the work order':'the customer declined '+(co?co.num:L.kind==='wa'?'the work authorization':L.kind==='close'?'the completion sign-off':'the estimate')}`,'bad')}});
   if(ch){save();if(ui.co)renderCO();render()}}
 function signApply(e,L,row){L.status='signed';L.signedAt=row.signed_at;L.name=row.signed_name;
   const sg={name:row.signed_name,at:row.signed_at,sig:row.signature,via:'e-signature'};
@@ -7373,6 +7407,7 @@ function signApply(e,L,row){L.status='signed';L.signedAt=row.signed_at;L.name=ro
       if(e.status==='Approved'){const have=new Set(e.schedule.map(x=>x.trade));tradesIn(e).filter(c=>!have.has(c)).forEach(c=>e.schedule.push(newTask(c)))}}
     toast(`${row.signed_name} signed ${co.num}. Contract is now ${money(totals(e).total)}`)}
   else if(L.kind==='close'){const c=e.closeout=e.closeout||{};if(!c.signedAt){const open=(e.punch||[]).filter(x=>!x.done);c.signedBy=row.signed_name;c.signedAt=locD(row.signed_at)+'T'+new Date(row.signed_at).toTimeString().slice(0,8);c.sig=row.signature;c.openAtSign=open.length;c.signedVia='e-signature';open.forEach(x=>x.atSign=true)}toast(`${row.signed_name} signed off on ${estName(e)}. Warranty starts`)}
+  else if(L.kind==='wo'){const s=e.sows.find(x=>x.id===L.ref);if(s)s.subSigned=sg;toast(`${row.signed_name} signed work order ${s?s.num.replace(/^SOW/,'WO'):''} · ${estName(e)}`)}
   else if(L.kind==='wa'){e.wa=Object.assign(e.wa||{},{signed:sg});toast(`${row.signed_name} signed the work authorization for ${estName(e)}`)}
   // stamped with the version they were sent; if it was changed after sending, touch() below asks for a new signature
   else{sg.fp=L.fp||estSigFp(e);e.signed=sg;delete e.resign;const was=e.status==='Approved';if(!was){e.status='Approved';initProject(e)}toast(`${row.signed_name} signed ${estName(e)}${was?' again':' — it\'s now a project'}`)}
@@ -7584,7 +7619,7 @@ const sigBlockH=(img,above,below)=>`<div class="sig sigd"><div class="sigup">${i
 // your own signature on a document, as the company
 function repSigH(r){const co=esc(S.settings.company||'Contractor');return r&&r.sig?`<div class="sigs signed">${sigBlockH(r.sig,'',`${co}, ${esc(r.name)}, authorized signature`)}${sigBlockH('',`<b>${fdate(locD(r.at))}</b>`,'Date')}</div>`:`<div class="sigs"><div class="sig">${co}, authorized signature</div><div class="sig">Date</div></div>`}
 // contractor line on a sub's scope or work order: your signature once you've signed it
-function subSigsH(s,agree){const g=s.ourSig,co=esc(S.settings.company||'');return`<div class="sigs${g&&g.sig?' signed':''}">${g&&g.sig?sigBlockH(g.sig,'',`Contractor: ${[co,esc(g.name)].filter(Boolean).join(", ")} · ${fdate(locD(g.at))}`):`<div class="sig">Contractor — ${co} &nbsp; / &nbsp; Date</div>`}<div class="sig">Subcontractor — ${agree} &nbsp; / &nbsp; Date</div></div>`}
+function subSigsH(s,agree){const g=s.ourSig,co=esc(S.settings.company||'');return`<div class="sigs${g&&g.sig||s.subSigned&&s.subSigned.sig?' signed':''}">${g&&g.sig?sigBlockH(g.sig,'',`Contractor: ${[co,esc(g.name)].filter(Boolean).join(", ")} · ${fdate(locD(g.at))}`):`<div class="sig">Contractor — ${co} &nbsp; / &nbsp; Date</div>`}${s.subSigned&&s.subSigned.sig?sigBlockH(s.subSigned.sig,'',`Subcontractor: ${esc(s.subSigned.name)}, signed electronically · ${fdate(locD(s.subSigned.at))}`):`<div class="sig">Subcontractor — ${agree} &nbsp; / &nbsp; Date</div>`}</div>`}
 function repTarget(){if(!PVSOW)return null;const e=S.estimates.find(x=>x.id===PVSOW.est);if(!e)return null;
   if(PVSOW.sow){const s=e.sows.find(x=>x.id===PVSOW.sow);return s&&{e,o:s,html:()=>sowPackage(e,s),what:s.num}}
   if(!PVSOW.sign)return null;
@@ -7643,7 +7678,7 @@ function signRender(){const v=$('#view'),d=SG.d&&SG.d.doc||{},co=esc(d.company||
     $('#sgSave').onclick=()=>{try{const w=$('#sgFrame').contentWindow;w.focus();w.print()}catch(e){window.print()}};return}
   if(SG.st==='declined'||SG.st==='declinedNow'){v.innerHTML=box('Response sent',`You declined ${esc(d.title||'this document')}. ${co||'The contractor'} has been notified and may follow up with you.`);return}
   v.innerHTML=`<div class="sgwrap">${head}
-   <div class="sgtop"><div><h1>${esc(d.title||'Review & sign')}</h1><p>${esc(d.project||'')}${d.customer?' · for '+esc(d.customer):''}</p></div>${(d.kind==='wa'||d.kind==='close')&&!+d.total?'':`<div class="sgtot"><small>${d.kind==='co'?'This change':d.kind==='wa'?'Estimate total':'Total'}</small><b>${money(+d.total||0)}</b></div>`}</div>
+   <div class="sgtop"><div><h1>${esc(d.title||'Review & sign')}</h1><p>${esc(d.project||'')}${d.customer?' · for '+esc(d.customer):''}</p></div>${(d.kind==='wa'||d.kind==='close')&&!+d.total?'':`<div class="sgtot"><small>${d.kind==='wo'?'You will be paid':d.kind==='co'?'This change':d.kind==='wa'?'Estimate total':'Total'}</small><b>${money(+d.total||0)}</b></div>`}</div>
    <div class="card sgdoc"><iframe id="sgFrame" sandbox="allow-same-origin" title="Document"></iframe></div>
    ${/^https:\/\/[^\s"'<>]+$/.test(d.fin_link||'')?`<div class="card sgmsg"><h3 style="margin:0 0 4px">Financing available</h3><p style="margin:0 0 10px">Prefer to pay over time? See your monthly payment options${d.fin_name?' with '+esc(d.fin_name):''} in a few minutes. Checking won't affect your credit score.</p><a class="btn" href="${esc(d.fin_link)}" target="_blank" rel="noopener">See financing options</a></div>`:''}
    <div class="card sgpanel" id="sgPanel"><h3>Sign</h3>
@@ -7651,7 +7686,7 @@ function signRender(){const v=$('#view'),d=SG.d&&SG.d.doc||{},co=esc(d.company||
     <div><div class="f" style="margin-bottom:5px">Signature <span class="muted">— sign with your finger or mouse</span></div><canvas id="sgCan" class="sgpad"></canvas><button class="btn sm ghost" id="sgClear" type="button" style="margin-top:4px">Clear</button></div>
     <label class="ck2"><input type="checkbox" id="sgAgree"> ${esc(d.accept||'I accept.')} I agree my electronic signature is the same as signing on paper.</label>
     <div class="lgerr" id="sgErr"></div>
-    <button class="btn pri lgbtn" id="sgGo">Sign ${d.kind==='co'?'change order':d.kind==='wa'?'authorization':d.kind==='close'?'off':'estimate'}</button>
+    <button class="btn pri lgbtn" id="sgGo">Sign ${d.kind==='wo'?'work order':d.kind==='co'?'change order':d.kind==='wa'?'authorization':d.kind==='close'?'off':'estimate'}</button>
     <button class="btn ghost lgforgot" id="sgDecl" type="button">I don't want to go ahead</button></div></div>`;
   docFrame($('#sgFrame'),d.html);
   const c=$('#sgCan'),dp=window.devicePixelRatio||1,b=c.getBoundingClientRect();c.width=b.width*dp;c.height=b.height*dp;const g=c.getContext('2d');g.scale(dp,dp);g.lineWidth=2.4;g.lineCap='round';g.lineJoin='round';g.strokeStyle='#0f172a';
@@ -8369,6 +8404,8 @@ const A={
  delEst:async()=>{const e=curEst();if(!await ask({title:`Delete EST-${e.num}?`,msg:`${estName(e)} and its photos will be deleted. This can't be undone.`,ok:'Delete estimate',danger:true}))return;if(PLAT.assets)(e.photos||[]).forEach(p=>PLAT.assets.delete(p.asset).catch(()=>{}));S.estimates=S.estimates.filter(x=>x!==e);save();V={view:'list'};render()},
  printEst:()=>{const e=curEst();preview(`EST-${e.num} ${estName(e)}`,estDoc(e)+(e.printPhotos?photoDoc(e,reportPhotos(e),'Estimate EST-'+e.num):''),{est:e.id,sign:'estimate'})},
  pvRepSign:()=>repSignDialog(),
+ woSign:async a=>{let e,s;if(a&&a.dataset&&a.dataset.id){e=curEst();s=e&&e.sows.find(x=>x.id===a.dataset.id)}else if(PVSOW&&PVSOW.sow){e=S.estimates.find(x=>x.id===PVSOW.est);s=e&&e.sows.find(x=>x.id===PVSOW.sow)}
+   if(!e||!s)return;const L=await woLinkFor(e,s);if(L)woShareDialog(e,s,L)},
  pvSign:()=>{if(!PVSOW)return;const e=S.estimates.find(x=>x.id===PVSOW.est);if(!e)return;const co=PVSOW.co&&e.changeOrders.find(x=>x.id===PVSOW.co);sendSign(e,co?'co':PVSOW.sign==='wa'?'wa':'estimate',co||null)},
  waReset:async()=>{if(!await ask({title:'Use the standard wording?',msg:'Your edited work authorization text is replaced with the standard wording.',ok:'Use standard'}))return;delete S.settings.waTerms;save();render()},
  waView:()=>{const e=curEst();if(e)preview(`Work authorization ${estName(e)}`,waDoc(e),{est:e.id,sign:'wa'})},
@@ -8709,8 +8746,9 @@ const A={
    if(old&&!pv){Object.assign(s,{id:old.id,num:old.num,created:old.created});if(s.wo&&old.wo){const nt=s.wo.terms;s.wo=Object.assign({},old.wo,s.wo);if(nt===undefined)delete s.wo.terms}}
    if(pv){const who=s.subCompany||s.subName;preview(`Preview${who?' · '+who:''} · ${estName(e)}`,sowPackage(e,s));return}
    if(!$('#sw-sub').value&&(s.subName||s.subCompany)&&!S.subs.some(x=>(x.company||'')===s.subCompany&&(x.name||'')===s.subName))S.subs.push({id:uid(),name:s.subName,company:s.subCompany,phone:s.subPhone,email:s.subEmail,trade:trades.map(t=>CATS[t]).slice(0,2).join(', ')});
+   if(old&&old.subSigned){old.subSignedOld=old.subSigned;delete old.subSigned}
    if(old){['wo','extra'].forEach(k=>{if(!(k in s))delete old[k]});Object.assign(old,s);s=old}else e.sows.push(s);
-   touch(e);save();closeModal();render();openSow(e,s);if(old)toast('Saved changes to '+s.num+(s.sentAt?' · send it again so the sub has the update':''));
+   touch(e);save();closeModal();render();openSow(e,s);if(old)toast('Saved changes to '+s.num+(s.subSignedOld&&!s.subSigned?' · the sub needs to sign it again':s.sentAt?' · send it again so the sub has the update':''));
    // Back from this page returns to the form so you can keep adjusting it
    PVBACK=()=>setTimeout(()=>sowModal({edit:s,trades:s.trades,rooms:s.rooms,extra:s.extra,subId:s.subId,start:s.start,end:s.end}),60)},
  sowEdit:a=>{const e=curEst(),s=e&&e.sows.find(x=>x.id===a.dataset.id);if(s)sowModal({edit:s,trades:s.trades,rooms:s.rooms,extra:s.extra,subId:s.subId,start:s.start,end:s.end})},
