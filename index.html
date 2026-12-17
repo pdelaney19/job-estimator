@@ -7315,7 +7315,7 @@ function strHash(s){let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCode
 function activeLink(e,kind,ref){return(e.esign||[]).filter(x=>x.kind===kind&&(kind==='estimate'||x.ref===ref)&&!x.revoked).slice(-1)[0]||null}
 async function sendSign(e,kind,co){const L=await signLinkFor(e,kind,co);if(L)signShareDialog(e,L,kind,co)}
 // the customer's signing link for this document: reuses the current one if nothing changed, else makes a new one (null + a message if it can't)
-async function signLinkFor(e,kind,co){
+async function signLinkFor(e,kind,co){if(kind==='wo')return woLinkFor(e,co);
   if(!SUPA){toast('E-signature works with your online account','bad');return}
   if(PLAT.legacy){toast('Turn on e-signature by running the database update (supabase/migrations) in Supabase','bad');return}
   if(!canESign()||!navigator.onLine){toast('Connect to the internet to create a signing link','bad');return}
@@ -7357,10 +7357,12 @@ function woShareDialog(e,s,L){const url=signUrl(L.token),first=(s.subName||'').t
    <div class="mbd stackf"><p style="margin:0;font-size:14px">The sub opens this link, reviews the scope of work and work order, and signs with their finger. Their signature shows on the work order here as soon as they sign.</p>
     <div class="signlink"><input class="in" id="sgUrl" value="${esc(url)}" readonly><button class="btn sm" data-a="signCopy">${ICON.copy}Copy link</button></div>
     <div class="signsend"><a class="btn ${ph?'pri':''}" href="sms:${esc(ph)}?&body=${encodeURIComponent(msg)}">Text${ph?' '+esc(s.subPhone):' message'}</a>
-     <a class="btn ${!ph&&em?'pri':''}" data-mo href="mailto:${encodeURIComponent(em)}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(msg)}">Email${em?' '+esc(em):''}</a>
+     <a class="btn ${!ph&&em?'pri':''}" id="woMail" data-mo href="mailto:${encodeURIComponent(em)}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(msg)}">Email${em?' '+esc(em):''}</a>
      ${navigator.share?'<button class="btn" data-a="signShare">Share…</button>':''}</div>
     <p class="muted" style="font-size:13.5px;margin:0">The link works for 60 days. If you change the scope or work order, send it again. The old link stops working.</p></div>
-   <div class="mf"><button class="btn" data-dc>Done</button></div></div></div>`}
+   <div class="mf"><button class="btn" data-dc>Done</button></div></div></div>`;
+  const sm=$('#woMail');if(sm)sm.onclick=ev=>{if(!mailOn())return;ev.preventDefault();ev.stopPropagation();$('#dialog').innerHTML='';
+    mailCompose({to:em,subject:subj,text:`Hi${first?' '+first:''}, here is your scope of work and work order ${wo} from ${S.settings.company||'us'} for ${where}. Please review and sign it on your phone.`,sign:{e,kind:'wo',co:s},href:sm.getAttribute('href')})}}
 // signing status line for a scope
 function woSignTxt(e,s){if(!s.wo)return'';const d=x=>x?fshort(locD(x)):'';if(s.subSigned)return`<span class="woSg ok">${ICON.check}Signed by ${esc(s.subSigned.name)} ${d(s.subSigned.at)}</span>`;
   const L=SUPA&&activeLink(e,'wo',s.id);if(!L)return'';if(L.status==='declined')return`<span class="woSg bad">Sub declined ${d(L.declinedAt)}${L.note?': “'+esc(L.note)+'”':''}</span>`;
@@ -8791,8 +8793,8 @@ const A={
  mailTest:()=>{const m=ui.mail||{};mailCompose({to:m.email||'',subject:'Test from '+(S.settings.company||'Delkos Portal'),text:'This is a test email sent from the app. If you can read this, sending from your address works.'})},
  pvMail:()=>{const e=PVSOW&&S.estimates.find(x=>x.id===PVSOW.est),s=e&&PVSOW.sow&&e.sows.find(x=>x.id===PVSOW.sow),i=e&&PVSOW.inv&&e.invoices.find(x=>x.id===PVSOW.inv),sub=s&&s.subId&&S.subs.find(x=>x.id===s.subId);
    const pay=i&&payOn()&&can('billing')&&r2(i.amount-invPaid(i))>0?{e,inv:i}:null;
-   const co=e&&PVSOW.co&&e.changeOrders.find(x=>x.id===PVSOW.co),sk=co?'co':PVSOW&&PVSOW.sign==='wa'?'wa':'estimate',sign=e&&PVSOW.sign&&SUPA&&can('estimates')&&!(co?co.signed||co.status==='Approved':sk==='wa'?e.wa&&e.wa.signed:e.signed)?{e,kind:sk,co}:null;
-   const to=s?(sub&&sub.email||''):(e&&e.customer.email||''),first=e?custFirst(e.customer):'';
+   const co=e&&PVSOW.co&&e.changeOrders.find(x=>x.id===PVSOW.co),sk=co?'co':PVSOW&&PVSOW.sign==='wa'?'wa':'estimate',sign=e&&PVSOW.sign&&SUPA&&can('estimates')&&!(co?co.signed||co.status==='Approved':sk==='wa'?e.wa&&e.wa.signed:e.signed)?{e,kind:sk,co}:s&&s.wo&&!s.subSigned&&SUPA&&can('workorders')?{e,kind:'wo',co:s}:null;
+   const to=s?(sub&&sub.email||s.subEmail||''):(e&&e.customer.email||''),first=e?custFirst(e.customer):'';
    mailCompose({to,subject:`${PVT}${S.settings.company?' — '+S.settings.company:''}`,text:s?sowMessage(e,s):i?invMessage(e,i,!!pay):`Hi${first?' '+first:''}, attached is ${PVT}. Let me know if you have any questions.\n\nThank you,\n${meLabel()||''}\n${S.settings.company||''}${S.settings.phone?'\n'+S.settings.phone:''}`,attach:true,sign,pay,href:`mailto:${encodeURIComponent(to)}`})},
  qboConnect:async()=>{if(!navigator.onLine){toast('Connect to the internet first','bad');return}const r=await qboFn({action:'connect',back:location.origin+location.pathname});if(r.url){location.href=r.url;return}toast(qboErr(r.error),'bad')},
  qboOff:async()=>{if(!await ask({title:'Disconnect QuickBooks?',msg:'The app stops sending to QuickBooks. Nothing already in QuickBooks is changed. You can connect again later.',ok:'Disconnect',danger:true}))return;
