@@ -265,6 +265,7 @@ table.dt{width:100%;border-collapse:collapse}
 .sigs{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:42px;break-inside:avoid}
 .sig{border-top:1px solid #1d1715;padding-top:5px;font-size:11.5px;color:#574c46}
 .sigs.signed{margin-top:22px;align-items:end}
+.swli{border:1px solid var(--line);border-radius:10px;max-height:260px;overflow:auto;padding:4px 10px}.swlh{font-size:12.5px;font-weight:700;color:var(--ink2);text-transform:uppercase;letter-spacing:.04em;margin:8px 0 2px}.swlx{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:14px;cursor:pointer;border-top:1px solid var(--line2)}.swlx span{flex:1}.swlx small{color:var(--ink3);white-space:nowrap}.swlx:has(input:not(:checked)) span{text-decoration:line-through;color:var(--ink3)}
 .woSg{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:600;color:#92400e;margin-top:3px}.woSg svg{width:14px;height:14px}.woSg.ok{color:var(--ok)}.woSg.bad{color:var(--bad,#b91c1c)}.sig.sigd{border-top:0;padding-top:0}.sigd .sigup{min-height:56px;display:flex;align-items:flex-end;padding:0 4px 3px;font-size:14px;color:#1d1715}.sigd .sigup img{height:56px;max-width:100%;display:block}.sigd .sigln{border-top:1px solid #1d1715;padding-top:5px}
 .box{border:1px solid #d4d7d0;border-radius:8px;padding:10px 12px;background:#fafafa}
 .ck{display:inline-block;width:12px;height:12px;border:1.3px solid #7a6f68;border-radius:2px}
@@ -3567,6 +3568,8 @@ function sowModal(o={}){
    <div class="checks">${cats.map(c=>`<label><input type="checkbox" class="sw-cat" value="${c}" ${(o.trades?o.trades.includes(c):c!=='FEE')?'checked':''}>${CATS[c]||c} <span class="muted">${e.rooms.reduce((n,r)=>n+r.items.filter(i=>i.cat===c).length,0)}</span></label>`).join('')}</div>
    <div class="sec">Areas to include</div>
    <div class="checks">${e.rooms.filter(r=>r.items.length).map(r=>`<label><input type="checkbox" class="sw-room" value="${r.id}" ${!o.rooms||o.rooms.includes(r.id)?'checked':''}>${esc(r.name)}</label>`).join('')}</div>
+   <div class="sec">Line items <span class="muted" style="text-transform:none;letter-spacing:0;font-weight:500">— untick any the sub shouldn't do</span></div>
+   <div id="sw-li" class="swli"></div>
    <div class="sec">Extra work for this sub <span class="muted" style="text-transform:none;letter-spacing:0;font-weight:500">— not charged to the customer</span></div>
    <div id="sw-x">${sxBoxH(o.extra||[],e.rooms)}</div>
    <div class="sec">Work order &amp; pay</div>
@@ -3592,19 +3595,23 @@ function sowModal(o={}){
   // picking a saved sub checks only the trades that match what they do (e.g. "Flooring" → floor categories)
   const autoTrades=id=>{const s=S.subs.find(x=>x.id===id);if(!s||!s.trade)return;const toks=s.trade.toLowerCase().split(/[^a-z]+/).filter(t=>t.length>=4).map(t=>t.slice(0,4));if(!toks.length)return;
     const boxes=[...document.querySelectorAll('.sw-cat')],hit=boxes.filter(b=>toks.some(t=>(CATS[b.value]||'').toLowerCase().includes(t)));if(hit.length)boxes.forEach(b=>b.checked=hit.includes(b))};
-  $('#sw-sub').addEventListener('change',ev=>{fill(ev.target.value);if(!o.trades)autoTrades(ev.target.value);woCalc()});
+  $('#sw-sub').addEventListener('change',ev=>{fill(ev.target.value);if(!o.trades)autoTrades(ev.target.value);liList();woCalc()});
   if(o.subId&&S.subs.some(s=>s.id===o.subId)){$('#sw-sub').value=o.subId;fill(o.subId)}
   if(o.start)$('#sw-start').value=o.start;if(o.end)$('#sw-end').value=o.end;
-  let payEdited=false;
+  let payEdited=false;const skipped=new Set(o.skip||[]);
+  const liList=()=>{const tr=[...document.querySelectorAll('.sw-cat:checked')].map(x=>x.value),rm=[...document.querySelectorAll('.sw-room:checked')].map(x=>x.value);
+    const groups=e.rooms.filter(r=>rm.includes(r.id)).map(r=>({r,items:r.items.filter(li=>tr.includes(li.cat))})).filter(g=>g.items.length);
+    $('#sw-li').innerHTML=groups.length?groups.map(g=>`<div class="swlr"><div class="swlh">${esc(g.r.name)}</div>${g.items.map(li=>`<label class="swlx"><input type="checkbox" class="sw-li" value="${li.id}" ${skipped.has(li.id)?'':'checked'}><span>${esc(li.desc||li.code||'Item')}</span><small>${fq(li.qty)} ${esc(li.unit||'')}</small></label>`).join('')}</div>`).join(''):'<div class="muted" style="font-size:13.5px">Check a trade and an area to see their line items.</div>'};
+  ui.swSkip=()=>{const shown=new Set([...document.querySelectorAll('.sw-li')].map(x=>x.value));return[...skipped].filter(id=>shown.has(id))};
   const woCalc=()=>{const on=$('#sw-wo').checked;$('#woBox').hidden=!on;if(!on)return;
-    const b=subBudget(e,[...document.querySelectorAll('.sw-cat:checked')].map(x=>x.value),[...document.querySelectorAll('.sw-room:checked')].map(x=>x.value),$('#sw-pt').value,num($('#sw-mg').value)??0);
+    const b=subBudget(e,[...document.querySelectorAll('.sw-cat:checked')].map(x=>x.value),[...document.querySelectorAll('.sw-room:checked')].map(x=>x.value),$('#sw-pt').value,num($('#sw-mg').value)??0,ui.swSkip());
     $('#woCalc').innerHTML=`<div class="kvr"><span>Customer price for this work</span><b>${money(b.rev)}</b></div>
       ${b.labor?`<div class="kvr"><span>Materials you supply</span><span>− ${money(b.mat)}</span></div>`:''}
       <div class="kvr"><span>Your margin (${b.margin}%)</span><span>− ${money(b.keep)}</span></div>
       <div class="kvr tot"><span>Calculated sub pay</span><b>${money(b.pay)}</b></div>${sxPay(sxRead($('#sw-x')))?`<div class="kvr"><span>Plus extra work (below the estimate)</span><span>+ ${money(sxPay(sxRead($('#sw-x'))))}</span></div>`:''}`;
     $('#sw-pay').dataset.calc=b.pay;if(!payEdited)$('#sw-pay').value=fx(b.pay)};
   sxWire($('#sw-x'),e.rooms,()=>woCalc());
-  $('#modal .modal').addEventListener('change',ev=>{if(ev.target.id==='sw-pay'){payEdited=true;return}if(/^sw-(wo|pt|mg)$/.test(ev.target.id)||ev.target.matches('.sw-cat,.sw-room'))woCalc()});
+  $('#modal .modal').addEventListener('change',ev=>{if(ev.target.id==='sw-pay'){payEdited=true;return}if(ev.target.matches('.sw-li')){if(ev.target.checked)skipped.delete(ev.target.value);else skipped.add(ev.target.value);woCalc();return}if(ev.target.matches('.sw-cat,.sw-room'))liList();if(/^sw-(wo|pt|mg)$/.test(ev.target.id)||ev.target.matches('.sw-cat,.sw-room'))woCalc()});
   $('#sw-mg').addEventListener('input',woCalc);
   $('#sw-pay').addEventListener('input',()=>{payEdited=true});
   $('#sw-payReset').addEventListener('click',()=>{payEdited=false;woCalc()});
@@ -3616,13 +3623,13 @@ function sowModal(o={}){
     $('#sw-wo').checked=!!s.wo;
     if(s.wo){$('#sw-pt').value=s.wo.type;$('#sw-mg').value=s.wo.margin;$('#sw-terms').value=s.wo.terms??S.settings.woTerms??'';
       const base=Math.max(0,(s.wo.pay||0)-sxPay(s.extra));if(Math.round(base)!==Math.round(s.wo.calc||0)){payEdited=true;$('#sw-pay').value=fx(base)}}}
-  woCalc();
+  liList();woCalc();
 }
 // What a scope is worth to the customer, and what you can pay the sub for it.
 // Revenue includes this work's share of overhead & profit; "labor only" takes out the material share of each line.
-function subBudget(e,trades,rooms,payType,margin){
+function subBudget(e,trades,rooms,payType,margin,skip){
   const t=totals(e),k=t.sub>0?(t.sub+t.oh+t.pr)/t.sub:1;let rev=0,mat=0;const byTrade={};
-  e.rooms.filter(r=>rooms.includes(r.id)).forEach(r=>r.items.filter(li=>trades.includes(li.cat)).forEach(li=>{const c=lineCalc(li),share=li.pu>0?li.pm/li.pu:(li.taxable?1:0);
+  e.rooms.filter(r=>rooms.includes(r.id)).forEach(r=>r.items.filter(li=>trades.includes(li.cat)&&!(skip&&skip.includes(li.id))).forEach(li=>{const c=lineCalc(li),share=li.pu>0?li.pm/li.pu:(li.taxable?1:0);
     const lr=c.total*k,lm=lr*share;rev+=lr;mat+=lm;const bt=byTrade[li.cat]||(byTrade[li.cat]={items:0,base:0});bt.items++;bt.base+=payType==='labor'?lr-lm:lr}));
   margin=Math.min(95,Math.max(0,+margin||0));const base=payType==='labor'?rev-mat:rev,pay=Math.max(0,Math.round(base*(1-margin/100)));
   return{rev:r2(rev),mat:r2(mat),base:r2(base),pay,keep:r2(base-pay),margin,labor:payType==='labor',byTrade}}
@@ -3705,7 +3712,7 @@ function estDoc(e){
   ${e.signed&&e.signed.sig?signedSigsH(e.signed,'Customer: accepted this estimate and authorized the work'):'<div class="sigs"><div class="sig">Customer signature — I accept this estimate and authorize the work</div><div class="sig">Date</div></div>'}${repSigH(e.ourSig)}</div>`;
 }
 function sowDoc(e,s){
-  const rooms=e.rooms.filter(r=>s.rooms.includes(r.id)).map(r=>({r,items:r.items.filter(li=>s.trades.includes(li.cat))})).filter(x=>x.items.length);
+  const rooms=e.rooms.filter(r=>s.rooms.includes(r.id)).map(r=>({r,items:r.items.filter(li=>s.trades.includes(li.cat)&&!(s.skip||[]).includes(li.id))})).filter(x=>x.items.length);
   const verb=li=>li.act==='&'?'Remove & replace':li.act==='-'?'Remove':li.act==='R'?'Detach & reset':SERVICE.has(li.cat)?'Perform':'Install';
   const dim=r=>r.type==='int'&&+r.fsf>0?fq(r.fsf)+' SF':r.type==='int'&&r.L&&r.W?`${r.L}' × ${r.W}'${r.H?' × '+r.H+"'":''}`:r.type==='roof'&&r.sq?`${r.sq} SQ`:'';
   let n=0;
@@ -3741,7 +3748,7 @@ function woDoc(e,s){
 // newest saved scope that includes this trade
 function sowFor(e,trade){for(let i=e.sows.length-1;i>=0;i--)if(e.sows[i].trades.includes(trade))return e.sows[i];return null}
 function openSow(e,s){const who=s.subCompany||s.subName;preview(`${s.num}${who?' '+who:''}`,sowPackage(e,s),{est:e.id,sow:s.id})}
-const sowQty=(e,s)=>qtyDoc(e,{trades:s.trades,rooms:s.rooms,who:s.subCompany||s.subName||'Subcontractor',ref:s.num});
+const sowQty=(e,s)=>qtyDoc(e,{trades:s.trades,rooms:s.rooms,skip:s.skip,who:s.subCompany||s.subName||'Subcontractor',ref:s.num});
 function sowPackage(e,s){return sowDoc(e,s)+(s.wo?woDoc(e,s):'')+(s.qty?sowQty(e,s):'')+(s.photos?photoDoc(e,reportPhotos(e,s.rooms),'Scope '+s.num):'')}
 const UNITS=['SF','LF','SY','SQ','EA','HR','DA','LS','CY','GAL','BOX','BAG','SHT','RL','PR','SET','JOB'];
 // photos marked for reports; when areas are given, only those areas plus general (untagged) photos
@@ -5021,7 +5028,7 @@ function setSowSub(s,id){const sub=S.subs.find(x=>x.id===id);s.subId=sub?sub.id:
 function syncSowSub(e,trade,oldId,newId){if((oldId||'')===(newId||''))return[];const hit=[];
   e.sows.forEach(s=>{if(!s.trades.includes(trade)||(s.subId||'')!==(oldId||''))return;
     if(s.trades.length===1)setSowSub(s,newId);
-    else{s.trades=s.trades.filter(c=>c!==trade);s.count=e.rooms.filter(r=>s.rooms.includes(r.id)).reduce((n,r)=>n+r.items.filter(li=>s.trades.includes(li.cat)).length,0);
+    else{s.trades=s.trades.filter(c=>c!==trade);s.count=e.rooms.filter(r=>s.rooms.includes(r.id)).reduce((n,r)=>n+r.items.filter(li=>s.trades.includes(li.cat)&&!(s.skip||[]).includes(li.id)).length,0);
       if(s.wo){const part=s.wo.split.find(x=>x.cat===trade);if(part){if(s.wo.calc&&s.wo.pay>0)s.wo.calc=Math.max(0,Math.round(s.wo.calc*(1-part.amt/s.wo.pay)));s.wo.pay=Math.max(0,s.wo.pay-part.amt);s.wo.split=s.wo.split.filter(x=>x!==part)}}}
     s.sentAt='';hit.push(s.num)});
   return hit}
@@ -6357,7 +6364,7 @@ const QACT={'+':'Install','-':'Remove','&':'R&R','R':'Detach & reset'};
 const qAct=x=>(x.acts&&x.acts.length?x.acts:[x.act]).map(a=>QACT[a]||'').join(' + ');
 const qRooms=(e,f)=>e.rooms.filter(r=>!(f&&f.rooms)||f.rooms.includes(r.id));
 function qtyData(e,f){const ord=Object.keys(CATS),g=new Map(),im=itemMap();
-  qRooms(e,f).forEach(r=>r.items.forEach(li=>{if(!(+li.qty>0)||li.cat==='FEE'||(f&&f.trades&&!f.trades.includes(li.cat)))return;const nw=li.act==='+'||li.act==='&',key=li.code+'|'+(nw?'new':li.act)+'|'+li.desc+'|'+li.unit;let x=g.get(key);
+  qRooms(e,f).forEach(r=>r.items.forEach(li=>{if(!(+li.qty>0)||li.cat==='FEE'||(f&&f.trades&&!f.trades.includes(li.cat))||(f&&f.skip&&f.skip.includes(li.id)))return;const nw=li.act==='+'||li.act==='&',key=li.code+'|'+(nw?'new':li.act)+'|'+li.desc+'|'+li.unit;let x=g.get(key);
     if(!x){x={code:li.code,cat:li.cat,act:nw?'+':li.act,acts:[],desc:li.desc,unit:li.unit,qty:0,areas:[]};g.set(key,x)}x.qty+=+li.qty;if(!x.acts.includes(li.act))x.acts.push(li.act);if(!x.areas.includes(r.name))x.areas.push(r.name)}));
   const L=[...g.values()].map(x=>{x.qty=r2(x.qty);const base=im[x.code],b=(x.act==='+'||x.act==='&')&&BUY[x.code]&&(!base||x.unit===base.u)?BUY[x.code]:null;
     if(b){x.waste=b.waste||0;x.withWaste=r2(x.qty*(1+x.waste));x.buy=Math.max(1,Math.ceil(x.withWaste/b.per-1e-9));x.buyUnit=b.unit;x.buyName=b.q}return x});
@@ -6380,7 +6387,7 @@ function qtyView(e){const T=qtyData(e),M=qtyMeas(e);
    ${g.items.map(x=>`<tr${x.act==='-'?' class="qrm"':''}><td><b>${esc(x.desc)}</b><div class="qcode">${esc(x.code)}</div></td><td>${qAct(x)}</td><td class="r mono"><b>${fq(x.qty)}</b> ${esc(x.unit)}</td><td class="r mono">${x.buy?`${fq(x.withWaste)} ${esc(x.unit)}${x.waste?` <small>+${Math.round(x.waste*100)}%</small>`:''}`:'<span class="muted">—</span>'}</td><td>${x.buy?`<b>${qBuy(x)}</b>`:'<span class="muted">—</span>'}</td><td class="qar muted">${x.areas.map(esc).join(', ')}</td></tr>`).join('')}
    </tbody></table></div></div>`).join('')}</div></div>`}
 // o (for a sub): {trades, rooms, who, ref}: only their trades and areas, no prices
-function qtyDoc(e,o){o=o||{};const f=o.trades||o.rooms?{trades:o.trades,rooms:o.rooms}:null,T=qtyData(e,f),M=qtyMeas(e,f);
+function qtyDoc(e,o){o=o||{};const f=o.trades||o.rooms?{trades:o.trades,rooms:o.rooms,skip:o.skip}:null,T=qtyData(e,f),M=qtyMeas(e,f);
   if(!T.length)return`<div class="doc"><div class="dtitle">MATERIAL QUANTITIES</div><p>No line items for ${o.trades?esc(o.trades.map(c=>CATS[c]||c).join(', ')):'this job'} yet.</p></div>`;
   return`<div class="doc newpage"><div class="dh">${coHeader()}<div><div class="dtitle">MATERIAL QUANTITIES</div><table class="dmeta">${o.ref?`<tr><td>Scope</td><td><b>${esc(o.ref)}</b></td></tr>`:''}<tr><td>Job ref</td><td>${o.ref?'':'<b>'}EST-${e.num}${o.ref?'':'</b>'}</td></tr><tr><td>Date</td><td>${fdate(today())}</td></tr></table></div></div>
   <div class="dparties"><div><div class="lb">Job site</div>${o.who?'':`<b>${esc(e.customer.name||'')}</b><br>`}${esc(e.address||'—')}<br>${esc([e.city,[e.st,e.zip].filter(Boolean).join(' ')].filter(Boolean).join(', '))}</div>${o.who?`<div><div class="lb">Subcontractor</div><b>${esc(o.who)}</b></div>`:`<div><div class="lb">Project</div>${esc(estName(e))}</div>`}<div><div class="lb">${o.trades?'Trades':'Areas'}</div>${o.trades?esc(T.map(g=>g.name).join(', ')):qRooms(e,f).length}</div></div>
@@ -8737,11 +8744,11 @@ const A={
    $('#sxOk').onclick=()=>{const was=sxPay(s.extra);s.extra=sxRead($('#sxD'));sxApply(s);if(!s.extra.length)delete s.extra;touch(e);save();$('#dialog').innerHTML='';render();
      const d=sxPay(s.extra)-was;toast(`Saved${d&&s.wo?` — sub pay now ${money(s.wo.pay)}`:''}${s.sentAt?' · resend the scope so they have the update':''}`)}},
  genSow:a=>{const pv=a&&a.dataset&&a.dataset.pv;const e=curEst();const trades=[...document.querySelectorAll('.sw-cat:checked')].map(x=>x.value),rooms=[...document.querySelectorAll('.sw-room:checked')].map(x=>x.value);
-   const count=e.rooms.filter(r=>rooms.includes(r.id)).reduce((s,r)=>s+r.items.filter(li=>trades.includes(li.cat)).length,0),extra=sxRead($('#sw-x'));
+   const skip=ui.swSkip?ui.swSkip():[],count=e.rooms.filter(r=>rooms.includes(r.id)).reduce((s,r)=>s+r.items.filter(li=>trades.includes(li.cat)&&!skip.includes(li.id)).length,0),extra=sxRead($('#sw-x'));
    if(!count&&!extra.length){toast('Select at least one trade and area with line items, or add an extra line','bad');return}
    const nums=e.sows.map(x=>+String(x.num).split('-').pop()||0);
-   let s={id:pv?'pv':uid(),num:pv?'PREVIEW':`SOW-${e.num}-${(nums.length?Math.max(...nums):0)+1}`,created:new Date().toISOString(),subId:$('#sw-sub').value||'',subName:$('#sw-name').value.trim(),subCompany:$('#sw-co').value.trim(),subPhone:$('#sw-ph').value.trim(),subEmail:$('#sw-em').value.trim(),trades,rooms,start:$('#sw-start').value,end:$('#sw-end').value,instr:$('#sw-ins').value.trim(),notes:$('#sw-notes').checked,plan:$('#sw-plan').checked,photos:!!($('#sw-photos')&&$('#sw-photos').checked),qty:!!($('#sw-qty')&&$('#sw-qty').checked),count};
-   if($('#sw-wo').checked){const type=$('#sw-pt').value,margin=num($('#sw-mg').value)??0,b=subBudget(e,trades,rooms,type,margin);const pay=Math.max(0,Math.round(num($('#sw-pay').value)??b.pay));
+   let s={id:pv?'pv':uid(),num:pv?'PREVIEW':`SOW-${e.num}-${(nums.length?Math.max(...nums):0)+1}`,created:new Date().toISOString(),subId:$('#sw-sub').value||'',subName:$('#sw-name').value.trim(),subCompany:$('#sw-co').value.trim(),subPhone:$('#sw-ph').value.trim(),subEmail:$('#sw-em').value.trim(),trades,rooms,start:$('#sw-start').value,end:$('#sw-end').value,instr:$('#sw-ins').value.trim(),notes:$('#sw-notes').checked,plan:$('#sw-plan').checked,photos:!!($('#sw-photos')&&$('#sw-photos').checked),qty:!!($('#sw-qty')&&$('#sw-qty').checked),count};if(skip.length)s.skip=skip;
+   if($('#sw-wo').checked){const type=$('#sw-pt').value,margin=num($('#sw-mg').value)??0,b=subBudget(e,trades,rooms,type,margin,skip);const pay=Math.max(0,Math.round(num($('#sw-pay').value)??b.pay));
      s.wo={type,margin:b.margin,calc:b.pay,pay,custRev:b.rev,mat:type==='labor'?b.mat:0,split:splitPay(b.byTrade,pay)};const tm=$('#sw-terms').value.trim();if(tm!==(S.settings.woTerms||'').trim())s.wo.terms=tm}
    if(extra.length){s.extra=extra;sxApply(s)}
    const edId=$('#modal .modal')&&$('#modal .modal').dataset.edit,old=edId&&e.sows.find(x=>x.id===edId);
@@ -8749,11 +8756,11 @@ const A={
    if(pv){const who=s.subCompany||s.subName;preview(`Preview${who?' · '+who:''} · ${estName(e)}`,sowPackage(e,s));return}
    if(!$('#sw-sub').value&&(s.subName||s.subCompany)&&!S.subs.some(x=>(x.company||'')===s.subCompany&&(x.name||'')===s.subName))S.subs.push({id:uid(),name:s.subName,company:s.subCompany,phone:s.subPhone,email:s.subEmail,trade:trades.map(t=>CATS[t]).slice(0,2).join(', ')});
    if(old&&old.subSigned){old.subSignedOld=old.subSigned;delete old.subSigned}
-   if(old){['wo','extra'].forEach(k=>{if(!(k in s))delete old[k]});Object.assign(old,s);s=old}else e.sows.push(s);
+   if(old){['wo','extra','skip'].forEach(k=>{if(!(k in s))delete old[k]});Object.assign(old,s);s=old}else e.sows.push(s);
    touch(e);save();closeModal();render();openSow(e,s);if(old)toast('Saved changes to '+s.num+(s.subSignedOld&&!s.subSigned?' · the sub needs to sign it again':s.sentAt?' · send it again so the sub has the update':''));
    // Back from this page returns to the form so you can keep adjusting it
-   PVBACK=()=>setTimeout(()=>sowModal({edit:s,trades:s.trades,rooms:s.rooms,extra:s.extra,subId:s.subId,start:s.start,end:s.end}),60)},
- sowEdit:a=>{const e=curEst(),s=e&&e.sows.find(x=>x.id===a.dataset.id);if(s)sowModal({edit:s,trades:s.trades,rooms:s.rooms,extra:s.extra,subId:s.subId,start:s.start,end:s.end})},
+   PVBACK=()=>setTimeout(()=>sowModal({edit:s,trades:s.trades,rooms:s.rooms,skip:s.skip,extra:s.extra,subId:s.subId,start:s.start,end:s.end}),60)},
+ sowEdit:a=>{const e=curEst(),s=e&&e.sows.find(x=>x.id===a.dataset.id);if(s)sowModal({edit:s,trades:s.trades,rooms:s.rooms,skip:s.skip,extra:s.extra,subId:s.subId,start:s.start,end:s.end})},
  viewSow:a=>{const e=curEst();const s=e.sows.find(x=>x.id===a.dataset.id);openSow(e,s)},
  copyMsg:()=>{if(!PVSOW)return;const e=S.estimates.find(x=>x.id===PVSOW.est);if(!e)return;const s=PVSOW.sow&&e.sows.find(x=>x.id===PVSOW.sow),iv=PVSOW.inv&&e.invoices.find(x=>x.id===PVSOW.inv);if(s)copyText(sowMessage(e,s));else if(iv)copyText(invMessage(e,iv))},
  invNew:a=>{if(a.disabled)return;invDialog(curEst(),null,a.dataset.v)},
