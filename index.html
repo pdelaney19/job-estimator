@@ -1874,7 +1874,7 @@ html.dark .tsset button.on span{color:color-mix(in srgb,var(--acc) 50%,#fff)}
    PRICE DATABASE  (national-average base prices, per unit)
    cat | selector | description | unit | material | labor | remove | detach&reset
    ============================================================ */
-const CATS={WTR:'Water Mitigation',DMO:'Demolition & Debris',CLN:'Cleaning',CON:'Contents',DRY:'Drywall',PNT:'Painting',INS:'Insulation',FRM:'Framing & Rough Carpentry',FCC:'Floor - Carpet',FCV:'Floor - Vinyl',FCW:'Floor - Wood & Laminate',FCT:'Floor - Tile',TIL:'Wall Tile',FNC:'Finish Carpentry & Trim',DOR:'Doors',WDW:'Windows & Treatments',CAB:'Cabinetry',CNT:'Countertops',PLM:'Plumbing',ELE:'Electrical',HVC:'HVAC',RFG:'Roofing',SDG:'Siding, Soffit & Fascia',GTR:'Gutters',FEN:'Fencing',CNC:'Concrete',APP:'Appliances',LAB:'Labor',FEE:'Permits & Fees',EXT:'Exterior Cleaning',HND:'Handyman & Small Repairs',CUS:'Custom / Other'};
+const CATS={WTR:'Water Mitigation',DMO:'Demolition & Debris',CLN:'Cleaning',CON:'Contents',DRY:'Drywall',PNT:'Painting',INS:'Insulation',FRM:'Framing & Rough Carpentry',FCC:'Floor - Carpet',FCV:'Floor - Vinyl',FCW:'Floor - Wood & Laminate',FCT:'Floor - Tile',TIL:'Wall Tile',FNC:'Finish Carpentry & Trim',DOR:'Doors',WDW:'Windows & Treatments',CAB:'Cabinetry',CNT:'Countertops',PLM:'Plumbing',ELE:'Electrical',HVC:'HVAC',RFG:'Roofing',SDG:'Siding, Soffit & Fascia',GTR:'Gutters',CHM:'Chimney & Fireplace',FEN:'Fencing',CNC:'Concrete',APP:'Appliances',LAB:'Labor',FEE:'Permits & Fees',EXT:'Exterior Cleaning',HND:'Handyman & Small Repairs',CUS:'Custom / Other'};
 const SERVICE=new Set(['WTR','DMO','CLN','CON','PNT','LAB','FEE','HVC']);
 const RAW=`WTR|EXT|Water extraction from floor - carpet|SF|0|0.42|0|0
 WTR|EXTH|Water extraction from hard surface floor|SF|0|0.30|0|0
@@ -2196,6 +2196,34 @@ EXT|BZRL|Breezeway railings - wash|LF|0.05|0.85|0|0
 EXT|BZPR|Breezeway prep - cover doors, lights & electrical, move mats|EA|8|45|0|0
 EXT|BZ3|Breezeway - complete 3-story wash, floors, walls, ceilings, stairs & rails, per breezeway|EA|25|425|0|0
 EXT|MIN|Exterior cleaning - minimum charge|EA|0|175|0|0
+CHM|SWP|Chimney sweep - masonry fireplace flue, incl. firebox & smoke shelf|EA|10|235|0|0
+CHM|SWPI|Chimney sweep - wood or pellet stove / fireplace insert flue|EA|10|265|0|0
+CHM|SWPA|Chimney sweep - each additional flue, same visit|EA|5|125|0|0
+CHM|INS1|Chimney inspection - Level 1 visual, with written findings|EA|0|125|0|0
+CHM|INS2|Chimney inspection - Level 2, video camera scan of flue & report|EA|0|325|0|0
+CHM|CRE|Creosote removal - heavy / glazed, chemical treatment & re-sweep|EA|85|425|0|0
+CHM|ANML|Remove animal or nest from chimney, incl. sanitize|EA|25|285|0|0
+CHM|CAP|Chimney cap - stainless steel, single flue|EA|145|125|35|45
+CHM|CAPM|Chimney cap - stainless steel, multi-flue / outside mount|EA|420|225|45|60
+CHM|CHSE|Chimney chase cover - stainless steel, custom fit (prefab chimney)|EA|425|245|45|0
+CHM|CRWS|Chimney crown - repair cracks & seal, elastomeric coating|EA|95|325|0|0
+CHM|CRWN|Chimney crown - rebuild, mortar & concrete, single flue|EA|185|650|125|0
+CHM|TUCK|Tuckpoint chimney - grind out & repoint mortar joints|SF|1.50|14|0|0
+CHM|WPRF|Chimney waterproofing - breathable water repellent, exterior masonry|SF|0.45|0.85|0|0
+CHM|RBLD|Rebuild chimney above roofline - brick, per vertical foot|LF|85|165|45|0
+CHM|FLSH|Chimney flashing - step & counter flashing cut into masonry, reseal|EA|165|425|45|0
+CHM|LINR|Flue liner - stainless steel 6" round, insulated, incl. top plate|LF|42|28|8|0
+CHM|LINC|Flue liner - cast-in-place resurfacing of clay tile flue|LF|55|45|0|0
+CHM|DAMP|Chimney damper - top-sealing (lock-top style), incl. cable|EA|285|195|0|0
+CHM|DMPR|Throat damper - replace|EA|95|225|45|0
+CHM|SMK|Smoke chamber - parge, smooth & seal|EA|125|575|0|0
+CHM|FBX|Firebox - replace firebrick or refractory panel|SF|18|38|12|0
+CHM|FBXM|Firebox - repoint joints with refractory mortar|EA|35|225|0|0
+CHM|GAS|Gas fireplace - clean, inspect & service, incl. glass, logs & pilot|EA|15|195|0|0
+CHM|GLAS|Fireplace glass doors - clean|EA|5|45|0|0
+CHM|DOOR|Fireplace glass door set - masonry fireplace|EA|425|165|35|65
+CHM|SCRN|Fireplace mesh spark screen / curtain|EA|95|85|15|25
+CHM|MIN|Chimney service - minimum charge|EA|0|175|0|0
 GTR|CL2|Clean gutters - 2-story or steep roof, incl. flush downspouts|LF|0|1.55|0|0
 GTR|FLSH|Flush & unclog downspout|EA|0|28|0|0
 GTR|RSL|Reseal gutter seam or end cap|EA|2.50|18|0|0
@@ -2741,6 +2769,9 @@ const RELRAW={
  'WTR EXT,WTR EXTH':'WTR DHM,WTR DRY,WTR AFS,WTR ANT,WTR MON,WTR EQU,WTR BAG,CON RM,CLN HEPA',
  'WTR FC2,WTR FC4':'DRY 1/2,DRY TAPE,INS R13,WTR ANT,FNC B3/&,PNT PRM,PNT W2,DMO HAUL',
  'DRY FC2-1/2,DRY FC2-5/8':'INS R13,WTR ANT,FNC B3/&,PNT PRM,PNT W2,DMO HAUL',
+ 'CHM SWP,CHM SWPI':'CHM INS1,CHM CAP,CHM GLAS,CHM CRE',
+ 'CHM INS2':'CHM CRWS,CHM LINR,CHM DAMP',
+ 'CHM LINR':'CHM CAP,CHM INS2',
  'WTR PAD':'FCC PAD,FCC STR,WTR ANT',
  'INS R13,INS R19':'INS VB,INS SEAL,DRY 1/2',
  'FRM WALL':'INS R13,DRY 1/2,ELE OUT,FNC B3,FNC CAS,PNT W2',
@@ -3746,7 +3777,7 @@ function estDoc(e){
 }
 function sowDoc(e,s){
   const rooms=e.rooms.filter(r=>s.rooms.includes(r.id)).map(r=>({r,items:r.items.filter(li=>(s.trades.includes(li.cat)&&!noTrade(li))&&!(s.skip||[]).includes(li.id))})).filter(x=>x.items.length);
-  const verb=li=>li.act==='&'?'Remove & replace':li.act==='-'?'Remove':li.act==='R'?'Detach & reset':li.act==='P'?'Provide':li.act==='S'||SERVICE.has(li.cat)?'Perform':'Install';
+  const verb=li=>li.act==='&'?'Remove & replace':li.act==='-'?'Remove':li.act==='R'?'Detach & reset':li.act==='P'?'Provide':li.act==='S'||SERVICE.has(li.cat)||/\b(sweep|inspection|inspect|clean|cleaning|service|wash|waterproofing|tuckpoint|repoint|parge|removal|repair|treatment)\b/i.test(li.desc||'')?'Perform':'Install';
   const dim=r=>r.type==='int'&&+r.fsf>0?fq(r.fsf)+' SF':r.type==='int'&&r.L&&r.W?`${r.L}' × ${r.W}'${r.H?' × '+r.H+"'":''}`:r.type==='roof'&&r.sq?`${r.sq} SQ`:'';
   let n=0;
   return`<div class="doc"><div class="dh">${coHeader()}<div><div class="dtitle">SCOPE OF WORK</div><table class="dmeta">
@@ -4997,7 +5028,7 @@ function planLink(e,p){
    PROJECTS + SCHEDULING
    ============================================================ */
 const ORDER=['CON','WTR','DMO','RFG','FRM','PLM','ELE','HVC','INS','WDW','DRY','TIL','FCT','CAB','CNT','PNT','FNC','DOR','FCW','FCV','FCC','APP','SDG','GTR','FEN','CNC','LAB','CUS','CLN'];
-const DUR={CON:1,WTR:3,DMO:1,RFG:2,FRM:2,PLM:2,ELE:2,HVC:1,INS:1,WDW:1,DRY:4,TIL:3,FCT:3,CAB:2,CNT:1,PNT:3,FNC:2,DOR:1,FCW:3,FCV:2,FCC:1,APP:1,SDG:4,GTR:1,FEN:2,CNC:2,LAB:1,EXT:1,HND:1,CUS:1,CLN:1};
+const DUR={CHM:1,CON:1,WTR:3,DMO:1,RFG:2,FRM:2,PLM:2,ELE:2,HVC:1,INS:1,WDW:1,DRY:4,TIL:3,FCT:3,CAB:2,CNT:1,PNT:3,FNC:2,DOR:1,FCW:3,FCV:2,FCC:1,APP:1,SDG:4,GTR:1,FEN:2,CNC:2,LAB:1,EXT:1,HND:1,CUS:1,CLN:1};
 const TSTAT=['Pending','Scheduled','In progress','Done'],PSTAT=['Not started','In progress','On hold','Complete'];
 /* ---------- team, project managers & reminders ---------- */
 const ROLES=['Project manager','Admin','Accounting','Technician','Other'];
@@ -6283,7 +6314,7 @@ function sortLines(r){const pos=new Map(r.items.map((li,i)=>[li.id,i]));const ci
 const CAL={scope:null,month:null,push:false,drag:null};
 const CALCOLORS=['#2457d6','#0f766e','#b45309','#7c3aed','#be123c','#0369a1','#4d7c0f','#a21caf'];
 // one color per trade so the calendar and timeline are easy to read at a glance
-const TRADECOL={WTR:'#0284c7',CON:'#64748b',DMO:'#7f1d1d',CLN:'#0d9488',DRY:'#2563eb',PNT:'#db2777',INS:'#ca8a04',FRM:'#92400e',FCC:'#9333ea',FCV:'#7c3aed',FCW:'#a16207',FCT:'#0891b2',TIL:'#0e7490',FNC:'#c2410c',DOR:'#4338ca',WDW:'#0369a1',CAB:'#78350f',CNT:'#475569',PLM:'#1d4ed8',ELE:'#d97706',HVC:'#059669',RFG:'#b91c1c',SDG:'#15803d',GTR:'#4d7c0f',FEN:'#854d0e',CNC:'#57534e',APP:'#be185d',LAB:'#334155',FEE:'#6b7280',EXT:'#155e75',HND:'#9a3412',CUS:'#6d28d9'};
+const TRADECOL={WTR:'#0284c7',CON:'#64748b',DMO:'#7f1d1d',CLN:'#0d9488',DRY:'#2563eb',PNT:'#db2777',INS:'#ca8a04',FRM:'#92400e',FCC:'#9333ea',FCV:'#7c3aed',FCW:'#a16207',FCT:'#0891b2',TIL:'#0e7490',FNC:'#c2410c',DOR:'#4338ca',WDW:'#0369a1',CAB:'#78350f',CNT:'#475569',PLM:'#1d4ed8',ELE:'#d97706',HVC:'#059669',RFG:'#b91c1c',SDG:'#15803d',GTR:'#4d7c0f',CHM:'#7c2d12',FEN:'#854d0e',CNC:'#57534e',APP:'#be185d',LAB:'#334155',FEE:'#6b7280',EXT:'#155e75',HND:'#9a3412',CUS:'#6d28d9'};
 const tradeColor=c=>TRADECOL[c]||'#475569';
 function addDays(s,n){const d=pD(s);d.setDate(d.getDate()+n);return isoD(d)}
 function prevWD(s){const d=pD(s);while(isWE(d))d.setDate(d.getDate()-1);return isoD(d)}
