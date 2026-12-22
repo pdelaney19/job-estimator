@@ -33,6 +33,9 @@ input:focus,textarea:focus,select:focus{border-color:#a38b80;box-shadow:0 0 0 3p
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .chip{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:10px 16px;font:inherit;font-weight:600;font-size:15px;color:var(--ink);cursor:pointer;min-height:44px}
 .chip[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#fff}
+.chip.sm{padding:7px 12px;font-size:14px;min-height:36px;font-weight:500}
+.sug{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}.sug span{font-size:13px;color:var(--ink2);margin-right:2px}
+textarea{resize:vertical;min-height:100px}
 .drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border:2px dashed #cdbfb5;border-radius:16px;padding:28px 16px;text-align:center;cursor:pointer;background:#fbf9f7;color:var(--ink2);font-weight:600}
 .drop svg{color:var(--acc)}
 .drop b{color:var(--ink);font-size:17px}
@@ -85,7 +88,7 @@ const started = Date.now();
 const SID = (() => { try { let s = sessionStorage.getItem('vizSid'); if (!s) { const a = new Uint8Array(18); crypto.getRandomValues(a); s = btoa(String.fromCharCode(...a)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); sessionStorage.setItem('vizSid', s); } return s; } catch (e) { return 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 12); } })();
 const ICAM = '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.5"/></svg>';
 const IARR = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6-6 6 6 6"/><path d="m15 6 6 6-6 6"/></svg>';
-let F = {}, st = {photo: null, room: '', style: '', idea: '', name: '', phone: '', email: '', zip: '', afters: [], cur: 0, left: 4};
+let F = {}, st = {photo: null, room: '', style: '', scope: 'Full remodel', idea: '', name: '', phone: '', email: '', zip: '', afters: [], cur: 0, left: 4};
 
 async function call(body){
   const r = await fetch(CFG.supabaseUrl.replace(/\/$/, '') + '/functions/v1/visualize', {method:'POST',
@@ -115,6 +118,29 @@ function chips(list, cur, name){ return `<div class="chips" data-ch="${name}">${
 function bindChips(cb){ document.querySelectorAll('[data-ch]').forEach(box => box.addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return;
   box.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false')); st[box.dataset.ch] = b.dataset.v; if (cb) cb(); })); }
 
+// the homeowner's own ideas: a notes box, plus tap-to-add suggestions for the room they picked
+const SCOPES = [['refresh','Light refresh'],['full','Full remodel'],['dream','Dream remodel']];
+const scopeKey = l => (SCOPES.find(s => s[1] === l) || SCOPES[1])[0];
+const IDEAS = {
+  'Kitchen': ['Add an island','White shaker cabinets','Two-tone cabinets','Quartz countertops','Tile backsplash','Open shelving','Wood floors','Pendant lights','Open it up: remove a wall'],
+  'Bathroom': ['Walk-in tile shower','Freestanding tub','Double vanity','Large format tile','Glass shower door','Floating vanity','New mirror & lighting'],
+  'Basement': ['Finish the whole basement','Wet bar','Home theater','Game room','Guest bedroom','Luxury vinyl floors','Recessed lighting','Stone fireplace'],
+  'Living room': ['Stone fireplace','Built-in shelves','Wood floors','Coffered ceiling','Accent wall','Recessed lighting','Bigger windows'],
+  'Bedroom': ['Accent wall','Board & batten wainscot','Walk-in closet','Wood floors','Ceiling fan','Built-in window seat'],
+  'Dining room': ['Wainscoting','Statement chandelier','Built-in buffet','Wood floors','Tray ceiling'],
+  'Laundry room': ['Cabinets above the machines','Folding counter','Utility sink','Patterned tile floor','Hanging rod'],
+  'Outside of the house': ['New siding','Stone accents','Covered front porch','New front door','Black windows','New roof','Landscaping','Paver walkway'],
+};
+const PH = {'Kitchen':'e.g. add an island with seating, white shaker cabinets, gold hardware, wood floors','Bathroom':'e.g. turn the tub into a walk-in tile shower, double vanity, black fixtures','Basement':'e.g. finish it with a wet bar, a TV wall and carpet in the play area','Outside of the house':'e.g. dark gray siding, stone on the bottom, a covered front porch'};
+function ideaBox(v){
+  const sug = IDEAS[st.room] || [];
+  return `<label class="f" style="font-weight:600">What would you like to change? <span class="opt">Describe it in your own words</span>
+   <textarea id="idea" rows="4" maxlength="500" placeholder="${esc(PH[st.room] || 'e.g. new floors, built-in shelves, brighter lighting, a different layout')}">${esc(v)}</textarea></label>
+   ${sug.length ? `<div class="sug"><span>Tap to add:</span>${sug.map(s => `<button type="button" class="chip sm" data-add="${esc(s)}">+ ${esc(s)}</button>`).join('')}</div>` : ''}`;
+}
+function bindIdeas(){ document.querySelectorAll('[data-add]').forEach(b => b.onclick = () => { const t = $('#idea'); if (!t) return; const v = t.value.trim(), add = b.dataset.add.toLowerCase();
+  if (v.toLowerCase().includes(add)) return; t.value = (v ? v.replace(/[,.\s]+$/, '') + ', ' : '') + add; t.focus(); b.setAttribute('aria-pressed', 'true'); }); }
+
 // step 1: photo, room, style, contact
 function form(){
   app.innerHTML = `${header()}
@@ -125,10 +151,11 @@ function form(){
      : `<label class="drop" for="file">${ICAM}<b>Take or upload a photo</b><span>Stand in a corner and fit as much of the room as you can</span></label>`}
    <input type="file" id="file" accept="image/*" hidden>
   </div>
-  <div class="card"><h2>2. The room and the look</h2>
+  <div class="card"><h2>2. Your ideas</h2>
    <div style="font-weight:600;margin-bottom:14px">Which room?${chips(F.rooms, st.room, 'room')}</div>
-   <div style="font-weight:600;margin-bottom:14px">What style?${chips(F.styles, st.style, 'style')}</div>
-   <label class="f">Anything specific? <span class="opt">(optional)</span><input id="idea" maxlength="300" value="${esc(st.idea)}" placeholder="e.g. white cabinets, gray quartz, wood floors"></label>
+   ${ideaBox(st.idea)}
+   <div style="font-weight:600;margin:16px 0 14px">How big a change?${chips(SCOPES.map(s => s[1]), st.scope, 'scope')}</div>
+   <div style="font-weight:600">Style <span class="opt">(optional if you wrote your ideas)</span>${chips(F.styles, st.style, 'style')}</div>
   </div>
   <div class="card"><h2>3. Where can we reach you?</h2>
    <label class="f">Your name <span class="req">*</span><input id="name" autocomplete="name" maxlength="120" value="${esc(st.name)}"></label>
@@ -140,7 +167,7 @@ function form(){
   <button class="go" id="go" type="button">Show me my new space</button>
   <p class="err" id="err" role="alert"></p>
   <p class="consent">By continuing you agree that ${esc(F.company || 'we')} may contact you about your project. The picture is an AI-generated idea, not a design, a quote or a promise of the finished work.</p>`;
-  bindChips();
+  const r0 = st.room; bindChips(() => { if (st.room !== r0) { keep(); form(); } }); bindIdeas();
   $('#file').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; if (f) loadPhoto(f); });
   if ($('#chg')) $('#chg').onclick = () => $('#file').click();
   $('#go').onclick = submit;
@@ -164,7 +191,7 @@ async function submit(){
   keep(); $('#err').style.display = 'none';
   if (!st.photo) return fail('Add a photo of your room first.');
   if (!st.room) return fail('Pick which room it is.');
-  if (!st.style) return fail('Pick a style.');
+  if (!st.style && !st.idea) return fail('Write what you’d like to change, or pick a style.');
   if (!st.name) return fail('Please add your name.');
   if (st.phone.replace(/\D/g, '').length < 10) return fail('Please add a phone number we can reach you at (10 digits).');
   if (st.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(st.email)) return fail('That email doesn’t look right. Check it or leave it blank.');
@@ -172,13 +199,13 @@ async function submit(){
   render();
 }
 
-function waiting(){ window.scrollTo(0, 0); app.innerHTML = `${header()}<div class="card wait"><div class="spin"></div><h1 style="font-size:24px">Designing your ${esc(st.room === 'Outside of the house' ? 'home' : st.room.toLowerCase())}…</h1><p class="lead" style="margin:0">${esc(st.style)} style. This takes about 20 to 40 seconds.</p></div>`; }
+function waiting(){ window.scrollTo(0, 0); app.innerHTML = `${header()}<div class="card wait"><div class="spin"></div><h1 style="font-size:24px">Designing your ${esc(st.room === 'Outside of the house' ? 'home' : st.room.toLowerCase())}…</h1><p class="lead" style="margin:0">${esc(st.style ? st.style + ' style' : 'Your ideas')}. This takes about 20 to 40 seconds.</p></div>`; }
 async function render(){
   const back = st.afters.length ? result : form;
   waiting();
-  const d = await call({action:'render', sid:SID, image:st.photo, room:st.room, style:st.style, idea:st.idea, name:st.name, phone:st.phone, email:st.email, zip:st.zip, page:document.referrer ? String(document.referrer).slice(0, 200) : ''});
+  const d = await call({action:'render', sid:SID, image:st.photo, room:st.room, style:st.style, scope:scopeKey(st.scope), idea:st.idea, name:st.name, phone:st.phone, email:st.email, zip:st.zip, page:document.referrer ? String(document.referrer).slice(0, 200) : ''});
   if (!d.after){ back(); fail(errText(d.error)); return; }
-  st.afters.push({img:d.after, style:st.style, idea:st.idea}); st.cur = st.afters.length - 1; st.left = d.left == null ? st.left - 1 : d.left;
+  st.afters.push({img:d.after, style:st.style, idea:st.idea, scope:st.scope}); st.cur = st.afters.length - 1; st.left = d.left == null ? st.left - 1 : d.left;
   result();
 }
 
@@ -188,7 +215,7 @@ function result(){
   const a = st.afters[st.cur];
   app.innerHTML = `${header()}
   <h1>Your ${esc(st.room === 'Outside of the house' ? 'home' : st.room.toLowerCase())}, reimagined</h1>
-  <p class="lead">Drag the slider to compare. ${esc(a.style)} style${a.idea ? ': ' + esc(a.idea) : ''}.</p>
+  <p class="lead">Drag the slider to compare. ${a.style ? esc(a.style) + ' style' : 'Your ideas'}${a.idea ? ': ' + esc(a.idea) : ''}.</p>
   <div class="ba" id="ba" style="--x:50%"><img src="${a.img}" alt="After"><div class="bef"><img src="${st.photo}" alt="Before"></div>
    <div class="ln"></div><div class="kn">${IARR}</div><span class="tg l">Before</span><span class="tg r">After</span>
    <input type="range" min="0" max="100" value="50" aria-label="Compare before and after"></div>
@@ -196,17 +223,19 @@ function result(){
   <p class="note">An AI-generated idea to help you picture the possibilities. Your real project is designed and priced with you.</p>
   <div class="acts">
    <button class="go" id="quote" type="button">Get a free quote for this</button>
-   ${st.left > 0 ? `<div class="card" style="margin:0"><h2>Try another style <span class="opt" style="text-transform:none;letter-spacing:0">(${st.left} more)</span></h2>${chips(F.styles.filter(s => !st.afters.some(x => x.style === s && !x.idea)), '', 'style')}
-     <label class="f" style="margin-top:12px">Anything specific? <span class="opt">(optional)</span><input id="idea" maxlength="300" placeholder="e.g. navy cabinets, brass hardware"></label>
-     <button class="go sec" id="again" type="button" style="margin-top:12px">Show this style</button><p class="err" id="err" role="alert"></p></div>` : '<p class="err" id="err" role="alert"></p>'}
+   ${st.left > 0 ? `<div class="card" style="margin:0"><h2>Try another idea <span class="opt" style="text-transform:none;letter-spacing:0">(${st.left} more)</span></h2>
+     ${ideaBox(a.idea)}
+     <div style="font-weight:600;margin:16px 0 14px">How big a change?${chips(SCOPES.map(s => s[1]), st.scope, 'scope')}</div>
+     <div style="font-weight:600">Style <span class="opt">(optional)</span>${chips(F.styles, '', 'style')}</div>
+     <button class="go sec" id="again" type="button" style="margin-top:14px">Show me this idea</button><p class="err" id="err" role="alert"></p></div>` : '<p class="err" id="err" role="alert"></p>'}
    <a class="go sec" id="save" style="text-align:center;text-decoration:none;display:block" href="${a.img}" download="my-${esc(st.room.toLowerCase().replace(/\W+/g, '-'))}-idea.jpg">Save this picture</a>
   </div>`;
   const ba = $('#ba'), rg = ba.querySelector('input');
   rg.addEventListener('input', () => ba.style.setProperty('--x', rg.value + '%'));
   document.querySelectorAll('.thumbs button').forEach(b => b.onclick = () => { st.cur = +b.dataset.i; result(); });
   st.style = '';
-  bindChips();
-  if ($('#again')) $('#again').onclick = () => { st.idea = ($('#idea').value || '').trim(); if (!st.style && !st.idea) return fail('Pick a style, or describe what you’d like.'); if (!st.style) st.style = a.style; render(); };
+  bindChips(); bindIdeas();
+  if ($('#again')) $('#again').onclick = () => { st.idea = ($('#idea').value || '').trim(); if (!st.style && !st.idea) return fail('Write what you’d like to change, or pick a style.'); render(); };
   $('#quote').onclick = quoteForm;
 }
 

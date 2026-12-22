@@ -1,6 +1,6 @@
 // Job Estimator — website before/after visualizer (Supabase Edge Function "visualize")
 //
-// The public page viz.html (linked from your website) lets a homeowner upload a photo of a room, pick a style,
+// The public page viz.html (linked from your website) lets a homeowner upload a photo of a room, write their ideas, pick a style,
 // and see an AI picture of the same room remodeled. To see it they leave their name and phone, so every visitor
 // becomes a website request in Leads, with the before photo and each after picture attached.
 //
@@ -109,16 +109,30 @@ const STYLES: Record<string, string> = {
   "Bright & white": "all-white finishes, light wood floors, lots of natural light, simple brass accents",
   "Dark & moody": "deep green or navy cabinetry and walls, brass fixtures, warm lighting, rich wood",
 };
-function buildPrompt(room: string, style: string, idea: string) {
+// how big a change: a light refresh, a full remodel (the default) or a dream remodel
+const SCOPES: Record<string, string> = {
+  refresh: "a cosmetic refresh: new paint, lighting, hardware, faucets and fixtures, with updated decor",
+  full: "a full renovation: all new flooring, cabinetry and built-ins, countertops, tile, fixtures, lighting, trim, doors and paint",
+  dream: "a high-end dream renovation: premium custom finishes throughout, statement lighting, designer tile and stone, and smart layout improvements",
+};
+// The homeowner's own ideas lead the request, so the picture shows what they asked for, not just new paint colors.
+function buildPrompt(room: string, style: string, idea: string, scope: string) {
   const outside = room === "Outside of the house";
   const what = outside ? "the outside of this house" : `this ${room.toLowerCase()}`;
+  const sc = SCOPES[scope] ?? SCOPES.full;
   const parts = [
-    `Remodel ${what} in a ${style.toLowerCase()} style: ${STYLES[style] ?? ""}.`,
-    idea ? `The homeowner wants: ${idea}.` : "",
+    idea
+      ? `Edit this photo to show ${what} after a renovation. The homeowner asked for these changes, and each one must be clearly visible in the picture: ${idea}.`
+      : `Edit this photo to show ${what} after ${sc}.`,
+    idea ? `Beyond that, it is ${sc}.` : "",
+    style ? `Design style: ${style.toLowerCase()} (${STYLES[style]}).` : "Pick finishes and colors that go with the homeowner's ideas and with the house.",
     outside
-      ? "Update the siding, trim, roof, front door, lighting and landscaping. Keep the same house shape, roofline, window and door positions, and the same camera angle."
-      : "Replace the finishes: flooring, walls, cabinets, counters, fixtures and lighting as fits the room. Keep the exact same room shape, walls, windows, doors, ceiling height and camera angle.",
-    "Make it look like a real photo of a professionally finished renovation, bright natural light, sharp and realistic. Remove clutter. No people, no text, no watermarks.",
+      ? "Changes can include new siding, stone or brick accents, trim, roof, front door, garage door, porch, columns, railings, lighting, walkway and landscaping. Keep the same house footprint, roofline, window and door openings, and the same camera angle."
+      : scope === "refresh"
+        ? "Keep the layout and the cabinets in place. Keep the windows, doors, ceiling height and camera angle."
+        : "This is a real remodel, not only new paint colors: visibly replace the materials and fixtures, and add or change the features the homeowner asked for, such as an island, a walk-in shower, built-ins, a bar or an opened-up wall. Keep the windows, exterior doors, ceiling height and camera angle so it is clearly the same room.",
+    room === "Basement" ? "If the basement is unfinished, show it fully finished: framed and drywalled walls, a finished ceiling, flooring and lighting." : "",
+    "Photorealistic, like a professional photo of the finished work: bright natural light, sharp detail. Remove clutter. No people, no text, no watermarks.",
   ];
   return parts.filter(Boolean).join(" ");
 }
@@ -159,9 +173,10 @@ Deno.serve(async (req) => {
       if (!key) return json({ error: "setup" }, 503);
       const sid = String(b.sid ?? ""), image = String(b.image ?? "");
       const room = ROOMS.includes(String(b.room)) ? String(b.room) : "", style = STYLES[String(b.style)] ? String(b.style) : "";
-      const idea = clip(b.idea, 300).replace(/[\r\n]+/g, " ");
+      const idea = clip(b.idea, 500).replace(/[\r\n]+/g, " "), scope = SCOPES[String(b.scope)] ? String(b.scope) : "full";
+      const look = style || "Their own ideas";
       const name = clip(b.name, 120), phone = clip(b.phone, 30), email = clip(b.email, 160), zip = clip(b.zip, 10);
-      if (!validSid(sid) || !room || !style) return json({ error: "bad_request" }, 400);
+      if (!validSid(sid) || !room || (!style && !idea)) return json({ error: "bad_request" }, 400);
       if (!/^data:image\/(jpeg|png);base64,/.test(image) || image.length > 6_000_000) return json({ error: "photo" }, 400);
       if (!name || digits(phone).length < 10 || (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))) return json({ error: "contact" }, 400);
 
@@ -177,7 +192,7 @@ Deno.serve(async (req) => {
       const log = await dbInsert("viz_log", { owner_id: owner, sid, n, phone: digits(phone), lead_id: mine.find((m) => m.lead_id)?.lead_id ?? null });
       let after: Uint8Array;
       try {
-        after = await replicate(key, Deno.env.get("RENDER_MODEL") || "black-forest-labs/flux-kontext-pro", image, buildPrompt(room, style, idea));
+        after = await replicate(key, Deno.env.get("RENDER_MODEL") || "black-forest-labs/flux-kontext-pro", image, buildPrompt(room, style, idea, scope));
       } catch (e) {
         await dbDelete(`viz_log?id=eq.${log.id}`); // a failed picture doesn't count against anyone
         console.error(e);
@@ -189,7 +204,7 @@ Deno.serve(async (req) => {
       const photos: { path: string; caption: string; at: string }[] = [];
       if (n === 1) { await putPhoto(`${dir}/before.jpg`, fromDataUrl(image)); photos.push({ path: `${dir}/before.jpg`, caption: `Before: ${room}`, at }); }
       await putPhoto(`${dir}/after-${n}.jpg`, after);
-      photos.push({ path: `${dir}/after-${n}.jpg`, caption: `After idea: ${style}${idea ? " · " + idea : ""}`, at });
+      photos.push({ path: `${dir}/after-${n}.jpg`, caption: `After idea: ${look}${idea ? " · " + idea : ""}`, at });
 
       let leadId = log.lead_id as number | null;
       if (!leadId) {
@@ -197,9 +212,9 @@ Deno.serve(async (req) => {
           owner_id: owner,
           data: {
             name, phone, email, zip, services: [room === "Outside of the house" ? "Exterior" : room], source: "visualizer",
-            message: `Tried the before/after tool: ${room} · ${style}`,
-            details: `Tried the before/after tool on the website: ${room}, ${style} style${idea ? ". Their idea: " + idea : ""}.`,
-            styles: [style], photos, page: clip(b.page, 200), received: at,
+            message: `Tried the before/after tool: ${room} · ${look}`,
+            details: `Tried the before/after tool on the website: ${room}, ${style ? style + " style" : "their own ideas"}${idea ? ". Their idea: " + idea : ""}.`,
+            styles: [look], photos, page: clip(b.page, 200), received: at,
           },
         });
         leadId = lead.id;
@@ -207,8 +222,9 @@ Deno.serve(async (req) => {
       } else {
         const [row] = await dbGet(`web_leads?id=eq.${leadId}&select=data`);
         const d = row?.data ?? {};
-        const styles = Array.from(new Set([...(d.styles ?? []), style]));
-        await dbPatch(`web_leads?id=eq.${leadId}`, { data: { ...d, styles, photos: [...(d.photos ?? []), ...photos] }, updated_at: at });
+        const styles = Array.from(new Set([...(d.styles ?? []), look]));
+        const ideas = idea ? [d.details, "Another idea: " + idea].filter(Boolean).join("\n") : d.details;
+        await dbPatch(`web_leads?id=eq.${leadId}`, { data: { ...d, styles, details: ideas, photos: [...(d.photos ?? []), ...photos] }, updated_at: at });
       }
       return json({ after: toDataUrl(after, "image/jpeg"), left: PER_VISITOR - n });
     }
