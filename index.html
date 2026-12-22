@@ -212,6 +212,7 @@ tr:hover .chips,tr:focus-within .chips{visibility:visible}
 .pk-head:hover{background:#fafaf8}
 .added{animation:flash .6s}
 @keyframes flash{0%{background:#dcfce7}}
+.goflash{animation:goflash 2s ease-out}@keyframes goflash{0%,40%{box-shadow:0 0 0 3px var(--acc)}100%{box-shadow:0 0 0 3px transparent}}
 .checks{display:flex;flex-wrap:wrap;gap:6px}
 .checks label{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:14px;cursor:pointer;user-select:none}
 .checks label:has(input:checked){border-color:color-mix(in srgb,var(--acc) 40%,#fff);background:var(--accbg)}
@@ -2822,13 +2823,13 @@ function applyTheme(){if(!['ready','local','sign'].includes(PLAT.state))return; 
   // remembered on this device so the next start shows these colors right away (see the script at the top of the page)
   if(PLAT.state!=='sign')try{localStorage.setItem('themeCache',JSON.stringify({acc:t.acc,acc2:t.acc2,accbg:t.accbg,side:t.side,dk:t.dk||'',dk2:t.dk2||''}))}catch(e){}}
 // a tapped push notification opens the app with ?est=<job> or ?view=leads
-let OPENQ=(()=>{try{const q=new URLSearchParams(location.search);return q.get('est')||q.get('view')?{est:q.get('est')||'',view:q.get('view')||''}:null}catch(e){return null}})();
-function openFromPush(d){if(d.est&&S.estimates.some(e=>e.id===d.est))V={view:'est',id:d.est,tab:'items'};else if(d.view==='leads')V={view:'leads'};else return false;
-  $('#dialog').innerHTML='';$('#preview').innerHTML='';closeModal();return true}
-if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',ev=>{const d=ev.data||{};if(d.type==='open'&&openFromPush(d)){render();window.scrollTo(0,0)}});
+let OPENQ=(()=>{try{const q=new URLSearchParams(location.search);return q.get('est')||q.get('view')?{est:q.get('est')||'',view:q.get('view')||'',t:q.get('t')||''}:null}catch(e){return null}})();
+function openFromPush(d){if(d.view==='leads')return goTo(null,{k:'leads'});if(!d.est||!S.estimates.some(e=>e.id===d.est))return false;
+  return goTo(d.est,inferGo(d.t,d.est))}
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',ev=>{const d=ev.data||{};if(d.type==='open')openFromPush(d)});
 function render(){
   if(PLAT.state==='sign')return;
-  if(OPENQ&&(!SUPA||PLAT.state==='ready')){const d=OPENQ;OPENQ=null;try{history.replaceState(null,'',location.pathname)}catch(e){}openFromPush(d)}
+  if(OPENQ&&(!SUPA||PLAT.state==='ready')){const d=OPENQ;OPENQ=null;try{history.replaceState(null,'',location.pathname)}catch(e){}setTimeout(()=>openFromPush(d),0)}
   setTimeout(()=>{try{undoBase();undoBtns()}catch(x){}},0);
   if(kpHold())return;
   document.body.classList.toggle('kpfull',V.view==='kitchen'&&!!kdCust()&&addonOn('kitchen')&&can('estimates')&&KP.ok===true);
@@ -7443,7 +7444,7 @@ function woSignTxt(e,s){if(!s.wo)return'';const d=x=>x?fshort(locD(x)):'';if(s.s
   const L=SUPA&&activeLink(e,'wo',s.id);if(!L)return'';if(L.status==='declined')return`<span class="woSg bad">Sub declined ${d(L.declinedAt)}${L.note?': “'+esc(L.note)+'”':''}</span>`;
   return`<span class="woSg">Waiting for the sub to sign${L.viewedAt?' · opened':''}</span>`}
 /* ---------- notifications: approvals, signatures and payments land here (and pop up if allowed) ---------- */
-function notify(text,o){o=o||{};toast(text,o.bad?'bad':undefined);const a={id:uid(),at:new Date().toISOString(),text,est:o.est||null,bad:!!o.bad};S.alerts=[a].concat(S.alerts||[]).slice(0,80);
+function notify(text,o){o=o||{};toast(text,o.bad?'bad':undefined);const a={id:uid(),at:new Date().toISOString(),text,est:o.est||null,bad:!!o.bad,...(o.go?{go:o.go}:{})};S.alerts=[a].concat(S.alerts||[]).slice(0,80);
   try{if(document.hidden&&!localStorage.getItem('pushOn')&&'Notification' in window&&Notification.permission==='granted'){const n=new Notification(S.settings.company||'Delkos Portal',{body:text,icon:'icon-192.png',tag:a.id});n.onclick=()=>{try{window.focus()}catch(e){}alertGo(a.id);n.close()}}}catch(e){}
   bellPaint()}
 const pushFnUrl=()=>CFG.supabaseUrl.replace(/\/$/,'')+'/functions/v1/push';
@@ -7482,7 +7483,29 @@ const alertSeen=()=>{try{return localStorage.getItem('alertSeen')||''}catch(e){r
 function alertUnread(){const s=alertSeen();return(S.alerts||[]).filter(a=>a.at>s).length}
 function bellPaint(){const n=alertUnread();document.querySelectorAll('.bellb').forEach(b=>{let c=b.querySelector('.bellc');if(n){if(!c){c=document.createElement('span');c.className='bellc';b.appendChild(c)}c.textContent=n>9?'9+':n}else if(c)c.remove()})}
 function alertWhen(x){const d=new Date(x),m=Math.round((Date.now()-d)/60000);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' hr ago':fshort(locD(x))+' '+d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}
-function alertGo(id){const a=(S.alerts||[]).find(x=>x.id===id);$('#dialog').innerHTML='';if(a&&a.est&&S.estimates.some(e=>e.id===a.est)){V={view:'est',id:a.est,tab:'items'};render();window.scrollTo(0,0)}}
+function alertGo(id){const a=(S.alerts||[]).find(x=>x.id===id);$('#dialog').innerHTML='';if(a)goTo(a.est,a.go||inferGo(a.text,a.est))}
+// what a notification is about, worked out from its words (older notifications and push taps don't carry it)
+function inferGo(t,est){t=t||'';const e=est&&S.estimates.find(x=>x.id===est),has=n=>n&&t.includes(n);
+  if(/website request|free quote|new lead/i.test(t))return{k:'leads'};
+  if(/work order/i.test(t))return{k:'wo',ref:e&&((e.sows||[]).find(s=>has(s.num.replace(/^SOW/,'WO')))||{}).id};
+  if(/change order|\bCO-?\d/i.test(t)||(e&&(e.changeOrders||[]).some(c=>has(c.num))))return{k:'co',ref:e&&((e.changeOrders||[]).find(c=>has(c.num))||{}).id};
+  if(/signed off|sign-off|job signed off/i.test(t))return{k:'close'};
+  if(/work authorization/i.test(t))return{k:'wa'};
+  if(/paid|payment/i.test(t))return{k:'pay',ref:e&&((e.invoices||[]).find(i=>has(i.num))||{}).id};
+  return{k:'estimate'}}
+// open the thing a notification is about: the signed estimate, change order, work order, sign-off, invoice or lead
+function goTo(est,go){go=go||{};$('#dialog').innerHTML='';$('#preview').innerHTML='';try{closeModal();closeSheet()}catch(x){}ui.co=null;
+  const top=()=>window.scrollTo(0,0);
+  if(go.k==='lead'){const L=(S.leads||[]).find(x=>x.id===go.ref);if(L){V={view:'lead',id:L.id,tab:'items',from:'leads'};render();top();return true}}
+  if(go.k==='lead'||go.k==='leads'){V={view:'leads'};render();top();return true}
+  const e=est&&S.estimates.find(x=>x.id===est);if(!e){render();return false}
+  const want={wo:'wo',close:'punch',pay:'bill'}[go.k]||'items',tab=jobSecs(e).some(s=>s[0]===want)?want:'items';
+  V={view:'est',id:e.id,tab};render();top();
+  if(go.k==='co'){const co=(e.changeOrders||[]).find(c=>c.id===go.ref)||(e.changeOrders||[]).slice(-1)[0];if(co){ui.co={eid:e.id,id:co.id};ui.coQ='';renderCO()}}
+  else if(go.k==='pay'&&tab==='bill'){const inv=(e.invoices||[]).find(i=>i.id===go.ref);if(inv)openInvoice(e,inv)}
+  else if(go.k==='wo'&&tab==='wo'){const s=(e.sows||[]).find(x=>x.id===go.ref);if(s)openSow(e,s)}
+  else if(go.k==='wa'||go.k==='estimate')setTimeout(()=>{const el=document.querySelector(go.k==='wa'?'.wabar':'.signbar:not(.wabar)');if(el){el.scrollIntoView({block:'center'});el.classList.add('goflash');setTimeout(()=>el.classList.remove('goflash'),2200)}},60);
+  return true}
 function bellOpen(){const seen=alertSeen(),list=S.alerts||[];try{localStorage.setItem('alertSeen',new Date().toISOString())}catch(e){}
   $('#dialog').innerHTML=`<div class="mback" style="z-index:80"><div class="modal" style="width:520px;height:auto"><div class="mh"><div><h3>Notifications</h3><p>Approvals, signatures and payments</p></div><button class="ib" data-dc title="Close">${ICON.x}</button></div>
    <div class="mbd" style="padding-top:4px">${list.length?`<div class="altl">${list.map(a=>`<button class="altr${a.at>seen?' new':''}${a.bad?' bad':''}" data-a="alertGo" data-id="${a.id}"><span class="altd"></span><span class="altm"><span>${esc(a.text)}</span><small>${alertWhen(a.at)}</small></span>${a.est?ICON.chevR:''}</button>`).join('')}</div>`
@@ -7518,24 +7541,24 @@ async function checkSigns(){if(!SUPA||!SB||PLAT.legacy||PLAT.state!=='ready'||PL
   PLAT.chkSign=true;let r;const sc='token,viewed_at,signed_at,signed_name,signature,declined_at,decline_note',tk=open.map(x=>x[1].token);try{r=await SB.from('sign_links').select(sc+(PLAT.noViews?'':',view_count,last_viewed_at')).in('token',tk);if(r&&r.error&&!PLAT.noViews){PLAT.noViews=1;r=await SB.from('sign_links').select(sc).in('token',tk)}}catch(err){}PLAT.chkSign=false;
   if(!r||r.error||!r.data)return;let ch=false;
   r.data.forEach(row=>{const it=open.find(x=>x[1].token===row.token);if(!it)return;const[e,L]=it;
-    if(row.viewed_at&&!L.viewedAt){L.viewedAt=row.viewed_at;touch(e);ch=true;if(!row.signed_at&&!row.declined_at)notify(`${L.kind==='wo'?'The sub':(e.customer.name||'The customer').split(' ')[0]} opened ${L.kind==='wo'?'the work order':L.kind==='co'?'the change order':L.kind==='wa'?'the work authorization':L.kind==='close'?'the sign-off':'the estimate'} · ${estName(e)}`,{est:e.id})}
+    if(row.viewed_at&&!L.viewedAt){L.viewedAt=row.viewed_at;touch(e);ch=true;if(!row.signed_at&&!row.declined_at)notify(`${L.kind==='wo'?'The sub':(e.customer.name||'The customer').split(' ')[0]} opened ${L.kind==='wo'?'the work order':L.kind==='co'?'the change order':L.kind==='wa'?'the work authorization':L.kind==='close'?'the sign-off':'the estimate'} · ${estName(e)}`,{est:e.id,go:{k:L.kind,ref:L.ref}})}
     if(row.view_count!=null&&(row.view_count!==(L.views||0)||(row.last_viewed_at||null)!==(L.lastViewedAt||null))){L.views=row.view_count;L.lastViewedAt=row.last_viewed_at;touch(e);ch=true}
     if(row.signed_at){signApply(e,L,row);ch=true}
     else if(row.declined_at){L.status='declined';L.declinedAt=row.declined_at;L.note=row.decline_note||'';const co=L.kind==='co'&&e.changeOrders.find(c=>c.id===L.ref);
       if(co){if(co.status!=='Approved')co.status='Declined'}else if(L.kind==='estimate'&&e.status!=='Approved')e.status='Declined';touch(e);ch=true;
-      notify(`${estName(e)}: ${L.kind==='wo'?'the sub declined the work order':'the customer declined '+(co?co.num:L.kind==='wa'?'the work authorization':L.kind==='close'?'the completion sign-off':'the estimate')}`,{est:e.id,bad:true})}});
+      notify(`${estName(e)}: ${L.kind==='wo'?'the sub declined the work order':'the customer declined '+(co?co.num:L.kind==='wa'?'the work authorization':L.kind==='close'?'the completion sign-off':'the estimate')}`,{est:e.id,bad:true,go:{k:L.kind,ref:L.ref}})}});
   if(ch){save();if(ui.co)renderCO();render()}}
 function signApply(e,L,row){L.status='signed';L.signedAt=row.signed_at;L.name=row.signed_name;
   const sg={name:row.signed_name,at:row.signed_at,sig:row.signature,via:'e-signature'};
   if(L.kind==='co'){const co=e.changeOrders.find(c=>c.id===L.ref);if(!co)return;co.signed=sg;
     if(co.status!=='Approved'){coApply(e,co);co.status='Approved';co.approvedAt=row.signed_at;
       if(e.status==='Approved'){const have=new Set(e.schedule.map(x=>x.trade));tradesIn(e).filter(c=>!have.has(c)).forEach(c=>e.schedule.push(newTask(c)))}}
-    notify(`${row.signed_name} signed ${co.num} for ${estName(e)}. Contract is now ${money(totals(e).total)}`,{est:e.id})}
-  else if(L.kind==='close'){const c=e.closeout=e.closeout||{};if(!c.signedAt){const open=(e.punch||[]).filter(x=>!x.done);c.signedBy=row.signed_name;c.signedAt=locD(row.signed_at)+'T'+new Date(row.signed_at).toTimeString().slice(0,8);c.sig=row.signature;c.openAtSign=open.length;c.signedVia='e-signature';open.forEach(x=>x.atSign=true)}notify(`${row.signed_name} signed off on ${estName(e)}. Warranty starts`,{est:e.id})}
-  else if(L.kind==='wo'){const s=e.sows.find(x=>x.id===L.ref);if(s)s.subSigned=sg;notify(`${row.signed_name} signed work order ${s?s.num.replace(/^SOW/,'WO'):''} · ${estName(e)}`,{est:e.id})}
-  else if(L.kind==='wa'){e.wa=Object.assign(e.wa||{},{signed:sg});notify(`${row.signed_name} signed the work authorization for ${estName(e)}`,{est:e.id})}
+    notify(`${row.signed_name} signed ${co.num} for ${estName(e)}. Contract is now ${money(totals(e).total)}`,{est:e.id,go:{k:'co',ref:co.id}})}
+  else if(L.kind==='close'){const c=e.closeout=e.closeout||{};if(!c.signedAt){const open=(e.punch||[]).filter(x=>!x.done);c.signedBy=row.signed_name;c.signedAt=locD(row.signed_at)+'T'+new Date(row.signed_at).toTimeString().slice(0,8);c.sig=row.signature;c.openAtSign=open.length;c.signedVia='e-signature';open.forEach(x=>x.atSign=true)}notify(`${row.signed_name} signed off on ${estName(e)}. Warranty starts`,{est:e.id,go:{k:'close'}})}
+  else if(L.kind==='wo'){const s=e.sows.find(x=>x.id===L.ref);if(s)s.subSigned=sg;notify(`${row.signed_name} signed work order ${s?s.num.replace(/^SOW/,'WO'):''} · ${estName(e)}`,{est:e.id,go:{k:'wo',ref:L.ref}})}
+  else if(L.kind==='wa'){e.wa=Object.assign(e.wa||{},{signed:sg});notify(`${row.signed_name} signed the work authorization for ${estName(e)}`,{est:e.id,go:{k:'wa'}})}
   // stamped with the version they were sent; if it was changed after sending, touch() below asks for a new signature
-  else{sg.fp=L.fp||estSigFp(e);e.signed=sg;delete e.resign;const was=e.status==='Approved';if(!was){e.status='Approved';initProject(e)}notify(`${row.signed_name} approved and signed ${estName(e)}${was?' again':'. It\'s now a project'}`,{est:e.id})}
+  else{sg.fp=L.fp||estSigFp(e);e.signed=sg;delete e.resign;const was=e.status==='Approved';if(!was){e.status='Approved';initProject(e)}notify(`${row.signed_name} approved and signed ${estName(e)}${was?' again':'. It\'s now a project'}`,{est:e.id,go:{k:'estimate'}})}
   touch(e)}
 /* ---------- work authorization: the customer authorizes the work (and, on insurance jobs, payment to you) ---------- */
 const WA_DEFAULT='I am the owner of the property above, or am authorized by the owner to approve work there. I authorize {company} to perform the work described in estimate {estimate}, including any emergency or temporary repairs needed to protect the property, and any changes I approve later in writing (change orders).\n\nI agree to pay for the work as described in the estimate and any approved change orders, under the payment terms on the estimate.\n\n{insurance}I understand that work not described in the estimate or an approved change order is not included.';
@@ -7601,9 +7624,9 @@ async function checkWebLeads(){if(!qfReady()||!can('estimates')||!navigator.onLi
       const c=await SB.from('web_leads').update({imported_at:new Date().toISOString(),lead_id:L.id}).eq('id',row.id).is('imported_at',null).select('id');
       if(c.error||!c.data||!c.data.length)continue;
       if((S.leads||[]).some(x=>x.web===row.id))continue;(S.leads=S.leads||[]).push(L);added.push(L)}
-    const ups=await syncWebLeadUpdates();if(ups.n){save();render()}ups.q.forEach(L=>notify(`${L.name||L.phone} asked for a free quote after trying the before/after tool`))}
+    const ups=await syncWebLeadUpdates();if(ups.n){save();render()}ups.q.forEach(L=>notify(`${L.name||L.phone} asked for a free quote after trying the before/after tool`,{go:{k:'lead',ref:L.id}}))}
   catch(e){}PLAT.chkWeb=false;
-  if(added.length){custSync();save();render();notify(added.length===1?`New website request: ${added[0].name||added[0].phone}. It’s in Leads`:`${added.length} new website requests. They’re in Leads`)}}
+  if(added.length){custSync();save();render();notify(added.length===1?`New website request: ${added[0].name||added[0].phone}. It’s in Leads`:`${added.length} new website requests. They’re in Leads`,{go:added.length===1?{k:'lead',ref:added[0].id}:{k:'leads'}})}}
 function webLead(row){const d=row.data||{},t=v=>String(v==null?'':v).trim().slice(0,3000),sv=Array.isArray(d.services)?d.services.map(t).filter(Boolean):[];
   const notes=[t(d.details),d.best?'Best time to reach: '+t(d.best):'',d.heard?'Heard about us: '+t(d.heard):'',d.insurance==='Not sure'?'Insurance claim: not sure':''].filter(Boolean).join('\n');
   const viz=d.source==='visualizer',n2=viz&&d.wantsQuote?(notes?notes+'\n':'')+'Asked for a free quote.':notes;
@@ -7919,9 +7942,9 @@ async function checkPays(){if(!SUPA||!SB||PLAT.legacy||PLAT.state!=='ready'||PLA
     if(row.status===L.status)return;
     if(row.status==='paid'&&inv){L.status='paid';L.paidAt=row.paid_at;const ref=row.stripe_pi||row.token.slice(0,10);
       if(!(inv.payments||[]).some(p=>p.link===L.token)){(inv.payments=inv.payments||[]).push({id:uid(),amount:r2(+row.paid_amount||L.amount),date:locD(row.paid_at||new Date().toISOString()),method:row.method||'Online payment',ref:ref.slice(-8),online:true,link:L.token})}
-      notify(`${e.customer.name||estName(e)} paid ${money(+row.paid_amount||L.amount)} online for ${inv.num}${invStatus(inv)==='Paid'?'. It\'s paid in full':''}`,{est:e.id})}
-    else if(row.status==='processing'){L.status='processing';L.procAt=new Date().toISOString();notify(`${e.customer.name||estName(e)} started a bank payment of ${money(L.amount)}. It takes a few business days`,{est:e.id})}
-    else if(row.status==='failed'){L.status='failed';notify(`${inv?inv.num:'An'} online payment failed · ${estName(e)}`,{est:e.id,bad:true})}
+      notify(`${e.customer.name||estName(e)} paid ${money(+row.paid_amount||L.amount)} online for ${inv.num}${invStatus(inv)==='Paid'?'. It\'s paid in full':''}`,{est:e.id,go:{k:'pay',ref:inv.id}})}
+    else if(row.status==='processing'){L.status='processing';L.procAt=new Date().toISOString();notify(`${e.customer.name||estName(e)} started a bank payment of ${money(L.amount)}. It takes a few business days`,{est:e.id,go:{k:'pay',ref:L.inv}})}
+    else if(row.status==='failed'){L.status='failed';notify(`${inv?inv.num:'An'} online payment failed · ${estName(e)}`,{est:e.id,bad:true,go:{k:'pay',ref:L.inv}})}
     else L.status=row.status;
     touch(e);ch=true});
   // invoices paid some other way: switch off their open links so nobody pays twice

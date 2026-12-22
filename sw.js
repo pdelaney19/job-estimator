@@ -49,10 +49,12 @@ self.addEventListener('push', e => {
 // tapping it opens the app on that job (or brings the open app forward and switches to it)
 self.addEventListener('notificationclick', e => {
   e.notification.close();
-  const d = e.notification.data || {}, q = d.est ? '?est=' + encodeURIComponent(d.est) : d.view ? '?view=' + encodeURIComponent(d.view) : '';
+  // the title and text say what it was about (a change order, work order, payment...), so the app can open that item
+  const d = e.notification.data || {}, t = ((e.notification.title || '') + ' ' + (e.notification.body || '')).slice(0, 300),
+    q = d.est ? '?est=' + encodeURIComponent(d.est) + '&t=' + encodeURIComponent(t) : d.view ? '?view=' + encodeURIComponent(d.view) : '';
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
     const c = list.find(w => new URL(w.url).origin === location.origin);
-    if (c) { c.postMessage({ type: 'open', est: d.est || '', view: d.view || '' }); return c.focus(); }
+    if (c) { c.postMessage({ type: 'open', est: d.est || '', view: d.view || '', t }); return c.focus(); }
     return self.clients.openWindow('./' + q);
   }));
 });
