@@ -2410,7 +2410,7 @@ async function bootCloud(){
     if(S.settings.lastMonth!==CUR){const prev=S.settings.lastMonth;S.settings.lastMonth=CUR;save();toast(`New monthly price list active: ${monTag(CUR)} (was ${monTag(prev)})`)}}};
   const fail=err=>{clearTimeout(slow);if(PLAT.state==='loading'){PLAT.state='error';render()}else toast('Lost the connection to your saved data. Reload the page','bad')};
   db.doc('app/main').onSnapshot(snap=>{const d=snap.exists?snap.data():null;const s=d?stable(d):null;
-    if(s&&s!==PLAT.LAST['app/main']){PLAT.LAST['app/main']=s;const c=JSON.parse(s),df=defaults();S.settings=Object.assign(df.settings,c.settings||{});S.edits=c.edits||{};S.custom=c.custom||[];S.customZips=c.customZips||{};S.subs=c.subs||[];S.expenses=c.expenses||[];S.leads=c.leads||[];S.equipment=c.equipment||[];S.cdocs=c.cdocs||[];S.customers=c.customers||[];S.events=c.events||[];S.alerts=c.alerts||[];S.templates=c.templates==null?null:c.templates;invalidate();if(PLAT.state==='ready')render()}
+    if(s&&s!==PLAT.LAST['app/main']){PLAT.LAST['app/main']=s;const c=JSON.parse(s),df=defaults();S.settings=Object.assign(df.settings,c.settings||{});S.edits=c.edits||{};S.custom=c.custom||[];S.customZips=c.customZips||{};S.subs=c.subs||[];S.expenses=dedupeFees(c.expenses||[]);S.leads=c.leads||[];S.equipment=c.equipment||[];S.cdocs=c.cdocs||[];S.customers=c.customers||[];S.events=c.events||[];S.alerts=c.alerts||[];S.templates=c.templates==null?null:c.templates;invalidate();if(PLAT.state==='ready')render()}
     if(!snap.metadata.fromCache){gotMain=true;settle()}},fail);
   db.collection('estimates').onSnapshot(qs=>{let changed=false;
     qs.docChanges().forEach(ch=>{const id=ch.doc.id,p='estimates/'+id;
@@ -2420,7 +2420,12 @@ async function bootCloud(){
     if(changed&&PLAT.state==='ready'){if(V.view==='est'&&!curEst())V={view:'list',tab:'items',from:'list'};render()}},fail);
 }
 if(!S.settings.homeZip&&!S.estimates.length)S.settings.homeZip='43215';
-function normEst(e){if(e.name==null)e.name='';if(!e.printMode)e.printMode='full';if(e.printPlan==null)e.printPlan=false;if(!e.plan)e.plan={items:[]};if(!e.schedule)e.schedule=[];if(!e.photos)e.photos=[];if(!e.materials)e.materials=[];if(!e.invoices)e.invoices=[];if(!e.changeOrders)e.changeOrders=[];if(!e.punch)e.punch=[];if(!e.closeout)e.closeout={wy:1};if(e.status==='Approved'&&!e.project)initProject(e);if(e.signed&&!e.signed.fp&&Array.isArray(e.rooms))e.signed.fp=estSigFp(e);return e}
+// one online payment = one entry. Two devices could each record the same payment before syncing (each with its own id),
+// and the merge kept both. Online payments now get an id from their pay link; this clears any doubles already saved.
+function dedupePays(e){(e.invoices||[]).forEach(i=>{if(!Array.isArray(i.payments))return;const seen=new Set(),n=i.payments.length;
+  i.payments=i.payments.filter(p=>!p||!p.link||(seen.has(p.link)?false:(seen.add(p.link),true)));if(i.payments.length!==n)PLAT.needSave=true})}
+function dedupeFees(list){const seen=new Set(),out=list.filter(x=>!x||!x.payLink||(seen.has(x.payLink)?false:(seen.add(x.payLink),true)));if(out.length!==list.length)PLAT.needSave=true;return out}
+function normEst(e){dedupePays(e);if(e.name==null)e.name='';if(!e.printMode)e.printMode='full';if(e.printPlan==null)e.printPlan=false;if(!e.plan)e.plan={items:[]};if(!e.schedule)e.schedule=[];if(!e.photos)e.photos=[];if(!e.materials)e.materials=[];if(!e.invoices)e.invoices=[];if(!e.changeOrders)e.changeOrders=[];if(!e.punch)e.punch=[];if(!e.closeout)e.closeout={wy:1};if(e.status==='Approved'&&!e.project)initProject(e);if(e.signed&&!e.signed.fp&&Array.isArray(e.rooms))e.signed.fp=estSigFp(e);return e}
 // what the customer signed: the priced lines (not change orders, which are signed on their own), markups, tax and terms
 function estSigFp(e){const rooms=(e.rooms||[]).filter(r=>!r.coArea).map(r=>[r.name||'',(r.items||[]).filter(li=>!li.co).map(li=>[li.code,li.cat,li.desc,li.unit,+li.qty||0,+li.pu||0,+li.pm||0,li.ovUnit==null?null:+li.ovUnit,li.ovTotal==null?null:+li.ovTotal,!!li.taxable])]);
   return strHash(JSON.stringify([rooms,+e.oh||0,+e.pr||0,+e.tax||0,e.terms||'']))}
@@ -2435,7 +2440,7 @@ let SB=null;
 const SUPA_LIB='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.0/dist/umd/supabase.min.js';
 function applyMain(c){const s=stable(c);PLAT.LAST['app/main']=s;c=JSON.parse(s);const df=defaults();
   const oldSup=c.settings&&c.settings.suppliers&&!c.settings.supplierDefaultsV;
-  S.settings=Object.assign(df.settings,c.settings||{});if(oldSup){S.settings.supplierDefaultsV=1;upgradeSuppliers(S.settings);PLAT.needSave=true}S.edits=c.edits||{};S.custom=c.custom||[];S.customZips=c.customZips||{};S.subs=c.subs||[];S.expenses=c.expenses||[];S.leads=c.leads||[];S.equipment=c.equipment||[];S.cdocs=c.cdocs||[];S.customers=c.customers||[];S.events=c.events||[];S.alerts=c.alerts||[];S.templates=c.templates==null?null:c.templates;invalidate()}
+  S.settings=Object.assign(df.settings,c.settings||{});if(oldSup){S.settings.supplierDefaultsV=1;upgradeSuppliers(S.settings);PLAT.needSave=true}S.edits=c.edits||{};S.custom=c.custom||[];S.customZips=c.customZips||{};S.subs=c.subs||[];S.expenses=dedupeFees(c.expenses||[]);S.leads=c.leads||[];S.equipment=c.equipment||[];S.cdocs=c.cdocs||[];S.customers=c.customers||[];S.events=c.events||[];S.alerts=c.alerts||[];S.templates=c.templates==null?null:c.templates;invalidate()}
 function initialsAvatar(txt){const t=(String(txt||'?').trim()[0]||'?').toUpperCase();
   return'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" rx="20" fill="#2457d6"/><text x="20" y="26" font-family="Segoe UI,Arial" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">${t.replace(/[<&>]/g,'')}</text></svg>`)}
 async function bootSupa(){
@@ -8084,7 +8089,7 @@ async function checkPays(){if(!SUPA||!SB||PLAT.legacy||PLAT.state!=='ready'||PLA
     if(row.view_count!=null&&(row.view_count!==(L.views||0)||(row.last_viewed_at||null)!==(L.lastViewedAt||null))){L.views=row.view_count;L.lastViewedAt=row.last_viewed_at;touch(e);ch=true}
     if(row.status===L.status)return;
     if(row.status==='paid'&&inv){L.status='paid';L.paidAt=row.paid_at;const ref=row.stripe_pi||row.token.slice(0,10);
-      if(!(inv.payments||[]).some(p=>p.link===L.token)){(inv.payments=inv.payments||[]).push({id:uid(),amount:r2(+row.paid_amount||L.amount),date:locD(row.paid_at||new Date().toISOString()),method:row.method||'Online payment',ref:ref.slice(-8),online:true,link:L.token})}
+      if(!(inv.payments||[]).some(p=>p.link===L.token)){(inv.payments=inv.payments||[]).push({id:'op_'+L.token.slice(0,16),amount:r2(+row.paid_amount||L.amount),date:locD(row.paid_at||new Date().toISOString()),method:row.method||'Online payment',ref:ref.slice(-8),online:true,link:L.token})}
       notify(`${e.customer.name||estName(e)} paid ${money(+row.paid_amount||L.amount)} online for ${inv.num}${invStatus(inv)==='Paid'?'. It\'s paid in full':''}`,{est:e.id,go:{k:'pay',ref:inv.id}})}
     else if(row.status==='processing'){L.status='processing';L.procAt=new Date().toISOString();notify(`${e.customer.name||estName(e)} started a bank payment of ${money(L.amount)}. It takes a few business days`,{est:e.id,go:{k:'pay',ref:L.inv}})}
     else if(row.status==='failed'){L.status='failed';notify(`${inv?inv.num:'An'} online payment failed · ${estName(e)}`,{est:e.id,bad:true,go:{k:'pay',ref:L.inv}})}
@@ -8105,7 +8110,7 @@ async function stripeFees(){if(!SUPA||!SB||PLAT.legacy||PLAT.state!=='ready'||PL
     L.feeChk=Date.now();if(d.error==='unknown action'||d.error==='not_deployed'){PLAT.feeOld=true;break}if(d.pending||d.error||d.fee==null)continue;
     const inv=e.invoices.find(i=>i.id===L.inv),num=inv?inv.num:'invoice',sur=r2(+d.surcharge||0),fee=r2(+d.fee||0),net=r2(Math.max(0,fee-sur)),how=d.type==='us_bank_account'?'bank (ACH)':d.type==='card'?'card':'online';
     L.fee=fee;L.feeNet=r2(+d.net||0);L.feeDone=true;
-    if(net>0&&!(S.expenses||[]).some(x=>x.payLink===L.token))(S.expenses=S.expenses||[]).push({id:uid(),by:'Automatic',added:new Date().toISOString(),auto:true,payLink:L.token,date:L.paidAt?locD(L.paidAt):today(),amount:net,vendor:'Stripe',category:'Payment processing fees',job:e.id,method:'Taken out of the Stripe payout',receipt:'',
+    if(net>0&&!(S.expenses||[]).some(x=>x.payLink===L.token))(S.expenses=S.expenses||[]).push({id:'fee_'+L.token.slice(0,16),by:'Automatic',added:new Date().toISOString(),auto:true,payLink:L.token,date:L.paidAt?locD(L.paidAt):today(),amount:net,vendor:'Stripe',category:'Payment processing fees',job:e.id,method:'Taken out of the Stripe payout',receipt:'',
       note:`Stripe fee on ${num}. The customer paid ${money(+d.gross||0)} by ${how}. Stripe kept ${money(fee)} and deposits ${money(+d.net||0)}.${sur>0?` The customer paid a ${money(sur)} card fee on top, so the cost to you is ${money(net)}.`:''}`});
     touch(e)}save();if(['est','finance','today'].includes(V.view))render()}finally{PLAT.chkFee=false}}
 function payCardH(){const s=S.settings,res=ui.payPing;
@@ -9673,7 +9678,7 @@ function pickFile(accept,cb){const f=$('#fileIn');f.accept=accept;f.value='';f.o
 function parseCSV(t){const rows=[];let row=[],cur='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){cur+='"';i++}else q=false}else cur+=c}else if(c==='"')q=true;else if(c===','){row.push(cur);cur=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(cur);rows.push(row);row=[];cur=''}else cur+=c}if(cur||row.length){row.push(cur);rows.push(row)}return rows.filter(r=>r.some(x=>x.trim()))}
 
 /* ---------- boot ---------- */
-S.estimates.forEach(normEst);
+S.estimates.forEach(normEst);if(Array.isArray(S.expenses))S.expenses=dedupeFees(S.expenses);
 if(!REMOTE&&S.settings.lastMonth!==CUR){const prev=S.settings.lastMonth;S.settings.lastMonth=CUR;save();setTimeout(()=>toast(`New monthly price list active: ${monTag(CUR)} (was ${monTag(prev)})`),400)}
 render();
 if(SUPA&&SIGNTOK)bootSign();else if(SUPA&&PAYTOK)bootPay();else if(SUPA)bootSupa();else if(CLOUD)bootCloud();
