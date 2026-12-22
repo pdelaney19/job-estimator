@@ -4795,7 +4795,7 @@ function renderPlanSide(){
     side.innerHTML=`<h4>Floor plan</h4>${bg?`<div class="bgbox"><div class="kv"><span>Plan image</span><b>${esc(bg.name||'Imported plan')}</b></div>
       <div class="kv"><span>Scale</span><b>${bg.scaled?'set ✓':'<span style="color:var(--warn)">not set yet</span>'}</b></div>
       <label class="f">Image strength<input type="range" id="pp-bgop" min="0.15" max="1" step="0.05" value="${bg.op??.6}"></label>
-      <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm ${bg.scaled?'':'pri'}" data-a="ptool" data-v="scale">${bg.scaled?'Re-set scale':'Set scale'}</button><button class="btn sm ${bg.scaled?'pri':''}" data-a="ptool" data-v="shape">Trace a room</button><button class="btn sm aibtn" data-a="planAuto">${ICON.spark}Read rooms automatically</button><button class="btn sm ghost danger" data-a="pbgdel">Remove image</button></div></div>`:''}<div><div class="kv"><span>Rooms</span><b>${rooms.length}</b></div><div class="kv"><span>Total floor area</span><b>${fq(tot)} SF</b></div>${e.plan.items.some(i=>i.type==='block')?`<div class="kv"><span>Blocks</span><b>${e.plan.items.filter(i=>i.type==='block').length}</b></div>`:''}</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm ${bg.scaled?'':'pri'}" data-a="ptool" data-v="scale">${bg.scaled?'Re-set scale':'Set scale'}</button><button class="btn sm ${bg.scaled?'pri':''}" data-a="ptool" data-v="shape">Trace a room</button><button class="btn sm ${bg.scaled?'pri':''}" data-a="planTrace">${ICON.spark}Auto-trace rooms</button><button class="btn sm ghost danger" data-a="pbgdel">Remove image</button></div></div>`:''}<div><div class="kv"><span>Rooms</span><b>${rooms.length}</b></div><div class="kv"><span>Total floor area</span><b>${fq(tot)} SF</b></div>${e.plan.items.some(i=>i.type==='block')?`<div class="kv"><span>Blocks</span><b>${e.plan.items.filter(i=>i.type==='block').length}</b></div>`:''}</div>
      ${rooms.length?`<div class="rlist">${rooms.map(r=>`<button data-a="psel" data-id="${r.id}"><span>${esc(r.name)}</span><span class="muted">${fq(roomNet(e.plan,r))} SF</span></button>`).join('')}</div>`:`<p class="muted" style="margin:0;font-size:14px">${bg?'Use <b>Trace room</b> to tap the corners of each room on the plan.':'Draw rooms with <b>Room</b> (rectangles) or <b>Trace room</b> (any shape), or use <b>Import plan</b> to bring in a Houzz scan PDF and trace over it.'}</p>`}
      ${unl?`<button class="btn sm" data-a="plinkAll">${ICON.plus}Add ${unl} room${unl>1?'s':''} to estimate</button>`:''}
      <p class="muted" style="margin:0;font-size:13px">Rooms added to the estimate stay in sync. Change a size here and the area's measurements update automatically.</p>
@@ -4824,6 +4824,111 @@ function renderPlanSide(){
      <div><div class="kv"><span>Area</span><b>${fq(it.w*it.h)} SF</b></div>${hits.map(r=>`<div class="kv"><span>Off ${esc(r.name)}</span><b>− ${fq(overlapArea(r,it))} SF</b></div>`).join('')||'<div class="muted" style="font-size:13.5px">Move it inside a room to take its area off that room’s floor.</div>'}</div>${del}`;return}
   if(it.type==='label'){side.innerHTML=`<h4>Text</h4>${inp('text','Text',it.text)}${inp('size','Size',it.size||.8)}${del}`}
 }
+// ---- free auto-trace: finds the rooms on an imported plan right here in the browser (no AI, no fees) ----
+// Thick dark strokes are walls; door openings (up to ~3.5') get bridged; every closed space inside becomes a room.
+// Room names are read with Tesseract (free, open source, runs on the device) when it loads.
+function trChamfer(src,W,H,D=1.4142){const N=W*H,d=new Float32Array(N);for(let i=0;i<N;i++)d[i]=src[i]?0:1e9;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;let v=d[i];if(!v)continue;if(x>0)v=Math.min(v,d[i-1]+1);if(y>0){v=Math.min(v,d[i-W]+1);if(x>0)v=Math.min(v,d[i-W-1]+D);if(x<W-1)v=Math.min(v,d[i-W+1]+D)}d[i]=v}
+  for(let y=H-1;y>=0;y--)for(let x=W-1;x>=0;x--){const i=y*W+x;let v=d[i];if(!v)continue;if(x<W-1)v=Math.min(v,d[i+1]+1);if(y<H-1){v=Math.min(v,d[i+W]+1);if(x<W-1)v=Math.min(v,d[i+W+1]+D);if(x>0)v=Math.min(v,d[i+W-1]+D)}d[i]=v}
+  return d}
+function trOutline(lab,L,W,H,i0){ // walk the pixel edges around region L (region kept on the right), corners only
+  const at=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&lab[y*W+x]===L,DX=[1,0,-1,0],DY=[0,1,0,-1];
+  const sx=i0%W,sy=(i0-sx)/W;let x=sx,y=sy,d=0;const pts=[];let n=0;
+  do{const R=d===0?[x,y]:d===1?[x-1,y]:d===2?[x-1,y-1]:[x,y-1],Lf=d===0?[x,y-1]:d===1?[x,y]:d===2?[x-1,y]:[x-1,y-1];
+    let nd=d;if(at(Lf[0],Lf[1]))nd=(d+3)%4;else if(!at(R[0],R[1]))nd=(d+1)%4;
+    if(nd!==d||!pts.length)pts.push([x,y]);d=nd;x+=DX[d];y+=DY[d]}while((x!==sx||y!==sy)&&++n<4e6);
+  return pts}
+function trDP(pts,eps){ // Douglas-Peucker on a closed outline
+  if(pts.length<5)return pts;let a=0,b=0,best=-1;pts.forEach((p,i)=>{const d=Math.hypot(p[0]-pts[0][0],p[1]-pts[0][1]);if(d>best){best=d;b=i}});
+  const run=(s,t)=>{const out=[],rec=(i,j)=>{const p=s[i],q=s[j],L=Math.hypot(q[0]-p[0],q[1]-p[1])||1;let m=-1,k=-1;for(let n=i+1;n<j;n++){const d=Math.abs((q[0]-p[0])*(p[1]-s[n][1])-(p[0]-s[n][0])*(q[1]-p[1]))/L;if(d>m){m=d;k=n}}
+    if(m>eps){rec(i,k);rec(k,j)}else out.push(p)};rec(0,s.length-1);return out};
+  const A=pts.slice(a,b+1),B=pts.slice(b).concat([pts[0]]);return run(A).concat(run(B))}
+function trSquare(pts){ // near-level and near-plumb edges become exactly square
+  const n=pts.length,t=Math.tan(10*Math.PI/180),ty=[],val=[];
+  for(let i=0;i<n;i++){const p=pts[i],q=pts[(i+1)%n],dx=Math.abs(q[0]-p[0]),dy=Math.abs(q[1]-p[1]);ty[i]=dy<=dx*t?'H':dx<=dy*t?'V':'';val[i]=ty[i]==='H'?(p[1]+q[1])/2:ty[i]==='V'?(p[0]+q[0])/2:0}
+  let out=pts.map((p,i)=>{const a=(i-1+n)%n;let x=p[0],y=p[1];[a,i].forEach(k=>{if(ty[k]==='H')y=val[k];else if(ty[k]==='V')x=val[k]});return[x,y]});
+  for(let k=0;k<3;k++)out=out.filter((p,i)=>{const a=out[(i-1+out.length)%out.length],b=out[(i+1)%out.length];return Math.hypot(p[0]-a[0],p[1]-a[1])>1e-6&&Math.abs((p[0]-a[0])*(b[1]-a[1])-(p[1]-a[1])*(b[0]-a[0]))>1e-6});
+  return out}
+function trInPoly(x,y,pts){let c=false;for(let i=0,j=pts.length-1;i<pts.length;j=i++){const a=pts[i],b=pts[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
+async function planTraceFind(e,onStep){const bg=e.plan.bg,u=bgUrl(bg);if(!u)throw new Error('img');
+  const bmp=await createImageBitmap(await (await fetch(u)).blob()),f=Math.min(1,1400/Math.max(bmp.width,bmp.height)),W=Math.round(bmp.width*f),H=Math.round(bmp.height*f),N=W*H;
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,W,H);cx.drawImage(bmp,0,0,W,H);
+  const px=cx.getImageData(0,0,W,H).data,kpx=bg.pw*bg.scale/W,ppf=1/kpx; // feet per working pixel
+  const ink=new Uint8Array(N),dark=new Uint8Array(N);for(let i=0;i<N;i++){const o=i*4,R=px[o],G=px[o+1],B=px[o+2];if(.3*R+.59*G+.11*B<170){dark[i]=1;if(Math.max(R,G,B)-Math.min(R,G,B)<45)ink[i]=1}} // grey or black only: colored furniture and fixtures aren't walls
+  // walls = strokes thicker than ~2" (text, dimension lines and hatching are thinner)
+  const notInk=new Uint8Array(N),notDark=new Uint8Array(N);for(let i=0;i<N;i++){notInk[i]=ink[i]?0:1;notDark[i]=dark[i]?0:1}
+  const dIn=trChamfer(notInk,W,H),th=Math.max(1.6,.09*ppf),core=new Uint8Array(N);for(let i=0;i<N;i++)if(dIn[i]>=th)core[i]=1;
+  // ...and solid shapes fatter than ~14" (sofas, chairs, appliances) aren't walls either
+  const fz=.6*ppf,dDk=trChamfer(notDark,W,H),fat=new Uint8Array(N);for(let i=0;i<N;i++)if(dDk[i]>fz)fat[i]=1;const dF=trChamfer(fat,W,H);
+  const dC=trChamfer(core,W,H);let wall=new Uint8Array(N),nw=0;for(let i=0;i<N;i++)if(ink[i]&&dC[i]<=th+.5&&dF[i]>fz+1.5){wall[i]=1;nw++}
+  if(nw<N*.004)wall=ink; // walls drawn as thin lines: every line counts
+  // bridge doorways: room "cores" are spots more than half a doorway away from any wall
+  const dW=trChamfer(wall,W,H),r=1.75*ppf,lab=new Int32Array(N),stack=[];let L=0;
+  for(let i=0;i<N;i++){if(lab[i]||dW[i]<=r)continue;L++;lab[i]=L;stack.push(i);
+    while(stack.length){const j=stack.pop(),x=j%W;const nb=[x>0?j-1:-1,x<W-1?j+1:-1,j-W,j+W];for(const k of nb)if(k>=0&&k<N&&!lab[k]&&dW[k]>r){lab[k]=L;stack.push(k)}}}
+  // grow every core back out to its walls (8-way, so corners fill square); neighbors meet in their doorways
+  let fr=[];for(let i=0;i<N;i++)if(lab[i])fr.push(i);
+  for(let s=0;s<r+3&&fr.length;s++){const nx=[];for(const j of fr){const x=j%W,Lb=lab[j];for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const xx=x+dx,k=j+dy*W+dx;if(xx<0||xx>=W||k<0||k>=N||lab[k]||wall[k])continue;lab[k]=Lb;nx.push(k)}}fr=nx}
+  // measure each region; anything touching the edge of the picture is outside
+  const cnt=new Int32Array(L+1),edge=new Uint8Array(L+1),bx0=new Int32Array(L+1).fill(W),by0=new Int32Array(L+1).fill(H),bx1=new Int32Array(L+1),by1=new Int32Array(L+1);
+  for(let i=0;i<N;i++){const l=lab[i];if(!l)continue;cnt[l]++;const x=i%W,y=(i-x)/W;if(x<bx0[l])bx0[l]=x;if(x>bx1[l])bx1[l]=x;if(y<by0[l])by0[l]=y;if(y>by1[l])by1[l]=y;if(x===0||x===W-1||i<W||i>=N-W)edge[l]=1}
+  // smooth each room: open (cuts spikes poking through doorways) then close (fills little notches from door swings and fixtures)
+  const rr=Math.max(1.5,.6*ppf),smooth=l=>{const p=Math.ceil(rr)+2,X0=bx0[l]-p,Y0=by0[l]-p,w=bx1[l]-bx0[l]+1+2*p,h=by1[l]-by0[l]+1+2*p,n=w*h;let m=new Uint8Array(n);
+    for(let y=by0[l];y<=by1[l];y++)for(let x=bx0[l];x<=bx1[l];x++)if(lab[y*W+x]===l)m[(y-Y0)*w+(x-X0)]=1;
+    const grow=(a,s)=>{const d=trChamfer(a,w,h,1),o=new Uint8Array(n);for(let i=0;i<n;i++)o[i]=d[i]<=s?1:0;return o},shrink=(a,s)=>{const inv=new Uint8Array(n);for(let i=0;i<n;i++)inv[i]=a[i]?0:1;const g=grow(inv,s);for(let i=0;i<n;i++)g[i]=g[i]?0:1;return g};
+    m=grow(shrink(m,rr),rr);m=shrink(grow(m,rr),rr);
+    // keep only the biggest piece (opening can cut off a sliver)
+    const lb=new Int32Array(n),st=[];let best=0,bf=-1,k=0;for(let i=0;i<n;i++){if(!m[i]||lb[i])continue;k++;let c=0;lb[i]=k;st.push(i);while(st.length){const j=st.pop(),x=j%w;c++;for(const q of [x>0?j-1:-1,x<w-1?j+1:-1,j-w,j+w])if(q>=0&&q<n&&m[q]&&!lb[q]){lb[q]=k;st.push(q)}}if(c>best){best=c;bf=i}}
+    if(bf<0||best<cnt[l]*.5)return null;const o=trOutline(lb,lb[bf],w,h,bf);return o.map(q=>[q[0]+X0,q[1]+Y0])};
+  const ox=bg.x||0,oy=bg.y||0,toFt=p=>[+(ox+(bg.fx?W-p[0]:p[0])*kpx).toFixed(3),+(oy+(bg.fy?H-p[1]:p[1])*kpx).toFixed(3)];
+  const old=e.plan.items.filter(isRoom),rooms=[];
+  for(let l=1;l<=L;l++){if(edge[l]||cnt[l]*kpx*kpx<15)continue;
+    const ol=smooth(l);if(!ol)continue;let pts=trSquare(trDP(ol,Math.max(1.5,.3*ppf)));if(pts.length<3)continue;
+    const fp=pts.map(toFt),a=polyArea(fp);if(a<15)continue;
+    let cxp=0,cyp=0;fp.forEach(p=>{cxp+=p[0];cyp+=p[1]});cxp/=fp.length;cyp/=fp.length;
+    if(old.some(o=>o.type==='poly'?trInPoly(cxp,cyp,o.pts):cxp>=o.x&&cxp<=o.x+o.w&&cyp>=o.y&&cyp<=o.y+o.h))continue; // already drawn
+    rooms.push({px:pts,pts:fp,sf:a,on:true,name:''})}
+  rooms.sort((a,b)=>Math.min(...a.pts.map(p=>p[1]))-Math.min(...b.pts.map(p=>p[1]))||Math.min(...a.pts.map(p=>p[0]))-Math.min(...b.pts.map(p=>p[0])));
+  // room names: read the words printed inside each room
+  if(rooms.length){onStep&&onStep();try{
+    await Promise.race([loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js'),new Promise((_,no)=>setTimeout(()=>no(new Error('slow')),20000))]);
+    const oc=document.createElement('canvas'),g=Math.min(2,2600/Math.max(bmp.width,bmp.height))||1;oc.width=Math.round(bmp.width*g);oc.height=Math.round(bmp.height*g);const ox2=oc.getContext('2d');ox2.fillStyle='#fff';ox2.fillRect(0,0,oc.width,oc.height);ox2.drawImage(bmp,0,0,oc.width,oc.height);
+    const wk=await window.Tesseract.createWorker('eng');
+    const res=await Promise.race([wk.recognize(oc),new Promise((_,no)=>setTimeout(()=>no(new Error('slow')),60000))]).finally(()=>wk.terminate());
+    const k2=W/oc.width,RW=/^(kitchen|kit|bath|bathroom|bth|bed|bedroom|bdrm|br|living|dining|din|family|fam|laundry|ldry|closet|clo|cl|wic|garage|gar|office|den|basement|bsmt|hall|hallway|foyer|entry|pantry|mud|mudroom|utility|util|mechanical|mech|storage|stor|gym|master|primary|guest|great|room|rm|powder|pwd|rec|media|theater|bonus|loft|nook|porch|sunroom|study|play|playroom|craft|wash|toilet|wc|kids|suite|ensuite|main|upper|lower|front|back|rear|sitting|breakfast|furnace|workshop|shop|lobby|stair|stairs|landing|attic|patio|deck|walk|in|walk-in|half|full|exercise|bar|wine|cellar|sauna|shower|linen|coat|unit|apt|nursery|library|lounge|game|games|tv|bonus)$/i,
+      words=((res&&res.data&&res.data.words)||[]).map(w=>({...w,text:String(w.text||'').replace(/[^A-Za-z0-9-]/g,'')})).filter(w=>w.confidence>45&&(RW.test(w.text)||/^\d$/.test(w.text)));
+    rooms.forEach(rm=>{const ws=words.filter(w=>trInPoly((w.bbox.x0+w.bbox.x1)/2*k2,(w.bbox.y0+w.bbox.y1)/2*k2,rm.px)).sort((a,b)=>(a.bbox.y0-b.bbox.y0)||(a.bbox.x0-b.bbox.x0));
+      if(!ws.length)return;const y0=ws[0].bbox.y0,hgt=ws[0].bbox.y1-y0,line=ws.filter(w=>w.bbox.y0<y0+hgt*1.6).slice(0,4);
+      if(!line.some(w=>w.text.length>=2&&!/^(room|rm|main|upper|lower|front|back|rear|walk|half|full|in|\d+)$/i.test(w.text)))return;
+      rm.name=line.map(w=>w.text.length<=3&&!/^(bed|den|gym|bar|rec|mud|tv|\d+)$/i.test(w.text)?w.text.toUpperCase():w.text.charAt(0).toUpperCase()+w.text.slice(1).toLowerCase()).join(' ').slice(0,40)})}
+  catch(x){console.warn('room names',x)}}
+  let n=old.length;rooms.forEach(rm=>{if(!rm.name)rm.name='Room '+(++n)});return rooms}
+let PLANTR=null;
+function planTraceDraw(body,foot){$('#dialog').innerHTML=`<div class="mback" style="z-index:80"><div class="modal" style="width:560px;height:auto;max-height:94vh"><div class="mh"><div><h3>Auto-trace rooms</h3><p>Finds the walls and rooms on the plan right on this device. Free, no AI.</p></div><button class="ib" data-dc title="Close">${ICON.x}</button></div><div class="mbd stackf">${body}</div><div class="mf">${foot}</div></div></div>`}
+async function planTrace(){const e=curEst(),bg=e&&e.plan.bg;if(!bg){toast('Import a plan first','bad');return}
+  if(!bg.scaled){PL.tool='scale';drawPlan();renderPlanSide();toast('Set the scale first: tap both ends of a printed dimension, then type its length','bad');return}
+  const wait=t=>planTraceDraw(`<div class="empty" style="padding:30px 10px"><div class="ic">${ICON.spark}</div><h3>${t}</h3><p>Usually 5 to 30 seconds.</p></div>`,`<button class="btn" data-dc>Cancel</button>`);
+  wait('Finding the walls and rooms…');await new Promise(r=>setTimeout(r,30));
+  let rooms;try{rooms=await planTraceFind(e,()=>{if($('#dialog .mback'))wait('Reading the room names…')})}catch(x){console.error(x);planTraceDraw(`<div class="qfwarn" style="padding:12px 14px">Couldn’t load the plan picture. Try again in a moment.</div>`,`<button class="btn" data-dc>Close</button>`);return}
+  if(!$('#dialog .mback'))return;
+  if(!rooms.length){planTraceDraw(`<div class="qfwarn" style="padding:12px 14px">No closed rooms were found${e.plan.items.some(isRoom)?' that aren’t already drawn':''}. Plans with thin or broken wall lines may need tracing by hand with <b>Trace a room</b>.</div>`,`<button class="btn" data-dc>Close</button>`);return}
+  PLANTR={est:e.id,rooms};planTraceReview()}
+function planTraceReview(){const P=PLANTR,e=S.estimates.find(x=>x.id===P.est);if(!P||!e)return;const n=P.rooms.filter(r=>r.on).length,measured=e.rooms.some(r=>r.L||r.W||r.items.length);
+  const rows=P.rooms.map((r,i)=>`<tr class="${r.on?'':'off'}"><td><input type="checkbox" class="tr-on" data-i="${i}" ${r.on?'checked':''}></td><td><input class="in tr-nm" data-i="${i}" value="${esc(r.name)}"></td><td class="pa-sf">${fq(Math.round(r.sf))} SF</td><td class="muted" style="font-size:12px">${r.pts.length===4?'':r.pts.length+' corners'}</td></tr>`).join('');
+  planTraceDraw(`<div class="pa-wrap"><table class="pa-t"><thead><tr><th></th><th>Room</th><th>Floor</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
+    <p class="muted" style="margin:0;font-size:13px">Untick anything that isn’t a room (a stair, a chase, a closet you don’t need). Wide openings with no door can join two rooms into one: split them after with the corner dots. Check each outline against the plan before pricing.</p>
+    <label class="ck2"><input type="checkbox" id="tr-link" ${measured?'':'checked'}> Also add them to the estimate as areas</label>`,
+    `<button class="btn" data-dc>Cancel</button><button class="btn pri" id="tr-go" ${n?'':'disabled'}>Add ${n} room${n===1?'':'s'}</button>`);
+  const d=$('#dialog');d.querySelectorAll('.tr-on').forEach(c=>c.onchange=()=>{P.rooms[+c.dataset.i].on=c.checked;c.closest('tr').classList.toggle('off',!c.checked);const k=P.rooms.filter(r=>r.on).length;$('#tr-go').textContent=`Add ${k} room${k===1?'':'s'}`;$('#tr-go').disabled=!k});
+  d.querySelectorAll('.tr-nm').forEach(c=>c.onchange=()=>{P.rooms[+c.dataset.i].name=c.value.trim()||P.rooms[+c.dataset.i].name});
+  $('#tr-go').onclick=()=>planTraceApply($('#tr-link').checked)}
+function planTraceApply(link){const P=PLANTR,e=S.estimates.find(x=>x.id===P.est);if(!e)return;let n=0;
+  P.rooms.filter(r=>r.on).forEach(r=>{const p=r.pts,xs=p.map(q=>q[0]),ys=p.map(q=>q[1]);let it;
+    if(p.length===4&&new Set(xs).size===2&&new Set(ys).size===2){const x=Math.min(...xs),y=Math.min(...ys);it={id:uid(),type:'room',x,y,w:r2(Math.max(...xs)-x),h:r2(Math.max(...ys)-y),name:r.name,H:8}}
+    else it={id:uid(),type:'poly',pts:p,name:r.name,H:8};
+    e.plan.items.push(it);if(link)planLink(e,it);n++});
+  PLANTR=null;$('#dialog').innerHTML='';PL.sel=null;PL.tool='select';planCommit();
+  toast(`${n} room${n===1?'':'s'} traced${link?' and added to the estimate':''}. Check each outline against the plan; Undo takes them all back`)}
 // ---- read the rooms off an imported plan with the AI ----
 async function planImgB64(bg){const u=bgUrl(bg);if(!u)return null;
   const blob=await (await fetch(u)).blob(),bmp=await createImageBitmap(blob),sc=Math.min(1,2000/Math.max(bmp.width,bmp.height));
@@ -8684,6 +8789,7 @@ const A={
  // floor plan
  ptool:a=>{PL.tool=a.dataset.v;PL.temp=null;PL.scaleA=null;PL.cursor=null;if(PL.tool!=='select')PL.sel=null;if(PL.tool==='scale'&&!curEst().plan.bg)toast('Tip: Set scale is for an imported plan. Use Import plan first');render()},
  planAuto:()=>planAuto(),
+ planTrace:()=>planTrace(),
  pbgdel:async()=>{const e=curEst();if(!await ask({title:'Remove the plan image?',msg:'Your traced rooms stay. Only the background picture is removed.',ok:'Remove image',danger:true}))return;const bg=e.plan.bg;delete e.plan.bg;if(bg&&bg.asset&&PLAT.assets)PLAT.assets.delete(bg.asset).catch(()=>{});PL.tool='select';planCommit()},
  pzoom:a=>{const e=curEst(),vb=PL.vb[e.id];zoomAt({x:vb.x+vb.w/2,y:vb.y+vb.h/2},+a.dataset.v)},
  pfit:()=>{fitPlan(curEst());drawPlan()},
