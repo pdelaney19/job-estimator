@@ -263,7 +263,9 @@ Deno.serve(async (req) => {
     if (req.method !== "POST") return json({ error: "POST only" }, 405);
     const body = await req.json().catch(() => ({}));
     const action = String(body.action || "");
-    if (action === "ping") return json({ ok: true, keys: !!(CLIENT_ID && CLIENT_SECRET), env: LIVE ? "production" : "sandbox", db: !!SERVICE_KEY });
+    if (action === "ping") return json({ ok: true, keys: !!(CLIENT_ID && CLIENT_SECRET), env: LIVE ? "production" : "sandbox", db: !!SERVICE_KEY,
+      // the Client ID is public (it is in the Intuit sign-in link); its shape shows a bad paste. Never report the secret.
+      id: { len: CLIENT_ID.length, start: CLIENT_ID.slice(0, 4), end: CLIENT_ID.slice(-3), odd: /[^A-Za-z0-9]/.test(CLIENT_ID) }, secretLen: CLIENT_SECRET.length });
 
     const who = await whoAmI(req);
     if (!who) return json({ error: "signin" }, 401);
