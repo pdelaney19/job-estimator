@@ -7202,13 +7202,16 @@ function mailCardH(){const m=ui.mail,adm=PLAT.role==='owner'||PLAT.role==='admin
     <li>In Supabase → Edge Functions → <b>Secrets</b>: <span class="mono">MS_CLIENT_ID</span> (the app’s Application ID) and <span class="mono">MS_CLIENT_SECRET</span> (the secret’s Value).</li>
     <li>Deploy a function named <span class="mono">mail</span> with <span class="mono">supabase/functions/mail/index.ts</span>, and turn <b>off</b> JWT verification for it.</li></ol></details>`:''}
   </div></div>`}
-// the PDF of what's open in the preview, small enough to email
+// PDFs are a picture of the page: draw it as sharp as the device allows (iPhones and iPads stop drawing past about 16 million pixels)
+const pdfMaxScale=el=>{const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  return Math.max(1,Math.sqrt((ios?1.6e7:2.5e8)/Math.max(1,el.scrollWidth*el.scrollHeight)))};
+// the PDF of what's open in the preview: as sharp as it can be while still small enough to email
 async function pvPdfBlob(){const wrap=document.querySelector('#preview .pvscroll');if(!wrap)return null;
   await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js');hydratePhotos();await new Promise(r=>setTimeout(r,300));
   await Promise.all([...wrap.querySelectorAll('img')].map(i=>i.complete&&i.naturalWidth?0:new Promise(r=>{i.addEventListener('load',r,{once:true});i.addEventListener('error',r,{once:true});setTimeout(r,10000)})));
   const make=(sc,q)=>window.html2pdf().set({margin:[0.35,0,0.4,0],image:{type:'jpeg',quality:q},html2canvas:{scale:sc,backgroundColor:'#ffffff',useCORS:true,scrollX:0,scrollY:0},jsPDF:{unit:'in',format:'letter',orientation:'portrait'},pagebreak:{mode:['css','legacy'],before:'.newpage',avoid:['tr','figure','.droom h4','.dsum','.sigs','.dplan','.dnotes','.dparties']}}).from(wrap).outputPdf('blob');
   // the snapshot is taken from where the app screen is scrolled: start from the top, or the PDF comes out pushed down or blank
-  const keepY=window.scrollY,keepX=window.scrollX;wrap.classList.add('pdfing');window.scrollTo(0,0);try{let b=await make(2,.92);if(b.size>2.7e6)b=await make(1.4,.8);if(b.size>2.7e6)b=await make(1.1,.7);return b}finally{wrap.classList.remove('pdfing');window.scrollTo(keepX,keepY)}}
+  const keepY=window.scrollY,keepX=window.scrollX;wrap.classList.add('pdfing');window.scrollTo(0,0);try{let b;const mx=pdfMaxScale(wrap);for(const [sc,q] of [[3,.85],[2.5,.8],[2,.7],[2,.55],[1.6,.55],[1.25,.55]]){if(sc>mx&&sc>1.25)continue;b=await make(Math.min(sc,mx),q);if(b.size<=2.7e6)break}return b}finally{wrap.classList.remove('pdfing');window.scrollTo(keepX,keepY)}}
 const blob64=b=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]||'');r.readAsDataURL(b)});
 // the job an email belongs to: the document that's open, else the job on screen
 function mailJob(){const id=$('#preview').innerHTML&&PVSOW&&PVSOW.est||(V.view==='est'&&V.id);return id&&S.estimates.find(e=>e.id===id)||null}
@@ -9694,7 +9697,7 @@ async function makePdf(opt){opt=opt||{};
     wrap.classList.add('pdfing');
     // the snapshot is taken from where the app screen is scrolled; start from the top so page 1 isn't pushed down
     const keepY=window.scrollY,keepX=window.scrollX;window.scrollTo(0,0);let blob;
-    try{blob=await window.html2pdf().set({margin:[0.35,0,0.4,0],image:{type:'jpeg',quality:0.95},html2canvas:{scale:2,backgroundColor:'#ffffff',useCORS:true,scrollX:0,scrollY:0},jsPDF:{unit:'in',format:'letter',orientation:'portrait'},pagebreak:{mode:['css','legacy'],before:'.newpage',avoid:['tr','figure','.droom h4','.dsum','.sigs','.dplan','.dnotes','.dparties']}}).from(wrap).outputPdf('blob')}finally{window.scrollTo(keepX,keepY)}
+    try{blob=await window.html2pdf().set({margin:[0.35,0,0.4,0],image:{type:'jpeg',quality:0.9},html2canvas:{scale:Math.min(3,pdfMaxScale(wrap)),backgroundColor:'#ffffff',useCORS:true,scrollX:0,scrollY:0},jsPDF:{unit:'in',format:'letter',orientation:'portrait'},pagebreak:{mode:['css','legacy'],before:'.newpage',avoid:['tr','figure','.droom h4','.dsum','.sigs','.dplan','.dnotes','.dparties']}}).from(wrap).outputPdf('blob')}finally{window.scrollTo(keepX,keepY)}
     wrap.classList.remove('pdfing');
     const fname=(PVT||'Document').replace(/[\\/:*?"<>|]+/g,'').trim()+'.pdf';let ok=false,shared=false;
     // On a phone, hand the PDF straight to the share sheet (Messages, Mail, etc.)
