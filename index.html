@@ -1466,6 +1466,7 @@ label.f{font-size:14.5px;font-weight:600}
 .ecm{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.ecm b{font-size:18px}.ecm>span{color:var(--ink2);font-size:15px;overflow:hidden;text-overflow:ellipsis}
 .ecad{display:flex;align-items:center;gap:6px}.ecad svg{width:16px;height:16px;flex:none}.ecad em{font-style:normal;color:var(--ink3)}
 .ecx{font-size:14px!important;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:2px}.ecx i{font-style:normal;font-size:12.5px;font-weight:700;padding:2px 10px;border-radius:99px;background:var(--accbg);color:var(--acc)}
+.ekind{display:flex!important;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:6px}.ekind small{font-size:12.5px;color:var(--ink3,#888)}
 .eca{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .jdcust{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--line2);border-radius:12px;padding:12px 14px}.jdcust span{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.jdcust svg{width:18px;height:18px}
 @media(max-width:760px){.ecad em,.ecad .ecdot{display:none}.ecb{flex-wrap:wrap;padding:14px;gap:12px;margin-bottom:12px}.ecav{width:42px;height:42px}.eca{width:100%;justify-content:stretch}.eca .btn{flex:1;justify-content:center}}
@@ -2840,7 +2841,7 @@ function render(){
   if(PLAT.state==='ready'||PLAT.state==='local'){
     const okView=vw=>vw==='est'?(can('estimates')||can('projects')||(can('mitigation')&&isMit(curEst()))):vw==='settings'||!VPERM[vw]||can(VPERM[vw]);
     if(!okView(V.view)){const to=['list','projects','mitigation','settings'].find(okView);V={view:to,id:null,tab:'items',from:to}}
-    if(V.view==='est'&&((V.tab==='bill'&&!can('billing'))||((V.tab==='sched'||V.tab==='rem'||V.tab==='punch'||V.tab==='wo')&&!can('projects'))))V.tab='items'}
+    if(V.view==='est'&&((V.tab==='bill'&&!can('billing'))||((V.tab==='sched'||V.tab==='rem'||V.tab==='punch'||V.tab==='wo')&&!can('projects'))||((V.tab==='sched'||V.tab==='rem')&&noSched(curEst()))))V.tab='items'}
   renderNav();
   const v=$('#view');
   const auth=PLAT.state==='login'||PLAT.state==='newpass'||PLAT.state==='pending';document.body.classList.toggle('authscreen',auth);
@@ -3005,7 +3006,7 @@ function setPhoneUI(v){try{localStorage.setItem(PHKEY,v)}catch(e){}if(v==='class
 // the sections of a job, in the order they're used
 function jobSecs(e){const approved=e.status==='Approved',P=can('projects');
   return[['items','list','Estimate',true],['claim','shield','Insurance claim',isIns(e)],['plan','plan','Floor plan',true],['photos','camera','Photos',true],['mat','tag','Materials',true],['mit','drop','Drying',isMit(e)&&can('mitigation')],
-    ['sched','cal','Schedule',approved&&P],['rem','bell','Reminders',approved&&P],['wo','clip','Work orders',approved&&P],['punch','check','Closeout',approved&&P],['bill','doc','Billing',approved&&can('billing')]].filter(s=>s[3])}
+    ['sched','cal','Schedule',approved&&P&&!noSched(e)],['rem','bell','Reminders',approved&&P&&!noSched(e)],['wo','clip','Work orders',approved&&P],['punch','check','Closeout',approved&&P],['bill','doc','Billing',approved&&can('billing')]].filter(s=>s[3])}
 function jobHome(e){const approved=e.status==='Approved',ph=(e.customer.phone||'').replace(/[^\d+]/g,''),addr=[e.address,e.city,[e.st,e.zip].filter(Boolean).join(' ')].filter(Boolean).join(', ');
   const p=e.project,pct=approved&&p?projPct(e):0,secs=jobSecs(e),run=secs.filter(s=>RUNTABS.includes(s[0])),job=secs.filter(s=>!RUNTABS.includes(s[0]));
   const big=(on,attrs,icon,label)=>on?`<${attrs.startsWith('href')?'a':'button'} class="jbig" ${attrs}>${ICON[icon]}<span>${label}</span></${attrs.startsWith('href')?'a':'button'}>`:`<span class="jbig off">${ICON[icon]}<span>${label}</span></span>`;
@@ -3207,8 +3208,8 @@ function viewEst0(){
    <button data-a="tab" data-v="plan" class="${V.tab==='plan'?'on':''}">${ICON.plan}Floor plan${nPlan?`<span class="cnt">${e.plan.items.filter(i=>i.type==='room').length} rooms</span>`:''}</button>   <button data-a="tab" data-v="photos" class="${V.tab==='photos'?'on':''}">${ICON.camera}Photos${e.photos.length?`<span class="cnt">${e.photos.length}</span>`:''}</button>
    <button data-a="tab" data-v="mat" class="${V.tab==='mat'?'on':''}">${ICON.tag}Materials${e.materials.length?`<span class="cnt">${e.materials.filter(m=>m.status==='Picked up').length}/${e.materials.length}</span>`:''}</button>
    ${isMit(e)&&can('mitigation')?`<button data-a="tab" data-v="mit" class="${V.tab==='mit'?'on':''}">${ICON.drop}Drying${dryStat(e).due?'<span class="cnt cntred">!</span>':''}</button>`:''}
-   <button data-a="tab" data-v="sched" style="${can('projects')?'':'display:none'}" class="${V.tab==='sched'?'on':''}" ${approved?'':'disabled title="Available once the estimate is approved"'}>${ICON.cal}Schedule${approved&&e.schedule.length?`<span class="cnt">${e.schedule.filter(x=>x.status==='Done').length}/${e.schedule.length}</span>`:''}</button>
-   ${approved&&can('projects')?(()=>{const rs=remindersFor(e),due=rs.filter(r=>r.over||r.today).length,fl=Object.keys(e.project&&e.project.remFlag||{}).length;
+   <button data-a="tab" data-v="sched" style="${can('projects')&&!noSched(e)?'':'display:none'}" class="${V.tab==='sched'?'on':''}" ${approved?'':'disabled title="Available once the estimate is approved"'}>${ICON.cal}Schedule${approved&&e.schedule.length?`<span class="cnt">${e.schedule.filter(x=>x.status==='Done').length}/${e.schedule.length}</span>`:''}</button>
+   ${approved&&can('projects')&&!noSched(e)?(()=>{const rs=remindersFor(e),due=rs.filter(r=>r.over||r.today).length,fl=Object.keys(e.project&&e.project.remFlag||{}).length;
      return`<button data-a="tab" data-v="rem" class="${V.tab==='rem'?'on':''}">${ICON.bell}Reminders${due||fl?`<span class="cnt cntred">${due+fl}</span>`:rs.length?`<span class="cnt">${rs.length}</span>`:''}</button>`})():''}
    ${approved&&can('projects')?(()=>{const w=activeWOs(e),need=w.filter(s=>woPaid(s)>0&&r2((+s.wo.pay||0)-woPaid(s))>0.005&&!hasFinalWaiver(s)).length;return`<button data-a="tab" data-v="wo" class="${V.tab==='wo'?'on':''}">${ICON.clip}Work orders${w.length?`<span class="cnt">${w.length}</span>`:''}</button>`})():''}
    ${approved&&can('projects')?(()=>{const P=e.punch||[],open=P.filter(x=>!x.done).length,signed=e.closeout&&e.closeout.signedAt;return`<button data-a="tab" data-v="punch" class="${V.tab==='punch'?'on':''}">${ICON.check}Closeout${signed?'<span class="cnt" style="background:var(--okbg);color:var(--ok)">Signed</span>':P.length?`<span class="cnt">${P.length-open}/${P.length}</span>`:''}</button>`})():''}
@@ -3237,6 +3238,7 @@ function viewEst0(){
     ${f('claim','Claim / reference #','','Optional')}${f('carrier','Insurance carrier','','Optional')}${f('date','Estimate date')}${f('title','Job description','','e.g. Kitchen water loss')}
     ${can('mitigation')?(()=>{const on=e.mitJob===true||(e.mitJob!==false&&hasMitItems(e)),auto=on&&e.mitJob!==true,ap=e.status==='Approved';
       return`<label class="ck2 span4"><input type="checkbox" id="e-mitJob" data-c="est" data-k="mitJob" ${on?'checked':''}> Water mitigation / drying job${auto?' <span class="muted">(on automatically: this estimate has Water Mitigation line items)</span>':''}${on?(ap?' — it’s in <b>Mitigation</b>: techs can see the scope and log equipment and dry checks on the <b>Drying</b> tab':' — goes to <b>Mitigation</b> for the techs once the estimate is approved'):' — once approved, it goes to Mitigation for equipment, moisture readings and dry checks'}</label>`})():''}
+    <label class="f span4">Type of work<select class="in" id="e-kind" data-c="est" data-k="kind">${KINDS.map(([k,l])=>`<option value="${k}" ${(e.kind||'')===k?'selected':''}>${l}</option>`).join('')}</select><small class="muted" style="font-weight:400">${noSched(e)?'No trade schedule or check-in reminders once it\u2019s approved':'Approval sets up a trade schedule and check-in reminders'}</small></label>
     <label class="ck2 span4"><input type="checkbox" id="e-insJob" data-c="est" data-k="insJob" ${isIns(e)?'checked':''} ${e.carrier||e.claim?'disabled':''}> Insurance job${isIns(e)?' — claim details and money are on the <b>Claim</b> tab':' — adds a Claim tab for the adjuster, RCV/ACV, depreciation and supplements'}</label>
    </div></div>`;
   const addH=`<div class="addarea"><button class="btn" data-a="addRoom" data-t="int">${ICON.plus}Interior room</button><button class="btn" data-a="addRoom" data-t="roof">${ICON.plus}Roof / exterior</button><button class="btn" data-a="addRoom" data-t="gen">${ICON.plus}General / other area</button>${addonOn('ai')?`<button class="btn aibtn" data-a="aiAdd">${ICON.spark}Add with AI</button>`:''}${e.rooms.some(r=>r.items.length>1)?`<span style="flex:1"></span><button class="btn ghost" style="border-style:solid;border-color:transparent" data-a="sortAll">${ICON.sort}Organize all areas</button>`:''}</div>`;
@@ -3294,7 +3296,8 @@ function estCustBar(e){const c=e.customer||{},addr=[e.address,e.city,[e.st,e.zip
    <div class="ecm"><b>${esc(c.name||'No customer yet')}</b>${isBiz(c)?`<span>${ICON.home}Business${c.contact?' · Attn: '+esc(c.contact):''}</span>`:''}
     <span>${[c.phone,c.email].filter(Boolean).map(esc).join(' · ')||'No phone or email yet'}</span>
     <span class="ecad">${ICON.pin}${esc(addr||'No job address yet')}${e.zip?`<span class="ecdot">·</span><em>prices for zip ${esc(e.zip)}</em>`:''}</span>
-    ${extra.length||tags.length?`<span class="ecx">${tags.map(t=>`<i>${t}</i>`).join('')}${esc(extra.join(' · '))}</span>`:''}</div>
+    ${extra.length||tags.length?`<span class="ecx">${tags.map(t=>`<i>${t}</i>`).join('')}${esc(extra.join(' · '))}</span>`:''}
+    ${ed?`<span class="ekind"><span class="seg">${[['','Project'],['product','Product'],['service','Service']].map(([k,l])=>`<button data-a="estKind" data-v="${k}" class="${(e.kind||'')===k?'on':''}">${l}</button>`).join('')}</span><small>${noSched(e)?'No trade schedule or check-in reminders':'Trade schedule and check-in reminders once approved'}</small></span>`:noSched(e)?`<span class="ecx"><i>${e.kind==='product'?'Product only':'Service only'}</i></span>`:''}</div>
    <div class="eca">${ed&&e.custId&&e.kitchen&&addonOn('kitchen')?`<button class="btn sm" data-a="kdOpenEst">${ICON.box}Kitchen design</button>`:''}${has&&ed?`<button class="btn sm" data-a="custOfEst">${ICON.user}Customer profile</button>`:''}${ed?`<button class="btn sm ${ok?'':'pri'}" data-a="jobDet">${ok?'Edit job details':ICON.plus+(has?'Add the job address':'Add customer &amp; address')}</button>`:''}</div></div>`}
 // the only place to change the job's address, zip, claim and description; customer contact info changes in their profile
 function jobDetDialog(e){custSync();const cu=e.custId&&custById(e.custId),c=e.customer||{},mitOn=hasMitOn(e),insLock=!!(e.carrier||e.claim);
@@ -3311,6 +3314,7 @@ function jobDetDialog(e){custSync();const cu=e.custId&&custById(e.custId),c=e.cu
     ${f('date','Estimate date',e.date)}
     <div class="span2" style="display:flex;flex-direction:column;gap:8px">
      ${can('mitigation')?`<label class="ck2"><input type="checkbox" id="jd-mit" ${mitOn?'checked':''}> Water mitigation / drying job</label>`:''}
+     <label class="f">Type of work<select class="in" id="jd-kind">${KINDS.map(([k,l])=>`<option value="${k}" ${(e.kind||'')===k?'selected':''}>${l}</option>`).join('')}</select></label>
      <label class="ck2"><input type="checkbox" id="jd-ins" ${isIns(e)?'checked':''} ${insLock?'disabled':''}> Insurance job${insLock?' <span class="muted">(on because there’s a claim # or carrier)</span>':''}</label></div></div>
    <div class="mf"><button class="btn" data-dc>Cancel</button><button class="btn pri" id="jdOk">Save</button></div></div></div>`;
   if($('#jdProf'))$('#jdProf').onclick=()=>{$('#dialog').innerHTML='';V={view:'customer',id:cu.id,tab:'items',from:'customers'};window.scrollTo(0,0);render()};
@@ -3320,6 +3324,7 @@ function jobDetDialog(e){custSync();const cu=e.custId&&custById(e.custId),c=e.cu
     ['address','city','st','zip','title','claim','carrier','date'].forEach(k=>e[k]=g(k));
     let msg='Job details saved';if((e.zip||'')!==oldZip&&e.zip){const z=lookupZip(e.zip);e.factor=z;if(z.state&&!e.st)e.st=z.state;reprice(e);msg+=` — prices set for ${z.label}`}
     const m=$('#jd-mit');if(m&&m.checked!==mitOn)e.mitJob=m.checked;
+    const kd=$('#jd-kind');if(kd&&kd.value!==(e.kind||''))kindSet(e,kd.value);
     const ins=$('#jd-ins');if(ins&&!ins.disabled&&ins.checked!==isIns(e))e.insJob=ins.checked;    $('#dialog').innerHTML='';custSync();touch(e);save();render();toast(msg)};
   setTimeout(()=>{const el=$('#jd-cname')||$('#jd-address');el&&el.focus()},40)}
 function mHead(e){return`<div class="mhd"><button class="ib mbk" data-a="nav" data-v="${V.from||'list'}" aria-label="Back">${ICON.back}</button>
@@ -3658,6 +3663,12 @@ const descFor=li=>(li.act==='&'?'R&R ':li.act==='-'?'Remove ':li.act==='R'?'Deta
 // Overhead & profit shown on the customer copy? Auto-on for insurance jobs (claim # or carrier entered) unless set by hand.
 const opShown=e=>e.showOP!=null?e.showOP:!!(e.carrier||e.claim||e.insJob);
 const isIns=e=>!!(e&&(e.carrier||e.claim||e.insJob));
+// selling a product or a service only: no trade schedule and no check-in reminders once it's approved
+const noSched=e=>!!e&&(e.kind==='product'||e.kind==='service');
+const KINDS=[['','Project with trades'],['product','Product only'],['service','Service only']];
+function kindSet(e,v){const was=noSched(e);e.kind=v==='product'||v==='service'?v:'';if(!e.kind)delete e.kind;
+  if(noSched(e)&&!was&&e.schedule)e.schedule=e.schedule.filter(t=>t.status==='Done'||t.status==='In progress'||(t.log||[]).length);
+  if(!noSched(e)&&was&&e.status==='Approved'&&e.project&&!(e.schedule||[]).length)e.schedule=tradesIn(e).map(newTask)}
 // Line prices for the customer copy. When O&P is hidden it is spread into every line so the lines still add up to the total.
 function custPrices(e,t){
   const L=new Map(),rooms={};const fold=!opShown(e)&&(t.oh||t.pr)&&t.sub>0;const k=fold?(t.sub+t.oh+t.pr)/t.sub:1;
@@ -4912,7 +4923,7 @@ const canTeam=()=>{const r=PLAT.testRole||PLAT.role;return PLAT.testRole?['owner
 // actions and fields that need a permission
 const APERM={techWa:'mitigation',techWaSign:'mitigation',techWaSend:'mitigation',wetArea:'mitigation',dryNew:'mitigation',mkMode:'mitigation',mkUndo:'mitigation',ldForm:'estimates',ldLog:'estimates',ldStep:'estimates',ldAns:'estimates',ldReopen:'estimates',ldWinP:'estimates',finAR:'finance',arRemind:'billing',arOpen:'billing',arJob:'billing',aiNew:'estimates',aiAdd:'estimates',psAdd:'estimates',psDel:'estimates',psSaveDef:'estimates',cdNew:'settings',cdEdit:'settings',cdTpl:'settings',addonT:'settings',warrAct:'projects',warrCall:'projects',warrCallEdit:'projects',themeSet:'settings',subEdit:'subs',dryCheck:'mitigation',dryCheckEdit:'mitigation',dryEqAdd:'mitigation',dryEqOff:'mitigation',dryEqDel:'mitigation',dryPt:'mitigation',dryPtEdit:'mitigation',dryLog:'mitigation',eqNew:'mitigation',eqEdit:'mitigation',newEst:'estimates',ldNew:'estimates',ldEdit:'estimates',ldEst:'estimates',dupEst:'estimates',updPL:'estimates',delEst:'delete',sowModal:'workorders',genSow:'workorders',sowX:'workorders',subSow:'workorders',taskSow:'workorders',
  tsAssign:'projects',autoSched:'projects',syncTrades:'projects',addTask:'projects',delTask:'projects',invNew:'billing',impNew:'estimates',invOnlyNew:'billing',custInv:'billing',invOnlyEdit:'billing',invEdit:'billing',invDel:'billing',invSent:'billing',payNew:'billing',payEdit:'billing',payDel:'billing',subPay:'billing',subPayDel:'billing',
- insPay:'estimates',insPayDel:'estimates',insSup:'estimates',woDoc:'billing',woDocDel:'billing',subDocs:'subs',puAdd:'projects',warrDocV:'projects',warrAttach:'projects',warrReset:'settings',lwGen:'projects',puNew:'projects',puGo:'projects',puTog:'projects',puEdit:'projects',cloSign:'projects',cloSend:'projects',cloComplete:'projects',cloUnsign:'projects',cloClr:'projects',cloEditSign:'projects',cloReopen:'projects',tplSave:'estimates',tplDel:'estimates',tplUse:'estimates',coNew:'estimates',coAdd:'estimates',coCustom:'estimates',coDelLine:'estimates',coApprove:'estimates',coDecline:'estimates',coUndo:'estimates',coDelete:'estimates',lpDup:'estimates',lpUnapprove:'estimates',lpDel:'delete',expAdd:'finance',refEdit:'billing',expEdit:'finance',expCsv:'finance',payLink:'billing',pvPay:'billing',payCancel:'billing',payOnT:'settings',payPing:'settings',qboGoSet:'finance',qboRefresh:'finance',qboSync:'finance',qboConnect:'settings',qboOff:'settings',pvSign:'estimates',pvRepSign:'estimates',woSign:'workorders',waReset:'settings',waView:'estimates',waSend:'estimates',waInPerson:'estimates',waUnsign:'estimates',signSend:'estimates',coSign:'estimates',signCancel:'estimates',qbOpen:'finance',finCalGo:'finance',finGo:'billing',qbDl:'finance',matCycle:'estimates',matAdd:'estimates',matDel:'estimates',matBuild:'estimates',importCSV:'prices',newItem:'prices',saveItem:'prices',resetItem:'prices',delItem:'prices',addZip:'prices',delZip:'prices',addSub:'subs',delSub:'subs',
+ insPay:'estimates',insPayDel:'estimates',insSup:'estimates',woDoc:'billing',woDocDel:'billing',subDocs:'subs',puAdd:'projects',warrDocV:'projects',warrAttach:'projects',warrReset:'settings',lwGen:'projects',puNew:'projects',puGo:'projects',puTog:'projects',puEdit:'projects',cloSign:'projects',cloSend:'projects',cloComplete:'projects',cloUnsign:'projects',cloClr:'projects',cloEditSign:'projects',cloReopen:'projects',tplSave:'estimates',tplDel:'estimates',tplUse:'estimates',estKind:'estimates',coNew:'estimates',coAdd:'estimates',coCustom:'estimates',coDelLine:'estimates',coApprove:'estimates',coDecline:'estimates',coUndo:'estimates',coDelete:'estimates',lpDup:'estimates',lpUnapprove:'estimates',lpDel:'delete',expAdd:'finance',refEdit:'billing',expEdit:'finance',expCsv:'finance',payLink:'billing',pvPay:'billing',payCancel:'billing',payOnT:'settings',payPing:'settings',qboGoSet:'finance',qboRefresh:'finance',qboSync:'finance',qboConnect:'settings',qboOff:'settings',pvSign:'estimates',pvRepSign:'estimates',woSign:'workorders',waReset:'settings',waView:'estimates',waSend:'estimates',waInPerson:'estimates',waUnsign:'estimates',signSend:'estimates',coSign:'estimates',signCancel:'estimates',qbOpen:'finance',finCalGo:'finance',finGo:'billing',qbDl:'finance',matCycle:'estimates',matAdd:'estimates',matDel:'estimates',matBuild:'estimates',importCSV:'prices',newItem:'prices',saveItem:'prices',resetItem:'prices',delItem:'prices',addZip:'prices',delZip:'prices',addSub:'subs',delSub:'subs',
  supAdd:'settings',supDel:'settings',logoDel:'settings',teamAdd:'settings',teamDel:'settings',teamInv:'settings',projWknd:'projects',custWknd:'projects',puSheet:'projects',inAdd:'estimates',inDel:'estimates',matCmp:'estimates',matUseBest:'estimates',restore:'settings',abNow:'settings',abGet:'settings',abRestore:'settings'};
 const HPERM={pays:'estimates',ins:'estimates',clo:'projects',co:'estimates',coln:'estimates',est:'estimates',room:'estimates',item:'estimates',set:'settings',sup:'settings',team:'settings',pl:'prices',zip:'prices',sub:'subs',pm:'projects',proj:'projects',task:'projects',mat:'estimates',photo:'estimates'};
 const VPERM={kitchen:'estimates',quoteform:'estimates',lead:'estimates',customers:'estimates',customer:'estimates',files:'estimates',mitigation:'mitigation',drying:'mitigation',equipment:'mitigation',leads:'estimates',list:'estimates',projects:'projects',finance:'finance',prices:'prices',subs:'subs'};
@@ -4950,7 +4961,7 @@ function teamNames(){const s=new Set(team().map(m=>nmz(m.name)).filter(Boolean))
 function meTeam(){const em=(PLAT.me&&PLAT.me.email||'').toLowerCase();return em?team().find(m=>(m.email||'').toLowerCase()===em)||null:null}
 // reminders made from the schedule: check in before a trade starts, stop by when it should finish, follow up if it's late
 function remindersFor(e){if(!e.project||!e.schedule)return[];wkFor(e);const rl=S.settings.remLead,lead=Math.max(0,Math.round(rl==null||rl===''?1:+rl||0)),t0=todayL(),done=new Set(e.project.remDone||[]),out=[];
-  e.schedule.forEach(t=>{if(t.status==='Done'||!t.start)return;const who=subLabel(t.subId);
+  (noSched(e)?[]:e.schedule).forEach(t=>{if(t.status==='Done'||!t.start)return;const who=subLabel(t.subId);
     if(t.status!=='In progress'&&t.start>=t0){const d=lead?shiftWD(t.start,-lead):t.start;out.push({key:`${t.id}:pre:${t.start}`,date:d<t0?t0:d,kind:'pre',t,text:who?`Check in with ${who} — ${t.name} starts ${fshort(t.start)}`:`${t.name} starts ${fshort(t.start)}. No sub assigned yet`})}
     if(t.end&&t.end>=t0)out.push({key:`${t.id}:end:${t.end}`,date:t.end,kind:'end',t,text:`Stop by — ${t.name}${who?' ('+who+')':''} should be finished ${fshort(t.end)}`});
     if(t.end&&t.end<t0)out.push({key:`${t.id}:late:${t.end}`,date:addDays(t.end,1),kind:'late',t,text:`Confirm ${t.name} is complete. It was due ${fshort(t.end)}`})});
@@ -5071,7 +5082,7 @@ const subFull=id=>{const s=S.subs.find(x=>x.id===id);return s?(s.company||s.name
 const subOptName=s=>s.nick&&(s.company||s.name)?`${s.nick} — ${s.company||s.name}`:(s.nick||s.company||s.name||'Sub');
 function tradesIn(e){return[...new Set(e.rooms.flatMap(r=>r.items.map(i=>i.cat)))].filter(c=>c!=='FEE').sort((a,b)=>ORDER.indexOf(a)-ORDER.indexOf(b))}
 function newTask(c){return{id:uid(),trade:c,name:CATS[c]||'Task',subId:'',start:'',end:'',days:DUR[c]||1,status:'Pending',notes:''}}
-function initProject(e){if(!e.project){e.project={status:'Not started',start:'',approved:today()};const c=e.custId&&(S.customers||[]).find(x=>x.id===e.custId);if(c&&c.weekends)e.project.weekends=true}if(!e.schedule)e.schedule=[];if(!e.schedule.length)e.schedule=tradesIn(e).map(newTask)}
+function initProject(e){if(!e.project){e.project={status:'Not started',start:'',approved:today()};const c=e.custId&&(S.customers||[]).find(x=>x.id===e.custId);if(c&&c.weekends)e.project.weekends=true}if(!e.schedule)e.schedule=[];if(!e.schedule.length&&!noSched(e))e.schedule=tradesIn(e).map(newTask)}
 function projEnd(e){return e.schedule.reduce((m,t)=>t.end&&t.end>m?t.end:m,'')}
 function projPct(e){const n=e.schedule.length;return n?Math.round(e.schedule.filter(t=>t.status==='Done').length/n*100):0}
 function subOptsH(id){return`<option value="">— Unassigned —</option>${S.subs.map(s=>`<option value="${s.id}" ${s.id===id?'selected':''}>${esc(subOptName(s))}</option>`).join('')}<option value="__new">+ New subcontractor…</option>`}
@@ -5707,7 +5718,7 @@ function leadNext(L){const t0=todayL(),st=leadStat(L);
   if(st==='Won'&&e&&e.project&&!e.schedule.some(t=>t.start))return{date:t0,text:'Won: schedule the trades',due:false};
   return null}
 // "won": approve the lead's estimate, which turns it into a project ready for scheduling
-function leadWin(L){const e=leadEst(L);if(!e)return;e.status='Approved';initProject(e);touch(e);save();toast('Won: it’s a project now. Schedule the trades on its Schedule tab.');V={view:'est',id:e.id,tab:'sched',from:'leads'};render()}
+function leadWin(L){const e=leadEst(L);if(!e)return;e.status='Approved';initProject(e);touch(e);save();toast(noSched(e)?'Won: it’s a job now':'Won: it’s a project now. Schedule the trades on its Schedule tab.');V={view:'est',id:e.id,tab:noSched(e)?'items':'sched',from:'leads'};render()}
 function leadLogDialog(L,after){const now=new Date(),loc=new Date(now-now.getTimezoneOffset()*6e4).toISOString().slice(0,16),sp=leadStep(L);
   $('#dialog').innerHTML=`<div class="mback" style="z-index:85"><div class="modal" style="width:440px;height:auto"><div class="mh"><div><h3>Log a contact</h3><p>${esc(L.name||'Lead')}${sp?' · next step: '+esc(sp.type.toLowerCase()):''}</p></div><button class="ib" data-dc title="Close">${ICON.x}</button></div>
    <div class="mbd stackf"><div class="dcsec">How</div><div class="eqchips" id="llT">${LTYPES.map(t=>`<button type="button" class="${t===(sp?sp.type:'Call')?'on':''}" data-v="${t}">${t}</button>`).join('')}</div>
@@ -5936,7 +5947,7 @@ function calItemsFor(k,from,to,opts){const out=[],me=k===calMe(),pname=calName(k
     const hide=!me&&ev.priv&&ev.owner!==calMe()&&!(ev.invitees||[]).includes(calMe());
     out.push({kind:'ev',date:ev.date,start:ev.allDay?'':ev.start,end:ev.allDay?'':ev.end,title:hide?'Busy':ev.title,sub:hide?'':[ev.loc,own?(ev.invitees||[]).length?`with ${ev.invitees.map(calName).join(', ')}`:'':`from ${calName(ev.owner)}${rs?'':' · reply needed'}`].filter(Boolean).join(' · '),ev,k,pending:inv&&!own&&!rs})});
   const all=opts&&opts.all;
-  S.estimates.filter(e=>e.status==='Approved'&&e.project&&e.project.status!=='Complete'&&(all||e.project.pm===k)).forEach(e=>{wkFor(e);e.schedule.forEach(t=>{if(!t.start||t.status==='Done')return;const s=t.start,en=t.end||t.start;if(en<from||s>to)return;
+  S.estimates.filter(e=>e.status==='Approved'&&e.project&&e.project.status!=='Complete'&&!noSched(e)&&(all||e.project.pm===k)).forEach(e=>{wkFor(e);e.schedule.forEach(t=>{if(!t.start||t.status==='Done')return;const s=t.start,en=t.end||t.start;if(en<from||s>to)return;
     let d=s<from?from:s;const last=en>to?to:en;while(d<=last){if(!isWE(pD(d))||d===s)out.push({kind:'trade',date:d,start:t.tS||'',end:t.tE||'',title:`${t.name}${s!==en?` (${wdCount(s,d)} of ${t.days||wdCount(s,en)})`:''}`,sub:`${estName(e)} · ${subLabel(t.subId)||'no sub yet'}`,e,t,k});d=addDays(d,1)}})});WK.on=false;
   (S.leads||[]).forEach(L=>{if(!L.appt)return;const d=L.appt.slice(0,10);if(d<from||d>to)return;if(!(L.owner===k||(!L.owner&&L.by&&pname&&L.by===pname)))return;
     out.push({kind:'appt',date:d,start:L.appt.length>10?L.appt.slice(11,16):'',end:'',title:`Appointment: ${L.name||'lead'}`,sub:[L.need,[L.address,L.city].filter(Boolean).join(', ')].filter(Boolean).join(' · '),L,k})});
@@ -6144,7 +6155,7 @@ function prevWD(s){const d=pD(s);while(isWE(d))d.setDate(d.getDate()-1);return i
 function shiftWD(s,n){if(!s||!n)return s;const d=pD(s);let k=Math.abs(n),st=n>0?1:-1;while(k>0){d.setDate(d.getDate()+st);if(!isWE(d))k--}return isoD(d)}
 function signedWD(a,b){if(a===b)return 0;return b>a?wdCount(addDays(a,1),b):-wdCount(addDays(b,1),a)}
 function calEsts(){return CAL.scope==='*'?S.estimates.filter(e=>e.status==='Approved'&&e.project&&e.project.status!=='Complete'):[S.estimates.find(e=>e.id===CAL.scope)].filter(Boolean)}
-function calItems(){return calEsts().flatMap((e,pi)=>e.schedule.map(t=>({e,t,pi})))}
+function calItems(){return calEsts().filter(e=>!noSched(e)).flatMap((e,pi)=>e.schedule.map(t=>({e,t,pi})))}
 const wkStart=d=>{const D=pD(d);D.setDate(D.getDate()-D.getDay());return isoD(D)};
 // pick a sensible first week/month: the next scheduled work, else today
 function calInit(){const ds=calItems().filter(x=>x.t.start&&x.t.status!=='Done').map(x=>x.t.start).sort(),t0=todayL(),f=ds.find(d=>d>=t0)||t0;
@@ -7552,7 +7563,7 @@ function signApply(e,L,row){L.status='signed';L.signedAt=row.signed_at;L.name=ro
   const sg={name:row.signed_name,at:row.signed_at,sig:row.signature,via:'e-signature'};
   if(L.kind==='co'){const co=e.changeOrders.find(c=>c.id===L.ref);if(!co)return;co.signed=sg;
     if(co.status!=='Approved'){coApply(e,co);co.status='Approved';co.approvedAt=row.signed_at;
-      if(e.status==='Approved'){const have=new Set(e.schedule.map(x=>x.trade));tradesIn(e).filter(c=>!have.has(c)).forEach(c=>e.schedule.push(newTask(c)))}}
+      if(e.status==='Approved'&&!noSched(e)){const have=new Set(e.schedule.map(x=>x.trade));tradesIn(e).filter(c=>!have.has(c)).forEach(c=>e.schedule.push(newTask(c)))}}
     notify(`${row.signed_name} signed ${co.num} for ${estName(e)}. Contract is now ${money(totals(e).total)}`,{est:e.id,go:{k:'co',ref:co.id}})}
   else if(L.kind==='close'){const c=e.closeout=e.closeout||{};if(!c.signedAt){const open=(e.punch||[]).filter(x=>!x.done);c.signedBy=row.signed_name;c.signedAt=locD(row.signed_at)+'T'+new Date(row.signed_at).toTimeString().slice(0,8);c.sig=row.signature;c.openAtSign=open.length;c.signedVia='e-signature';open.forEach(x=>x.atSign=true)}notify(`${row.signed_name} signed off on ${estName(e)}. Warranty starts`,{est:e.id,go:{k:'close'}})}
   else if(L.kind==='wo'){const s=e.sows.find(x=>x.id===L.ref);if(s)s.subSigned=sg;notify(`${row.signed_name} signed work order ${s?s.num.replace(/^SOW/,'WO'):''} · ${estName(e)}`,{est:e.id,go:{k:'wo',ref:L.ref}})}
@@ -8716,6 +8727,7 @@ const A={
  cloEditSign:()=>{const e=curEst();if(e&&e.closeout.signedAt)cloEditDialog(e)},
  cloReopen:()=>{const e=curEst();if(!e)return;e.project.status='In progress';touch(e);save();render();toast(`${estName(e)} is back on the active list`)},
  cloUnsign:async()=>{const e=curEst();if(!e||!await ask({title:'Undo the customer sign-off?',msg:'The signature is removed and the warranty dates clear. You can sign again later.',ok:'Undo sign-off',danger:true}))return;['signedBy','signedAt','sig','openAtSign','signedVia'].forEach(k=>delete e.closeout[k]);e.punch.forEach(x=>delete x.atSign);touch(e);save();render()},
+ estKind:a=>{const e=curEst();if(!e)return;const v=a.dataset.v;if((e.kind||'')===v)return;kindSet(e,v);if(noSched(e)&&(V.tab==='sched'||V.tab==='rem'))V.tab='items';touch(e);save();render();toast(v?`Marked as ${v==='product'?'a product':'a service'}: no trade schedule or check-in reminders`:'Marked as a project: trades get scheduled once it\u2019s approved')},
  coNew:()=>{const e=curEst();if(!e)return;const co=coNewObj(e);e.changeOrders.push(co);touch(e);save();ui.co={eid:e.id,id:co.id};ui.coQ='';closeSheet();renderCO();setTimeout(()=>{const el=$('#co-title');el&&el.focus()},40)},
  coOpen:a=>{const e=curEst();if(!e)return;ui.co={eid:e.id,id:a.dataset.id};ui.coQ='';closeSheet();renderCO()},
  coClose:()=>{const s=ui.co,e=s&&S.estimates.find(x=>x.id===s.eid),co=e&&e.changeOrders.find(x=>x.id===s.id);if(co&&!co.lines.length&&!co.title&&!co.reason&&co.status==='Draft'){e.changeOrders=e.changeOrders.filter(x=>x!==co);save()}closeModal();render()},
@@ -8726,7 +8738,7 @@ const A={
  coApprove:async()=>{const s=ui.co,e=S.estimates.find(x=>x.id===s.eid),co=e.changeOrders.find(x=>x.id===s.id),t=coTotals(e,co).total;
    if(!await ask({title:`Customer approved ${co.num}?`,msg:`Its ${co.lines.length} line${co.lines.length>1?'s':''} will be added to the estimate (tagged ${co.num}) and the contract becomes ${money(r2(totals(e).total+t))}. Billing, the job budget and scopes will use the new total.`,ok:'Add to estimate'}))return;
    coApply(e,co);co.status='Approved';co.approvedAt=new Date().toISOString();
-   if(e.status==='Approved'){const have=new Set(e.schedule.map(x=>x.trade)),add=tradesIn(e).filter(c=>!have.has(c));add.forEach(c=>e.schedule.push(newTask(c)));if(add.length)toast(`${add.length} new trade${add.length>1?'s':''} added to the schedule`)}
+   if(e.status==='Approved'&&!noSched(e)){const have=new Set(e.schedule.map(x=>x.trade)),add=tradesIn(e).filter(c=>!have.has(c));add.forEach(c=>e.schedule.push(newTask(c)));if(add.length)toast(`${add.length} new trade${add.length>1?'s':''} added to the schedule`)}
    touch(e);save();renderCO();render();toast(`${co.num} approved: contract is now ${money(totals(e).total)}`)},
  coDecline:()=>{const s=ui.co,e=S.estimates.find(x=>x.id===s.eid),co=e.changeOrders.find(x=>x.id===s.id);co.status='Declined';touch(e);save();renderCO();render()},
  coUndo:async()=>{const s=ui.co,e=S.estimates.find(x=>x.id===s.eid),co=e.changeOrders.find(x=>x.id===s.id);if(!await ask({title:`Undo approval of ${co.num}?`,msg:'Its lines come back out of the estimate and the contract total goes back down. You can approve it again later.',ok:'Undo approval'}))return;
@@ -9078,12 +9090,13 @@ const A={
 };
 const H={
  est:(t,v)=>{const e=curEst(),k=t.dataset.k;
+   if(k==='kind'){kindSet(e,v);if(noSched(e)&&(V.tab==='sched'||V.tab==='rem'))V.tab='items';touch(e);save();render();return}
    if(k==='oh'||k==='pr'||k==='tax')v=num(v)||0;
    if(k==='factor.l'||k==='factor.m'){const n=num(v);if(!n||n<=0){render();return}setPath(e,k,n);e.factor.custom=true;reprice(e)}
    else setPath(e,k,typeof v==='string'?v.trim():v);
    if(k==='zip'){const f=lookupZip(e.zip);e.factor=f;if(f.state&&!e.st)e.st=f.state;reprice(e);toast(`Pricing set for ${f.label} — L×${f.l} M×${f.m}`)}
-   if(k==='status'&&v==='Approved'){initProject(e);toast('Approved: added to Jobs. Pick dates on the Schedule tab.')}
-   if(k==='status'&&v!=='Approved'&&V.tab==='sched')V.tab='items';
+   if(k==='status'&&v==='Approved'){initProject(e);toast(noSched(e)?'Approved: added to Jobs':'Approved: added to Jobs. Pick dates on the Schedule tab.')}
+   if((k==='status'&&v!=='Approved'||noSched(e))&&(V.tab==='sched'||V.tab==='rem'))V.tab='items';
    touch(e);save();render()},
  room:(t,v)=>{const e=curEst(),r=e.rooms.find(x=>x.id===t.dataset.room),k=t.dataset.k;if(k==='less')delete r.lessSrc;r[k]=k==='name'?(v.trim()||'Untitled'):(v===''?'':(num(v)??''));
    const pr=e.plan.items.find(p=>p.type==='room'&&p.areaId===r.id);if(pr){if(k==='name')pr.name=r.name;if(k==='L'&&r.L>0)pr.w=+r.L;if(k==='W'&&r.W>0)pr.h=+r.W;if(k==='H')pr.H=r.H}
