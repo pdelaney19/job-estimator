@@ -9207,7 +9207,12 @@ document.addEventListener('focusin',ev=>{if(ev.target.classList&&ev.target.class
 new MutationObserver(()=>document.querySelectorAll('.ntgrow:not([data-fit])').forEach(t=>{t.dataset.fit=1;if(t.value)ntFit(t)})).observe(document.documentElement,{childList:true,subtree:true});
 let PDOWN=null;window.addEventListener('pointerdown',ev=>{PDOWN=ev.target},true);
 window.addEventListener('click',ev=>{const t=ev.target;if(t&&t.classList&&t.classList.contains('mback')&&PDOWN&&PDOWN!==t&&t.contains(PDOWN)){ev.stopImmediatePropagation();ev.preventDefault()}},true);
-document.addEventListener('change',ev=>{const t=ev.target;const c=t.dataset&&t.dataset.c;
+// A spelling suggestion (browser, Windows or Grammarly) is often clicked after the field already lost focus and the page redrew,
+// so the fix lands in the old copy of the field. Carry that late edit over to the field now on screen and save it.
+function lateFix(t){if(!t||!t.id||t._lateFix||!(t.tagName==='INPUT'&&/^(text|search|email|tel|url|)$/.test(t.type)||t.tagName==='TEXTAREA'))return;t._lateFix=1;
+  t.addEventListener('input',()=>{if(t.isConnected){if(document.activeElement!==t)setTimeout(()=>{if(t.isConnected&&document.activeElement!==t)t.dispatchEvent(new Event('change',{bubbles:true}))},0);return}const n=document.getElementById(t.id);if(!n||n===t||n.value===t.value)return;n.value=t.value;n.dispatchEvent(new Event('change',{bubbles:true}))})}
+document.addEventListener('focusin',ev=>lateFix(ev.target));
+document.addEventListener('change',ev=>{const t=ev.target;const c=t.dataset&&t.dataset.c;lateFix(t);
   if(c&&HPERM[c]&&!can(HPERM[c])){denied();render();return}
   if(c&&H[c])H[c](t,t.type==='checkbox'?t.checked:t.value);
   if(t.id==='plCat'){ui.plCat=t.value;$('#plBody').innerHTML=plRows()}
