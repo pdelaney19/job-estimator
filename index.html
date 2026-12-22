@@ -1467,7 +1467,6 @@ label.f{font-size:14.5px;font-weight:600}
 .ecm{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.ecm b{font-size:18px}.ecm>span{color:var(--ink2);font-size:15px;overflow:hidden;text-overflow:ellipsis}
 .ecad{display:flex;align-items:center;gap:6px}.ecad svg{width:16px;height:16px;flex:none}.ecad em{font-style:normal;color:var(--ink3)}
 .ecx{font-size:14px!important;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:2px}.ecx i{font-style:normal;font-size:12.5px;font-weight:700;padding:2px 10px;border-radius:99px;background:var(--accbg);color:var(--acc)}
-.ekind{display:flex!important;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:6px}.ekind small{font-size:12.5px;color:var(--ink3,#888)}
 .ib:disabled{opacity:.3;cursor:default;pointer-events:none}
 .eca{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .jdcust{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--line2);border-radius:12px;padding:12px 14px}.jdcust span{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.jdcust svg{width:18px;height:18px}
@@ -2261,9 +2260,11 @@ const mdiff=(a,b)=>{const[ay,am]=a.split('-').map(Number),[by,bm]=b.split('-').m
 // local calendar date (not UTC — UTC flips to tomorrow in the evening in Ohio)
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const fdate=s=>s?new Date(s+(s.length===10?'T12:00':'')).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'';
-const ACTS={'+':'Replace','-':'Remove','&':'R&R','R':'Detach & reset'};
-const ACTL={'+':'Replace / install','-':'Remove only','&':'Remove & replace','R':'Detach & reset'};
-const actsFor=it=>['+',...(it.r>0?['-','&']:[]),...(it.dr>0?['R']:[])];
+const ACTS={'+':'Replace','-':'Remove','&':'R&R','R':'Detach & reset','P':'Product','S':'Service'};
+const ACTL={'+':'Replace / install','-':'Remove only','&':'Remove & replace','R':'Detach & reset','P':'Product','S':'Service'};
+// a product or service line: priced like an install, but no trade, so it never lands on the schedule, a sub's scope or a work order
+const noTrade=li=>!!li&&(li.act==='P'||li.act==='S');
+const actsFor=it=>['+',...(it.r>0?['-','&']:[]),...(it.dr>0?['R']:[]),'P','S'];
 const defAct=it=>it.r>0?'&':'+';
 const ICON={
  eye:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
@@ -2648,7 +2649,7 @@ function lookupZip(zip){
 function unitCost(it,act,f,month){
   const nf=it.cat==='FEE';const lf=nf?1:f.l,mf=nf?1:f.m,k=escIdx(month);
   let m=0,l=0;
-  if(act==='+'){m=it.m;l=it.l}else if(act==='-'){l=it.r}else if(act==='&'){m=it.m;l=it.l+it.r}else if(act==='R'){l=it.dr}
+  if(act==='+'||act==='P'||act==='S'){m=it.m;l=it.l}else if(act==='-'){l=it.r}else if(act==='&'){m=it.m;l=it.l+it.r}else if(act==='R'){l=it.dr}
   const mat=m*mf*k,lab=l*lf*k;return{total:r2(mat+lab),mat:r2(mat)};
 }
 const plName=e=>(e.factor.state||'US')+((e.zip||'').slice(0,3)||'000')+'_'+monTag(e.plMonth);
@@ -3245,7 +3246,6 @@ function viewEst0(){
     ${f('claim','Claim / reference #','','Optional')}${f('carrier','Insurance carrier','','Optional')}${f('date','Estimate date')}${f('title','Job description','','e.g. Kitchen water loss')}
     ${can('mitigation')?(()=>{const on=e.mitJob===true||(e.mitJob!==false&&hasMitItems(e)),auto=on&&e.mitJob!==true,ap=e.status==='Approved';
       return`<label class="ck2 span4"><input type="checkbox" id="e-mitJob" data-c="est" data-k="mitJob" ${on?'checked':''}> Water mitigation / drying job${auto?' <span class="muted">(on automatically: this estimate has Water Mitigation line items)</span>':''}${on?(ap?' — it’s in <b>Mitigation</b>: techs can see the scope and log equipment and dry checks on the <b>Drying</b> tab':' — goes to <b>Mitigation</b> for the techs once the estimate is approved'):' — once approved, it goes to Mitigation for equipment, moisture readings and dry checks'}</label>`})():''}
-    <label class="f span4">Type of work<select class="in" id="e-kind" data-c="est" data-k="kind">${KINDS.map(([k,l])=>`<option value="${k}" ${(e.kind||'')===k?'selected':''}>${l}</option>`).join('')}</select><small class="muted" style="font-weight:400">${noSched(e)?'No trade schedule or check-in reminders once it\u2019s approved':'Approval sets up a trade schedule and check-in reminders'}</small></label>
     <label class="ck2 span4"><input type="checkbox" id="e-insJob" data-c="est" data-k="insJob" ${isIns(e)?'checked':''} ${e.carrier||e.claim?'disabled':''}> Insurance job${isIns(e)?' — claim details and money are on the <b>Claim</b> tab':' — adds a Claim tab for the adjuster, RCV/ACV, depreciation and supplements'}</label>
    </div></div>`;
   const addH=`<div class="addarea"><button class="btn" data-a="addRoom" data-t="int">${ICON.plus}Interior room</button><button class="btn" data-a="addRoom" data-t="roof">${ICON.plus}Roof / exterior</button><button class="btn" data-a="addRoom" data-t="gen">${ICON.plus}General / other area</button>${addonOn('ai')?`<button class="btn aibtn" data-a="aiAdd">${ICON.spark}Add with AI</button>`:''}${e.rooms.some(r=>r.items.length>1)?`<span style="flex:1"></span><button class="btn ghost" style="border-style:solid;border-color:transparent" data-a="sortAll">${ICON.sort}Organize all areas</button>`:''}</div>`;
@@ -3303,8 +3303,7 @@ function estCustBar(e){const c=e.customer||{},addr=[e.address,e.city,[e.st,e.zip
    <div class="ecm"><b>${esc(c.name||'No customer yet')}</b>${isBiz(c)?`<span>${ICON.home}Business${c.contact?' · Attn: '+esc(c.contact):''}</span>`:''}
     <span>${[c.phone,c.email].filter(Boolean).map(esc).join(' · ')||'No phone or email yet'}</span>
     <span class="ecad">${ICON.pin}${esc(addr||'No job address yet')}${e.zip?`<span class="ecdot">·</span><em>prices for zip ${esc(e.zip)}</em>`:''}</span>
-    ${extra.length||tags.length?`<span class="ecx">${tags.map(t=>`<i>${t}</i>`).join('')}${esc(extra.join(' · '))}</span>`:''}
-    ${ed?`<span class="ekind"><span class="seg">${[['','Project'],['product','Product'],['service','Service']].map(([k,l])=>`<button data-a="estKind" data-v="${k}" class="${(e.kind||'')===k?'on':''}">${l}</button>`).join('')}</span><small>${noSched(e)?'No trade schedule or check-in reminders':'Trade schedule and check-in reminders once approved'}</small></span>`:noSched(e)?`<span class="ecx"><i>${e.kind==='product'?'Product only':'Service only'}</i></span>`:''}</div>
+    ${extra.length||tags.length?`<span class="ecx">${tags.map(t=>`<i>${t}</i>`).join('')}${esc(extra.join(' · '))}</span>`:''}</div>
    <div class="eca">${ed&&e.custId&&e.kitchen&&addonOn('kitchen')?`<button class="btn sm" data-a="kdOpenEst">${ICON.box}Kitchen design</button>`:''}${has&&ed?`<button class="btn sm" data-a="custOfEst">${ICON.user}Customer profile</button>`:''}${ed?`<button class="btn sm ${ok?'':'pri'}" data-a="jobDet">${ok?'Edit job details':ICON.plus+(has?'Add the job address':'Add customer &amp; address')}</button>`:''}</div></div>`}
 // the only place to change the job's address, zip, claim and description; customer contact info changes in their profile
 function jobDetDialog(e){custSync();const cu=e.custId&&custById(e.custId),c=e.customer||{},mitOn=hasMitOn(e),insLock=!!(e.carrier||e.claim);
@@ -3321,7 +3320,6 @@ function jobDetDialog(e){custSync();const cu=e.custId&&custById(e.custId),c=e.cu
     ${f('date','Estimate date',e.date)}
     <div class="span2" style="display:flex;flex-direction:column;gap:8px">
      ${can('mitigation')?`<label class="ck2"><input type="checkbox" id="jd-mit" ${mitOn?'checked':''}> Water mitigation / drying job</label>`:''}
-     <label class="f">Type of work<select class="in" id="jd-kind">${KINDS.map(([k,l])=>`<option value="${k}" ${(e.kind||'')===k?'selected':''}>${l}</option>`).join('')}</select></label>
      <label class="ck2"><input type="checkbox" id="jd-ins" ${isIns(e)?'checked':''} ${insLock?'disabled':''}> Insurance job${insLock?' <span class="muted">(on because there’s a claim # or carrier)</span>':''}</label></div></div>
    <div class="mf"><button class="btn" data-dc>Cancel</button><button class="btn pri" id="jdOk">Save</button></div></div></div>`;
   if($('#jdProf'))$('#jdProf').onclick=()=>{$('#dialog').innerHTML='';V={view:'customer',id:cu.id,tab:'items',from:'customers'};window.scrollTo(0,0);render()};
@@ -3331,7 +3329,6 @@ function jobDetDialog(e){custSync();const cu=e.custId&&custById(e.custId),c=e.cu
     ['address','city','st','zip','title','claim','carrier','date'].forEach(k=>e[k]=g(k));
     let msg='Job details saved';if((e.zip||'')!==oldZip&&e.zip){const z=lookupZip(e.zip);e.factor=z;if(z.state&&!e.st)e.st=z.state;reprice(e);msg+=` — prices set for ${z.label}`}
     const m=$('#jd-mit');if(m&&m.checked!==mitOn)e.mitJob=m.checked;
-    const kd=$('#jd-kind');if(kd&&kd.value!==(e.kind||''))kindSet(e,kd.value);
     const ins=$('#jd-ins');if(ins&&!ins.disabled&&ins.checked!==isIns(e))e.insJob=ins.checked;    $('#dialog').innerHTML='';custSync();touch(e);save();render();toast(msg)};
   setTimeout(()=>{const el=$('#jd-cname')||$('#jd-address');el&&el.focus()},40)}
 function mHead(e){return`<div class="mhd"><button class="ib mbk" data-a="nav" data-v="${V.from||'list'}" aria-label="Back">${ICON.back}</button>
@@ -3428,7 +3425,7 @@ function renderSheet(){
   s.fresh=false;const nb=el.querySelector('.msb');if(nb&&!s.fresh)nb.scrollTop=top}
 function mLineForm(e,r,li){
   const c=lineCalc(li),it=itemMap()[li.code],id=li.id,m=meas(r);
-  const acts=it&&!li.code.startsWith('CUS')?actsFor(it):['+','-','&','R'];
+  const acts=it&&!li.code.startsWith('CUS')?actsFor(it):['+','-','&','R','P','S'];
   const bind=k=>`data-c="item" data-room="${r.id}" data-item="${id}" data-k="${k}"`;
   const chips=m&&m[li.unit]?m[li.unit].filter(x=>x[1]).map(([l,v])=>`<button class="chip" data-a="chip" data-room="${r.id}" data-item="${id}" data-v="${r2(v)}">${l} ${fq(v)}</button>`).join(''):'';
   return`<div class="mcode">${esc(li.code)} · ${esc(r.name)}${li.customDesc?' · edited':''}</div>
@@ -3467,7 +3464,7 @@ function roomCard(e,r,t){
 }
 function lineRow(r,li,m){
   const c=lineCalc(li),it=itemMap()[li.code];const id=li.id;
-  const acts=it&&!li.code.startsWith('CUS')?actsFor(it):['+','-','&','R'];
+  const acts=it&&!li.code.startsWith('CUS')?actsFor(it):['+','-','&','R','P','S'];
   const chips=m&&m[li.unit]?m[li.unit].filter(x=>x[1]).map(([l,v])=>`<button class="chip" data-a="chip" data-room="${r.id}" data-item="${id}" data-v="${r2(v)}" title="${fq(v)} ${li.unit}">${l}</button>`).join(''):'';
   const bind=k=>`data-c="item" data-room="${r.id}" data-item="${id}" data-k="${k}"`;
   return`<tr data-li="${id}" data-room="${r.id}"><td><div class="code"><span class="grip" data-grip title="Drag to reorder">⠿</span>${esc(li.code)}${li.customDesc?'<span class="tag">Edited</span>':''}</div>
@@ -3513,7 +3510,7 @@ function pickList(){
 }
 // unsaved, no-price scope for one or more trades (optionally naming a sub)
 function scopePreview(e,trades,sub,start,end,wo){
-  const rooms=e.rooms.filter(r=>r.items.some(li=>trades.includes(li.cat))).map(r=>r.id),count=e.rooms.reduce((n,r)=>n+r.items.filter(li=>trades.includes(li.cat)).length,0);
+  const rooms=e.rooms.filter(r=>r.items.some(li=>(trades.includes(li.cat)&&!noTrade(li)))).map(r=>r.id),count=e.rooms.reduce((n,r)=>n+r.items.filter(li=>(trades.includes(li.cat)&&!noTrade(li))).length,0);
   if(!count){toast('No line items for '+trades.map(c=>CATS[c]||c).join(', ')+' yet','bad');return}
   const name=trades.length===1?(CATS[trades[0]]||trades[0]):trades.length+' trades';
   const s={id:'trade',num:trades.length===1?name.toUpperCase():'PREVIEW',created:new Date().toISOString(),subName:sub?sub.name||'':'',subCompany:sub?sub.company||'':'To be assigned',subPhone:sub?sub.phone||'':'',subEmail:sub?sub.email||'':'',trades,rooms,start:start||'',end:end||'',instr:'',notes:true,plan:false,count};
@@ -3583,7 +3580,7 @@ const sxPay=list=>(list||[]).reduce((s,x)=>s+(+x.pay||0),0);
 function sxApply(s){const x=s.extra||[];s.count=(s.count||0);if(!s.wo)return;const old=(s.wo.split||[]).find(r=>r.cat==='_extra'),was=old?old.amt:0,add=sxPay(x);
   s.wo.split=(s.wo.split||[]).filter(r=>r.cat!=='_extra');if(add||x.length&&old)s.wo.split.push({cat:'_extra',items:x.length,amt:add});if(!add)s.wo.split=s.wo.split.filter(r=>!(r.cat==='_extra'&&!r.amt));s.wo.pay=Math.max(0,(s.wo.pay||0)-was+add)}
 function sowModal(o={}){
-  const e=curEst();const cats=[...new Set(e.rooms.flatMap(r=>r.items.map(i=>i.cat)))];
+  const e=curEst();const cats=[...new Set(e.rooms.flatMap(r=>r.items.filter(i=>!noTrade(i)).map(i=>i.cat)))];
   $('#modal').innerHTML=`<div class="mback" data-a="bg"><div class="modal" style="width:680px">
   <div class="mh"><div><h3>${o.edit?'Edit '+esc(o.edit.num):'Create scope of work'}</h3><p>The scope shows work and quantities only. The work order shows just what you'll pay the sub. Never your customer pricing.</p></div><button class="ib" data-a="closeModal">${ICON.x}</button></div>
   <div class="mbd">
@@ -3658,7 +3655,7 @@ function sowModal(o={}){
 // Revenue includes this work's share of overhead & profit; "labor only" takes out the material share of each line.
 function subBudget(e,trades,rooms,payType,margin,skip){
   const t=totals(e),k=t.sub>0?(t.sub+t.oh+t.pr)/t.sub:1;let rev=0,mat=0;const byTrade={};
-  e.rooms.filter(r=>rooms.includes(r.id)).forEach(r=>r.items.filter(li=>trades.includes(li.cat)&&!(skip&&skip.includes(li.id))).forEach(li=>{const c=lineCalc(li),share=li.pu>0?li.pm/li.pu:(li.taxable?1:0);
+  e.rooms.filter(r=>rooms.includes(r.id)).forEach(r=>r.items.filter(li=>(trades.includes(li.cat)&&!noTrade(li))&&!(skip&&skip.includes(li.id))).forEach(li=>{const c=lineCalc(li),share=li.pu>0?li.pm/li.pu:(li.taxable?1:0);
     const lr=c.total*k,lm=lr*share;rev+=lr;mat+=lm;const bt=byTrade[li.cat]||(byTrade[li.cat]={items:0,base:0});bt.items++;bt.base+=payType==='labor'?lr-lm:lr}));
   margin=Math.min(95,Math.max(0,+margin||0));const base=payType==='labor'?rev-mat:rev,pay=Math.max(0,Math.round(base*(1-margin/100)));
   return{rev:r2(rev),mat:r2(mat),base:r2(base),pay,keep:r2(base-pay),margin,labor:payType==='labor',byTrade}}
@@ -3672,12 +3669,8 @@ const descFor=li=>(li.act==='&'?'R&R ':li.act==='-'?'Remove ':li.act==='R'?'Deta
 // Overhead & profit shown on the customer copy? Auto-on for insurance jobs (claim # or carrier entered) unless set by hand.
 const opShown=e=>e.showOP!=null?e.showOP:!!(e.carrier||e.claim||e.insJob);
 const isIns=e=>!!(e&&(e.carrier||e.claim||e.insJob));
-// selling a product or a service only: no trade schedule and no check-in reminders once it's approved
-const noSched=e=>!!e&&(e.kind==='product'||e.kind==='service');
-const KINDS=[['','Project with trades'],['product','Product only'],['service','Service only']];
-function kindSet(e,v){const was=noSched(e);e.kind=v==='product'||v==='service'?v:'';if(!e.kind)delete e.kind;
-  if(noSched(e)&&!was&&e.schedule)e.schedule=e.schedule.filter(t=>t.status==='Done'||t.status==='In progress'||(t.log||[]).length);
-  if(!noSched(e)&&was&&e.status==='Approved'&&e.project&&!(e.schedule||[]).length)e.schedule=tradesIn(e).map(newTask)}
+// every line is a product or service (Action column): nothing for a trade to do, so no schedule or check-in reminders
+const noSched=e=>!!e&&e.rooms.some(r=>r.items.some(i=>i.cat!=='FEE'))&&e.rooms.every(r=>r.items.every(i=>i.cat==='FEE'||noTrade(i)));
 // Line prices for the customer copy. When O&P is hidden it is spread into every line so the lines still add up to the total.
 function custPrices(e,t){
   const L=new Map(),rooms={};const fold=!opShown(e)&&(t.oh||t.pr)&&t.sub>0;const k=fold?(t.sub+t.oh+t.pr)/t.sub:1;
@@ -3747,8 +3740,8 @@ function estDoc(e){
   ${e.signed&&e.signed.sig?signedSigsH(e.signed,'Customer: accepted this estimate and authorized the work'):'<div class="sigs"><div class="sig">Customer signature — I accept this estimate and authorize the work</div><div class="sig">Date</div></div>'}${repSigH(e.ourSig)}</div>`;
 }
 function sowDoc(e,s){
-  const rooms=e.rooms.filter(r=>s.rooms.includes(r.id)).map(r=>({r,items:r.items.filter(li=>s.trades.includes(li.cat)&&!(s.skip||[]).includes(li.id))})).filter(x=>x.items.length);
-  const verb=li=>li.act==='&'?'Remove & replace':li.act==='-'?'Remove':li.act==='R'?'Detach & reset':SERVICE.has(li.cat)?'Perform':'Install';
+  const rooms=e.rooms.filter(r=>s.rooms.includes(r.id)).map(r=>({r,items:r.items.filter(li=>(s.trades.includes(li.cat)&&!noTrade(li))&&!(s.skip||[]).includes(li.id))})).filter(x=>x.items.length);
+  const verb=li=>li.act==='&'?'Remove & replace':li.act==='-'?'Remove':li.act==='R'?'Detach & reset':li.act==='P'?'Provide':li.act==='S'||SERVICE.has(li.cat)?'Perform':'Install';
   const dim=r=>r.type==='int'&&+r.fsf>0?fq(r.fsf)+' SF':r.type==='int'&&r.L&&r.W?`${r.L}' × ${r.W}'${r.H?' × '+r.H+"'":''}`:r.type==='roof'&&r.sq?`${r.sq} SQ`:'';
   let n=0;
   return`<div class="doc"><div class="dh">${coHeader()}<div><div class="dtitle">SCOPE OF WORK</div><table class="dmeta">
@@ -4932,7 +4925,7 @@ const canTeam=()=>{const r=PLAT.testRole||PLAT.role;return PLAT.testRole?['owner
 // actions and fields that need a permission
 const APERM={roomMv:'estimates',techWa:'mitigation',techWaSign:'mitigation',techWaSend:'mitigation',wetArea:'mitigation',dryNew:'mitigation',mkMode:'mitigation',mkUndo:'mitigation',ldForm:'estimates',ldLog:'estimates',ldStep:'estimates',ldAns:'estimates',ldReopen:'estimates',ldWinP:'estimates',finAR:'finance',arRemind:'billing',arOpen:'billing',arJob:'billing',aiNew:'estimates',aiAdd:'estimates',psAdd:'estimates',psDel:'estimates',psSaveDef:'estimates',cdNew:'settings',cdEdit:'settings',cdTpl:'settings',addonT:'settings',warrAct:'projects',warrCall:'projects',warrCallEdit:'projects',themeSet:'settings',subEdit:'subs',dryCheck:'mitigation',dryCheckEdit:'mitigation',dryEqAdd:'mitigation',dryEqOff:'mitigation',dryEqDel:'mitigation',dryPt:'mitigation',dryPtEdit:'mitigation',dryLog:'mitigation',eqNew:'mitigation',eqEdit:'mitigation',newEst:'estimates',ldNew:'estimates',ldEdit:'estimates',ldEst:'estimates',dupEst:'estimates',updPL:'estimates',delEst:'delete',sowModal:'workorders',genSow:'workorders',sowX:'workorders',subSow:'workorders',taskSow:'workorders',
  tsAssign:'projects',autoSched:'projects',syncTrades:'projects',addTask:'projects',delTask:'projects',invNew:'billing',impNew:'estimates',invOnlyNew:'billing',custInv:'billing',invOnlyEdit:'billing',invEdit:'billing',invDel:'billing',invSent:'billing',payNew:'billing',payEdit:'billing',payDel:'billing',subPay:'billing',subPayDel:'billing',
- insPay:'estimates',insPayDel:'estimates',insSup:'estimates',woDoc:'billing',woDocDel:'billing',subDocs:'subs',puAdd:'projects',warrDocV:'projects',warrAttach:'projects',warrReset:'settings',lwGen:'projects',puNew:'projects',puGo:'projects',puTog:'projects',puEdit:'projects',cloSign:'projects',cloSend:'projects',cloComplete:'projects',cloUnsign:'projects',cloClr:'projects',cloEditSign:'projects',cloReopen:'projects',tplSave:'estimates',tplDel:'estimates',tplUse:'estimates',estKind:'estimates',coNew:'estimates',coAdd:'estimates',coCustom:'estimates',coDelLine:'estimates',coApprove:'estimates',coDecline:'estimates',coUndo:'estimates',coDelete:'estimates',lpDup:'estimates',lpUnapprove:'estimates',lpDel:'delete',expAdd:'finance',refEdit:'billing',expEdit:'finance',expCsv:'finance',payLink:'billing',pvPay:'billing',payCancel:'billing',payOnT:'settings',payPing:'settings',qboGoSet:'finance',qboRefresh:'finance',qboSync:'finance',qboConnect:'settings',qboOff:'settings',pvSign:'estimates',pvRepSign:'estimates',woSign:'workorders',waReset:'settings',waView:'estimates',waSend:'estimates',waInPerson:'estimates',waUnsign:'estimates',signSend:'estimates',coSign:'estimates',signCancel:'estimates',qbOpen:'finance',finCalGo:'finance',finGo:'billing',qbDl:'finance',matCycle:'estimates',matAdd:'estimates',matDel:'estimates',matBuild:'estimates',importCSV:'prices',newItem:'prices',saveItem:'prices',resetItem:'prices',delItem:'prices',addZip:'prices',delZip:'prices',addSub:'subs',delSub:'subs',
+ insPay:'estimates',insPayDel:'estimates',insSup:'estimates',woDoc:'billing',woDocDel:'billing',subDocs:'subs',puAdd:'projects',warrDocV:'projects',warrAttach:'projects',warrReset:'settings',lwGen:'projects',puNew:'projects',puGo:'projects',puTog:'projects',puEdit:'projects',cloSign:'projects',cloSend:'projects',cloComplete:'projects',cloUnsign:'projects',cloClr:'projects',cloEditSign:'projects',cloReopen:'projects',tplSave:'estimates',tplDel:'estimates',tplUse:'estimates',coNew:'estimates',coAdd:'estimates',coCustom:'estimates',coDelLine:'estimates',coApprove:'estimates',coDecline:'estimates',coUndo:'estimates',coDelete:'estimates',lpDup:'estimates',lpUnapprove:'estimates',lpDel:'delete',expAdd:'finance',refEdit:'billing',expEdit:'finance',expCsv:'finance',payLink:'billing',pvPay:'billing',payCancel:'billing',payOnT:'settings',payPing:'settings',qboGoSet:'finance',qboRefresh:'finance',qboSync:'finance',qboConnect:'settings',qboOff:'settings',pvSign:'estimates',pvRepSign:'estimates',woSign:'workorders',waReset:'settings',waView:'estimates',waSend:'estimates',waInPerson:'estimates',waUnsign:'estimates',signSend:'estimates',coSign:'estimates',signCancel:'estimates',qbOpen:'finance',finCalGo:'finance',finGo:'billing',qbDl:'finance',matCycle:'estimates',matAdd:'estimates',matDel:'estimates',matBuild:'estimates',importCSV:'prices',newItem:'prices',saveItem:'prices',resetItem:'prices',delItem:'prices',addZip:'prices',delZip:'prices',addSub:'subs',delSub:'subs',
  supAdd:'settings',supDel:'settings',logoDel:'settings',teamAdd:'settings',teamDel:'settings',teamInv:'settings',projWknd:'projects',custWknd:'projects',puSheet:'projects',inAdd:'estimates',inDel:'estimates',matCmp:'estimates',matUseBest:'estimates',restore:'settings',abNow:'settings',abGet:'settings',abRestore:'settings'};
 const HPERM={pays:'estimates',ins:'estimates',clo:'projects',co:'estimates',coln:'estimates',est:'estimates',room:'estimates',item:'estimates',set:'settings',sup:'settings',team:'settings',pl:'prices',zip:'prices',sub:'subs',pm:'projects',proj:'projects',task:'projects',mat:'estimates',photo:'estimates'};
 const VPERM={kitchen:'estimates',quoteform:'estimates',lead:'estimates',customers:'estimates',customer:'estimates',files:'estimates',mitigation:'mitigation',drying:'mitigation',equipment:'mitigation',leads:'estimates',list:'estimates',projects:'projects',finance:'finance',prices:'prices',subs:'subs'};
@@ -5089,7 +5082,7 @@ const fshort=s=>s?pD(s).toLocaleDateString('en-US',{month:'short',day:'numeric'}
 const subLabel=id=>{const s=S.subs.find(x=>x.id===id);return s?(s.nick||s.company||s.name||'Sub'):''};
 const subFull=id=>{const s=S.subs.find(x=>x.id===id);return s?(s.company||s.name||'Sub'):''};
 const subOptName=s=>s.nick&&(s.company||s.name)?`${s.nick} — ${s.company||s.name}`:(s.nick||s.company||s.name||'Sub');
-function tradesIn(e){return[...new Set(e.rooms.flatMap(r=>r.items.map(i=>i.cat)))].filter(c=>c!=='FEE').sort((a,b)=>ORDER.indexOf(a)-ORDER.indexOf(b))}
+function tradesIn(e){return[...new Set(e.rooms.flatMap(r=>r.items.filter(i=>!noTrade(i)).map(i=>i.cat)))].filter(c=>c!=='FEE').sort((a,b)=>ORDER.indexOf(a)-ORDER.indexOf(b))}
 function newTask(c){return{id:uid(),trade:c,name:CATS[c]||'Task',subId:'',start:'',end:'',days:DUR[c]||1,status:'Pending',notes:''}}
 function initProject(e){if(!e.project){e.project={status:'Not started',start:'',approved:today()};const c=e.custId&&(S.customers||[]).find(x=>x.id===e.custId);if(c&&c.weekends)e.project.weekends=true}if(!e.schedule)e.schedule=[];if(!e.schedule.length&&!noSched(e))e.schedule=tradesIn(e).map(newTask)}
 function projEnd(e){return e.schedule.reduce((m,t)=>t.end&&t.end>m?t.end:m,'')}
@@ -5116,7 +5109,7 @@ function setSowSub(s,id){const sub=S.subs.find(x=>x.id===id);s.subId=sub?sub.id:
 function syncSowSub(e,trade,oldId,newId){if((oldId||'')===(newId||''))return[];const hit=[];
   e.sows.forEach(s=>{if(!s.trades.includes(trade)||(s.subId||'')!==(oldId||''))return;
     if(s.trades.length===1)setSowSub(s,newId);
-    else{s.trades=s.trades.filter(c=>c!==trade);s.count=e.rooms.filter(r=>s.rooms.includes(r.id)).reduce((n,r)=>n+r.items.filter(li=>s.trades.includes(li.cat)&&!(s.skip||[]).includes(li.id)).length,0);
+    else{s.trades=s.trades.filter(c=>c!==trade);s.count=e.rooms.filter(r=>s.rooms.includes(r.id)).reduce((n,r)=>n+r.items.filter(li=>(s.trades.includes(li.cat)&&!noTrade(li))&&!(s.skip||[]).includes(li.id)).length,0);
       if(s.wo){const part=s.wo.split.find(x=>x.cat===trade);if(part){if(s.wo.calc&&s.wo.pay>0)s.wo.calc=Math.max(0,Math.round(s.wo.calc*(1-part.amt/s.wo.pay)));s.wo.pay=Math.max(0,s.wo.pay-part.amt);s.wo.split=s.wo.split.filter(x=>x!==part)}}}
     s.sentAt='';hit.push(s.num)});
   return hit}
@@ -6149,7 +6142,7 @@ function byJob(items){const m=new Map();items.forEach(x=>{if(!m.has(x.e.id))m.se
 function jobHead(e){return`<div class="jobh" data-a="open" data-id="${e.id}" data-tab="sched" title="Open this project"><span class="jobn"><b>${esc(estName(e))}</b><small>${esc([e.address,e.city].filter(Boolean).join(', ')||'No address')}${e.project&&e.project.pm?' · PM '+esc(teamName(e.project.pm)):''}</small></span><em>EST-${e.num}</em>${ICON.chevR}</div>`}
 // Logical order for estimate lines: tear-out & mitigation → structure → rough-ins → walls → cabinets → openings → trim → paint → floors → clean-up
 const LINE_ORDER=['WTR','CON','DMO','RFG','SDG','GTR','FRM','INS','PLM','ELE','HVC','DRY','TIL','CAB','CNT','APP','WDW','DOR','FNC','PNT','FCT','FCW','FCV','FCC','FEN','CNC','LAB','CUS','FEE','CLN'];
-const ACT_ORDER={'-':0,'&':1,'+':2,'R':3};
+const ACT_ORDER={'-':0,'&':1,'+':2,'R':3,'P':4,'S':5};
 function sortLines(r){const pos=new Map(r.items.map((li,i)=>[li.id,i]));const ci=c=>{const i=LINE_ORDER.indexOf(c);return i<0?LINE_ORDER.indexOf('CUS'):i};
   r.items.sort((a,b)=>ci(a.cat)-ci(b.cat)||(ACT_ORDER[a.act]??2)-(ACT_ORDER[b.act]??2)||pos.get(a.id)-pos.get(b.id))}
 /* ---------- Calendar: month view of trade dates; drag to move, drag the right edge to resize, tap to edit ---------- */
@@ -6449,11 +6442,11 @@ function matCmpDialog(e,m){const stores=suppliers(),q=m.quotes=m.quotes||{};if(m
    <div class="mf"><button class="btn" data-dc>Close</button><button class="btn pri" id="mcUse">Use the cheapest</button></div></div></div>`;
   draw();$('#mcUse').onclick=()=>{const b=matBest(m);if(!b)return;m.store=b.id;m.price=b.p;touch(e);save();$('#dialog').innerHTML='';render();toast(`${m.name||'Item'}: ${supName(b.id)} at ${money(b.p)} each`)}}
 /* Material quantities (like Xactimate's quantity recap): every line item totaled across the job by trade, with waste and what to buy */
-const QACT={'+':'Install','-':'Remove','&':'R&R','R':'Detach & reset'};
+const QACT={'+':'Install','-':'Remove','&':'R&R','R':'Detach & reset','P':'Product','S':'Service'};
 const qAct=x=>(x.acts&&x.acts.length?x.acts:[x.act]).map(a=>QACT[a]||'').join(' + ');
 const qRooms=(e,f)=>e.rooms.filter(r=>!(f&&f.rooms)||f.rooms.includes(r.id));
 function qtyData(e,f){const ord=Object.keys(CATS),g=new Map(),im=itemMap();
-  qRooms(e,f).forEach(r=>r.items.forEach(li=>{if(!(+li.qty>0)||li.cat==='FEE'||(f&&f.trades&&!f.trades.includes(li.cat))||(f&&f.skip&&f.skip.includes(li.id)))return;const nw=li.act==='+'||li.act==='&',key=li.code+'|'+(nw?'new':li.act)+'|'+li.desc+'|'+li.unit;let x=g.get(key);
+  qRooms(e,f).forEach(r=>r.items.forEach(li=>{if(!(+li.qty>0)||li.cat==='FEE'||(f&&f.trades&&(!f.trades.includes(li.cat)||noTrade(li)))||(f&&f.skip&&f.skip.includes(li.id)))return;const nw=li.act==='+'||li.act==='&',key=li.code+'|'+(nw?'new':li.act)+'|'+li.desc+'|'+li.unit;let x=g.get(key);
     if(!x){x={code:li.code,cat:li.cat,act:nw?'+':li.act,acts:[],desc:li.desc,unit:li.unit,qty:0,areas:[]};g.set(key,x)}x.qty+=+li.qty;if(!x.acts.includes(li.act))x.acts.push(li.act);if(!x.areas.includes(r.name))x.areas.push(r.name)}));
   const L=[...g.values()].map(x=>{x.qty=r2(x.qty);const base=im[x.code],b=(x.act==='+'||x.act==='&')&&BUY[x.code]&&(!base||x.unit===base.u)?BUY[x.code]:null;
     if(b){x.waste=b.waste||0;x.withWaste=r2(x.qty*(1+x.waste));x.buy=Math.max(1,Math.ceil(x.withWaste/b.per-1e-9));x.buyUnit=b.unit;x.buyName=b.q}return x});
@@ -8737,7 +8730,6 @@ const A={
  cloEditSign:()=>{const e=curEst();if(e&&e.closeout.signedAt)cloEditDialog(e)},
  cloReopen:()=>{const e=curEst();if(!e)return;e.project.status='In progress';touch(e);save();render();toast(`${estName(e)} is back on the active list`)},
  cloUnsign:async()=>{const e=curEst();if(!e||!await ask({title:'Undo the customer sign-off?',msg:'The signature is removed and the warranty dates clear. You can sign again later.',ok:'Undo sign-off',danger:true}))return;['signedBy','signedAt','sig','openAtSign','signedVia'].forEach(k=>delete e.closeout[k]);e.punch.forEach(x=>delete x.atSign);touch(e);save();render()},
- estKind:a=>{const e=curEst();if(!e)return;const v=a.dataset.v;if((e.kind||'')===v)return;kindSet(e,v);if(noSched(e)&&(V.tab==='sched'||V.tab==='rem'))V.tab='items';touch(e);save();render();toast(v?`Marked as ${v==='product'?'a product':'a service'}: no trade schedule or check-in reminders`:'Marked as a project: trades get scheduled once it\u2019s approved')},
  coNew:()=>{const e=curEst();if(!e)return;const co=coNewObj(e);e.changeOrders.push(co);touch(e);save();ui.co={eid:e.id,id:co.id};ui.coQ='';closeSheet();renderCO();setTimeout(()=>{const el=$('#co-title');el&&el.focus()},40)},
  coOpen:a=>{const e=curEst();if(!e)return;ui.co={eid:e.id,id:a.dataset.id};ui.coQ='';closeSheet();renderCO()},
  coClose:()=>{const s=ui.co,e=s&&S.estimates.find(x=>x.id===s.eid),co=e&&e.changeOrders.find(x=>x.id===s.id);if(co&&!co.lines.length&&!co.title&&!co.reason&&co.status==='Draft'){e.changeOrders=e.changeOrders.filter(x=>x!==co);save()}closeModal();render()},
@@ -8923,7 +8915,7 @@ const A={
    preview(`${sw.num} · ${CATS[tr]||tr}`,sowPackage(e,v))},
  // one tap: every trade and area, no pricing, nothing saved
  fullScope:()=>{const e=curEst(),trades=[...new Set(e.rooms.flatMap(r=>r.items.map(i=>i.cat)))].filter(c=>c!=='FEE'),rooms=e.rooms.filter(r=>r.items.length).map(r=>r.id);
-   const count=e.rooms.reduce((n,r)=>n+r.items.filter(li=>trades.includes(li.cat)).length,0);if(!count)return;
+   const count=e.rooms.reduce((n,r)=>n+r.items.filter(li=>(trades.includes(li.cat)&&!noTrade(li))).length,0);if(!count)return;
    const s={id:'full',num:'FULL SCOPE',created:new Date().toISOString(),subName:'',subCompany:'All trades',subPhone:'',subEmail:'',trades,rooms,start:(e.project&&e.project.start)||'',end:'',instr:'',notes:true,plan:e.plan.items.length>0,count};
    preview(`Full scope · ${estName(e)}`,sowDoc(e,s))},
  taskPeek:a=>{const e=curEst(),t=e.schedule.find(x=>x.id===a.dataset.id),sub=S.subs.find(x=>x.id===t.subId)||{};
@@ -8947,7 +8939,7 @@ const A={
    $('#sxOk').onclick=()=>{const was=sxPay(s.extra);s.extra=sxRead($('#sxD'));sxApply(s);if(!s.extra.length)delete s.extra;touch(e);save();$('#dialog').innerHTML='';render();
      const d=sxPay(s.extra)-was;toast(`Saved${d&&s.wo?` — sub pay now ${money(s.wo.pay)}`:''}${s.sentAt?' · resend the scope so they have the update':''}`)}},
  genSow:a=>{const pv=a&&a.dataset&&a.dataset.pv;const e=curEst();const trades=[...document.querySelectorAll('.sw-cat:checked')].map(x=>x.value),rooms=[...document.querySelectorAll('.sw-room:checked')].map(x=>x.value);
-   const skip=ui.swSkip?ui.swSkip():[],count=e.rooms.filter(r=>rooms.includes(r.id)).reduce((s,r)=>s+r.items.filter(li=>trades.includes(li.cat)&&!skip.includes(li.id)).length,0),extra=sxRead($('#sw-x'));
+   const skip=ui.swSkip?ui.swSkip():[],count=e.rooms.filter(r=>rooms.includes(r.id)).reduce((s,r)=>s+r.items.filter(li=>(trades.includes(li.cat)&&!noTrade(li))&&!skip.includes(li.id)).length,0),extra=sxRead($('#sw-x'));
    if(!count&&!extra.length){toast('Select at least one trade and area with line items, or add an extra line','bad');return}
    const nums=e.sows.map(x=>+String(x.num).split('-').pop()||0);
    let s={id:pv?'pv':uid(),num:pv?'PREVIEW':`SOW-${e.num}-${(nums.length?Math.max(...nums):0)+1}`,created:new Date().toISOString(),subId:$('#sw-sub').value||'',subName:$('#sw-name').value.trim(),subCompany:$('#sw-co').value.trim(),subPhone:$('#sw-ph').value.trim(),subEmail:$('#sw-em').value.trim(),trades,rooms,start:$('#sw-start').value,end:$('#sw-end').value,instr:$('#sw-ins').value.trim(),notes:$('#sw-notes').checked,plan:$('#sw-plan').checked,photos:!!($('#sw-photos')&&$('#sw-photos').checked),qty:!!($('#sw-qty')&&$('#sw-qty').checked),count};if(skip.length)s.skip=skip;
@@ -9100,7 +9092,6 @@ const A={
 };
 const H={
  est:(t,v)=>{const e=curEst(),k=t.dataset.k;
-   if(k==='kind'){kindSet(e,v);if(noSched(e)&&(V.tab==='sched'||V.tab==='rem'))V.tab='items';touch(e);save();render();return}
    if(k==='oh'||k==='pr'||k==='tax')v=num(v)||0;
    if(k==='factor.l'||k==='factor.m'){const n=num(v);if(!n||n<=0){render();return}setPath(e,k,n);e.factor.custom=true;reprice(e)}
    else setPath(e,k,typeof v==='string'?v.trim():v);
@@ -9114,7 +9105,10 @@ const H={
    touch(e);save();render()},
  item:(t,v)=>{const{e,li}=findLine(t),k=t.dataset.k;
    if(k==='qty'){li.qty=num(v)??0;delete li.autoQ}
-   else if(k==='act'){li.act=v;priceLine(li,e)}
+   else if(k==='act'){li.act=v;priceLine(li,e);
+     // a product or service has no trade: drop that trade's schedule step if nothing else needs it and it hasn't started
+     if(noTrade(li)&&e.schedule&&e.status==='Approved'){const keep=new Set(tradesIn(e));e.schedule=e.schedule.filter(x=>keep.has(x.trade)||x.status==='Done'||x.status==='In progress'||x.start||(x.log||[]).length)}
+     if(noSched(e)&&(V.tab==='sched'||V.tab==='rem'))V.tab='items'}
    else if(k==='note'){li.note=v}
    else if(k==='uom'){const it=itemMap()[li.code];li.unit=v;li.unitEdited=!!(it&&v!==it.u);if(!li.unitEdited)delete li.unitEdited}
    else if(k==='desc'){const it=itemMap()[li.code],d=v.trim();
