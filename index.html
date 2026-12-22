@@ -3273,7 +3273,8 @@ function viewEst0(){
    <div class="popt"><label class="f">Customer copy shows<select class="in" id="e-printMode" data-c="est" data-k="printMode">
      <option value="full" ${e.printMode==='full'?'selected':''}>Full detail: unit prices &amp; totals</option>
      <option value="nounit" ${e.printMode==='nounit'?'selected':''}>Hide unit prices. Line totals only</option>
-     <option value="area" ${e.printMode==='area'?'selected':''}>Hide line pricing. Area totals only</option></select></label>
+     <option value="area" ${e.printMode==='area'?'selected':''}>Hide line pricing. Area totals only</option>
+     <option value="total" ${e.printMode==='total'?'selected':''}>Line items only. Grand total only</option></select></label>
     <label class="ck2"><input type="checkbox" id="e-showOP" data-c="est" data-k="showOP" ${opShown(e)?'checked':''}> Show overhead &amp; profit${e.showOP==null?` <span class="muted" style="font-size:12.5px">(${opShown(e)?'on: insurance job':'auto-on for insurance jobs'})</span>`:''}</label>
     ${!opShown(e)&&(e.oh||e.pr)?`<div class="muted" style="font-size:12.5px;margin:-4px 0 0 24px">O&amp;P is built into the line prices. The total stays the same.</div>`:''}
     ${(()=>{const n=reportPhotos(e).length;return`<label class="ck2"><input type="checkbox" id="e-printPhotos" data-c="est" data-k="printPhotos" ${e.printPhotos&&n?'checked':''} ${n?'':'disabled'}> Attach photo report${n?' ('+n+' photo'+(n>1?'s':'')+')':' <span class="muted">(no photos)</span>'}</label>`})()}
@@ -3727,12 +3728,12 @@ function estDoc(e){
   <div class="dparties"><div><div class="lb">Prepared for</div><b>${esc(e.customer.name||'—')}</b>${attnH(e.customer)}<br>${[e.customer.phone,e.customer.email].filter(Boolean).map(esc).join('<br>')}</div>
    <div><div class="lb">Property</div>${esc(e.address||'—')}<br>${esc([e.city,[e.st,e.zip].filter(Boolean).join(' ')].filter(Boolean).join(', '))}</div>
    <div><div class="lb">Project</div><b>${esc(e.name||e.title||'—')}</b>${e.name&&e.title?'<br>'+esc(e.title):''}${e.carrier?`<br>Carrier: ${esc(e.carrier)}`:''}</div></div>
-  ${e.rooms.filter(r=>r.items.length).map(r=>{const pm=e.printMode||'full',showU=pm==='full',showT=pm!=='area';
+  ${e.rooms.filter(r=>r.items.length).map(r=>{const pm=e.printMode||'full',showU=pm==='full',showT=pm!=='area'&&pm!=='total';
    return`<div class="droom"><h4>${esc(r.name)}<span>${dim(r)}</span></h4><table class="dt"><thead><tr><th style="width:28px">#</th><th>Description</th><th class="r" style="width:80px">Qty</th>${showU?'<th class="r" style="width:90px">Unit price</th>':''}${showT?'<th class="r" style="width:96px">Total</th>':''}</tr></thead><tbody>
    ${r.items.map(li=>{const c=CP.L.get(li.id);n++;return`<tr><td class="muted">${n}</td><td>${esc(descFor(li))}${li.note?`<div class="nt">${esc(li.note)}</div>`:''}</td><td class="r">${fq(li.qty)} ${li.unit}</td>${showU?`<td class="r">${fx(c.unit)}</td>`:''}${showT?`<td class="r">${fx(c.total)}</td>`:''}</tr>`}).join('')}
-   <tr class="rt"><td></td><td>${esc(r.name)} total</td>${showU?'<td></td>':''}${showT?'<td></td>':''}<td class="r">${money(CP.rooms[r.id]||0)}</td></tr></tbody></table></div>`}).join('')}
+   ${pm==='total'?'':`<tr class="rt"><td></td><td>${esc(r.name)} total</td>${showU?'<td></td>':''}${showT?'<td></td>':''}<td class="r">${money(CP.rooms[r.id]||0)}</td></tr>`}</tbody></table></div>`}).join('')}
   ${e.printPlan&&e.plan.items.length?`<div class="dplan"><div class="dnotes" style="margin:0 0 6px"><div class="lb">Floor plan</div></div>${planStatic(e.plan)}</div>`:''}
-  <table class="dsum">${CP.fold?`${t.tax?`<tr><td>Subtotal</td><td>${money(CP.sub)}</td></tr><tr><td>Sales tax (${e.tax}%)</td><td>${money(t.tax)}</td></tr>`:''}<tr class="gt"><td>Total</td><td>${money(t.total)}</td></tr>`:`<tr><td>Line item total</td><td>${money(t.sub)}</td></tr>${t.oh?`<tr><td>Overhead (${e.oh}%)</td><td>${money(t.oh)}</td></tr>`:''}${t.pr?`<tr><td>Profit (${e.pr}%)</td><td>${money(t.pr)}</td></tr>`:''}${t.tax?`<tr><td>Sales tax (${e.tax}%)</td><td>${money(t.tax)}</td></tr>`:''}<tr class="gt"><td>Total</td><td>${money(t.total)}</td></tr>`}</table>
+  <table class="dsum">${(e.printMode||'full')==='total'?`<tr class="gt"><td>Total</td><td>${money(t.total)}</td></tr>`:CP.fold?`${t.tax?`<tr><td>Subtotal</td><td>${money(CP.sub)}</td></tr><tr><td>Sales tax (${e.tax}%)</td><td>${money(t.tax)}</td></tr>`:''}<tr class="gt"><td>Total</td><td>${money(t.total)}</td></tr>`:`<tr><td>Line item total</td><td>${money(t.sub)}</td></tr>${t.oh?`<tr><td>Overhead (${e.oh}%)</td><td>${money(t.oh)}</td></tr>`:''}${t.pr?`<tr><td>Profit (${e.pr}%)</td><td>${money(t.pr)}</td></tr>`:''}${t.tax?`<tr><td>Sales tax (${e.tax}%)</td><td>${money(t.tax)}</td></tr>`:''}<tr class="gt"><td>Total</td><td>${money(t.total)}</td></tr>`}</table>
   ${payDocH(e,t)}
   ${e.notes?`<div class="dnotes"><div class="lb">Notes</div><p>${esc(e.notes)}</p></div>`:''}
   ${e.terms?`<div class="dnotes"><div class="lb">Terms &amp; conditions</div><p>${esc(e.terms)}</p></div>`:''}
@@ -7480,7 +7481,7 @@ function renderCO(){const s=ui.co;if(!s)return;const e=S.estimates.find(x=>x.id=
      <div class="cobig"><span>This change order</span><b style="color:${t.total<0?'var(--bad)':'var(--ink)'}">${t.total>=0?'+':''}${money(t.total)}</b></div>
      <div><span>Contract after this change</span><b>${money(r2(coSums(e).orig+coSums(e).apT+(lock?0:t.total)))}</b></div></div>
     <div class="cocopy"><b>Customer copy</b>
-     <label class="f">Shows<select class="in" id="co-printMode" data-c="co" data-k="printMode">${[['full','Full detail: unit prices & totals'],['nounit','Hide unit prices. Line totals only'],['area','Hide line pricing. Change order total only']].map(([v,l])=>`<option value="${v}" ${coMode(e,co)===v?'selected':''}>${l}</option>`).join('')}</select></label>
+     <label class="f">Shows<select class="in" id="co-printMode" data-c="co" data-k="printMode">${[['full','Full detail: unit prices & totals'],['nounit','Hide unit prices. Line totals only'],['area','Hide line pricing. Change order total only'],['total','Line items only. Change order total only']].map(([v,l])=>`<option value="${v}" ${coMode(e,co)===v?'selected':''}>${l}</option>`).join('')}</select></label>
      <label class="ck2"><input type="checkbox" id="co-showOP" data-c="co" data-k="showOP" ${coShowOP(e,co)?'checked':''}> Show overhead &amp; profit${co.showOP==null?` <span class="muted" style="font-size:12.5px">(same as the estimate)</span>`:''}</label>
      ${!coShowOP(e,co)&&(t.oh||t.pr)?`<div class="muted" style="font-size:12.5px">O&amp;P is built into the line prices on the customer copy. The total stays the same.</div>`:''}</div>
    </div>
@@ -7494,7 +7495,7 @@ const coMode=(e,co)=>co.printMode||e.printMode||'full';
 const coShowOP=(e,co)=>co.showOP!=null?co.showOP:opShown(e);
 function coDoc(e,co){const t=coTotals(e,co),s=coSums(e),others=r2(s.apT-(co.applied?t.total:0)),before=r2(s.orig+others),after=r2(before+t.total);
   const rn=id=>id==='__co'?'Change orders':(e.rooms.find(r=>r.id===id)||{}).name||'';
-  const pm=coMode(e,co),showU=pm==='full',showT=pm!=='area',op=coShowOP(e,co);
+  const pm=coMode(e,co),showU=pm==='full',showT=pm!=='area'&&pm!=='total',op=coShowOP(e,co);
   // when O&P is hidden it's spread into each line so the lines still add up to the change order
   const fold=!op&&(t.oh||t.pr)&&t.sub!==0,k=fold?(t.sub+t.oh+t.pr)/t.sub:1;
   const amts=co.lines.map(l=>{const c=lineCalc(Object.assign({},l,{qty:+l.qty||0}));return{c,tot:r2(c.total*k*(l.dir==='credit'?-1:1))}});
