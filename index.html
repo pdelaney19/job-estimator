@@ -133,7 +133,7 @@ select.status{border:0;border-radius:99px;padding:5px 26px 5px 11px;font-size:13
 table.li{width:100%;border-collapse:collapse;table-layout:fixed}
 .li th{font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink3);font-weight:600;text-align:left;padding:8px 8px;border-top:1px solid var(--line2);border-bottom:1px solid var(--line2);background:#fafaf8}
 .li th:first-child,.li td:first-child{padding-left:16px}
-.li td{padding:9px 8px;border-bottom:1px solid var(--line2);vertical-align:top}
+.li td{padding:9px 8px;border-bottom:1px solid var(--line2);vertical-align:top}.li td:last-child{white-space:nowrap}
 .li tr:last-child td{border-bottom:0}
 .li .code{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;color:var(--acc);font-weight:600}
 .li .desc{font-weight:500;margin-top:1px}
@@ -157,6 +157,7 @@ tr:hover .chips,tr:focus-within .chips{visibility:visible}
 .li tr.drop-before td{box-shadow:inset 0 2px 0 var(--acc)}
 .li tr.drop-after td{box-shadow:inset 0 -2px 0 var(--acc)}
 .room.drop-into{outline:2px dashed color-mix(in srgb,var(--acc) 40%,#fff);outline-offset:-2px}
+.rgrip{cursor:grab;font-size:18px;color:var(--ink3,#999);margin-right:-4px;user-select:none}.room.rdrop-before{box-shadow:0 -4px 0 0 var(--acc)}.room.rdrop-after{box-shadow:0 4px 0 0 var(--acc)}
 .note{margin-top:6px}
 .note .in{font-size:13.5px;padding:5px 8px;background:#fbfbf9}
 .ra{white-space:nowrap;text-align:right}
@@ -3448,6 +3449,7 @@ function roomDims(r){
 function roomCard(e,r,t){
   const m=meas(r),dims=roomDims(r);
   return`<div class="card room" data-droom="${r.id}"><div class="rh">
+   ${e.rooms.length>1?`<span class="grip rgrip" data-rgrip title="Drag to move this area">⠿</span>`:''}
    <input class="rname" id="r-${r.id}-name" data-c="room" data-room="${r.id}" data-k="name" value="${esc(r.name)}">
    <span class="rtype">${{int:'Interior',roof:'Roof / exterior',gen:'General'}[r.type]}</span>
    <div class="dims">${dims}</div>
@@ -3457,7 +3459,7 @@ function roomCard(e,r,t){
    <button class="ib" data-a="dupRoom" data-room="${r.id}" title="Duplicate area">${ICON.copy}</button>
    <button class="ib del" data-a="delRoom" data-room="${r.id}" title="Delete area">${ICON.trash}</button></div>
    ${m?`<div class="rmeas">${m._show.map(([l,v,u])=>`<span>${l} <b>${fq(v)}</b> ${u}</span>`).join('')}</div>`:''}
-   ${r.items.length?`<table class="li"><colgroup><col><col style="width:158px"><col style="width:100px"><col style="width:76px"><col style="width:104px"><col style="width:118px"><col style="width:66px"></colgroup>
+   ${r.items.length?`<table class="li"><colgroup><col><col style="width:142px"><col style="width:86px"><col style="width:70px"><col style="width:96px"><col style="width:106px"><col style="width:84px"></colgroup>
    <thead><tr><th>Description</th><th>Action</th><th class="r">Qty</th><th>Unit</th><th class="r">Unit price</th><th class="r">Total</th><th></th></tr></thead><tbody>
    ${r.items.map(li=>lineRow(r,li,m)).join('')}</tbody></table>`:`<div class="muted" style="padding:6px 16px 14px;font-size:14px">No line items yet.</div>`}
    <div class="rf"><button class="btn sm pri" data-a="pick" data-room="${r.id}">${ICON.plus}Add line items</button><button class="btn sm" data-a="customLine" data-room="${r.id}">${ICON.plus}Custom line</button>${sugBtn(r)}
@@ -9312,6 +9314,19 @@ document.addEventListener('drop',ev=>{if(!DRAG)return;ev.preventDefault();const 
     if(!(tr&&tr.dataset.li===li.id)&&to){from.items.splice(from.items.indexOf(li),1);let ix=to.items.length;if(tr){ix=to.items.findIndex(x=>x.id===tr.dataset.li)+(after?1:0)}to.items.splice(ix,0,li);touch(e);save();if(to!==from)toast(`Moved to ${to.name}`)}}
   DRAG=null;clearDropMarks();mouseIsDown=false;render()});
 document.addEventListener('dragend',()=>{if(!DRAG)return;DRAG=null;clearDropMarks();mouseIsDown=false;render()});
+/* ---------- drag an area by its ⠿ handle to change the order of the areas ---------- */
+let RDRAG=null;
+const clearRMarks=()=>document.querySelectorAll('.rdrop-before,.rdrop-after').forEach(x=>x.classList.remove('rdrop-before','rdrop-after'));
+document.addEventListener('mousedown',ev=>{const g=ev.target.closest('[data-rgrip]');if(g){const c=g.closest('.room[data-droom]');if(c)c.draggable=true}},true);
+document.addEventListener('mouseup',()=>{if(!RDRAG)document.querySelectorAll('.room[draggable=true]').forEach(c=>c.draggable=false)});
+document.addEventListener('dragstart',ev=>{const c=ev.target.closest&&ev.target.closest('.room[data-droom]');if(!c||!c.draggable||ev.target!==c)return;
+  RDRAG=c.dataset.droom;ev.dataTransfer.effectAllowed='move';ev.dataTransfer.setData('text/plain','area');setTimeout(()=>c.classList.add('dragging'),0)});
+document.addEventListener('dragover',ev=>{if(!RDRAG)return;const c=ev.target.closest('.room[data-droom]');if(!c)return;ev.preventDefault();clearRMarks();
+  if(c.dataset.droom===RDRAG)return;const b=c.getBoundingClientRect();c.classList.add(ev.clientY<b.top+b.height/2?'rdrop-before':'rdrop-after')});
+document.addEventListener('drop',ev=>{if(!RDRAG)return;ev.preventDefault();const e=curEst(),c=ev.target.closest('.room[data-droom]');
+  if(e&&c&&c.dataset.droom!==RDRAG){const after=c.classList.contains('rdrop-after'),i=e.rooms.findIndex(r=>r.id===RDRAG);if(i>=0){const[r]=e.rooms.splice(i,1);let j=e.rooms.findIndex(x=>x.id===c.dataset.droom);if(j<0)j=e.rooms.length;e.rooms.splice(after?j+1:j,0,r);touch(e);save()}}
+  RDRAG=null;clearRMarks();mouseIsDown=false;render()});
+document.addEventListener('dragend',()=>{if(!RDRAG)return;RDRAG=null;clearRMarks();mouseIsDown=false;render()});
 // prevent change firing twice after Enter (value unchanged → browser won't fire again)
 function closeModal(){if(R3.ren)r3Close(true);$('#modal').innerHTML='';ui.pick=null;ui.co=null}
 // Back button / back swipe closes the top window instead of leaving the app.
