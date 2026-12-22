@@ -4246,9 +4246,18 @@ function planStatic(plan){const bb=planBBox(plan.items)||{x:0,y:0,w:10,h:10};con
   return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${bb.x-p} ${bb.y-p} ${bb.w+2*p} ${bb.h+2*p}" style="height:auto">${HATCH}${planShapes(plan.items,null)}</svg>`}
 function viewPlan(e){
   return`<div class="card plwrap"><div class="pltools">${PTOOLS.map(([k,l,ic])=>`<button class="tool ${PL.tool===k?'on':''}" data-a="ptool" data-v="${k}">${ic}${l}</button>`).join('')}
-   <span class="sp"></span><label class="tool" for="planFile" title="Upload a Houzz scan PDF or a floor plan image to trace over">${ICON.doc}Import plan</label><input type="file" id="planFile" accept="application/pdf,image/*" hidden>${addonOn('render3d')?`<button class="tool" data-a="p3d" title="See this plan as a 3D room and make a photoreal picture">${ICON.box}3D view</button>`:''}<button class="ib" data-a="pzoom" data-v="0.8" title="Zoom in">${ICON.zin}</button><button class="ib" data-a="pzoom" data-v="1.25" title="Zoom out">${ICON.zout}</button><button class="ib" data-a="pfit" title="Fit to drawing">${ICON.fit}</button></div>
+   <span class="sp"></span><button class="tool" data-a="planCopy" title="Copy the floor plan from another estimate">${ICON.copy}Copy from…</button><label class="tool" for="planFile" title="Upload a Houzz scan PDF or a floor plan image to trace over">${ICON.doc}Import plan</label><input type="file" id="planFile" accept="application/pdf,image/*" hidden>${addonOn('render3d')?`<button class="tool" data-a="p3d" title="See this plan as a 3D room and make a photoreal picture">${ICON.box}3D view</button>`:''}<button class="ib" data-a="pzoom" data-v="0.8" title="Zoom in">${ICON.zin}</button><button class="ib" data-a="pzoom" data-v="1.25" title="Zoom out">${ICON.zout}</button><button class="ib" data-a="pfit" title="Fit to drawing">${ICON.fit}</button></div>
    <div class="plbody"><div class="plcanvas"><svg id="planSvg" xmlns="http://www.w3.org/2000/svg"></svg><div class="plhint">${PHINT[PL.tool]}</div></div><aside class="plside" id="planSide"></aside></div></div>`;
 }
+// pick another estimate and copy its floor plan here (the same customer's jobs first)
+function planCopyDlg(){const e=curEst();if(!e)return;const same=x=>(e.custId&&x.custId===e.custId)||(e.customer.name&&x.customer.name===e.customer.name);
+  const L=S.estimates.filter(x=>x.id!==e.id&&x.plan&&(x.plan.items||[]).length).sort((a,b)=>(same(b)?1:0)-(same(a)?1:0)||(b.updated||'').localeCompare(a.updated||''));
+  const rooms=x=>x.plan.items.filter(isRoom).length,noAreas=!e.rooms.some(r=>r.items.length||+r.L||+r.fsf);
+  $('#dialog').innerHTML=`<div class="mback" style="z-index:80"><div class="modal" style="width:520px;height:auto"><div class="mh"><div><h3>Copy a floor plan</h3><p>From another estimate onto this one</p></div><button class="ib" data-dc title="Close">${ICON.x}</button></div>
+   <div class="mbd" style="padding-top:4px">${L.length?`<label class="ck2" style="margin:0 0 10px"><input type="checkbox" id="pc-link" ${noAreas?'checked':''}> Also add its rooms to this estimate as areas (sizes only, no line items)</label>
+    <div class="jlist">${L.slice(0,60).map(x=>`<button class="jrow" data-a="planCopyGo" data-id="${x.id}"><span class="jri tb">${ICON.plan}</span><span class="jrm"><b>${esc(estName(x))}</b><small>EST-${x.num} · ${rooms(x)} room${rooms(x)===1?'':'s'} · ${x.plan.items.length} item${x.plan.items.length===1?'':'s'}${same(x)?' · same customer':''}</small></span>${ICON.chevR}</button>`).join('')}</div>`
+    :'<div class="muted" style="padding:18px 4px;font-size:14.5px">No other estimate has a floor plan yet.</div>'}</div>
+   <div class="mf"><button class="btn" data-dc>Cancel</button></div></div></div>`}
 /* ---------- 3D room add-on ('render3d'): the floor plan as a 3D room. Paint, flooring, doors, windows, simple furniture —
    and "Make photoreal": a snapshot goes to our Edge Function render-photo, which calls an image API with a key kept in
    Supabase secrets (never in this file). The 3D design lives on the estimate in e.plan.r3d; the 2D plan isn't changed. ---------- */
@@ -8663,6 +8672,11 @@ const A={
  pbgdel:async()=>{const e=curEst();if(!await ask({title:'Remove the plan image?',msg:'Your traced rooms stay. Only the background picture is removed.',ok:'Remove image',danger:true}))return;const bg=e.plan.bg;delete e.plan.bg;if(bg&&bg.asset&&PLAT.assets)PLAT.assets.delete(bg.asset).catch(()=>{});PL.tool='select';planCommit()},
  pzoom:a=>{const e=curEst(),vb=PL.vb[e.id];zoomAt({x:vb.x+vb.w/2,y:vb.y+vb.h/2},+a.dataset.v)},
  pfit:()=>{fitPlan(curEst());drawPlan()},
+ planCopy:()=>planCopyDlg(),
+ planCopyGo:async a=>{const e=curEst(),src=S.estimates.find(x=>x.id===a.dataset.id);if(!e||!src||!src.plan)return;const link=$('#pc-link')&&$('#pc-link').checked;
+   if(e.plan&&e.plan.items.length&&!await ask({title:'Replace this floor plan?',msg:`This estimate already has a floor plan (${e.plan.items.length} item${e.plan.items.length>1?'s':''}). It will be replaced by the one from ${estName(src)}.`,ok:'Replace it',danger:true}))return;
+   const c=JSON.parse(JSON.stringify(src.plan));(c.items||[]).forEach(p=>delete p.areaId);c.items=c.items||[];e.plan=c;$('#dialog').innerHTML='';
+   let n=0;if(link)e.plan.items.forEach(p=>{if(isRoom(p)){planLink(e,p);n++}});touch(e);save();render();toast(`Floor plan copied from ${estName(src)}${n?`. ${n} room${n>1?'s':''} added as areas`:''}`)},
  p3d:()=>{const e=curEst();if(e&&addonOn('render3d'))r3Open(e)},
  psel:a=>{PL.sel=a.dataset.id;drawPlan();renderPlanSide()},
  pdel:()=>{const e=curEst();e.plan.items=e.plan.items.filter(i=>i.id!==PL.sel);PL.sel=null;planCommit()},
