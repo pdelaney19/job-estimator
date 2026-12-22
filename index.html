@@ -713,7 +713,7 @@ a.btn{text-decoration:none;color:var(--ink)}
 .pvscroll{overflow-x:auto}
 /* finances */
 .finper{width:auto}
-.finstats{margin-bottom:16px}
+.finstats{margin-bottom:16px}button.statbtn{text-align:left;font:inherit;color:inherit;cursor:pointer;width:100%;transition:border-color .15s}button.statbtn:hover{border-color:var(--brand,#8a6a4f)}.finby{padding-bottom:6px}.finby small{font-weight:400}
 .fingrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .signbar{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:9px 14px;border-radius:10px;background:var(--accbg);border:1px solid color-mix(in srgb,var(--acc) 18%,#fff);font-size:14.5px}
 .viewed{display:inline-flex;align-items:center;gap:4px;color:#047857;font-weight:600;white-space:nowrap}.viewed svg{width:15px;height:15px}.vbadge{display:inline-flex;align-items:center;gap:3px;font-size:11.5px;font-weight:600;color:#047857;background:#ecfdf5;border-radius:999px;padding:1px 7px;margin-left:6px;vertical-align:1px}.vbadge svg{width:12px;height:12px}
@@ -7003,19 +7003,32 @@ function viewFinance(){const ft=ui.finT||'overview',r=finRange(),d=finData(r);
   if(ft==='exp')return top+finExpenses(d,r);
   if(ft==='jobs')return top+finJobs();
   if(ft==='cal')return top+finCalH();
+  if(ft==='subs'||ft==='in')return top+finPayList(d,r,ft);
   const cats={};if(d.ts)cats['Subcontractor payments']=d.ts;d.exps.forEach(x=>{cats[x.category||'Other']=r2((cats[x.category||'Other']||0)+(+x.amount||0))});
   const cl=Object.entries(cats).sort((a,b)=>b[1]-a[1]),mx=cl.length?cl[0][1]:1;
   const recent=[...d.inc.map(x=>({...x,dir:'in'})),...d.subs.map(x=>({...x,dir:'sub'})),...d.exps.map(x=>({date:x.date,amount:+x.amount||0,e:S.estimates.find(e=>e.id===x.job),what:(x.vendor||x.category||'Expense'),dir:'exp',x}))].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,12);
   const pl=pendList(),pendH=pl.length?`<div class="card finpend"><div class="ch"><h3>${ICON.clock||''}Payments pending</h3><span class="muted" style="font-size:13.5px">${money(pl.reduce((a,x)=>a+(+x.L.amount||0),0))} on the way · not counted as money in until it clears</span></div>${pl.map(x=>`<button class="finrow finpr" data-a="arOpen" data-id="${x.e.id}" data-v="${x.i.id}"><span class="findot fd-pend"></span><span class="finw"><b>${esc(x.e.customer.name||estName(x.e))} · ${esc(x.i.num)}</b><small>Bank payment ${pendWhen(x.L)} · usually clears in 3–5 business days</small></span><b class="bpendt">${money(+x.L.amount)}</b></button>`).join('')}</div>`:'';
   return top+pendH+tip('fin','Track money in and out','Customer payments and sub payments show up here on their own. Use <b>+ Expense</b> for everything else, like fuel, rentals and dump fees, and snap the receipt.')+`<div class="stats finstats">
-   <div class="card stat"><div class="k">Money in</div><div class="v" style="color:var(--ok)">${money(d.ti)}</div><div class="h">${d.inc.length} customer payment${d.inc.length===1?'':'s'} · ${esc(r.label)}${pl.length?` · <b class="bpendt">+${money0(pl.reduce((a,x)=>a+(+x.L.amount||0),0))} pending</b>`:''}</div></div>
-   <div class="card stat"><div class="k">Paid to subs</div><div class="v">${money(d.ts)}</div><div class="h">${d.subs.length} payment${d.subs.length===1?'':'s'}</div></div>
-   <div class="card stat"><div class="k">Other expenses</div><div class="v">${money(d.te)}</div><div class="h">${d.exps.length} expense${d.exps.length===1?'':'s'} · ${d.exps.filter(x=>x.receipt).length} with receipts</div></div>
+   <button class="card stat statbtn" data-a="finT" data-v="in" title="See each customer payment"><div class="k">Money in</div><div class="v" style="color:var(--ok)">${money(d.ti)}</div><div class="h">${d.inc.length} customer payment${d.inc.length===1?'':'s'} · ${esc(r.label)}${pl.length?` · <b class="bpendt">+${money0(pl.reduce((a,x)=>a+(+x.L.amount||0),0))} pending</b>`:''}</div></button>
+   <button class="card stat statbtn" data-a="finT" data-v="subs" title="See each payment to your subs"><div class="k">Paid to subs</div><div class="v">${money(d.ts)}</div><div class="h">${d.subs.length} payment${d.subs.length===1?'':'s'}</div></button>
+   <button class="card stat statbtn" data-a="finT" data-v="exp" title="See each expense"><div class="k">Other expenses</div><div class="v">${money(d.te)}</div><div class="h">${d.exps.length} expense${d.exps.length===1?'':'s'} · ${d.exps.filter(x=>x.receipt).length} with receipts</div></button>
    <div class="card stat"><div class="k">Profit (cash)</div><div class="v" style="color:${d.net>=0?'var(--ok)':'var(--bad)'}">${money(d.net)}</div><div class="h">${d.ti?Math.round(d.net/d.ti*100)+'% of money in':'money in minus money out'}</div></div></div>
   <div class="fingrid"><div class="card"><div class="ch"><h3>Where the money went</h3><span class="muted" style="font-size:13.5px">${esc(r.label)}</span></div><div class="cb">
     ${cl.length?cl.map(([k,v])=>`<div class="finbar"><span>${esc(k)}</span><i><b style="width:${Math.max(2,v/mx*100)}%"></b></i><em>${money(v)}</em></div>`).join(''):'<div class="muted">No money out in this period.</div>'}</div></div>
    <div class="card"><div class="ch"><h3>Recent activity</h3></div>
     ${recent.length?recent.map(a=>`<div class="finrow"><span class="findot fd-${a.dir}"></span><span class="finw"><b>${esc(a.what)}</b><small>${fshort(a.date)}${a.e?' · '+esc(estName(a.e)):a.dir==='exp'?' · overhead':''}</small></span><b class="${a.dir==='in'?'finin':''}">${a.dir==='in'?'+':'−'}${money(a.amount)}</b></div>`).join(''):'<div class="cb muted">Nothing in this period yet. Customer payments come from Billing; sub payments from each project\'s Billing tab.</div>'}</div></div>`}
+// every payment to subs (or from customers) in the period: totals by who, then each payment. A row opens that job's billing.
+function finPayList(d,r,kind){const subs=kind==='subs',list=(subs?d.subs:d.inc).slice().sort((a,b)=>b.date.localeCompare(a.date)),tot=subs?d.ts:d.ti;
+  const who=x=>subs?x.sub:(x.e.customer.name||estName(x.e)),by={};list.forEach(x=>{const k=who(x);by[k]=by[k]||{n:0,a:0};by[k].n++;by[k].a=r2(by[k].a+x.amount)});
+  const grp=Object.entries(by).sort((a,b)=>b[1].a-a[1].a);
+  return`<button class="btn sm ghost" data-a="finT" data-v="overview" style="margin-bottom:10px">‹ Overview</button>
+  <div class="card"><div class="ch"><h3>${subs?'Paid to subs':'Money in'} · ${esc(r.label)} <span class="muted" style="font-weight:500">· ${money(tot)}</span></h3></div>
+   ${list.length?`${grp.length>1?`<div class="cb finby">${grp.map(([k,v])=>`<div class="finbar"><span>${esc(k)} <small class="muted">· ${v.n} payment${v.n===1?'':'s'}</small></span><i><b style="width:${Math.max(2,v.a/(grp[0][1].a||1)*100)}%"></b></i><em>${money(v.a)}</em></div>`).join('')}</div>`:''}
+   <div class="explist">${list.map(x=>{const p=x.p||{};return`<div class="exprow" data-a="finGo" data-id="${x.e.id}" data-v="${subs?'subs':'cust'}" title="Open this job’s ${subs?'sub payments':'invoices'}">
+     <span class="tkdate"><small>${pD(x.date).toLocaleDateString('en-US',{month:'short'})}</small><b>${pD(x.date).getDate()}</b></span>
+     <span class="expm"><b>${esc(subs?x.what:who(x)+' · '+x.what)}</b><small>${esc(estName(x.e))}${p.method?' · '+esc(p.method):''}${p.ref?' · #'+esc(p.ref):''}${p.note?' · '+esc(p.note):''}</small></span>
+     <b class="expamt">${money(x.amount)}</b></div>`}).join('')}</div>`
+   :`<div class="empty" style="padding:28px 16px"><p>No ${subs?'payments to subs':'customer payments'} in this period.</p><p class="muted" style="font-size:13.5px">${subs?'Record a sub payment from the job’s Billing tab, under Sub payments.':'Customer payments come from each job’s Billing tab.'}</p></div>`}</div>`}
 function finExpenses(d,r){const fc=ui.expCat||'',fj=ui.expJob||'',ests=S.estimates.filter(e=>e.status==='Approved'||(S.expenses||[]).some(x=>x.job===e.id));
   const list=d.exps.filter(x=>(!fc||x.category===fc)&&(!fj||(fj==='none'?!x.job:x.job===fj))).sort((a,b)=>b.date.localeCompare(a.date)),tot=r2(list.reduce((a,x)=>a+(+x.amount||0),0));
   return`<div class="card"><div class="ch" style="flex-wrap:wrap;gap:10px"><h3>Expenses · ${esc(r.label)} <span class="muted" style="font-weight:500">· ${money(tot)}</span></h3>
