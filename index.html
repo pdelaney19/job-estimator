@@ -3707,8 +3707,7 @@ function paySchedCardH(e,t){if(!can('estimates'))return'';const rows=paySchedOf(
 function payDocH(e,t){if(!e.payShow||!Array.isArray(e.paySched)||!e.paySched.length)return'';const am=payAmts(e.paySched,t.total);
   return`<div class="droom"><h4>Payment schedule<span></span></h4><table class="dt"><thead><tr><th>Payment</th><th>When</th><th class="r" style="width:90px">%</th><th class="r" style="width:120px">Amount</th></tr></thead><tbody>
    ${e.paySched.map((r,i)=>Math.abs(am[i])<0.005?'':`<tr><td><b>${esc(r.label||'Payment')}</b></td><td>${esc(r.when||'')}</td><td class="r">${t.total?r2(am[i]/t.total*100)+'%':''}</td><td class="r">${money(am[i])}</td></tr>`).join('')}
-   <tr class="rt"><td></td><td>Total</td><td></td><td class="r">${money(r2(am.reduce((s,v)=>s+v,0)))}</td></tr></tbody></table>
-   ${S.settings.payInstr?`<div class="nt" style="margin-top:6px">${esc(S.settings.payInstr)}</div>`:''}</div>`}
+   <tr class="rt"><td></td><td>Total</td><td></td><td class="r">${money(r2(am.reduce((s,v)=>s+v,0)))}</td></tr></tbody></table></div>`} // how-to-pay instructions print on the invoices, not here
 // business or individual customers: a business keeps its company/property name in `name` and a contact person in `contact`
 const isBiz=c=>!!(c&&c.biz);
 const attnH=c=>isBiz(c)&&c.contact?`<br>Attn: ${esc(c.contact)}`:'';
