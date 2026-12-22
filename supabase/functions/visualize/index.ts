@@ -10,7 +10,7 @@
 //
 // Secrets (Supabase → Edge Functions → Secrets). Never put them in the app or on GitHub:
 //   RENDER_API_KEY   the image provider's key (Replicate: replicate.com → Account → API tokens)
-//   RENDER_MODEL     optional, default "black-forest-labs/flux-kontext-pro"
+//   RENDER_MODEL     optional, default "google/nano-banana-pro" (any Replicate image-editing model works)
 // Supabase provides SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY automatically.
 //
 // Turn OFF "Enforce JWT verification" (homeowners use it without logging in). Spending is limited by:
@@ -73,13 +73,57 @@ const toDataUrl = (buf: Uint8Array, type: string) => {
 };
 
 // ---------- the image model (Replicate) ----------
+// Default: Google Nano Banana Pro (strong at real remodels: new cabinets, layouts, materials). Change it with the
+// RENDER_MODEL secret. Each model names its inputs differently, so we read the model's own input list from Replicate
+// and fill in the photo, the shape of the picture, the size and the file type to match.
+const DEFAULT_MODEL = "google/nano-banana-pro";
 const sleep = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
+// deno-lint-ignore no-explicit-any
+type Json = any;
+const SCHEMAS: Record<string, { props: Json; comps: Json }> = {};
+async function modelSchema(key: string, model: string) {
+  if (SCHEMAS[model]) return SCHEMAS[model];
+  try {
+    const r = await fetch(`https://api.replicate.com/v1/models/${model}`, { headers: { Authorization: `Bearer ${key}` } });
+    const m = await r.json();
+    const comps = m?.latest_version?.openapi_schema?.components?.schemas ?? {};
+    const props = comps?.Input?.properties ?? {};
+    if (Object.keys(props).length) SCHEMAS[model] = { props, comps };
+    return { props, comps };
+  } catch (_e) { return { props: {}, comps: {} }; }
+}
+function buildInput(s: { props: Json; comps: Json }, prompt: string, image: string, model: string) {
+  const { props, comps } = s;
+  if (!Object.keys(props).length) // couldn't read the model's input list: use the names we know
+    return model.startsWith("google/nano-banana")
+      ? { prompt, image_input: [image], aspect_ratio: "match_input_image", resolution: "2K", output_format: "jpg" }
+      : { prompt, input_image: image, aspect_ratio: "match_input_image", output_format: "jpg", safety_tolerance: 2 };
+  const choices = (k: string): string[] => {
+    const p = props[k]; if (!p) return [];
+    if (Array.isArray(p.enum)) return p.enum.map(String);
+    const ref = p.allOf?.[0]?.$ref ?? p.$ref; const name = typeof ref === "string" ? ref.split("/").pop() : "";
+    return Array.isArray(comps?.[name]?.enum) ? comps[name].enum.map(String) : [];
+  };
+  const input: Record<string, unknown> = { prompt };
+  const imgKey = ["image_input", "input_images", "images", "image_urls", "input_image", "image"].find((k) => k in props) ?? "input_image";
+  input[imgKey] = props[imgKey]?.type === "array" ? [image] : image;
+  const pick = (k: string, want: string[]) => { const c = choices(k); const v = want.find((w) => c.includes(w)); if (v) input[k] = v; };
+  pick("aspect_ratio", ["match_input_image", "match_input"]);
+  pick("resolution", ["2K", "2k", "2048"]);
+  pick("output_format", ["jpg", "jpeg", "webp", "png"]);
+  if ("safety_tolerance" in props) input.safety_tolerance = 2;
+  if ("output_quality" in props) input.output_quality = 92;
+  if ("num_outputs" in props) input.num_outputs = 1;
+  if ("allow_fallback_model" in props) input.allow_fallback_model = true;
+  return input;
+}
 async function replicate(key: string, model: string, image: string, prompt: string) {
   const headers = { Authorization: `Bearer ${key}`, "Content-Type": "application/json", Prefer: "wait=55" };
+  const input = buildInput(await modelSchema(key, model), prompt, image, model);
   const start = await fetch(`https://api.replicate.com/v1/models/${model}/predictions`, {
     method: "POST",
     headers,
-    body: JSON.stringify({ input: { prompt, input_image: image, aspect_ratio: "match_input_image", output_format: "jpg", safety_tolerance: 2 } }),
+    body: JSON.stringify({ input }),
   });
   let p = await start.json().catch(() => ({}));
   if (!start.ok) throw new Error(p?.detail || p?.title || `Image service error ${start.status}`);
@@ -192,7 +236,7 @@ Deno.serve(async (req) => {
       const log = await dbInsert("viz_log", { owner_id: owner, sid, n, phone: digits(phone), lead_id: mine.find((m) => m.lead_id)?.lead_id ?? null });
       let after: Uint8Array;
       try {
-        after = await replicate(key, Deno.env.get("RENDER_MODEL") || "black-forest-labs/flux-kontext-pro", image, buildPrompt(room, style, idea, scope));
+        after = await replicate(key, Deno.env.get("RENDER_MODEL") || DEFAULT_MODEL, image, buildPrompt(room, style, idea, scope));
       } catch (e) {
         await dbDelete(`viz_log?id=eq.${log.id}`); // a failed picture doesn't count against anyone
         console.error(e);
