@@ -334,6 +334,11 @@ table.dt{width:100%;border-collapse:collapse}
 .bar{height:7px;background:#eef0ec;border-radius:99px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--ok);border-radius:99px}
 .proj .row{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--ink2)}
+.jobfind{margin-bottom:12px;max-width:560px}.jobfind .in{min-height:46px;font-size:15.5px}.jtools{gap:10px}.jtools .jobfind{flex:1 1 100%;max-width:none;margin:0}.jtools select.in{width:auto!important;flex:0 1 auto}
+.jgrp{display:flex;align-items:center;gap:9px;font-weight:700;font-size:17px;margin:22px 2px 9px}.jgrp i{width:12px;height:12px;border-radius:4px;background:currentColor!important}.jgrp span{font-size:13.5px;font-weight:600;color:var(--ink2)}
+.jobtblw{overflow:hidden}.jobtbl{table-layout:fixed}.jobtbl th:first-child{width:32%}.jobtbl td{vertical-align:middle;padding-top:13px;padding-bottom:13px;overflow-wrap:anywhere}.jobtbl .jnm{font-size:16px}.jobtbl .jdt{font-size:14px;color:var(--ink2)}.jobtbl th.r{text-align:right}.jobtbl td .muted{color:var(--ink2)}
+.jprog{display:flex;align-items:center;gap:9px}.jprog .bar{flex:1;max-width:110px;margin:0}.jprog span{font-size:14px;font-weight:600}
+.jlate{color:var(--bad);font-weight:600}.jowed{color:var(--warn);font-weight:600;font-size:13.5px;white-space:nowrap}.jrend{display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex:none}
 .ps-Notstarted{background:#eef0ec;color:#554a44}.ps-Inprogress{background:var(--warnbg);color:var(--warn)}.ps-Onhold{background:var(--badbg);color:var(--bad)}.ps-Complete{background:var(--okbg);color:var(--ok)}
 .ts-Pending{background:#eef0ec;color:#554a44}.ts-Scheduled{background:var(--accbg);color:var(--acc)}.ts-Inprogress{background:var(--warnbg);color:var(--warn)}.ts-Done{background:var(--okbg);color:var(--ok)}
 .sched td{padding:8px 8px;vertical-align:middle}.sched th{padding:9px 8px}
@@ -5461,6 +5466,21 @@ function gantt(tasks){
    ${tasks.map(t=>`<div class="lbl"><b>${esc(t.name)}</b>${t.subId?`<small>${esc(subLabel(t.subId))}</small>`:''}</div><div class="trk">${bg}${tl}${t.start&&t.end?`<div class="tb ${t.status==='Done'?'cdone':t.status==='In progress'?'cprog':''}" style="left:${ix(t.start)*W}%;width:${(ix(t.end)-ix(t.start)+1)*W}%;background:${tradeColor(t.trade)}" title="${esc(t.name)} · ${t.status} · ${fshort(t.start)} – ${fshort(t.end)}">${t.status==='Done'?'✓ ':''}${esc(subLabel(t.subId)||t.name)}</div>`:''}</div>`).join('')}
   </div></div>`;
 }
+// the job rows: one line per job, grouped by status. A search looks through every job, finished ones too
+function jobRows(){const{list,all,sort,pmOk}=viewProjects.ctx||{list:[],all:[],sort:()=>0,pmOk:()=>true},q=(ui.jq||'').trim().toLowerCase(),words=q.split(/\s+/).filter(Boolean),ph=PHONE();
+  const hay=e=>['est-'+e.num,e.name,e.title,e.customer.name,e.customer.phone,String(e.customer.phone||'').replace(/\D/g,''),e.address,e.city,e.zip,e.claim,e.project.pm?teamName(e.project.pm):''].join(' ').toLowerCase();
+  const L=words.length?all.filter(pmOk).filter(e=>{const h=hay(e);return words.every(w=>h.includes(w))}).sort(sort):list;
+  if(!L.length)return`<div class="card"><div class="empty"><div class="ic">${ICON.folder}</div><h3>${words.length?'No jobs match':all.length?'Nothing here':'No jobs yet'}</h3><p>${words.length?'Try part of the customer’s name, the street, or the estimate number.':'When you mark an estimate <b>Approved</b>, it shows up here as a job.'}</p></div></div>`;
+  const pmCol=!ui.pmF&&L.some(e=>e.project.pm);
+  const row=e=>{const p=e.project,pct=projPct(e),n=e.schedule.length,nx=e.schedule.find(t=>t.status!=='Done'),end=projEnd(e),bb=billSum(e),rm=remindersFor(e).filter(r=>r.over||r.today).length,
+      addr=esc([e.address,e.city].filter(Boolean).join(', ')||'No address'),late=nx&&nx.start&&(nx.end||nx.start)<todayL(),
+      next=nx?`${esc(nx.name)}${nx.start?` · <span${late?' class="jlate"':''}>${fshort(nx.start)}</span>`:' · not scheduled'}`:n?'All trades done':'Nothing scheduled yet',
+      rmH=rm?` <span class="pill s-Sent">${rm} reminder${rm>1?'s':''}</span>`:'',owed=bb.owed>0.005?`<span class="jowed">${money0(bb.owed)} owed</span>`:'',at=`data-a="open" data-id="${e.id}" data-tab="${NEWPH()?'home':'sched'}" data-lp="proj"`;
+    if(ph)return`<button class="jrow" ${at}><span class="jrm"><b>${esc(estName(e))}</b><small>${addr}</small><small>${p.status==='Complete'?'Finished':'Next: '+next}</small></span><span class="jrend">${n?`<b>${pct}%</b>`:''}${owed}${rm?`<span class="pill s-Sent">${rm} due</span>`:''}</span></button>`;
+    return`<tr class="click" ${at}><td><b class="jnm">${esc(estName(e))}</b>${rmH}<div class="muted">${addr}</div></td><td>${next}</td><td class="jdt">${p.start?fshort(p.start):'Start not set'}${end?' to '+fshort(end):''}</td><td>${n?`<div class="jprog"><div class="bar"><i style="width:${pct}%"></i></div><span>${pct}%</span></div>`:'<span class="muted">—</span>'}</td>${pmCol?`<td>${p.pm?esc(teamName(p.pm)):'<span class="muted">—</span>'}</td>`:''}<td class="r"><b>${money0(bb.c)}</b>${owed?`<div>${owed}</div>`:''}</td></tr>`};
+  const order=['In progress','On hold','Not started','Complete'],stOf=e=>order.includes(e.project.status)?e.project.status:'Not started';
+  return order.map(s=>[s,L.filter(e=>stOf(e)===s)]).filter(([,a])=>a.length).map(([s,a])=>`<div class="jgrp"><i class="ps-${cls(s)}"></i>${s==='Complete'?'Finished':s} <span>${a.length}</span></div>`+(ph?`<div class="jlist">${a.map(row).join('')}</div>`
+    :`<div class="card jobtblw"><table class="tbl jobtbl"><thead><tr><th>Job</th><th>Next up</th><th>Dates</th><th>Trades done</th>${pmCol?'<th>Project manager</th>':''}<th class="r">Contract</th></tr></thead><tbody>${a.map(row).join('')}</tbody></table></div>`)).join('')}
 function viewProjects(){
   ui.pf=ui.pf||'Active';if(ui.pmF==null){const me=meTeam();ui.pmF=me&&me.role==='Project manager'?me.id:''}
   const mineT=meTeam(),pmOk=e=>(!ui.pmF||e.project.pm===ui.pmF)&&(can('all_projects')||(mineT&&e.project.pm===mineT.id));
@@ -5486,23 +5506,15 @@ function viewProjects(){
    <div class="card stat"><div class="k">Trades this week</div><div class="v">${thisWeek}</div><div class="h">${fshort(ws)} – ${fshort(we)}</div></div>
    <div class="card stat"><div class="k">Completed</div><div class="v">${all.length-active.length}</div><div class="h">projects finished</div></div></div>`;
   const upH=up.length?`<div class="card" style="margin-bottom:16px"><div class="ch"><h3>Coming up: next 14 days</h3></div>${up.map(({e,t})=>`<div class="up" data-a="open" data-id="${e.id}" data-tab="sched"><span class="mono">${fshort(t.start)}${t.end!==t.start?' – '+fshort(t.end):''}</span><b>${esc(t.name)}</b><span class="muted">${esc(subLabel(t.subId)||'Unassigned')}</span><span>${esc(estName(e))}</span><span class="pill ts-${cls(t.status)}">${t.status}</span></div>`).join('')}</div>`:'';
-  const listH=list.length?`<div class="pgrid">${list.map(e=>{const p=e.project,pct=projPct(e),nx=e.schedule.find(t=>t.status!=='Done'),end=projEnd(e),dn=e.schedule.filter(t=>t.status==='Done').length;
-    return`<div class="card proj" data-a="open" data-id="${e.id}" data-tab="${NEWPH()?'home':'sched'}" data-lp="proj"><div class="row"><span class="pill ps-${cls(p.status)}">${p.status}</span><b style="color:var(--ink)">${money0(totals(e).total)}</b></div>
-     <h3>${esc(estName(e))}</h3><div class="addr">${esc([e.address,e.city].filter(Boolean).join(', ')||'No address')}</div>
-     <div class="bar"><i style="width:${pct}%"></i></div><div class="row"><span>${dn} of ${e.schedule.length} trades done</span><span>${pct}%</span></div>
-     <div class="row"><span>${nx?`Next: <b style="color:var(--ink)">${esc(nx.name)}</b>${nx.start?' · '+fshort(nx.start):' · not scheduled'}`:e.schedule.length?'All trades complete':'No trades scheduled'}</span></div>
-     ${e.invoices&&e.invoices.length?(()=>{const bb=billSum(e);return`<div class="row"><span>Paid ${money0(bb.paid)} of ${money0(bb.c)}</span><span>${bb.owed>0?`<span class="pill s-Sent">${money0(bb.owed)} owed</span>`:''}</span></div>`})():''}
-     <div class="row"><span>${p.start?fshort(p.start):'Start TBD'} → ${end?fshort(end):'TBD'}</span><span class="enum">EST-${e.num}</span></div>
-     <div class="row"><span>${p.pm?'PM <b style="color:var(--ink)">'+esc(teamName(p.pm))+'</b>':'<span class="muted">No project manager</span>'}</span>${(n=>n?`<span class="pill s-Sent">${n} reminder${n>1?'s':''}</span>`:'')(remindersFor(e).filter(r=>r.over||r.today).length)}</div></div>`}).join('')}</div>`
-  :`<div class="card"><div class="empty"><div class="ic">${ICON.folder}</div><h3>${all.length?'Nothing here':'No jobs yet'}</h3><p>When you mark an estimate <b>Approved</b>, it shows up here as a project.</p></div></div>`;
+  viewProjects.ctx={list,all,sort:PSORT[ps][1],pmOk};const listH=`<div id="jobRows">${jobRows()}</div>`,findH=`<div class="search jobfind">${ICON.search}<input class="in" id="jq" type="search" placeholder="${PHONE()?'Find a job':'Find a job by customer, address, phone or EST #'}" value="${esc(ui.jq||'')}" aria-label="Find a job"></div>`;
   {const pt=ui.pTab||'list',ff=finFocus(),fins=ff?finItems().filter(r=>r.kind!=='subexp'&&(r.over||r.date<=addDays(t0,14))):[],nDue=ff?fins.filter(r=>r.over||r.today).length:rems.filter(r=>r.over||r.today).length;
     const tabs=`<div class="ptabs"><button data-a="pTab" data-v="list" class="${pt==='list'?'on':''}">${NEWPH()?'List':'Jobs'} <span>${list.length}</span></button><button data-a="pTab" data-v="rem" class="${pt==='rem'?'on':''}">${ff?'Money':'Reminders'} ${nDue?`<span class="red">${nDue}</span>`:(ff?fins:rems).length?`<span>${(ff?fins:rems).length}</span>`:''}</button></div>`;
     const top=(NEWPH()?`<div class="jobtop">${jobsSeg('projects')||'<h1 style="flex:1;margin:0">Jobs</h1>'}<button class="btn" data-a="openCal" data-v="*" ${active.length?'':'disabled'} aria-label="Schedule board: drag trades to set dates">${ICON.cal}</button></div>`
       :`<div class="ph" style="flex-direction:row;align-items:center;justify-content:space-between"><div><h1>Jobs</h1></div><button class="btn pri" style="flex:none" data-a="openCal" data-v="*" ${active.length?'':'disabled'} title="Drag trades to set and move their dates">${ICON.cal}Schedule board</button></div>`)+tabs;
     if(pt==='rem')return ff?top+`<p class="sub" style="margin:-4px 0 12px">Invoices to send and collect, subs to pay, and receipts to add. Next 14 days. Items clear themselves once they're done.</p>`+finAgendaH(fins):top+pmBar+agendaH(rems);
-    const flt=`<div class="ptools"><div class="seg pseg">${['Active','Complete','All'].map(s=>`<button data-a="pflt" data-s="${s}" class="${ui.pf===s?'on':''}">${s}</button>`).join('')}</div>${stSel}${sortSel}${pmBar}</div>`;
-    if(NEWPH())return top+`<div class="jfil"><select class="in" id="pfSel" aria-label="Which projects">${[['Active','Active jobs'],['Complete','Finished'],['All','All jobs']].map(([v,l])=>`<option value="${v}" ${ui.pf===v?'selected':''}>${l}</option>`).join('')}</select>${pms.length?`<select class="in" id="pmFilter" aria-label="Project manager">${[['','Every PM'],...pms.map(m=>[m.id,m.name||m.email])].map(([v,l])=>`<option value="${v}" ${v===ui.pmF?'selected':''}>${esc(l)}</option>`).join('')}</select>`:''}</div><div class="jfil">${sortSel}${stSel}</div>`+listH;
-    return top+tip('proj','Jobs','Approved estimates land here. <b>Reminders</b> shows what to check today and <b>Upcoming</b> shows who’s on site this week, across every job.')+flt+listH+(PHONE()?'':`<div style="margin-top:16px">${statsH}</div>`)}
+    const flt=`<div class="ptools jtools">${findH}<div class="seg pseg">${['Active','Complete','All'].map(s=>`<button data-a="pflt" data-s="${s}" class="${ui.pf===s?'on':''}">${s}</button>`).join('')}</div>${stSel}${sortSel}${pmBar}</div>`;
+    if(NEWPH())return top+findH+`<div class="jfil"><select class="in" id="pfSel" aria-label="Which projects">${[['Active','Active jobs'],['Complete','Finished'],['All','All jobs']].map(([v,l])=>`<option value="${v}" ${ui.pf===v?'selected':''}>${l}</option>`).join('')}</select>${pms.length?`<select class="in" id="pmFilter" aria-label="Project manager">${[['','Every PM'],...pms.map(m=>[m.id,m.name||m.email])].map(([v,l])=>`<option value="${v}" ${v===ui.pmF?'selected':''}>${esc(l)}</option>`).join('')}</select>`:''}</div><div class="jfil">${sortSel}${stSel}</div>`+listH;
+    return top+tip('proj','Jobs','Approved estimates land here. <b>Reminders</b> shows what to check today across every job. Search looks through finished jobs too.')+flt+listH+(PHONE()?'':`<div style="margin-top:16px">${statsH}</div>`)}
 }
 /* ============================================================
    COMPANY FILES: licenses, certificates, insurance, W-9, workers' comp, templates, with expiration dates
@@ -9491,6 +9503,7 @@ window.addEventListener('scroll',()=>{if(document.getElementById('addrSug'))addr
 document.addEventListener('input',ev=>{const t=ev.target;if(t.id==='tsMg')tsRefresh(t.closest('#modal,#msheet'));
   if(t.id==='q'){ui.q=t.value;$('#estRows').innerHTML=listRows()}
   if(t.id==='kdQ'){ui.kdQ=t.value;const k=t.selectionStart;render();const n=$('#kdQ');if(n){n.focus();try{n.setSelectionRange(k,k)}catch(e){}}}
+  if(t.id==='jq'){ui.jq=t.value;const r=$('#jobRows');if(r)r.innerHTML=jobRows();return}
   if(t.id==='hq'){ui.hq=t.value;if(!ui.hqClr){ui.hqClr=1;document.addEventListener('click',ev=>{if(ev.target.closest&&ev.target.closest('#hqRes .jrow'))ui.hq=''},true)}const r=$('#hqRes');if(r){const h=homeFind(t.value);r.innerHTML=h;r.hidden=!h}}
   if(t.id==='subQ'){ui.subQ=t.value;$('#subList').innerHTML=subCards()}
   if(t.id==='cdQ'){ui.cdQ=t.value;const k=t.selectionStart;render();const n=$('#cdQ');if(n){n.focus();try{n.setSelectionRange(k,k)}catch(e){}}}
