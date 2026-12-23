@@ -976,7 +976,7 @@ html:has(#modal .mback) body,html:has(#dialog .mback) body,html:has(#msheet .msc
 .clm{flex:1;min-width:0}.clm b{display:block;font-weight:600}.clm small{color:var(--ink2);font-size:13.5px}
 .sgpad{width:100%;height:140px;border:1.5px dashed #cdd1ca;border-radius:12px;background:#fbfcfe;touch-action:none;display:block}
 .stackf{display:flex;flex-direction:column;gap:12px}
-@media (max-width:760px){.puadd{flex-wrap:wrap}.puadd #puQ{flex:1 1 100%}.puadd select{flex:1;max-width:none}.clrow{padding:11px 12px}}
+@media (max-width:760px){.puadd{flex-wrap:wrap}.puadd #puQ{flex:1 1 100%}.puadd select{flex:1;max-width:none}.clrow{padding:11px 12px}.clrow:has(.clbtns){flex-wrap:wrap}.clrow:has(.clbtns) .clm{flex:1 1 calc(100% - 50px)}.clrow .clbtns{margin-left:38px;justify-content:flex-start}}
 /* job templates */
 .tpllist{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:6px}
 .tplrow{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;padding:11px 12px;border-top:1px solid var(--line2);width:100%}.tplrow:first-child{border-top:0}.tplrow:hover{background:#f4f7f5}
@@ -4038,7 +4038,7 @@ function viewSettings(){
   ${membersCard()}${permsCard()}
   ${can('settings')?viewSettingsCo(s,f,k):''}</div>`}
 // Settings split into sections: each card belongs to one, by its heading; anything new lands under Company
-const SETSECS=[['co','Company info',['Company','Colors','Plan']],['est','Prices & estimates',['Estimate defaults','Material suppliers','Monthly pricing','Zip code']],['team','Team & logins',['Team','Logins','Permissions']],['pay','Payments & invoices',['Billing','Online payments','Customer financing','QuickBooks','Subcontractor pay']],['bill','Contracts & paperwork',['Workmanship warranty','Work authorization']],['data','Backup & data',['Data','Automatic backups','App problems']]];
+const SETSECS=[['co','Company info',['Company','Google reviews','Colors','Plan']],['est','Prices & estimates',['Estimate defaults','Material suppliers','Monthly pricing','Zip code']],['team','Team & logins',['Team','Logins','Permissions']],['pay','Payments & invoices',['Billing','Online payments','Customer financing','QuickBooks','Subcontractor pay']],['bill','Contracts & paperwork',['Workmanship warranty','Work authorization']],['data','Backup & data',['Data','Automatic backups','App problems']]];
 const setSecOf=h=>{for(const[k,,L]of SETSECS)if(L.some(p=>h.startsWith(p)))return k;return'co'};
 function setSecApply(){const cur=ui.setSec||'co';document.querySelectorAll('#view .setgrid > .card').forEach(c=>{const h=((c.querySelector('h3')||{}).textContent||'').trim();c.style.display=setSecOf(h)===cur?'':'none';const L=(SETSECS.find(s=>s[0]===cur)||[,,[]])[2];c.style.order=String(Math.max(0,L.findIndex(p=>h.startsWith(p))))})}
 // Help & support: quick answers, and a way to reach whoever supports the app (set SUPPORT below)
@@ -4095,7 +4095,7 @@ function coHead(cur,sub){const t=cur==='settings'?(SETSECS.find(s=>s[0]===(ui.se
   <div class="ph"><div><h1>${t}</h1>${sub&&!PHONE()?`<p class="sub">${sub}</p>`:''}</div><div class="syncState savepill">${syncLabel()}</div></div>`}
 // Settings home: one big tile per area, each says what's inside
 function viewSetHome(){const np=canTeam()&&PLAT.members?PLAT.members.filter(m=>m.role==='pending').length:0,cdw=(S.cdocs||[]).filter(d=>{const s=cdStat(d);return s&&s.k!=='ok'}).length;
-  const T=[[can('settings'),'gear','Company info','Name, logo, phone, address and colors','data-a="setGo" data-v="co"'],
+  const T=[[can('settings'),'gear','Company info','Name, logo, phone, address, colors and Google reviews','data-a="setGo" data-v="co"'],
     [can('settings')||canTeam(),'users','Team & logins',np?`${np} waiting for your approval`:'Add people and choose what each one can see and do','data-a="setGo" data-v="team"',np],
     [can('settings'),'list','Prices & estimates','Markup, tax, home zip code, suppliers and monthly pricing','data-a="setGo" data-v="est"'],
     [can('prices'),'tag','Price list',`Every line item and its price · ${monTag(CUR)} list`,'data-a="nav" data-v="prices"'],
@@ -4140,6 +4140,7 @@ function viewSettingsCo(s,f,k){return`
    <div class="span3 logorow"><div class="logobox">${s.logo?`<img src="${esc(s.logo)}" alt="Company logo">`:'<span class="muted">No logo</span>'}</div><div><b>Logo</b><div class="muted" style="font-size:13.5px">Prints at the top of estimates, scopes of work, work orders, invoices and photo reports. PNG with a clear background looks best.</div>
     <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><label class="btn sm pri" for="logoFile">${s.logo?'Change logo':'Upload logo'}</label><input type="file" id="logoFile" accept="image/*" hidden>${s.logo?'<button class="btn sm ghost danger" data-a="logoDel">Remove</button>':''}</div></div></div>${f('company','Company name','span2')}${f('license','License #')}${f('phone','Phone')}${f('email','Email')}${f('website','Website')}
    <label class="f span3">Address<textarea class="in" id="st-address" data-c="set" data-k="address" style="min-height:56px">${esc(s.address)}</textarea></label></div></div>
+  ${rvCard(s)}
   <div class="card"><div class="ch"><h3>Estimate defaults</h3></div><div class="cb grid g4">${f('oh','Overhead %')}${f('pr','Profit %')}${f('tax','Sales tax % (materials)')}${f('homeZip','Home zip code','','Default for new jobs')}
    <label class="f span4">Default estimate terms<textarea class="in" id="st-terms" data-c="set" data-k="terms">${esc(s.terms)}</textarea></label>
    <label class="f span4">Scope of work: general requirements<textarea class="in" id="st-sowTerms" data-c="set" data-k="sowTerms">${esc(s.sowTerms)}</textarea></label></div></div>
@@ -5102,7 +5103,7 @@ const canTeam=()=>{const r=PLAT.testRole||PLAT.role;return PLAT.testRole?['owner
 // actions and fields that need a permission
 const APERM={roomMv:'estimates',techWa:'mitigation',techWaSign:'mitigation',techWaSend:'mitigation',wetArea:'mitigation',dryNew:'mitigation',mkMode:'mitigation',mkUndo:'mitigation',ldForm:'estimates',ldLog:'estimates',ldStep:'estimates',ldAns:'estimates',ldReopen:'estimates',ldWinP:'estimates',finAR:'finance',arRemind:'billing',arOpen:'billing',arJob:'billing',aiNew:'estimates',aiAdd:'estimates',psAdd:'estimates',psDel:'estimates',psSaveDef:'estimates',cdNew:'settings',cdEdit:'settings',cdTpl:'settings',addonT:'settings',warrAct:'projects',warrCall:'projects',warrCallEdit:'projects',themeSet:'settings',subEdit:'subs',dryCheck:'mitigation',dryCheckEdit:'mitigation',dryEqAdd:'mitigation',dryEqOff:'mitigation',dryEqDel:'mitigation',dryPt:'mitigation',dryPtEdit:'mitigation',dryLog:'mitigation',eqNew:'mitigation',eqEdit:'mitigation',newEst:'estimates',ldNew:'estimates',ldEdit:'estimates',ldEst:'estimates',dupEst:'estimates',updPL:'estimates',delEst:'delete',sowModal:'workorders',genSow:'workorders',sowX:'workorders',subSow:'workorders',taskSow:'workorders',
  tsAssign:'projects',autoSched:'projects',syncTrades:'projects',addTask:'projects',delTask:'projects',invNew:'billing',impNew:'estimates',invOnlyNew:'billing',custInv:'billing',invOnlyEdit:'billing',invEdit:'billing',invDel:'billing',invSent:'billing',payNew:'billing',payEdit:'billing',payDel:'billing',subPay:'billing',subPayDel:'billing',
- insPay:'estimates',insPayDel:'estimates',insSup:'estimates',woDoc:'billing',woDocDel:'billing',subDocs:'subs',puAdd:'projects',warrDocV:'projects',warrAttach:'projects',warrReset:'settings',lwGen:'projects',puNew:'projects',puGo:'projects',puTog:'projects',puEdit:'projects',cloSign:'projects',cloSend:'projects',cloComplete:'projects',cloUnsign:'projects',cloClr:'projects',cloEditSign:'projects',cloReopen:'projects',tplSave:'estimates',tplDel:'estimates',tplUse:'estimates',coNew:'estimates',coAdd:'estimates',coCustom:'estimates',coDelLine:'estimates',coApprove:'estimates',coDecline:'estimates',coUndo:'estimates',coDelete:'estimates',lpDup:'estimates',lpUnapprove:'estimates',lpDel:'delete',expAdd:'finance',refEdit:'billing',expEdit:'finance',expCsv:'finance',payLink:'billing',pvPay:'billing',payCancel:'billing',payOnT:'settings',payPing:'settings',qboGoSet:'finance',qboRefresh:'finance',qboSync:'finance',qboConnect:'settings',qboOff:'settings',pvSign:'estimates',pvRepSign:'estimates',woSign:'workorders',waReset:'settings',waView:'estimates',waSend:'estimates',waInPerson:'estimates',waUnsign:'estimates',signSend:'estimates',coSign:'estimates',signCancel:'estimates',qbOpen:'finance',finCalGo:'finance',finGo:'billing',qbDl:'finance',matCycle:'estimates',matAdd:'estimates',matDel:'estimates',matBuild:'estimates',importCSV:'prices',newItem:'prices',saveItem:'prices',resetItem:'prices',delItem:'prices',addZip:'prices',delZip:'prices',addSub:'subs',delSub:'subs',
+ insPay:'estimates',insPayDel:'estimates',insSup:'estimates',woDoc:'billing',woDocDel:'billing',subDocs:'subs',puAdd:'projects',warrDocV:'projects',warrAttach:'projects',warrReset:'settings',lwGen:'projects',puNew:'projects',puGo:'projects',puTog:'projects',puEdit:'projects',cloSign:'projects',cloSend:'projects',cloComplete:'projects',rvOpen:'projects',rvJob:'projects',rvOnT:'settings',cloUnsign:'projects',cloClr:'projects',cloEditSign:'projects',cloReopen:'projects',tplSave:'estimates',tplDel:'estimates',tplUse:'estimates',coNew:'estimates',coAdd:'estimates',coCustom:'estimates',coDelLine:'estimates',coApprove:'estimates',coDecline:'estimates',coUndo:'estimates',coDelete:'estimates',lpDup:'estimates',lpUnapprove:'estimates',lpDel:'delete',expAdd:'finance',refEdit:'billing',expEdit:'finance',expCsv:'finance',payLink:'billing',pvPay:'billing',payCancel:'billing',payOnT:'settings',payPing:'settings',qboGoSet:'finance',qboRefresh:'finance',qboSync:'finance',qboConnect:'settings',qboOff:'settings',pvSign:'estimates',pvRepSign:'estimates',woSign:'workorders',waReset:'settings',waView:'estimates',waSend:'estimates',waInPerson:'estimates',waUnsign:'estimates',signSend:'estimates',coSign:'estimates',signCancel:'estimates',qbOpen:'finance',finCalGo:'finance',finGo:'billing',qbDl:'finance',matCycle:'estimates',matAdd:'estimates',matDel:'estimates',matBuild:'estimates',importCSV:'prices',newItem:'prices',saveItem:'prices',resetItem:'prices',delItem:'prices',addZip:'prices',delZip:'prices',addSub:'subs',delSub:'subs',
  supAdd:'settings',supDel:'settings',logoDel:'settings',teamAdd:'settings',teamDel:'settings',teamInv:'settings',projWknd:'projects',custWknd:'projects',puSheet:'projects',inAdd:'estimates',inDel:'estimates',matCmp:'estimates',matUseBest:'estimates',restore:'settings',abNow:'settings',abGet:'settings',abRestore:'settings'};
 const HPERM={pays:'estimates',ins:'estimates',clo:'projects',co:'estimates',coln:'estimates',est:'estimates',room:'estimates',item:'estimates',set:'settings',sup:'settings',team:'settings',pl:'prices',zip:'prices',sub:'subs',pm:'projects',proj:'projects',task:'projects',mat:'estimates',photo:'estimates'};
 const VPERM={kitchen:'estimates',quoteform:'estimates',lead:'estimates',customers:'estimates',customer:'estimates',files:'estimates',mitigation:'mitigation',drying:'mitigation',equipment:'mitigation',leads:'estimates',list:'estimates',projects:'projects',finance:'finance',prices:'prices',subs:'subs'};
@@ -6507,7 +6508,7 @@ function taskAfter(e){
     if(d&&!s.wo.doneAt){s.wo.doneAt=todayL();const bal=r2((+s.wo.pay||0)-woPaid(s)),tm=subTerms(s);
       if(bal>0.005)setTimeout(()=>toast(`${s.subCompany||s.subName||'Sub'} finished ${s.trades.map(c=>CATS[c]||c).join(', ')} — ${money(bal)} ${tm[2]?`due ${fshort(woDue(e,s))} (${tm[1]})`:'can be paid now'}`),400)}
     else if(!d&&s.wo.doneAt)delete s.wo.doneAt});
-  const p=e.project;if(e.schedule.length&&e.schedule.every(t=>t.status==='Done')&&p.status!=='Complete'){p.status='Complete';toast('All trades done. Project marked Complete')}
+  const p=e.project;if(e.schedule.length&&e.schedule.every(t=>t.status==='Done')&&p.status!=='Complete'){p.status='Complete';toast('All trades done. Project marked Complete');rvAfter(e)}
   else if(p.status==='Not started'&&e.schedule.some(t=>t.status==='In progress'||t.status==='Done'))p.status='In progress'}
 
 /* ============================================================
@@ -7400,7 +7401,40 @@ function viewPunch(e){const P=e.punch,co=e.closeout,open=P.filter(x=>!x.done),do
     <label class="ck2 clwarr"><input type="checkbox" data-a="warrAttach" ${co.noWarrDoc?'':'checked'}> Attach the warranty document to the completion certificate</label>
     <div class="clrow"><span class="clst ${e.project.status==='Complete'?'ok':''}">${e.project.status==='Complete'?ICON.check:'5'}</span><div class="clm"><b>Mark the project complete</b><small>${e.project.status==='Complete'?'Done: it shows under Complete on Jobs':'Moves it off the active list'}</small></div>
      ${e.project.status==='Complete'?`<button class="btn sm ghost" data-a="cloReopen">Reopen</button>`:`<button class="btn sm" data-a="cloComplete">Complete</button>`}</div>
+    ${rvRow(e)}
    </div></div></div>`}
+/* GOOGLE REVIEW REQUESTS. Off until turned on in Settings; each job has its own switch. Nothing goes out until someone taps Text or Email */
+const RVMSG='Hi [first name], thank you for choosing [company]. It was a pleasure working on your project. If you have a minute, would you leave us a Google review? It really helps a small local business.\n\n[link]\n\nThank you!';
+const rvLink=()=>{const v=String(S.settings.rvLink||'').trim(),u=/^https?:\/\//i.test(v)?v.replace(/^http:/i,'https:'):v?'https://'+v:'';try{const x=new URL(u);return x.hostname.includes('.')&&!/\s/.test(u)?u:''}catch(e){return''}};
+const rvReady=()=>!!(S.settings.rvOn&&rvLink());
+const rvAsks=e=>(e.project&&e.project.rvAsks)||[];
+function rvText(e){const first=custFirst(e.customer),link=rvLink();let m=(String(S.settings.rvMsg||'').trim()||RVMSG).replace(/ ?\[first name\]/gi,()=>first?' '+first:'').replace(/\[company\]/gi,()=>S.settings.company||'us').replace(/\[link\]/gi,()=>link).trim();
+  return m.includes(link)?m:m+'\n\n'+link}
+// a job was just finished: offer the request once, unless it's off here or was already sent
+function rvAfter(e){if(!rvReady()||!e||!e.project||e.project.rvOff||rvAsks(e).length||!can('projects')||!(e.customer.phone||e.customer.email))return;
+  setTimeout(()=>{if(e.project.status==='Complete'&&curEst()===e&&!$('#dialog').innerHTML&&!$('#preview').innerHTML)rvDialog(e,true)},500)}
+function rvDialog(e,fresh){const ph=(e.customer.phone||'').replace(/[^\d+]/g,''),em=e.customer.email||'',L=rvAsks(e);
+  $('#dialog').innerHTML=`<div class="mback" style="z-index:80"><div class="modal" style="width:500px;height:auto"><div class="mh"><div><h3>Ask for a Google review</h3><p>${fresh?'Job finished. ':''}${esc(e.customer.name||estName(e))}</p></div><button class="ib" data-dc title="Close">${ICON.x}</button></div>
+   <div class="mbd stackf"><label class="f">Message: edit anything before sending<textarea class="in" id="rvMsg" style="min-height:190px;font-size:14px">${esc(rvText(e))}</textarea></label>
+    <div class="signsend">${ph?`<button class="btn pri" id="rvTx" type="button">Text ${esc(e.customer.phone)}</button>`:''}${em?`<button class="btn ${ph?'':'pri'}" id="rvEm" type="button">Email ${esc(em)}</button>`:''}<button class="btn" id="rvCp" type="button">${ICON.copy}Copy</button></div>
+    ${ph||em?'':'<p class="muted" style="margin:0;font-size:13.5px">There’s no phone or email on this job. Copy the message, or add one under Job details.</p>'}
+    ${L.length?`<p class="muted" style="margin:0;font-size:13.5px">Asked ${L.map(r=>fshort(isoD(new Date(r.at)))+' ('+esc(r.via)+')').join(', ')}</p>`:''}</div>
+   <div class="mf">${L.length?'':`<button class="btn ghost" id="rvNo" type="button" style="margin-right:auto">Don’t ask on this job</button>`}<button class="btn" data-dc>${L.length?'Done':'Not now'}</button></div></div></div>`;
+  const m=()=>$('#rvMsg').value,mark=via=>{(e.project.rvAsks=e.project.rvAsks||[]).push({at:new Date().toISOString(),via,by:meLabel()});delete e.project.rvOff;touch(e);save()},shut=()=>{$('#dialog').innerHTML='';render()};
+  if($('#rvTx'))$('#rvTx').onclick=()=>{const t=m();mark('text');shut();smsGo(`sms:${ph}?&body=${encodeURIComponent(t)}`)};
+  if($('#rvEm'))$('#rvEm').onclick=()=>{const h=`mailto:${encodeURIComponent(em)}?subject=${encodeURIComponent('How did we do?'+(S.settings.company?' '+S.settings.company:''))}&body=${encodeURIComponent(m())}`,on=mailOn();if(!on)mark('email');shut();mailGo(h,{onSent:()=>{mark('email');render()}})};
+  $('#rvCp').onclick=async()=>{try{await navigator.clipboard.writeText(m());mark('copied');shut();toast('Copied')}catch(err){$('#rvMsg').select()}};
+  if($('#rvNo'))$('#rvNo').onclick=()=>{e.project.rvOff=true;touch(e);save();shut();toast('Review request turned off for this job')}}
+function rvRow(e){if(!S.settings.rvOn)return'';const L=rvAsks(e),off=e.project.rvOff,last=L[L.length-1];
+  return`<div class="clrow"><span class="clst ${L.length?'ok':''}">${L.length?ICON.check:'6'}</span><div class="clm"><b>Google review</b><small>${L.length?`Asked ${fshort(isoD(new Date(last.at)))} by ${esc(last.via==='copied'?'copied message':last.via)}`:off?'Off for this job':!rvLink()?'Add your Google review link in Settings, Company info':e.project.status==='Complete'?'Ready to send':'You’ll be offered a message to send when the job is complete'}</small></div>
+     <div class="clbtns">${L.length?'':`<label class="ck2" style="margin:0"><input type="checkbox" data-a="rvJob" ${off?'':'checked'}> Ask on this job</label>`}${off&&!L.length||!rvLink()?'':`<button class="btn sm" data-a="rvOpen">${L.length?'Ask again':'Ask now'}</button>`}</div></div>`}
+function rvCard(s){return`<div class="card"><div class="ch"><h3>Google reviews</h3></div><div class="cb grid">
+   <label class="ck2" style="margin:0"><input type="checkbox" id="rvOnCk" data-a="rvOnT" ${s.rvOn?'checked':''}> Ask customers for a Google review when a job is finished</label>
+   <div class="muted" style="font-size:13.5px">When a job is marked Complete, a ready-to-send text or email opens. Nothing goes out until you tap send, and you can turn it off on any one job from its closeout list.</div>
+   ${s.rvOn?`<label class="f">Your Google review link<input class="in" id="st-rvLink" data-c="set" data-k="rvLink" value="${esc(s.rvLink||'')}" placeholder="https://g.page/r/…/review" inputmode="url" autocapitalize="off"></label>
+   <div class="muted" style="font-size:13.5px;${s.rvLink&&!rvLink()?'color:var(--bad)':''}">${rvLink()?`<a href="${esc(rvLink())}" target="_blank" rel="noopener">Open the link to check it</a>`:s.rvLink?'That doesn’t look like a web link. Copy it again from Google.':'In your Google Business Profile, choose “Ask for reviews” and copy the link. Requests start once it’s here.'}</div>
+   <label class="f">Message<textarea class="in" id="st-rvMsg" data-c="set" data-k="rvMsg" style="min-height:215px">${esc(s.rvMsg||RVMSG)}</textarea></label>
+   <div class="muted" style="font-size:13.5px">[first name], [company] and [link] fill in by themselves.</div>`:''}</div></div>`}
 // your own login: name, email, password
 function acctDialog(){if(!SB)return;const me=PLAT.me||{};
   $('#dialog').innerHTML=`<div class="mback" style="z-index:80"><div class="modal" style="width:440px;height:auto"><div class="mh"><div><h3>Your account</h3><p>How you sign in and how your name shows to the team</p></div><button class="ib" data-dc title="Close">${ICON.x}</button></div>
@@ -8959,7 +8993,10 @@ const A={
  warrAttach:()=>{const e=curEst();if(!e)return;e.closeout.noWarrDoc=!e.closeout.noWarrDoc;touch(e);save();render()},
  warrReset:async()=>{if(!await ask({title:'Use the standard warranty wording?',msg:'Your edited warranty text is replaced with the standard wording.',ok:'Use standard'}))return;delete S.settings.warrTerms;save();render()},
  lwGen:a=>{const e=curEst(),s=e&&e.sows.find(x=>x.id===a.dataset.sow);if(s&&s.wo)lwGenDialog(e,s)},
- cloComplete:async()=>{const e=curEst();if(!e)return;const open=e.punch.filter(x=>!x.done).length;if(open&&!await ask({title:'Complete the project with open punch items?',msg:`${open} item${open>1?'s are':' is'} still open.`,ok:'Complete anyway'}))return;e.project.status='Complete';touch(e);save();render();toast(`${estName(e)} marked complete`)},
+ cloComplete:async()=>{const e=curEst();if(!e)return;const open=e.punch.filter(x=>!x.done).length;if(open&&!await ask({title:'Complete the project with open punch items?',msg:`${open} item${open>1?'s are':' is'} still open.`,ok:'Complete anyway'}))return;e.project.status='Complete';touch(e);save();render();toast(`${estName(e)} marked complete`);rvAfter(e)},
+ rvOnT:()=>{const s=S.settings;s.rvOn=!s.rvOn;save();render();toast(s.rvOn?rvLink()?'Review requests turned on':'Turned on. Add your Google review link next':'Review requests turned off')},
+ rvJob:()=>{const e=curEst();if(!e)return;if(e.project.rvOff)delete e.project.rvOff;else e.project.rvOff=true;touch(e);save();render();toast(e.project.rvOff?'Review request off for this job':'Review request on for this job')},
+ rvOpen:()=>{const e=curEst();if(e&&rvLink())rvDialog(e)},
  cloClr:a=>{const e=curEst();if(!e)return;delete e.closeout[a.dataset.v];touch(e);save();render()},
  cloEditSign:()=>{const e=curEst();if(e&&e.closeout.signedAt)cloEditDialog(e)},
  cloReopen:()=>{const e=curEst();if(!e)return;e.project.status='In progress';touch(e);save();render();toast(`${estName(e)} is back on the active list`)},
@@ -9382,7 +9419,7 @@ const H={
    touch(e);save();render()},
  sup:(t,v)=>{S.settings.suppliers=suppliers().map(s=>s.id===t.dataset.id?Object.assign({},s,{[t.dataset.k]:v.trim()}):s);save();render()},
  photo:(t,v)=>{const e=curEst(),p=e.photos.find(x=>x.id===t.dataset.id);if(!p)return;p[t.dataset.k]=t.dataset.k==='caption'?v.trim():v;touch(e);save();render()},
- proj:(t,v)=>{const e=curEst();if(t.dataset.k==='status'&&v!=='Not started'&&quickLock(e)){render();quickNeedSig(e);return}e.project[t.dataset.k]=v;touch(e);save();render()},
+ proj:(t,v)=>{const e=curEst();if(t.dataset.k==='status'&&v!=='Not started'&&quickLock(e)){render();quickNeedSig(e);return}const was=e.project.status;e.project[t.dataset.k]=v;touch(e);save();render();if(v==='Complete'&&was!==v)rvAfter(e)},
  task:async(t,v)=>{const e=wkFor(curEst()),tk=e.schedule.find(x=>x.id===t.dataset.id),k=t.dataset.k,oldSub=tk.subId||'';
    if(k==='subId'&&v==='__new'){const n=((await ask({title:'New subcontractor',msg:'Company name',input:'',ok:'Save'}))||'').trim();if(n){const s={id:uid(),name:'',company:n,trade:CATS[tk.trade]||'',phone:'',email:''};S.subs.push(s);tk.subId=s.id;toast('Saved to Subs. Add their phone & email there')}}
    else if(k==='start'){tk.start=v;tk.end=v?addWD(v,Math.max(1,tk.days)-1):'';if(v&&tk.status==='Pending')tk.status='Scheduled'}
