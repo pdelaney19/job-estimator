@@ -237,7 +237,7 @@ tr:hover .chips,tr:focus-within .chips{visibility:visible}
 #preview{position:fixed;inset:0;background:#e6e8e3;z-index:60;overflow:auto}
 .pvbar{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:10px 20px;z-index:2}
 .pvbar .sp{flex:1}
-.invwork{margin-top:22px;border-top:2px solid #111;padding-top:4px}
+.invwork{margin-bottom:26px}
 .pvpages{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:10px 20px;background:#fff;border-bottom:1px solid var(--line);font-size:14px}.pvpages label{display:inline-flex;align-items:center;gap:7px;cursor:pointer}.pvpages input{margin:0}
 #mailbox .pvpages{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .doc{background:#fff;width:8.5in;min-height:11in;margin:24px auto;padding:.6in .65in;box-shadow:0 4px 20px rgba(0,0,0,.1);font-size:12.5px;color:#1d1715;font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
@@ -8321,7 +8321,7 @@ function invDoc(e,inv){
   <div class="dparties"><div><div class="lb">Bill to</div><b>${esc(e.customer.name||'—')}</b>${attnH(e.customer)}<br>${esc(e.address||'')}<br>${esc([e.city,[e.st,e.zip].filter(Boolean).join(' ')].filter(Boolean).join(', '))}${e.customer.email?'<br>'+esc(e.customer.email):''}</div>
    <div><div class="lb">${e.direct?"For":"Project"}</div><b>${esc(e.direct?e.title||estName(e):estName(e))}</b>${!e.direct&&e.title&&e.name?'<br>'+esc(e.title):''}${e.claim?'<br>Claim # '+esc(e.claim):''}</div>
    <div><div class="lb">Amount due</div><div class="invbig">${money(due)}</div>${paid?`<div style="color:#047857">${money(paid)} received</div>`:''}</div></div>
-  <div class="droom"><table class="dt"><thead><tr><th>Description</th><th class="r" style="width:140px">Amount</th></tr></thead><tbody>
+  ${invLinesOn(e,inv)?invWorkH(e,inv):''}<div class="droom"><table class="dt"><thead><tr><th>Description</th><th class="r" style="width:140px">Amount</th></tr></thead><tbody>
    ${e.direct?invLinesH(e):`<tr><td><b>${esc(inv.desc||inv.type)}</b>${inv.pct?` <span class="muted">(${r2(inv.pct)}% of contract)</span>`:''}${inv.note?`<div class="nt">${esc(inv.note)}</div>`:''}</td><td class="r">${money(inv.amount)}</td></tr>`}
    ${(inv.payments||[]).map(p=>`<tr><td class="muted">Payment received ${fdate(p.date)} · ${esc(p.method)}${p.ref?' #'+esc(p.ref):''}</td><td class="r">−${money(+p.amount)}</td></tr>`).join('')}</tbody></table>
   <table class="dsum"><tr class="gt"><td>Amount due</td><td>${money(due)}</td></tr></table></div>
@@ -8329,7 +8329,7 @@ function invDoc(e,inv){
    <tr><td>Contract total</td><td>${money(b.c)}</td></tr><tr><td>Previously invoiced</td><td>${money(prior)}</td></tr><tr><td>This invoice</td><td>${money(inv.amount)}</td></tr>
    <tr><td>Total paid to date</td><td>${money(paidAll)}</td></tr><tr><td><b>Remaining contract balance after this payment</b></td><td><b>${money(Math.max(0,afterBal))}</b></td></tr></table></div>`}
   ${st.payInstr?`<div class="dnotes"><div class="lb">How to pay</div><p>${esc(st.payInstr)}</p></div>`:''}
-  ${st.invoiceNote?`<div class="dnotes"><p>${esc(st.invoiceNote)}</p></div>`:''}${invLinesOn(e,inv)?invWorkH(e,inv):''}</div>`}
+  ${st.invoiceNote?`<div class="dnotes"><p>${esc(st.invoiceNote)}</p></div>`:''}</div>`}
 // the estimate's line items on the invoice itself. Unless you choose, they show when the estimate isn't going along with it
 const invLinesCan=e=>!e.direct&&!(e.quick&&e.quick.bill==='fixed')&&e.rooms.some(r=>r.items.length);
 const invLinesOn=(e,inv)=>invLinesCan(e)&&(inv.lines==null?invPgOff(inv,'est'):!!inv.lines);
