@@ -237,6 +237,7 @@ tr:hover .chips,tr:focus-within .chips{visibility:visible}
 #preview{position:fixed;inset:0;background:#e6e8e3;z-index:60;overflow:auto}
 .pvbar{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:10px 20px;z-index:2}
 .pvbar .sp{flex:1}
+.invwork{margin-top:22px;border-top:2px solid #111;padding-top:4px}
 .pvpages{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:10px 20px;background:#fff;border-bottom:1px solid var(--line);font-size:14px}.pvpages label{display:inline-flex;align-items:center;gap:7px;cursor:pointer}.pvpages input{margin:0}
 #mailbox .pvpages{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .doc{background:#fff;width:8.5in;min-height:11in;margin:24px auto;padding:.6in .65in;box-shadow:0 4px 20px rgba(0,0,0,.1);font-size:12.5px;color:#1d1715;font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
@@ -3757,20 +3758,24 @@ function finUrl(){const u=String(S.settings.finLink||'').trim();return /^https:\
 function finOk(total,e){return !!finUrl()&&!(e&&e.showFin===false)&&+total>=(+S.settings.finMin||0)}
 function finDocH(total,e){if(!finOk(total,e))return'';const u=finUrl(),co=S.settings.company;
   return`<div class="dnotes box"><div class="lb">Financing available</div><p>Prefer to pay over time? ${co?esc(co)+' offers':'We offer'} financing through ${esc(S.settings.finName||'our lending partner')}. See your monthly payment options in a few minutes. Checking won't affect your credit score.<br><a href="${esc(u)}" target="_blank" rel="noopener">Apply here: ${esc(u.replace(/^https:\/\//,'').replace(/[?#].*$/,''))}</a></p></div>`}
-function estDoc(e){
-  const t=totals(e);let n=0;const CP=custPrices(e,t);
+// the areas and line items, priced the way "Customer copy shows" is set. Used by the estimate and by invoices that list the work
+function estLinesH(e,CP){let n=0;
   const dim=r=>r.type==='int'&&+r.fsf>0?fq(r.fsf)+' SF':r.type==='int'&&r.L&&r.W?`${r.L}' × ${r.W}'${r.H?' × '+r.H+"'":''}`:r.type==='roof'&&r.sq?`${r.sq} SQ`:'';
+  return e.rooms.filter(r=>r.items.length).map(r=>{const pm=e.printMode||'full',showU=pm==='full',showT=pm!=='area'&&pm!=='total';
+   return`<div class="droom"><h4>${esc(r.name)}<span>${dim(r)}</span></h4><table class="dt"><thead><tr><th style="width:28px">#</th><th>Description</th><th class="r" style="width:80px">Qty</th>${showU?'<th class="r" style="width:90px">Unit price</th>':''}${showT?'<th class="r" style="width:96px">Total</th>':''}</tr></thead><tbody>
+   ${r.items.map(li=>{const c=CP.L.get(li.id);n++;return`<tr><td class="muted">${n}</td><td>${esc(descFor(li))}${li.note?`<div class="nt">${esc(li.note)}</div>`:''}</td><td class="r">${fq(li.qty)} ${li.unit}</td>${showU?`<td class="r">${fx(c.unit)}</td>`:''}${showT?`<td class="r">${fx(c.total)}</td>`:''}</tr>`}).join('')}
+   ${pm==='total'?'':`<tr class="rt"><td></td><td>${esc(r.name)} total</td>${showU?'<td></td>':''}${showT?'<td></td>':''}<td class="r">${money(CP.rooms[r.id]||0)}</td></tr>`}</tbody></table></div>`}).join('')}
+function estSumH(e,t,CP,label){return`<table class="dsum">${(e.printMode||'full')==='total'?`<tr class="gt"><td>${esc(label)}</td><td>${money(t.total)}</td></tr>`:CP.fold?`${t.tax?`<tr><td>Subtotal</td><td>${money(CP.sub)}</td></tr><tr><td>Sales tax (${e.tax}%)</td><td>${money(t.tax)}</td></tr>`:''}<tr class="gt"><td>${esc(label)}</td><td>${money(t.total)}</td></tr>`:`<tr><td>Line item total</td><td>${money(t.sub)}</td></tr>${t.oh?`<tr><td>Overhead (${e.oh}%)</td><td>${money(t.oh)}</td></tr>`:''}${t.pr?`<tr><td>Profit (${e.pr}%)</td><td>${money(t.pr)}</td></tr>`:''}${t.tax?`<tr><td>Sales tax (${e.tax}%)</td><td>${money(t.tax)}</td></tr>`:''}<tr class="gt"><td>${esc(label)}</td><td>${money(t.total)}</td></tr>`}</table>`}
+function estDoc(e){
+  const t=totals(e);const CP=custPrices(e,t);
   return`<div class="doc"><div class="dh">${coHeader()}<div><div class="dtitle">ESTIMATE</div><table class="dmeta">
    <tr><td>Estimate #</td><td><b>EST-${e.num}</b></td></tr><tr><td>Date</td><td>${fdate(e.date)}</td></tr><tr><td>Price list</td><td>${plName(e)}</td></tr>${e.claim?`<tr><td>Claim #</td><td>${esc(e.claim)}</td></tr>`:''}</table></div></div>
   <div class="dparties"><div><div class="lb">Prepared for</div><b>${esc(e.customer.name||'—')}</b>${attnH(e.customer)}<br>${[e.customer.phone,e.customer.email].filter(Boolean).map(esc).join('<br>')}</div>
    <div><div class="lb">Property</div>${esc(e.address||'—')}<br>${esc([e.city,[e.st,e.zip].filter(Boolean).join(' ')].filter(Boolean).join(', '))}</div>
    <div><div class="lb">Project</div><b>${esc(e.name||e.title||'—')}</b>${e.name&&e.title?'<br>'+esc(e.title):''}${e.carrier?`<br>Carrier: ${esc(e.carrier)}`:''}</div></div>
-  ${e.rooms.filter(r=>r.items.length).map(r=>{const pm=e.printMode||'full',showU=pm==='full',showT=pm!=='area'&&pm!=='total';
-   return`<div class="droom"><h4>${esc(r.name)}<span>${dim(r)}</span></h4><table class="dt"><thead><tr><th style="width:28px">#</th><th>Description</th><th class="r" style="width:80px">Qty</th>${showU?'<th class="r" style="width:90px">Unit price</th>':''}${showT?'<th class="r" style="width:96px">Total</th>':''}</tr></thead><tbody>
-   ${r.items.map(li=>{const c=CP.L.get(li.id);n++;return`<tr><td class="muted">${n}</td><td>${esc(descFor(li))}${li.note?`<div class="nt">${esc(li.note)}</div>`:''}</td><td class="r">${fq(li.qty)} ${li.unit}</td>${showU?`<td class="r">${fx(c.unit)}</td>`:''}${showT?`<td class="r">${fx(c.total)}</td>`:''}</tr>`}).join('')}
-   ${pm==='total'?'':`<tr class="rt"><td></td><td>${esc(r.name)} total</td>${showU?'<td></td>':''}${showT?'<td></td>':''}<td class="r">${money(CP.rooms[r.id]||0)}</td></tr>`}</tbody></table></div>`}).join('')}
+  ${estLinesH(e,CP)}
   ${e.printPlan&&e.plan.items.length?`<div class="dplan"><div class="dnotes" style="margin:0 0 6px"><div class="lb">Floor plan</div></div>${planStatic(e.plan)}</div>`:''}
-  <table class="dsum">${(e.printMode||'full')==='total'?`<tr class="gt"><td>Total</td><td>${money(t.total)}</td></tr>`:CP.fold?`${t.tax?`<tr><td>Subtotal</td><td>${money(CP.sub)}</td></tr><tr><td>Sales tax (${e.tax}%)</td><td>${money(t.tax)}</td></tr>`:''}<tr class="gt"><td>Total</td><td>${money(t.total)}</td></tr>`:`<tr><td>Line item total</td><td>${money(t.sub)}</td></tr>${t.oh?`<tr><td>Overhead (${e.oh}%)</td><td>${money(t.oh)}</td></tr>`:''}${t.pr?`<tr><td>Profit (${e.pr}%)</td><td>${money(t.pr)}</td></tr>`:''}${t.tax?`<tr><td>Sales tax (${e.tax}%)</td><td>${money(t.tax)}</td></tr>`:''}<tr class="gt"><td>Total</td><td>${money(t.total)}</td></tr>`}</table>
+  ${estSumH(e,t,CP,'Total')}
   ${payDocH(e,t)}
   ${e.notes?`<div class="dnotes"><div class="lb">Notes</div><p>${esc(e.notes)}</p></div>`:''}
   ${e.terms?`<div class="dnotes"><div class="lb">Terms &amp; conditions</div><p>${esc(e.terms)}</p></div>`:''}
@@ -8324,7 +8329,12 @@ function invDoc(e,inv){
    <tr><td>Contract total</td><td>${money(b.c)}</td></tr><tr><td>Previously invoiced</td><td>${money(prior)}</td></tr><tr><td>This invoice</td><td>${money(inv.amount)}</td></tr>
    <tr><td>Total paid to date</td><td>${money(paidAll)}</td></tr><tr><td><b>Remaining contract balance after this payment</b></td><td><b>${money(Math.max(0,afterBal))}</b></td></tr></table></div>`}
   ${st.payInstr?`<div class="dnotes"><div class="lb">How to pay</div><p>${esc(st.payInstr)}</p></div>`:''}
-  ${st.invoiceNote?`<div class="dnotes"><p>${esc(st.invoiceNote)}</p></div>`:''}</div>`}
+  ${st.invoiceNote?`<div class="dnotes"><p>${esc(st.invoiceNote)}</p></div>`:''}${invLinesOn(e,inv)?invWorkH(e,inv):''}</div>`}
+// the estimate's line items on the invoice itself. Unless you choose, they show when the estimate isn't going along with it
+const invLinesCan=e=>!e.direct&&!(e.quick&&e.quick.bill==='fixed')&&e.rooms.some(r=>r.items.length);
+const invLinesOn=(e,inv)=>invLinesCan(e)&&(inv.lines==null?invPgOff(inv,'est'):!!inv.lines);
+function invWorkH(e,inv){const t=totals(e),CP=custPrices(e,t),part=Math.abs(t.total-inv.amount)>.005;
+  return`<div class="invwork"><div class="dnotes"><div class="lb">Work included in this job</div>${part?`<p>This invoice is for ${esc(inv.desc||inv.type)}: ${money(inv.amount)} of the ${money(t.total)} total below.</p>`:''}</div>${estLinesH(e,CP)}${estSumH(e,t,CP,'Contract total')}</div>`}
 function invMessage(e,inv,noLink){const due=r2(inv.amount-invPaid(inv)),first=custFirst(e.customer);
   const L=!noLink&&activePay(e,inv),pl=L&&L.status==='open'&&Math.abs(L.amount-due)<.005?` View and pay: ${payUrl(L.token)}`:'';
   return`Hi${first?' '+first:''}, attached is invoice ${inv.num} for ${estName(e)}: ${inv.desc||inv.type} — ${money(due)} due${inv.due?' by '+fshort(inv.due):''}.${pl} ${S.settings.payInstr||''} Thank you! ${S.settings.company||''}`.replace(/\s+/g,' ').trim()}
@@ -8343,17 +8353,18 @@ function invParts(e,inv){const pg=h=>h.replace('<div class="doc"','<div class="d
   (e.changeOrders||[]).filter(c=>c.status==='Approved').forEach(c=>P.push({k:'co:'+c.id,label:`Change order ${c.num}`,note:`approved change order ${c.num}`,html:()=>pg(coDoc(e,c))}));
   const ph=invPhotoList(e,inv);if(ph.length)P.push({k:'ph',label:`Photos (${ph.length})`,html:()=>photoDoc(e,ph,'Invoice '+inv.num)});
   return P}
-const invPgKey=(e,inv)=>invParts(e,inv).filter(p=>invPgOff(inv,p.k)).map(p=>p.k).join(',');
+const invPgKey=(e,inv)=>invParts(e,inv).filter(p=>invPgOff(inv,p.k)).map(p=>p.k).concat(invLinesOn(e,inv)?['+lines']:[]).join(',');
 const pvInv=()=>{const e=PVSOW&&PVSOW.inv&&S.estimates.find(x=>x.id===PVSOW.est),inv=e&&e.invoices.find(x=>x.id===PVSOW.inv);return inv?{e,inv}:null};
-function invPgH(){const t=pvInv(),P=t?invParts(t.e,t.inv):[];if(!P.length)return'';
-  return`<div class="pvpages"><b>Pages to send</b><label><input type="checkbox" checked disabled> Invoice</label>${P.map(p=>`<label><input type="checkbox" data-ipg="${esc(p.k)}"${invPgOff(t.inv,p.k)?'':' checked'}> ${esc(p.label)}</label>`).join('')}<button type="button" class="btn sm" data-ipgall>${P.every(p=>invPgOff(t.inv,p.k))?'Include all':'Invoice only'}</button></div>`}
+function invPgH(){const t=pvInv(),P=t?invParts(t.e,t.inv):[],li=!!t&&invLinesCan(t.e);if(!P.length&&!li)return'';
+  return`<div class="pvpages"><b>Pages to send</b><label><input type="checkbox" checked disabled> Invoice</label>${li?`<label><input type="checkbox" data-ipgli${invLinesOn(t.e,t.inv)?' checked':''}> Line items on the invoice</label>`:''}${P.map(p=>`<label><input type="checkbox" data-ipg="${esc(p.k)}"${invPgOff(t.inv,p.k)?'':' checked'}> ${esc(p.label)}</label>`).join('')}${P.length?`<button type="button" class="btn sm" data-ipgall>${P.every(p=>invPgOff(t.inv,p.k))?'Include all':'Invoice only'}</button>`:''}</div>`}
 function invPgSet(off){const t=pvInv();if(!t)return;const{e,inv}=t,P=invParts(e,inv);inv.pgOff=off;touch(e);save();
+  document.querySelectorAll('[data-ipgli]').forEach(c=>c.checked=invLinesOn(e,inv));
   document.querySelectorAll('[data-ipg]').forEach(c=>c.checked=!invPgOff(inv,c.dataset.ipg));
   document.querySelectorAll('[data-ipgall]').forEach(b=>b.textContent=P.every(p=>invPgOff(inv,p.k))?'Include all':'Invoice only');
   const w=document.querySelector('#preview .pvscroll');if(w){w.innerHTML=invPackDoc(e,inv);hydratePhotos();fitPreview()}
   // a pay link already sent shows the same pages
   clearTimeout(invPgSet.t);invPgSet.t=setTimeout(()=>{const L=activePay(e,inv);if(L&&L.status==='open')payDocSync(e,inv,L).catch(()=>{})},900)}
-document.addEventListener('change',ev=>{const c=ev.target;if(!c.dataset||!c.dataset.ipg)return;const t=pvInv();if(!t)return;const k=c.dataset.ipg,o=(t.inv.pgOff||[]).filter(x=>x!==k);invPgSet(c.checked?o:[...o,k])});
+document.addEventListener('change',ev=>{const c=ev.target;if(c.matches&&c.matches('[data-ipgli]')){const t=pvInv();if(t){t.inv.lines=c.checked;invPgSet(t.inv.pgOff||[])}return}if(!c.dataset||!c.dataset.ipg)return;const t=pvInv();if(!t)return;const k=c.dataset.ipg,o=(t.inv.pgOff||[]).filter(x=>x!==k);invPgSet(c.checked?o:[...o,k])});
 document.addEventListener('click',ev=>{if(!ev.target.closest||!ev.target.closest('[data-ipgall]'))return;const t=pvInv();if(!t)return;const P=invParts(t.e,t.inv);invPgSet(P.every(p=>invPgOff(t.inv,p.k))?[]:P.map(p=>p.k))});
 function openInvoice(e,inv){preview(`${inv.num} ${estName(e)}`,invPackDoc(e,inv),{est:e.id,inv:inv.id})}
 /* ---------- Finances → Owed to you: every unpaid invoice across all jobs, oldest due first ---------- */
