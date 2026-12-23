@@ -237,6 +237,8 @@ tr:hover .chips,tr:focus-within .chips{visibility:visible}
 #preview{position:fixed;inset:0;background:#e6e8e3;z-index:60;overflow:auto}
 .pvbar{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:10px 20px;z-index:2}
 .pvbar .sp{flex:1}
+.pvpages{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:10px 20px;background:#fff;border-bottom:1px solid var(--line);font-size:14px}.pvpages label{display:inline-flex;align-items:center;gap:7px;cursor:pointer}.pvpages input{margin:0}
+#mailbox .pvpages{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .doc{background:#fff;width:8.5in;min-height:11in;margin:24px auto;padding:.6in .65in;box-shadow:0 4px 20px rgba(0,0,0,.1);font-size:12.5px;color:#1d1715;font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
 .dh{display:flex;justify-content:space-between;gap:24px;padding-bottom:18px;border-bottom:2px solid #1d1715}
 .coname{font-size:20px;font-weight:750;letter-spacing:-.02em}
@@ -281,7 +283,7 @@ table.dt{width:100%;border-collapse:collapse}
 @media print{
   @page{size:letter;margin:.45in}
   body{background:#fff}
-  .app,#modal,#toast,.pvbar,.mnav,#msheet,#dialog,.mtot,.addpop{display:none!important}
+  .app,#modal,#toast,.pvbar,.pvpages,.mnav,#msheet,#dialog,.mtot,.addpop{display:none!important}
   #preview{position:static;background:#fff;overflow:visible}
   .doc{box-shadow:none;margin:0;width:auto;min-height:0;padding:0}
 }
@@ -1592,7 +1594,7 @@ html.dark .pltbl .ed{border-color:#665431}
 html.dark .cathead td{background:#2a2520}
 html.dark .tag{background:#302a25}
 html.dark #preview{background:#39322c}
-html.dark .pvbar{background:#221c19}
+html.dark .pvbar,html.dark .pvpages{background:#221c19}
 html.dark body{background:#221c19}
 html.dark #preview{background:#221c19}
 html.dark .ename:focus{border-color:#50463d;background:#221c19}
@@ -3849,7 +3851,7 @@ function preview(title,html,sow){PVT=title;PVSOW=sow||null;PVBACK=null;
    ${mailOn()&&sow&&sow.est?`<button class="btn" data-a="pvMail">${ICON.mail}Email</button>`:''}
    ${CLOUD?`<button class="btn pri" id="pdfBtn" data-a="pdf">${ICON.print}${sow&&sow.inv?'Send PDF to customer':sow&&sow.sow?'Send PDF to sub':'Download PDF'}</button>`
     :SUPA?`<button class="btn" data-a="doPrint">${ICON.print}Print</button><button class="btn ${sow&&sow.sign?'':'pri'}" id="pdfBtn" data-a="pdf">${ICON.doc}${sow&&sow.inv?'Send PDF to customer':sow&&sow.sow?'Send PDF to sub':'Download PDF'}</button>`
-    :`<span class="muted pvtip" style="font-size:13.5px">Tip: choose “Save as PDF” in the print dialog to email it</span><button class="btn pri" data-a="doPrint">${ICON.print}Print / Save PDF</button>`}</div><div class="pvscroll">${html}</div>`;
+    :`<span class="muted pvtip" style="font-size:13.5px">Tip: choose “Save as PDF” in the print dialog to email it</span><button class="btn pri" data-a="doPrint">${ICON.print}Print / Save PDF</button>`}</div>${invPgH()}<div class="pvscroll">${html}</div>`;
   if(!CLOUD)document.title=title;
   setTimeout(hydratePhotos,0);
 }
@@ -7226,6 +7228,7 @@ function mailCompose(o){const m=ui.mail||{},pv=!!$('#preview').innerHTML,fname=(
     ${o.pay?`<label class="span2" style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" id="mlPay" checked> Include a “View and pay” button (card or bank)</label>`:''}
     ${o.sign?`<label class="span2" style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" id="mlSign" ${o.sign.on===false?'':'checked'}> Include the link to review &amp; sign online</label>`:''}
     ${pv?`<label class="span2" style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" id="mlAtt" ${o.attach?'checked':''}> Attach PDF: <b style="font-weight:600">${esc(fname)}</b></label>`:''}
+    ${pv&&o.attach&&PVSOW&&PVSOW.inv?`<div class="span2">${invPgH()}</div>`:''}
     <div class="span2 muted" id="mlMsg" style="font-size:13.5px"></div></div>
    <div class="mf"><a class="btn ghost" href="${esc(o.href||'mailto:')}" data-mo style="margin-right:auto">Use my email program</a><button class="btn" data-mx>Cancel</button><button class="btn pri" id="mlGo">${ICON.mail}Send</button></div></div></div>`;
   document.addEventListener('keydown',k1,true);
@@ -8089,6 +8092,10 @@ function activePay(e,inv){return(e.payLinks||[]).filter(x=>x.inv===inv.id&&!x.re
 async function sendPay(e,inv){const L=await payLinkFor(e,inv);if(L)payShareDialog(e,inv,L)}
 // the invoice's open pay link for the amount due: reuses it if it still matches, else makes a new one (null + a message if it can't)
 async function payLinkFor(e,inv){PLAT.payErr='';try{return await payLinkFor0(e,inv)}catch(x){payFail("Couldn't create the link — "+(x&&x.message||x));return}}
+async function payDoc(e,inv){const st=S.settings;return{html:await docSignPhotos(invPackDoc(e,inv)),company:st.company||'',phone:st.phone||'',email:st.email||'',inv_num:inv.num,desc:inv.desc||inv.type,project:estName(e),customer:e.customer.name||'',cust_email:e.customer.email||'',due_date:inv.due||'',card_fee:Math.max(0,Math.min(10,+st.cardFee||0)),zelle_to:String(st.zelleTo||'').trim().slice(0,120),zelle_name:String(st.zelleName||'').trim().slice(0,120)}}
+// the pages ticked for the invoice changed after its link was made: put the new pages behind the same link
+async function payDocSync(e,inv,L){const k=invPgKey(e,inv);if((L.pg||'')===k)return true;if(!SB||!navigator.onLine)return false;
+  const r=await SB.from('pay_links').update({doc:await payDoc(e,inv)}).eq('token',L.token);if(r.error)return false;L.pg=k;touch(e);save();return true}
 async function payLinkFor0(e,inv){
   if(!payOn()){payFail('Turn on online payments in Settings first','bad');return}
   if(PLAT.legacy){payFail('Run the database update (supabase/migrations) in Supabase first','bad');return}
@@ -8096,12 +8103,12 @@ async function payLinkFor0(e,inv){
   const due=r2(inv.amount-invPaid(inv));if(due<=0){payFail(`${inv.num} is already paid`);return}
   const old=activePay(e,inv);
   if(old&&old.status==='processing'){payFail('A bank payment on this invoice is already processing','bad');return}
-  if(old&&old.status==='open'&&Math.abs(old.amount-due)<.005)return old;
-  const st=S.settings,doc={html:await docSignPhotos(invPackDoc(e,inv)),company:st.company||'',phone:st.phone||'',email:st.email||'',inv_num:inv.num,desc:inv.desc||inv.type,project:estName(e),customer:e.customer.name||'',cust_email:e.customer.email||'',due_date:inv.due||'',card_fee:Math.max(0,Math.min(10,+st.cardFee||0)),zelle_to:String(st.zelleTo||'').trim().slice(0,120),zelle_name:String(st.zelleName||'').trim().slice(0,120)};
+  if(old&&old.status==='open'&&Math.abs(old.amount-due)<.005){if(await payDocSync(e,inv,old))return old;payFail("Couldn't update the pages on the payment link. Check your connection",'bad');return}
+  const pgk=invPgKey(e,inv),doc=await payDoc(e,inv);
   const token=newToken(),r=await SB.from('pay_links').insert({token,owner_id:PLAT.owner,est_id:e.id,inv_id:inv.id,amount:due,doc});
   if(r.error){payFail(/pay_links|relation|schema|does not exist/i.test(r.error.message)?'Run the database update (supabase/migrations) in Supabase to turn on payment links':"Couldn't create the link — "+r.error.message,'bad');return}
   if(old){old.revoked=true;SB.from('pay_links').update({revoked:true}).eq('token',old.token).then(()=>{},()=>{})}
-  const L={token,inv:inv.id,amount:due,created:new Date().toISOString(),by:meLabel(),status:'open'};(e.payLinks=e.payLinks||[]).push(L);
+  const L={token,inv:inv.id,amount:due,created:new Date().toISOString(),by:meLabel(),status:'open',pg:pgk};(e.payLinks=e.payLinks||[]).push(L);
   if(!inv.sentAt)inv.sentAt=today();touch(e);save();render();return L}
 // the reason a link couldn't be made: shown as a pop-up and kept for the email window
 function payFail(m){PLAT.payErr=String(m||'');toast(m,'bad')}
@@ -8323,15 +8330,31 @@ function invMessage(e,inv,noLink){const due=r2(inv.amount-invPaid(inv)),first=cu
   return`Hi${first?' '+first:''}, attached is invoice ${inv.num} for ${estName(e)}: ${inv.desc||inv.type} — ${money(due)} due${inv.due?' by '+fshort(inv.due):''}.${pl} ${S.settings.payInstr||''} Thank you! ${S.settings.company||''}`.replace(/\s+/g,' ').trim()}
 // the invoice goes out with the original estimate and every approved change order behind it, so everyone is looking at the same numbers
 function estOrigDoc(e){return estDoc(Object.assign({},e,{rooms:e.rooms.filter(r=>!r.coArea).map(r=>Object.assign({},r,{items:r.items.filter(li=>!li.co)}))}))}
-function invPackDoc(e,inv){const phl=invPhotoList(e,inv);return invPackDoc0(e,inv)+(phl.length?photoDoc(e,phl,'Invoice '+inv.num):'')}
-function invPackDoc0(e,inv){const cos=(e.changeOrders||[]).filter(c=>c.status==='Approved'),pg=h=>h.replace('<div class="doc"','<div class="doc newpage"');
-  if(e.direct)return invDoc(e,inv)+cos.map(c=>pg(coDoc(e,c))).join('');
-  if(e.quick){const lines=e.rooms.some(r=>r.items.length)&&e.quick.bill!=='fixed',
-      note=`<div class="dnotes"><div class="lb">Included with this invoice</div><p>${e.wa&&e.wa.signed?'Signed work authorization':'Work authorization'}${lines?', time and materials detail':''}${cos.length?' and approved change order'+(cos.length>1?'s ':' ')+cos.map(c=>esc(c.num)).join(', '):''}, on the following pages.</p></div>`;
-    return invDoc(e,inv).replace(/<\/div>\s*$/,note+'</div>')+pg(waDoc(e))+(lines?pg(estOrigDoc(e)):'')+cos.map(c=>pg(coDoc(e,c))).join('')}
-  const
-    note=`<div class="dnotes"><div class="lb">Included with this invoice</div><p>Original estimate EST-${e.num}${cos.length?' and approved change order'+(cos.length>1?'s ':' ')+cos.map(c=>esc(c.num)).join(', '):''}, on the following pages.</p></div>`;
-  return invDoc(e,inv).replace(/<\/div>\s*$/,note+'</div>')+pg(estOrigDoc(e))+cos.map(c=>pg(coDoc(e,c))).join('')}
+function invPackDoc(e,inv){const P=invParts(e,inv).filter(p=>!invPgOff(inv,p.k)),said=P.filter(p=>p.note).map(p=>p.note);
+  const list=said.length>1?said.slice(0,-1).join(', ')+' and '+said[said.length-1]:said[0]||'';
+  const note=list&&!e.direct?`<div class="dnotes"><div class="lb">Included with this invoice</div><p>${esc(list.charAt(0).toUpperCase()+list.slice(1))}, on the following pages.</p></div>`:'';
+  return(note?invDoc(e,inv).replace(/<\/div>\s*$/,()=>note+'</div>'):invDoc(e,inv))+P.map(p=>p.html()).join('')}
+// what can go behind the invoice. The ones unticked for this invoice are kept in inv.pgOff, and are left out of the PDF, the printout, the email and the online pay page
+const invPgOff=(inv,k)=>(inv.pgOff||[]).includes(k);
+function invParts(e,inv){const pg=h=>h.replace('<div class="doc"','<div class="doc newpage"'),P=[];
+  if(e.quick&&!e.direct){const w=e.wa&&e.wa.signed?'signed work authorization':'work authorization';P.push({k:'wa',label:w.charAt(0).toUpperCase()+w.slice(1),note:w,html:()=>pg(waDoc(e))});
+    if(e.rooms.some(r=>r.items.length)&&e.quick.bill!=='fixed')P.push({k:'est',label:'Time and materials detail',note:'time and materials detail',html:()=>pg(estOrigDoc(e))})}
+  else if(!e.direct)P.push({k:'est',label:`Estimate EST-${e.num}`,note:`original estimate EST-${e.num}`,html:()=>pg(estOrigDoc(e))});
+  (e.changeOrders||[]).filter(c=>c.status==='Approved').forEach(c=>P.push({k:'co:'+c.id,label:`Change order ${c.num}`,note:`approved change order ${c.num}`,html:()=>pg(coDoc(e,c))}));
+  const ph=invPhotoList(e,inv);if(ph.length)P.push({k:'ph',label:`Photos (${ph.length})`,html:()=>photoDoc(e,ph,'Invoice '+inv.num)});
+  return P}
+const invPgKey=(e,inv)=>invParts(e,inv).filter(p=>invPgOff(inv,p.k)).map(p=>p.k).join(',');
+const pvInv=()=>{const e=PVSOW&&PVSOW.inv&&S.estimates.find(x=>x.id===PVSOW.est),inv=e&&e.invoices.find(x=>x.id===PVSOW.inv);return inv?{e,inv}:null};
+function invPgH(){const t=pvInv(),P=t?invParts(t.e,t.inv):[];if(!P.length)return'';
+  return`<div class="pvpages"><b>Pages to send</b><label><input type="checkbox" checked disabled> Invoice</label>${P.map(p=>`<label><input type="checkbox" data-ipg="${esc(p.k)}"${invPgOff(t.inv,p.k)?'':' checked'}> ${esc(p.label)}</label>`).join('')}<button type="button" class="btn sm" data-ipgall>${P.every(p=>invPgOff(t.inv,p.k))?'Include all':'Invoice only'}</button></div>`}
+function invPgSet(off){const t=pvInv();if(!t)return;const{e,inv}=t,P=invParts(e,inv);inv.pgOff=off;touch(e);save();
+  document.querySelectorAll('[data-ipg]').forEach(c=>c.checked=!invPgOff(inv,c.dataset.ipg));
+  document.querySelectorAll('[data-ipgall]').forEach(b=>b.textContent=P.every(p=>invPgOff(inv,p.k))?'Include all':'Invoice only');
+  const w=document.querySelector('#preview .pvscroll');if(w){w.innerHTML=invPackDoc(e,inv);hydratePhotos();fitPreview()}
+  // a pay link already sent shows the same pages
+  clearTimeout(invPgSet.t);invPgSet.t=setTimeout(()=>{const L=activePay(e,inv);if(L&&L.status==='open')payDocSync(e,inv,L).catch(()=>{})},900)}
+document.addEventListener('change',ev=>{const c=ev.target;if(!c.dataset||!c.dataset.ipg)return;const t=pvInv();if(!t)return;const k=c.dataset.ipg,o=(t.inv.pgOff||[]).filter(x=>x!==k);invPgSet(c.checked?o:[...o,k])});
+document.addEventListener('click',ev=>{if(!ev.target.closest||!ev.target.closest('[data-ipgall]'))return;const t=pvInv();if(!t)return;const P=invParts(t.e,t.inv);invPgSet(P.every(p=>invPgOff(t.inv,p.k))?[]:P.map(p=>p.k))});
 function openInvoice(e,inv){preview(`${inv.num} ${estName(e)}`,invPackDoc(e,inv),{est:e.id,inv:inv.id})}
 /* ---------- Finances → Owed to you: every unpaid invoice across all jobs, oldest due first ---------- */
 function arList(){const t0=todayL(),out=[];S.estimates.forEach(e=>(e.invoices||[]).forEach(i=>{const bal=r2((+i.amount||0)-invPaid(i));if(bal<=0.005)return;const st=invStatus(i),pend=invPend(e,i),late=!pend&&i.due&&i.due<t0&&st!=='Draft'?Math.round((pD(t0)-pD(i.due))/864e5):0;out.push({e,i,bal,st,late,pend})}));
