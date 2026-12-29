@@ -1882,7 +1882,7 @@ html.dark .tsset button.on span{color:color-mix(in srgb,var(--acc) 50%,#fff)}
    PRICE DATABASE  (national-average base prices, per unit)
    cat | selector | description | unit | material | labor | remove | detach&reset
    ============================================================ */
-const CATS={WTR:'Water Mitigation',DMO:'Demolition & Debris',CLN:'Cleaning',CON:'Contents',DRY:'Drywall',PNT:'Painting',INS:'Insulation',FRM:'Framing & Rough Carpentry',FCC:'Floor - Carpet',FCV:'Floor - Vinyl',FCW:'Floor - Wood & Laminate',FCT:'Floor - Tile',TIL:'Wall Tile',FNC:'Finish Carpentry & Trim',DOR:'Doors',WDW:'Windows & Treatments',CAB:'Cabinetry',CNT:'Countertops',PLM:'Plumbing',ELE:'Electrical',HVC:'HVAC',RFG:'Roofing',SDG:'Siding, Soffit & Fascia',GTR:'Gutters',CHM:'Chimney & Fireplace',FEN:'Fencing',CNC:'Concrete',APP:'Appliances',LAB:'Labor',FEE:'Permits & Fees',EXT:'Exterior Cleaning',HND:'Handyman & Small Repairs',CUS:'Custom / Other'};
+const CATS={WTR:'Water Mitigation',DMO:'Demolition & Debris',CLN:'Cleaning',CON:'Contents',DRY:'Drywall',PNT:'Painting',INS:'Insulation',FRM:'Framing & Rough Carpentry',FCC:'Floor - Carpet',FCV:'Floor - Vinyl',FCW:'Floor - Wood & Laminate',FCT:'Floor - Tile',TIL:'Wall Tile',FNC:'Finish Carpentry & Trim',DOR:'Doors',WDW:'Windows & Treatments',CAB:'Cabinetry',CNT:'Countertops',PLM:'Plumbing',ELE:'Electrical',HVC:'HVAC',RFG:'Roofing',SDG:'Siding, Soffit & Fascia',GTR:'Gutters',CHM:'Chimney & Fireplace',MSN:'Masonry',FEN:'Fencing',CNC:'Concrete',APP:'Appliances',LAB:'Labor',FEE:'Permits & Fees',EXT:'Exterior Cleaning',HND:'Handyman & Small Repairs',CUS:'Custom / Other'};
 const SERVICE=new Set(['WTR','DMO','CLN','CON','PNT','LAB','FEE','HVC']);
 const RAW=`WTR|EXT|Water extraction from floor - carpet|SF|0|0.42|0|0
 WTR|EXTH|Water extraction from hard surface floor|SF|0|0.30|0|0
@@ -2232,6 +2232,53 @@ CHM|GLAS|Fireplace glass doors - clean|EA|5|45|0|0
 CHM|DOOR|Fireplace glass door set - masonry fireplace|EA|425|165|35|65
 CHM|SCRN|Fireplace mesh spark screen / curtain|EA|95|85|15|25
 CHM|MIN|Chimney service - minimum charge|EA|0|175|0|0
+MSN|TUCK|Tuckpoint brick wall - grind out & repoint mortar joints|SF|1.50|12|0|0
+MSN|TKLF|Tuckpoint - spot repair, per foot of mortar joint|LF|0.60|6.50|0|0
+MSN|TKST|Repoint stone wall or stone foundation|SF|2|16|0|0
+MSN|BRKR|Replace damaged / spalled brick - cut out & tooth in, each|EA|4|32|0|0
+MSN|CRK|Masonry crack repair - stair-step crack, rout & repoint|LF|2.50|16|0|0
+MSN|HELI|Masonry crack repair - stitch with stainless helical ties|LF|9|24|0|0
+MSN|LINT|Steel lintel over opening - replace, incl. remove & relay brick|LF|32|125|0|0
+MSN|SILB|Brick window sill (rowlock) - rebuild|LF|9|42|0|0
+MSN|SILS|Limestone / precast window sill - replace|LF|38|42|0|0
+MSN|COPE|Wall cap / coping - limestone or precast|LF|28|24|0|0
+MSN|PARG|Parge coat - block or stone foundation wall|SF|1.10|5.50|0|0
+MSN|CTRL|Control joint - backer rod & masonry sealant|LF|0.90|5.50|0|0
+MSN|WEEP|Weep hole / vent - add to brick wall|EA|4|22|0|0
+MSN|WASH|Masonry cleaning - remove efflorescence, stains & mortar haze|SF|0.15|1.10|0|0
+MSN|SEAL|Masonry waterproofing - breathable water repellent, walls|SF|0.45|0.85|0|0
+MSN|BRKV|Brick veneer wall - standard brick, incl. ties & mortar|SF|8.50|15.50|0|0
+MSN|BRKS|Brick wall - solid, double thickness|SF|17|28|0|0
+MSN|BLK8|Concrete block wall (CMU / cinder block) - 8"|SF|4|10.50|0|0
+MSN|BLK12|Concrete block wall (CMU / cinder block) - 12"|SF|5.50|13|0|0
+MSN|FILL|Block wall - fill cores with grout & rebar|SF|2.20|2.60|0|0
+MSN|FTG|Masonry wall footing - concrete, incl. dig & rebar|LF|14|22|0|0
+MSN|STNM|Stone veneer - manufactured (cultured) stone|SF|10|17|0|0
+MSN|STNN|Stone veneer - natural thin stone|SF|16|21|0|0
+MSN|LATH|Metal lath & scratch coat - base for stone veneer|SF|1.40|4.10|0|0
+MSN|GLSB|Glass block window or wall|SF|26|34|0|0
+MSN|STUC|Stucco - three coat, incl. lath|SF|2.40|8.40|0|0
+MSN|STUP|Stucco patch - match texture|SF|3|18|0|0
+MSN|COLM|Brick column / pier - 16" x 16", per vertical foot|LF|55|125|0|0
+MSN|MAIL|Brick mailbox - built on footing|EA|320|780|0|0
+MSN|STEP|Brick or stone steps - per foot of tread|LF|22|58|0|0
+MSN|STPR|Reset loose step tread or cap stone in new mortar|EA|18|110|0|0
+MSN|RETB|Retaining wall - segmental block, incl. base & gravel backfill|SF|15|20|0|0
+MSN|RETS|Retaining wall - natural stone, dry stacked|SF|22|32|0|0
+MSN|RETC|Retaining wall cap block - glued|LF|8|7|0|0
+MSN|RETD|Retaining wall drain - perforated pipe, gravel & fabric|LF|4|8|0|0
+MSN|PAVC|Paver patio or walk - concrete pavers, incl. dig & base|SF|6.50|11|0|0
+MSN|PAVB|Paver patio or walk - clay brick, incl. dig & base|SF|8|13|0|0
+MSN|PAVR|Pavers - lift, re-level base & relay existing|SF|1.20|9|0|0
+MSN|PAVE|Paver edge restraint|LF|2.20|3|0|0
+MSN|FLGS|Flagstone patio or walk - dry laid, incl. dig & base|SF|9|13|0|0
+MSN|FLGM|Flagstone - set in mortar over concrete|SF|11|17|0|0
+MSN|FPIT|Fire pit - block or stone, with steel ring|EA|650|850|0|0
+MSN|DEMW|Tear out brick or block wall, incl. load up|SF|0|6.50|0|0
+MSN|DEMP|Tear out pavers, brick or flagstone patio, incl. load up|SF|0|2.75|0|0
+MSN|OPEN|Cut new opening in brick or block wall|SF|4|48|0|0
+MSN|SCAF|Masonry scaffolding - set up & use, per day|DA|0|145|0|0
+MSN|MIN|Masonry repair - minimum charge|EA|0|350|0|0
 GTR|CL2|Clean gutters - 2-story or steep roof, incl. flush downspouts|LF|0|1.55|0|0
 GTR|FLSH|Flush & unclog downspout|EA|0|28|0|0
 GTR|RSL|Reseal gutter seam or end cap|EA|2.50|18|0|0
@@ -2780,6 +2827,14 @@ const RELRAW={
  'CHM SWP,CHM SWPI':'CHM INS1,CHM CAP,CHM GLAS,CHM CRE',
  'CHM INS2':'CHM CRWS,CHM LINR,CHM DAMP',
  'CHM LINR':'CHM CAP,CHM INS2',
+ 'MSN TUCK,MSN TKLF,MSN TKST':'MSN BRKR,MSN CRK,MSN CTRL,MSN WASH,MSN SEAL,MSN SCAF',
+ 'MSN BRKR,MSN CRK,MSN HELI':'MSN TUCK,MSN SEAL,MSN SCAF',
+ 'MSN LINT':'MSN WEEP,MSN SILB,MSN CTRL,MSN SCAF',
+ 'MSN BRKV':'SDG WRAP,MSN LINT,MSN WEEP,MSN CTRL,MSN SCAF,FEE PERM',
+ 'MSN BLK8,MSN BLK12':'MSN FTG,MSN FILL,MSN PARG,CNC DAMP,FEE PERM',
+ 'MSN STNM,MSN STNN':'MSN LATH,SDG WRAP,MSN SILS,MSN SEAL,MSN SCAF',
+ 'MSN RETB,MSN RETS':'MSN RETC,MSN RETD,MSN DEMW,DMO DUMP,FEE PERM',
+ 'MSN PAVC,MSN PAVB,MSN FLGS':'MSN PAVE,MSN DEMP,MSN STEP,MSN FPIT,EXT PSND',
  'WTR PAD':'FCC PAD,FCC STR,WTR ANT',
  'INS R13,INS R19':'INS VB,INS SEAL,DRY 1/2',
  'FRM WALL':'INS R13,DRY 1/2,ELE OUT,FNC B3,FNC CAS,PNT W2',
@@ -5041,8 +5096,8 @@ function planLink(e,p){
 /* ============================================================
    PROJECTS + SCHEDULING
    ============================================================ */
-const ORDER=['CON','WTR','DMO','RFG','FRM','PLM','ELE','HVC','INS','WDW','DRY','TIL','FCT','CAB','CNT','PNT','FNC','DOR','FCW','FCV','FCC','APP','SDG','GTR','FEN','CNC','LAB','CUS','CLN'];
-const DUR={CHM:1,CON:1,WTR:3,DMO:1,RFG:2,FRM:2,PLM:2,ELE:2,HVC:1,INS:1,WDW:1,DRY:4,TIL:3,FCT:3,CAB:2,CNT:1,PNT:3,FNC:2,DOR:1,FCW:3,FCV:2,FCC:1,APP:1,SDG:4,GTR:1,FEN:2,CNC:2,LAB:1,EXT:1,HND:1,CUS:1,CLN:1};
+const ORDER=['CON','WTR','DMO','RFG','FRM','PLM','ELE','HVC','INS','WDW','DRY','TIL','FCT','CAB','CNT','PNT','FNC','DOR','FCW','FCV','FCC','APP','SDG','GTR','CHM','MSN','FEN','CNC','LAB','CUS','CLN'];
+const DUR={CHM:1,MSN:3,CON:1,WTR:3,DMO:1,RFG:2,FRM:2,PLM:2,ELE:2,HVC:1,INS:1,WDW:1,DRY:4,TIL:3,FCT:3,CAB:2,CNT:1,PNT:3,FNC:2,DOR:1,FCW:3,FCV:2,FCC:1,APP:1,SDG:4,GTR:1,FEN:2,CNC:2,LAB:1,EXT:1,HND:1,CUS:1,CLN:1};
 const TSTAT=['Pending','Scheduled','In progress','Done'],PSTAT=['Not started','In progress','On hold','Complete'];
 /* ---------- team, project managers & reminders ---------- */
 const ROLES=['Project manager','Admin','Accounting','Technician','Other'];
@@ -6327,7 +6382,7 @@ function viewToday0(){const t0=todayL(),me=meTeam(),hr=new Date().getHours(),all
 function byJob(items){const m=new Map();items.forEach(x=>{if(!m.has(x.e.id))m.set(x.e.id,{e:x.e,list:[]});m.get(x.e.id).list.push(x)});return[...m.values()]}
 function jobHead(e){return`<div class="jobh" data-a="open" data-id="${e.id}" data-tab="sched" title="Open this project"><span class="jobn"><b>${esc(estName(e))}</b><small>${esc([e.address,e.city].filter(Boolean).join(', ')||'No address')}${e.project&&e.project.pm?' · PM '+esc(teamName(e.project.pm)):''}</small></span><em>EST-${e.num}</em>${ICON.chevR}</div>`}
 // Logical order for estimate lines: tear-out & mitigation → structure → rough-ins → walls → cabinets → openings → trim → paint → floors → clean-up
-const LINE_ORDER=['WTR','CON','DMO','RFG','SDG','GTR','FRM','INS','PLM','ELE','HVC','DRY','TIL','CAB','CNT','APP','WDW','DOR','FNC','PNT','FCT','FCW','FCV','FCC','FEN','CNC','LAB','CUS','FEE','CLN'];
+const LINE_ORDER=['WTR','CON','DMO','RFG','SDG','GTR','CHM','MSN','FRM','INS','PLM','ELE','HVC','DRY','TIL','CAB','CNT','APP','WDW','DOR','FNC','PNT','FCT','FCW','FCV','FCC','FEN','CNC','LAB','CUS','FEE','CLN'];
 const ACT_ORDER={'-':0,'&':1,'+':2,'R':3,'P':4,'S':5};
 function sortLines(r){const pos=new Map(r.items.map((li,i)=>[li.id,i]));const ci=c=>{const i=LINE_ORDER.indexOf(c);return i<0?LINE_ORDER.indexOf('CUS'):i};
   r.items.sort((a,b)=>ci(a.cat)-ci(b.cat)||(ACT_ORDER[a.act]??2)-(ACT_ORDER[b.act]??2)||pos.get(a.id)-pos.get(b.id))}
@@ -6335,7 +6390,7 @@ function sortLines(r){const pos=new Map(r.items.map((li,i)=>[li.id,i]));const ci
 const CAL={scope:null,month:null,push:false,drag:null};
 const CALCOLORS=['#2457d6','#0f766e','#b45309','#7c3aed','#be123c','#0369a1','#4d7c0f','#a21caf'];
 // one color per trade so the calendar and timeline are easy to read at a glance
-const TRADECOL={WTR:'#0284c7',CON:'#64748b',DMO:'#7f1d1d',CLN:'#0d9488',DRY:'#2563eb',PNT:'#db2777',INS:'#ca8a04',FRM:'#92400e',FCC:'#9333ea',FCV:'#7c3aed',FCW:'#a16207',FCT:'#0891b2',TIL:'#0e7490',FNC:'#c2410c',DOR:'#4338ca',WDW:'#0369a1',CAB:'#78350f',CNT:'#475569',PLM:'#1d4ed8',ELE:'#d97706',HVC:'#059669',RFG:'#b91c1c',SDG:'#15803d',GTR:'#4d7c0f',CHM:'#7c2d12',FEN:'#854d0e',CNC:'#57534e',APP:'#be185d',LAB:'#334155',FEE:'#6b7280',EXT:'#155e75',HND:'#9a3412',CUS:'#6d28d9'};
+const TRADECOL={WTR:'#0284c7',CON:'#64748b',DMO:'#7f1d1d',CLN:'#0d9488',DRY:'#2563eb',PNT:'#db2777',INS:'#ca8a04',FRM:'#92400e',FCC:'#9333ea',FCV:'#7c3aed',FCW:'#a16207',FCT:'#0891b2',TIL:'#0e7490',FNC:'#c2410c',DOR:'#4338ca',WDW:'#0369a1',CAB:'#78350f',CNT:'#475569',PLM:'#1d4ed8',ELE:'#d97706',HVC:'#059669',RFG:'#b91c1c',SDG:'#15803d',GTR:'#4d7c0f',CHM:'#7c2d12',MSN:'#9f4a2f',FEN:'#854d0e',CNC:'#57534e',APP:'#be185d',LAB:'#334155',FEE:'#6b7280',EXT:'#155e75',HND:'#9a3412',CUS:'#6d28d9'};
 const tradeColor=c=>TRADECOL[c]||'#475569';
 function addDays(s,n){const d=pD(s);d.setDate(d.getDate()+n);return isoD(d)}
 function prevWD(s){const d=pD(s);while(isWE(d))d.setDate(d.getDate()-1);return isoD(d)}
@@ -6546,6 +6601,7 @@ const BUY={
  'SDG FAS':{q:'aluminum fascia 6 in coil',per:50,unit:'coil'},'SDG J':{q:'vinyl j channel 12.5 ft',per:12.5,unit:'piece',waste:.1},'SDG FC':{q:'fiber cement lap siding 12 ft',per:7,unit:'board',waste:.1},
  'GTR AL5':{q:'5 in. aluminum K-style gutter 10 ft',per:10,unit:'piece (10 ft)',waste:.05},'GTR GRD':{q:'gutter guard 5 in',per:4,unit:'piece'},
  'FEN WD6':{q:'6 ft cedar fence picket',per:.46,unit:'picket',waste:.05},'FEN CL4':{q:'4 ft chain link fence fabric 50 ft roll',per:50,unit:'roll'},
+ 'MSN BLK8':{q:'concrete block 8 in x 8 in x 16 in',per:.89,unit:'block',waste:.05},'MSN BLK12':{q:'concrete block 12 in x 8 in x 16 in',per:.89,unit:'block',waste:.05},
  'CNC SLAB':{q:'concrete mix 80 lb',per:1.8,unit:'bag'},'CNC FLAT':{q:'concrete mix 80 lb',per:1.8,unit:'bag'}
 };
 const MSTAT=['To buy','Ordered','Picked up'];
