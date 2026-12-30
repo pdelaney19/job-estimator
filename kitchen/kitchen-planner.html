@@ -109,6 +109,7 @@ input.pr{width:74px;text-align:right}
 .sw{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
 .swb{width:24px;height:24px;border-radius:6px;padding:0;border:1px solid rgba(0,0,0,.18)}
 .swb:hover{border-color:var(--ink2)} .swb.on{outline:2px solid var(--accent);outline-offset:1px}
+.stpic{display:block;width:100%;height:56px;object-fit:cover;border-radius:6px;border:1px solid rgba(0,0,0,.18);margin:6px 0}
 .ph4{margin:16px 0 2px;font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;font-weight:600}
 .wsurf{pointer-events:none}
 .rh[data-handle=e],.rh[data-handle=w]{cursor:ew-resize}.rh[data-handle=n],.rh[data-handle=s]{cursor:ns-resize}
@@ -979,7 +980,7 @@ function blankProject(){
     room:{W:144, H:120, C:96}, items:[], extras:[], custom:[], priceLevel:{}, activeCat:null,
     multiplier:company.mult, hwMult:company.hwMult, tax:company.tax, deposit:company.deposit, showUnit:true, showPlan:true, showElev:true, elevStyle:'color',
     assembly:false, asmRates:{base:+company.asmBase || 0, wall:+company.asmWall || 0, tall:+company.asmTall || 0}, freight:+company.freight || 0, freightMode:'$', freightTax:false,
-    colors:{}, counter:'#d9d5cc', wallColor:'#efece6', floorColor:'#b9a98f', counters:true, leadId:null,
+    colors:{}, counter:'#d9d5cc', counterStone:'', wallColor:'#efece6', floorColor:'#b9a98f', counters:true, leadId:null,
     doorStyles:{}, finishSel:{}, hw:{style:'bar', len:5, color:'#3a3633', orient:'vertical'}, bs:{on:false, pattern:'subway', color:'#f3f1ec', grout:'#c9c4bb', to:'uppers', price:0}};
 }
 function newProject(){
@@ -1811,7 +1812,7 @@ function renderProps(){
     return;
   }
   if (!n){
-    el.innerHTML = `<h3>Selection</h3><p class="muted">Click an item to edit it. <b>Shift-click</b> to pick several, or <b>Shift-drag</b> a box around them. Clicking a catalog item adds it to the end of the run on the selected item's wall (or the top wall). Click a wall to set its height, paint, tile or texture.</p>${floorFields()}`;
+    el.innerHTML = `<h3>Selection</h3><p class="muted">Click an item to edit it. <b>Shift-click</b> to pick several, or <b>Shift-drag</b> a box around them. Clicking a catalog item adds it to the end of the run on the selected item's wall (or the top wall). Click a wall to set its height, paint, tile or texture.</p>${counterFields()}${floorFields()}`;
     return;
   }
   if (n>1){
@@ -1876,7 +1877,8 @@ function renderProps(){
       <div class="grid2"><label>Width (X)<input data-f="sw" value="${r16(it.bw)}"></label><label>Depth (Y)<input data-f="sh" value="${r16(it.bh)}"></label>
       <label>X<input data-f="x" value="${r16(it.x)}"></label><label>Y<input data-f="y" value="${r16(it.y)}"></label>
       <label>Top height from floor<input data-f="ctTop" value="${r16(+it.top||36)}"></label><label>Thickness<input data-f="ctThick" value="${r16(+it.thick||1.5)}"></label>
-      <label>$ per sq ft (quote)<input data-f="ctPsf" type="number" step="0.5" value="${+it.psf||0}"></label><label>Color (3D, blank = main)<input type="color" data-f="color" value="${it.color || project.counter}"></label></div>
+      <label>$ per sq ft (quote)<input data-f="ctPsf" type="number" step="0.5" value="${+it.psf||0}"></label><label>Plain color<input type="color" data-f="color" value="${it.color || project.counter}"></label></div>
+      <label>Granite or quartz color<select data-f="stone">${stoneOpts(it.stone || (it.color ? '__custom' : ''), [['','Same as main countertop']].concat(it.color && !it.stone ? [['__custom','Plain color']] : []))}</select></label>${stonePic(ctStone(it))}
       <p class="muted" style="font-size:12px">Tip: lower a wall cabinet with "Bottom off floor", then draw a countertop over it, or set the cabinet's "Countertop on top" to Yes.</p>
       <div class="btns"><button data-a="del" class="danger">Delete</button></div>`;
   } else if (it.kind==='measure'){
@@ -1920,7 +1922,7 @@ function calcQuote(){
     r.qty++; am.set(key, r);
   });
   g.appl = [...am.values()];
-  project.items.filter(i => i.kind==='ctop' && +i.psf).forEach(i => g.ctop.push({kind:'ctop', sku:'', desc:`Countertop ${fmtIn(i.bw)} × ${fmtIn(i.bh)} (sq ft)`, note:'', mod:0, list:+i.psf, qty:+(i.bw*i.bh/144).toFixed(2), k:1}));
+  project.items.filter(i => i.kind==='ctop' && +i.psf).forEach(i => g.ctop.push({kind:'ctop', sku:'', desc:`Countertop ${fmtIn(i.bw)} × ${fmtIn(i.bh)} (sq ft)`, note:stoneLabel(ctStone(i)), mod:0, list:+i.psf, qty:+(i.bw*i.bh/144).toFixed(2), k:1}));
   const fl = project.floor;
   if (fl && +fl.psf){ const a = project.room.W * project.room.H / 144; g.surf.push({kind:'surf', sku:'', desc:`Flooring - ${FLOOR_TYPES[fl.type] || ''} (sq ft)`, note:'', mod:0, list:+fl.psf, qty:+a.toFixed(2), k:1}); }
   ['top','bottom','left','right'].forEach(w => {
@@ -1972,7 +1974,7 @@ function renderQuote(){
   }).join('');
   $('#quote').innerHTML = `<h3>Quote ${project.quoteNo ? '#'+esc(project.quoteNo) : ''}</h3>
     <div class="cust">${c.name ? `<b>${esc(c.name)}</b>${c.phone ? ' · '+esc(c.phone) : ''}` : '<span class="muted">No customer yet.</span>'} <button class="link" data-a="cust">${c.name ? 'Edit' : 'Add customer'}</button></div>
-    <div class="lines">${used.map(id => { const cc = catById(id); return cc ? `${esc(cc.name)} — ${esc(levelFor(id)||'')}${finishLabel(id) ? ' — '+esc(finishLabel(id)) : ''}` : '(removed line)'; }).join('<br>')}</div>
+    <div class="lines">${used.map(id => { const cc = catById(id); return cc ? `${esc(cc.name)} — ${esc(levelFor(id)||'')}${finishLabel(id) ? ' — '+esc(finishLabel(id)) : ''}` : '(removed line)'; }).concat(stonesUsed().map(id => 'Countertop color — ' + esc(stoneLabel(id)))).join('<br>')}</div>
     ${q.rows.length || project.custom.length ? '' : '<p class="muted">Add cabinets to build a quote.</p>'}
     ${sections}
     <div class="tot">
@@ -2353,6 +2355,7 @@ function editSurf(fn){
 $('#props').addEventListener('change', e => {
   const t = e.target;
   if (t.dataset.surf){ editSurf(s => applySurf(s, t.dataset.surf, t.value)); return; }
+  if (t.dataset.ct){ commit(() => { if (t.dataset.ct==='stone') setCounterStone(t.value); else { project.counter = t.value; project.counterStone = ''; } }); return; }
   if (t.dataset.floor){ const k = t.dataset.floor; commit(() => { project.floor[k] = k==='psf' ? (+t.value || 0) : (k==='size' || k==='plankW') ? +t.value : t.value;
     if (k==='type'){ project.floor.color = (t.value==='tile' ? TILE_COLORS[0] : PLANK_COLORS[1])[0]; } }); return; }
   if (e.target.dataset.wallH){
@@ -2378,7 +2381,8 @@ $('#props').addEventListener('change', e => {
     else if (f==='label') it.label = v.trim() || it.label;
     else if (f==='mod') it.mod = +v || 0;
     else if (f==='price') it.price = +v || 0;
-    else if (f==='color') it.color = v;
+    else if (f==='color'){ it.color = v; delete it.stone; }
+    else if (f==='stone'){ if (STONE_BY[v]){ it.stone = v; it.color = STONE_BY[v].color; } else if (!v){ delete it.stone; it.color = ''; } }
     else if (f==='counter') it.counter = v;
     else if (f==='door') it.door = v;
     else if (f==='ppos') it.pull = Object.assign({}, it.pull, {pos:v});
@@ -2793,7 +2797,7 @@ function quoteHtml(){
       <tr class="rt"><td></td><td></td><td>${label} total</td><td></td>${showU?'<td></td>':''}<td class="r">${money(tot)}</td></tr></tbody></table></div>`;
   }).join('');
   const lines = used.map(id => { const f = finishSelOf(id);
-    return `<div class="fin">${f ? `<img src="${f.swatch}" alt="">` : ''}<div>${esc(catById(id)?.name || '')}<br>${esc(f ? f.code+' '+f.name : (levelFor(id) || ''))} · ${esc(DOOR_STYLES[doorStyleLine(id)] || '')}</div></div>`; }).join('');
+    return `<div class="fin">${f ? `<img src="${f.swatch}" alt="">` : ''}<div>${esc(catById(id)?.name || '')}<br>${esc(f ? f.code+' '+f.name : (levelFor(id) || ''))} · ${esc(DOOR_STYLES[doorStyleLine(id)] || '')}</div></div>`; }).join('') + stonesUsed().map(id => `<div class="fin"><img src="${stoneImg(id)}" alt=""><div>Countertop color shown<br>${esc(stoneLabel(id))}</div></div>`).join('');
   const sum = [`<tr><td>Subtotal</td><td>${money(q.sub)}</td></tr>`];
   if (q.freight) sum.push(`<tr><td>${p.freightMode==='%' ? `Freight (${+p.freight}% of cabinets)` : 'Freight'}</td><td>${money(q.freight)}</td></tr>`);
   if (+p.tax) sum.push(`<tr><td>Sales tax (${+p.tax}%)</td><td>${money(q.tax)}</td></tr>`);
@@ -2954,6 +2958,8 @@ async function init3D(){
     const v = t.type==='checkbox' ? t.checked : t.type==='number' ? (+t.value || 0) : t.value;
     if (path==='finish') project.colors[t.dataset.k] = v;
     else if (path==='doorStyle') project.doorStyles[t.dataset.k] = v;
+    else if (path==='counterStone') setCounterStone(v);
+    else if (path==='counter'){ project.counter = v; project.counterStone = ''; const s = $('#bar3d [data-c="counterStone"]'); if (s) s.value = ''; const im = $('#bar3d .stpic'); if (im) im.remove(); }
     else if (path.includes('.')){ const [a,b] = path.split('.'); project[a][b] = v; }
     else project[path] = v;
     return true;
@@ -2964,7 +2970,8 @@ async function init3D(){
   });
   $('#bar3d').addEventListener('change', e => {
     if (e.target.id==='c3Counters'){ project.counters = e.target.checked; build3D(); persist(); return; }
-    if (e.target.tagName==='SELECT' || e.target.type==='checkbox'){ if (setOpt(e.target)){ build3D(); persist(); renderQuote(); } }
+    if (e.target.tagName==='SELECT' || e.target.type==='checkbox'){ if (setOpt(e.target)){ build3D(); persist(); renderQuote(); renderProps(); } }
+    else if (e.target.dataset.c==='counter') renderProps();
   });
   $('#bar3d').addEventListener('click', e => {
     if (e.target.dataset.resetcol){ delete project.colors[e.target.dataset.resetcol]; build3D(); persist(); return; }
@@ -3032,6 +3039,113 @@ function bsSpans(){
   return out;
 }
 const bsArea = () => bsSpans().reduce((s, p) => s + (p.b-p.a)*(p.y1-p.y0), 0) / 144;
+/* countertop stones. The drawings are a close likeness of each color, not a photo of a slab.
+   [id, name, look, main color, other colors...]; looks: speck = grainy granite, flow = swirling movement, vein = marble-look veins, fine = small even grain */
+const STONES = {
+  granite:{name:'Granite', list:[
+    ['g-stormy','Stormy Night','flow','#3f4143','#17181a','#8b8d8e','#a88a55','#6a5040','#c9c6bd'],
+    ['g-absblack','Absolute Black','fine','#1b1c1e','#26282a','#121315'],
+    ['g-blackpearl','Black Pearl','speck','#24272a','#0f1112','#4b5357','#6f7a7f'],
+    ['g-ubatuba','Uba Tuba','speck','#2a2f28','#11140f','#4d5a43','#8a7a4b'],
+    ['g-galaxy','Black Galaxy','fine','#18191b','#0d0e0f','#2a2b2d','#c9a86a'],
+    ['g-steel','Steel Gray','speck','#55585b','#34373a','#7b7f82','#9a9ea0'],
+    ['g-bluepearl','Blue Pearl','speck','#4a5561','#252b32','#7689a0','#a3b3c4'],
+    ['g-azul','Azul Platino','speck','#a3a6ab','#5b5f68','#cfd1d3','#7d8797'],
+    ['g-newcal','New Caledonia','speck','#8d8a86','#4a4744','#b9b5af','#6d6966'],
+    ['g-luna','Luna Pearl','speck','#c3c0bb','#6e6b69','#e6e3de','#a89d94'],
+    ['g-whiteice','White Ice','flow','#dcdcd9','#8d9093','#f5f5f3','#5e6165','#bdbfc0'],
+    ['g-alaska','Alaska White','flow','#d8d4cc','#8c8781','#f3f0ea','#4b4744','#b5a48f'],
+    ['g-colonial','Colonial White','speck','#ddd5c5','#8d8273','#f1ebdf','#5a2f2c'],
+    ['g-antico','Bianco Antico','flow','#cfc8c0','#8f8781','#ece7e0','#6d5a55','#b39d92'],
+    ['g-river','River White','flow','#e2dfda','#a4a09b','#f6f4f1','#7a2f35','#c4c0ba'],
+    ['g-dallas','Dallas White','speck','#d6d0c5','#6b645d','#f0ebe2','#8a6a5e'],
+    ['g-typhoon','Typhoon Bordeaux','flow','#c9b29b','#7b3b32','#e6d8c5','#5b4a42','#a9805f'],
+    ['g-delicatus','Delicatus','flow','#ddd3c0','#38332f','#f2ebdd','#b09468','#8c8074'],
+    ['g-stcecilia','St. Cecilia','speck','#cdb68c','#5d4632','#e8d9b8','#8a5f45'],
+    ['g-santacec','Santa Cecilia Light','speck','#d9c9a6','#7a6549','#efe4cb','#9d7a5a'],
+    ['g-giallo','Giallo Ornamental','speck','#d3bf9b','#8f7450','#eadcc0','#6e5a45'],
+    ['g-venetian','New Venetian Gold','speck','#cfb17e','#7d5b36','#e6d0a3','#5c4633'],
+    ['g-crema','Crema Bordeaux','flow','#c69c74','#7c3a2a','#e3c7a3','#4d3429','#a96f4b'],
+    ['g-tan','Tan Brown','speck','#4a342c','#1f1714','#7a4b3a','#5e5552'],
+    ['g-baltic','Baltic Brown','speck','#5e4637','#261d18','#8f6a50','#a98868']]},
+  quartz:{name:'Quartz', list:[
+    ['q-purewhite','Pure White','fine','#f4f4f2','#eeeeec','#fafaf9'],
+    ['q-calgold','Calacatta Gold','vein','#f3f1ec','#a9a49b','#c5a469'],
+    ['q-callaza','Calacatta Laza','vein','#f4f3f0','#94938f','#c0a988'],
+    ['q-calclassic','Calacatta Classic','vein','#f3f3f1','#8d9194','#b9bcbe'],
+    ['q-calblack','Calacatta Black (bold vein)','vein','#f4f4f2','#3f4246','#8a8d90'],
+    ['q-carrara','Carrara White','softvein','#ebebe9','#a7abae','#c7cacb'],
+    ['q-statuario','Statuario','vein','#f2f2f0','#767b80','#a5a9ac'],
+    ['q-sparkwhite','Sparkling White','fine','#eeeeeb','#d3d3d0','#ffffff'],
+    ['q-frost','Frost White','fine','#ececea','#dadad7','#f8f8f6'],
+    ['q-swan','White Swan','speck','#eae7e1','#cfcac1','#f8f6f2','#dcd6cc'],
+    ['q-ivory','Ivory Cream','fine','#e8dfcd','#d9cdb5','#f3ecdf'],
+    ['q-taupe','Warm Taupe','fine','#b9ab9a','#a39483','#cbbfb0'],
+    ['q-taj','Taj (warm white, gold vein)','softvein','#ece4d6','#c9ad82','#d9c8ab'],
+    ['q-fog','Fog Gray','fine','#c6c7c6','#b5b6b5','#d4d5d4'],
+    ['q-concrete','Concrete Gray','softvein','#a8a8a5','#8f908e','#bcbcb9'],
+    ['q-stormgray','Storm Gray','fine','#7d8083','#6b6e71','#909396'],
+    ['q-charcoal','Charcoal Soapstone','softvein','#45484a','#8f9395','#666a6c'],
+    ['q-marquina','Midnight Marquina (black, white vein)','vein','#1d1e20','#dcdcda','#86888a'],
+    ['q-sparkblack','Sparkling Black','speck','#1c1d1f','#0f1011','#34363a','#9a9da1'],
+    ['q-jet','Jet Black','fine','#17181a','#1e1f21','#111213'],
+    ['q-navy','Deep Navy','fine','#28344a','#1f2a3d','#34425b']]}
+};
+const STONE_BY = {}; Object.entries(STONES).forEach(([k, g]) => g.list.forEach(s => { STONE_BY[s[0]] = {id:s[0], name:s[1], look:s[2], color:s[3], more:s.slice(4), kind:g.name}; }));
+const stoneLabel = id => STONE_BY[id] ? STONE_BY[id].kind + ', ' + STONE_BY[id].name : '';
+const ctStone = it => it.stone ? it.stone : it.color ? '' : project.counterStone;   // a countertop piece's own stone, else the main one
+const CT_P = 60, STONE_TEX = {}, STONE_IMG = {};   // one repeat of the pattern covers 60 inches
+function stoneCanvas(id){
+  const s = STONE_BY[id], N = 1024, cv = document.createElement('canvas'); cv.width = cv.height = N;
+  const g = cv.getContext('2d'); let seed = 17; for (const ch of id) seed = (seed*31 + ch.charCodeAt(0)) % 2147483647;
+  const rnd = () => (seed = (seed*16807) % 2147483647) / 2147483647, R = (a, b) => a + rnd()*(b - a);
+  g.fillStyle = s.color; g.fillRect(0, 0, N, N); g.lineCap = g.lineJoin = 'round';
+  // everything is drawn again one tile over, so the pattern repeats with no seam
+  const wrap = (x0, y0, x1, y1, fn) => { for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++){ const ox = i*N, oy = j*N; if (x1+ox < 0 || x0+ox > N || y1+oy < 0 || y0+oy > N) continue; g.save(); g.translate(ox, oy); fn(); g.restore(); } };
+  const chips = (n, a, b, al, cols) => { for (let i = 0; i < n; i++){ const x = rnd()*N, y = rnd()*N, r = R(a, b), k = 5, pts = [], t0 = rnd()*6; for (let q = 0; q < k; q++){ const t = t0 + q*6.283/k, rr = r*R(0.55, 1.2); pts.push([x + Math.cos(t)*rr, y + Math.sin(t)*rr]); }
+    const c = cols[Math.floor(rnd()*cols.length)], o = al*R(0.55, 1); wrap(x-r*1.3, y-r*1.3, x+r*1.3, y+r*1.3, () => { g.globalAlpha = o; g.fillStyle = c; g.beginPath(); pts.forEach((p, q) => q ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.fill(); }); } };
+  // a wandering line; ang = heading, wob = how much it wanders
+  const path = (len, ang, wob) => { let x = rnd()*N, y = rnd()*N, a = ang, v = 0; const p = [[x, y]]; for (let d = 0; d < len; d += 14){ v = v*0.82 + R(-wob, wob); a += v; a += (ang - a)*0.06; x += Math.cos(a)*14; y += Math.sin(a)*14; p.push([x, y]); } return p; };
+  const stroke = (p, w, c, o) => { const xs = p.map(q => q[0]), ys = p.map(q => q[1]), ws = p.map((_, i) => Math.max(0.5, w*(0.35 + 0.65*Math.sin(Math.PI*i/(p.length-1)))*R(0.75, 1.25)));
+    wrap(Math.min(...xs)-w, Math.min(...ys)-w, Math.max(...xs)+w, Math.max(...ys)+w, () => { g.globalAlpha = o; g.fillStyle = c; g.beginPath(); p.forEach((q, i) => i ? g.lineTo(q[0], q[1]-ws[i]/2) : g.moveTo(q[0], q[1])); for (let i = p.length-1; i > 0; i--) g.lineTo(p[i][0]+ws[i]/3, p[i][1]+ws[i]/2); g.fill(); }); };
+  if (s.look==='fine') chips(5000, 1, 2.6, 0.55, s.more);
+  else if (s.look==='speck'){ chips(1500, 6, 15, 0.45, s.more.concat(s.color)); chips(5000, 2, 7, 0.75, s.more); }
+  else if (s.look==='flow'){
+    for (let i = 0; i < 70; i++) stroke(path(R(350, 1100), 0.6 + R(-0.25, 0.25), 0.09), R(14, 62), s.more[Math.floor(rnd()*s.more.length)], R(0.12, 0.38));
+    for (let i = 0; i < 80; i++) stroke(path(R(200, 800), 0.6 + R(-0.35, 0.35), 0.13), R(2, 11), s.more[Math.floor(rnd()*s.more.length)], R(0.35, 0.75));
+    chips(2600, 1.5, 5, 0.5, s.more.concat(s.color));
+  } else {   // veins
+    const soft = s.look==='softvein', n = soft ? 26 : 10;
+    for (let i = 0; i < n; i++){ const p = path(R(700, 1500), 0.75 + R(-0.35, 0.35), 0.13), w = soft ? R(2, 8) : R(7, 18), c = s.more[i%3===2 ? 1 : 0];
+      stroke(p, w*5, c, 0.07); stroke(p, w*2.4, c, 0.12); stroke(p, w, c, soft ? 0.28 : 0.6); }
+    for (let i = 0; i < (soft ? 30 : 22); i++) stroke(path(R(150, 600), 0.75 + R(-0.9, 0.9), 0.2), R(1.2, 3.2), s.more[i%2], soft ? 0.3 : 0.45);
+  }
+  g.globalAlpha = 1; return cv;
+}
+function stoneTexture(id){
+  if (STONE_TEX[id]) return STONE_TEX[id];
+  const t = new THREE.CanvasTexture(stoneCanvas(id)); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8;
+  return (STONE_TEX[id] = t);
+}
+function stoneImg(id){   // small picture for the pickers and the quote
+  if (!STONE_BY[id]) return ''; if (STONE_IMG[id]) return STONE_IMG[id];
+  const c = document.createElement('canvas'); c.width = 240; c.height = 96; c.getContext('2d').drawImage(stoneCanvas(id), 0, 0, 640, 256, 0, 0, 240, 96);
+  return (STONE_IMG[id] = c.toDataURL('image/jpeg', 0.85));
+}
+const stoneOpts = (cur, first) => first.map(([v, l]) => `<option value="${v}"${v===cur ? ' selected' : ''}>${l}</option>`).join('') + Object.values(STONES).map(g => `<optgroup label="${g.name}">${g.list.map(s => `<option value="${s[0]}"${s[0]===cur ? ' selected' : ''}>${esc(s[1])}</option>`).join('')}</optgroup>`).join('');
+const stonePic = id => STONE_BY[id] ? `<img src="${stoneImg(id)}" alt="${esc(stoneLabel(id))}" class="stpic">` : '';
+function setCounterStone(id){ project.counterStone = STONE_BY[id] ? id : ''; if (STONE_BY[id]) project.counter = STONE_BY[id].color; }
+// stones used on the drawing, main countertop first
+function stonesUsed(){
+  const out = [], tops = project.items.filter(i => i.kind==='ctop');
+  if (project.items.some(i => (i.kind==='cab' && hasCounter(i)) || (i.kind==='appl' && project.counters && ['dw','bev','compactor'].includes(i.type)))) out.push(project.counterStone);
+  tops.forEach(i => out.push(ctStone(i)));
+  return [...new Set(out)].filter(id => STONE_BY[id]);
+}
+function counterFields(){
+  return `<h4 class="ph4">Countertops</h4><label>Granite or quartz color<select data-ct="stone">${stoneOpts(project.counterStone, [['','Plain color']])}</select></label>${stonePic(project.counterStone)}
+    <div class="grid2"><label>Plain color<input type="color" data-ct="color" value="${project.counter}"></label></div>`;
+}
 const BS_TEX = {};
 function bsTexture(bs){
   const key = [bs.pattern, bs.color, bs.grout].join('|');
@@ -3381,7 +3495,10 @@ function build3D(resetCam, keepBar){
     tagFrom(n0, it);
   });
   project.items.filter(i => i.kind==='soffit').forEach(it => { const n0 = S.children.length, dr = +it.drop || 12; boxAt(it.bw, dr, it.bh, it.x+it.bw/2, C-dr/2, it.y+it.bh/2, wm, true); tagFrom(n0, it); });
-  const cm = mat(project.counter);
+  // light stones are toned down a little so the room lights don't wash out their veins
+  const stoneMat = id => { const key = 'stone|'+id; if (mats[key]) return mats[key]; const b = new THREE.Color(STONE_BY[id].color), k = 1 - 0.28*Math.min(1, Math.max(0, (b.r+b.g+b.b)/3 - 0.3)/0.4); return (mats[key] = new THREE.MeshLambertMaterial({map:stoneTexture(id), color:new THREE.Color(k, k, k)})); };
+  const ctMat = (id, color) => STONE_BY[id] ? stoneMat(id) : mat(color);
+  const cm = ctMat(project.counterStone, project.counter);
   // countertops: every piece is kept as an invisible box (for clicking / selecting), and the visible tops are
   // merged at the end so pieces that touch at the same height and color show as one slab with no seams
   const ctInvis = new THREE.MeshBasicMaterial({visible:false}), ctParts = [];
@@ -3390,7 +3507,7 @@ function build3D(resetCam, keepBar){
     const b = new THREE.Box3().setFromObject(mesh);
     ctParts.push({poly:[[b.min.x, b.min.z], [b.max.x, b.min.z], [b.max.x, b.max.z], [b.min.x, b.max.z]], y0:b.min.y, y1:b.max.y, m});
   };
-  project.items.filter(i => i.kind==='ctop').forEach(it => { const n0 = S.children.length, th = +it.thick || 1.5, top = +it.top || 36, m = it.color ? mat(it.color) : cm; ctAdd(boxAt(it.bw, th, it.bh, it.x+it.bw/2, top-th/2, it.y+it.bh/2, m), m); tagFrom(n0, it); });
+  project.items.filter(i => i.kind==='ctop').forEach(it => { const n0 = S.children.length, th = +it.thick || 1.5, top = +it.top || 36, m = ctMat(ctStone(it), it.color || project.counter); ctAdd(boxAt(it.bw, th, it.bh, it.x+it.bw/2, top-th/2, it.y+it.bh/2, m), m); tagFrom(n0, it); });
   // cabinets, appliances & other items
   const counterH = 36, steel = '#b9bfc6', dark = mat('#2a2c2f'), hw = project.hw, pullM = mat(hw.color || '#3a3633');
   const ext = (poly, h0, h1, m, edges) => {
@@ -3600,12 +3717,14 @@ function build3D(resetCam, keepBar){
       cell[k*nx+i] = ps.some(p => inPoly(cx, cz, p.poly)) ? 1 : 0;
     }
     const on = (i, k) => i >= 0 && k >= 0 && i < nx && k < nz && cell[k*nx+i]===1;
-    const pos = [], nor = [];
+    const pos = [], nor = [], uv = [];
     const quad = (a, b, c, d, n) => {   // wind each face so it faces along n
       const e1 = [b[0]-a[0], b[1]-a[1], b[2]-a[2]], e2 = [c[0]-a[0], c[1]-a[1], c[2]-a[2]];
       const cr = [e1[1]*e2[2]-e1[2]*e2[1], e1[2]*e2[0]-e1[0]*e2[2], e1[0]*e2[1]-e1[1]*e2[0]];
       const vs = (cr[0]*n[0] + cr[1]*n[1] + cr[2]*n[2]) >= 0 ? [a, b, c, a, c, d] : [a, c, b, a, d, c];
-      vs.forEach(v => { pos.push(v[0], v[1], v[2]); nor.push(n[0], n[1], n[2]); });
+      vs.forEach(v => { pos.push(v[0], v[1], v[2]); nor.push(n[0], n[1], n[2]);
+        // the stone pattern is laid out in real inches, and runs over the front edge
+        uv.push((n[0] ? v[0]+v[1] : v[0])/CT_P, (n[1] ? v[2] : v[2]+v[1])/CT_P); });
     };
     for (let k = 0; k < nz; k++) for (let i = 0; i < nx; i++){
       if (!on(i, k)) continue;
@@ -3620,6 +3739,7 @@ function build3D(resetCam, keepBar){
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+    geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
     S.add(new THREE.Mesh(geo, m));
   });
   V3.scene = S;
@@ -3633,7 +3753,9 @@ function renderBar3D(){
   const opt = (path, cur, map) => `<select data-c="${path}">${Object.entries(map).map(([k,l]) => `<option value="${k}"${k===cur?' selected':''}>${l}</option>`).join('')}</select>`;
   $('#bar3d').innerHTML = `<details${wasOpen ? ' open' : ''}><summary><b>Colors, pulls &amp; backsplash</b></summary><div class="b3">
     ${used.map(id => `<div class="row"><span>${esc(catById(id).name)}<br><span class="muted">${esc(finishLabel(id) || levelFor(id) || '')}${project.colors[finishKey(id)] ? ' (custom color) <button class="link" data-resetcol="'+esc(finishKey(id))+'">use finish</button>' : ''}</span></span><span class="row" style="gap:4px">${finishSelOf(id) ? `<img src="${finishSelOf(id).swatch}" alt="" style="width:18px;height:30px;object-fit:cover;border-radius:2px">` : ''}<input type="color" data-c="finish" data-k="${esc(finishKey(id))}" value="${finishOf(id)}" title="Custom color (overrides the finish)"></span></div><div class="row"><span class="muted">Door style</span>${opt('doorStyle', doorStyleLine(id), DOOR_STYLES).replace('data-c="doorStyle"', `data-c="doorStyle" data-k="${esc(id)}"`)}</div>`).join('') || '<span class="muted">Add cabinets to pick a finish.</span>'}
-    <div class="row"><span>Countertop</span><input type="color" data-c="counter" value="${project.counter}"></div>
+    <div class="row"><span>Countertop</span><select data-c="counterStone" style="max-width:150px">${stoneOpts(project.counterStone, [['','Plain color']])}</select></div>
+    ${stonePic(project.counterStone)}
+    <div class="row"><span class="muted">Countertop plain color</span><input type="color" data-c="counter" value="${project.counter}"></div>
     <div class="row"><span>Walls</span><input type="color" data-c="wallColor" value="${project.wallColor}"></div>
     <div class="row"><span>Floor (${esc(FLOOR_TYPES[project.floor.type])})</span><input type="color" data-c="floor.color" value="${project.floor.color}"></div>
     <label class="chk"><input type="checkbox" id="c3Counters"${project.counters?' checked':''}> Countertops on base cabinets</label>
