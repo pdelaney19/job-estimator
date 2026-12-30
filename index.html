@@ -1883,7 +1883,7 @@ html.dark .tsset button.on span{color:color-mix(in srgb,var(--acc) 50%,#fff)}
    PRICE DATABASE  (national-average base prices, per unit)
    cat | selector | description | unit | material | labor | remove | detach&reset
    ============================================================ */
-const CATS={WTR:'Water Mitigation',DMO:'Demolition & Debris',CLN:'Cleaning',CON:'Contents',DRY:'Drywall',PNT:'Painting',INS:'Insulation',FRM:'Framing & Rough Carpentry',FCC:'Floor - Carpet',FCV:'Floor - Vinyl',FCW:'Floor - Wood & Laminate',FCT:'Floor - Tile',TIL:'Wall Tile',FNC:'Finish Carpentry & Trim',DOR:'Doors',WDW:'Windows & Treatments',CAB:'Cabinetry',CNT:'Countertops',PLM:'Plumbing',ELE:'Electrical',HVC:'HVAC',RFG:'Roofing',SDG:'Siding, Soffit & Fascia',GTR:'Gutters',CHM:'Chimney & Fireplace',MSN:'Masonry',FEN:'Fencing',CNC:'Concrete',APP:'Appliances',LAB:'Labor',FEE:'Permits & Fees',EXT:'Exterior Cleaning',HND:'Handyman & Small Repairs',CUS:'Custom / Other'};
+const CATS={WTR:'Water Mitigation',DMO:'Demolition & Debris',CLN:'Cleaning',CON:'Contents',DRY:'Drywall',PNT:'Painting',INS:'Insulation',FRM:'Framing & Rough Carpentry',FCC:'Floor - Carpet',FCV:'Floor - Vinyl',FCW:'Floor - Wood & Laminate',FCT:'Floor - Tile',TIL:'Wall Tile',FNC:'Finish Carpentry & Trim',DOR:'Doors',WDW:'Windows & Treatments',CAB:'Cabinetry',CNT:'Countertops',PLM:'Plumbing',ELE:'Electrical',HVC:'HVAC',RFG:'Roofing',SDG:'Siding, Soffit & Fascia',GTR:'Gutters',CHM:'Chimney & Fireplace',MSN:'Masonry',GDR:'Garage Doors',FEN:'Fencing',CNC:'Concrete',APP:'Appliances',LAB:'Labor',FEE:'Permits & Fees',EXT:'Exterior Cleaning',HND:'Handyman & Small Repairs',CUS:'Custom / Other'};
 const SERVICE=new Set(['WTR','DMO','CLN','CON','PNT','LAB','FEE','HVC']);
 const RAW=`WTR|EXT|Water extraction from floor - carpet|SF|0|0.42|0|0
 WTR|EXTH|Water extraction from hard surface floor|SF|0|0.30|0|0
@@ -2280,6 +2280,64 @@ MSN|DEMP|Tear out pavers, brick or flagstone patio, incl. load up|SF|0|2.75|0|0
 MSN|OPEN|Cut new opening in brick or block wall|SF|4|48|0|0
 MSN|SCAF|Masonry scaffolding - set up & use, per day|DA|0|145|0|0
 MSN|MIN|Masonry repair - minimum charge|EA|0|350|0|0
+GDR|S8|Garage door - single 8' x 7', steel, non-insulated|EA|680|420|120|0
+GDR|S9|Garage door - single 9' x 7', steel, non-insulated|EA|740|430|120|0
+GDR|S9I|Garage door - single 9' x 7', insulated steel (2-layer)|EA|980|450|120|0
+GDR|S9P|Garage door - single 9' x 7', premium insulated steel (3-layer)|EA|1350|475|120|0
+GDR|S98|Garage door - single 9' x 8', insulated steel|EA|1150|475|130|0
+GDR|S10|Garage door - oversized single 10' x 8', insulated steel|EA|1350|525|140|0
+GDR|D16|Garage door - double 16' x 7', steel, non-insulated|EA|1250|600|180|0
+GDR|D16I|Garage door - double 16' x 7', insulated steel (2-layer)|EA|1650|650|180|0
+GDR|D16P|Garage door - double 16' x 7', premium insulated steel (3-layer)|EA|2250|700|180|0
+GDR|D168|Garage door - double 16' x 8', insulated steel|EA|1950|700|195|0
+GDR|D18|Garage door - double 18' x 7', insulated steel|EA|2150|750|200|0
+GDR|C9|Garage door - carriage house style, single 9' x 7', insulated steel|EA|1650|525|120|0
+GDR|C16|Garage door - carriage house style, double 16' x 7', insulated steel|EA|2950|775|180|0
+GDR|W9|Garage door - wood, single 9' x 7'|EA|2900|700|140|0
+GDR|W16|Garage door - wood, double 16' x 7'|EA|5600|1100|220|0
+GDR|G9|Garage door - aluminum & glass, single 9' x 7'|EA|3000|700|130|0
+GDR|G16|Garage door - aluminum & glass, double 16' x 7'|EA|5400|1050|200|0
+GDR|COM10|Commercial sectional overhead door - 10' x 10', insulated steel|EA|2600|1150|325|0
+GDR|COM12|Commercial sectional overhead door - 12' x 12', insulated steel|EA|3500|1450|400|0
+GDR|ROLL|Commercial rolling steel door - 10' x 10'|EA|3100|1500|400|0
+GDR|WIN|Garage door window inserts - per section|EA|165|75|0|0
+GDR|DECO|Decorative hardware kit - handles & strap hinges|EA|55|60|0|0
+GDR|OPC|Garage door opener - chain drive, 1/2 HP|EA|215|210|45|125
+GDR|OPB|Garage door opener - belt drive, 3/4 HP, quiet|EA|310|220|45|125
+GDR|OPS|Garage door opener - belt drive, Wi-Fi smart, battery backup|EA|410|235|45|125
+GDR|OPW|Garage door opener - wall mount (jackshaft), Wi-Fi smart|EA|590|310|45|150
+GDR|KEY|Garage door keypad - wireless, program|EA|48|45|0|0
+GDR|REM|Garage door remote - program|EA|42|20|0|0
+GDR|WALL|Opener wall button / control|EA|32|55|0|0
+GDR|EYES|Opener safety sensors - replace pair|EA|55|95|0|0
+GDR|BRD|Opener logic board - replace|EA|125|115|0|0
+GDR|GEAR|Opener gear & sprocket kit - replace|EA|45|140|0|0
+GDR|TOR1|Torsion spring - replace, single spring|EA|75|165|0|0
+GDR|TOR2|Torsion springs - replace pair|EA|140|195|0|0
+GDR|EXTS|Extension springs - replace pair, incl. safety cables|EA|65|135|0|0
+GDR|TORC|Convert extension springs to torsion spring system|EA|230|265|0|0
+GDR|CABL|Lift cables - replace pair|EA|28|135|0|0
+GDR|ROLR|Rollers - replace full set, nylon|EA|60|105|0|0
+GDR|HNG|Hinge - replace, each|EA|10|25|0|0
+GDR|BEAR|End bearing plate or center bearing - replace|EA|25|85|0|0
+GDR|DRUM|Cable drums - replace pair|EA|38|125|0|0
+GDR|TRK|Track - replace, per side|EA|75|125|20|0
+GDR|TRKA|Track repair - straighten & realign|EA|0|135|0|0
+GDR|OFF|Garage door off-track repair - reset door & test|EA|0|195|0|0
+GDR|PNL1|Garage door panel (section) - replace, single door|EA|290|195|0|0
+GDR|PNL2|Garage door panel (section) - replace, double door|EA|520|260|0|0
+GDR|STRT|Reinforcement strut - 16', stiffen door or opener section|EA|48|75|0|0
+GDR|LOCK|Garage door lock or T-handle|EA|35|65|0|0
+GDR|BSEA|Bottom seal & retainer - garage door|LF|4.50|6.50|0|0
+GDR|WSTR|Perimeter weatherstrip - sides & top, vinyl stop molding|LF|2.20|3.60|0.60|0
+GDR|THRS|Garage floor threshold seal - glued down|LF|7|6|0|0
+GDR|INSK|Insulation kit - existing garage door, single|EA|95|125|0|0
+GDR|HILF|High-lift track conversion, incl. springs|EA|450|525|0|0
+GDR|LOWH|Low headroom track kit|EA|130|145|0|0
+GDR|JAMB|Garage door jamb - wood, replace|LF|3.80|6.50|1.10|0
+GDR|JWRP|Garage door jamb & trim wrap - aluminum|LF|3.50|8.50|0|0
+GDR|TUNE|Garage door tune-up service - lubricate, balance, tighten & safety test|EA|10|135|0|0
+GDR|SVC|Garage door service call - minimum charge|EA|0|125|0|0
 GTR|CL2|Clean gutters - 2-story or steep roof, incl. flush downspouts|LF|0|1.55|0|0
 GTR|FLSH|Flush & unclog downspout|EA|0|28|0|0
 GTR|RSL|Reseal gutter seam or end cap|EA|2.50|18|0|0
@@ -2814,6 +2872,13 @@ const RELRAW={
  'DOR SLAB':'DOR KNOB/R,DOR HNG,PNT DOOR',
  'DOR EXT':'DOR DB,FNC CAS,WDW FOAM,PNT DOOR,PNT TRIM,PNT CAULK',
  'DOR STRM':'PNT CAULK',
+ 'DOR GAR,GDR S8,GDR S9,GDR S9I,GDR S9P,GDR S98,GDR S10,GDR D16,GDR D16I,GDR D16P,GDR D168,GDR D18,GDR C9,GDR C16,GDR W9,GDR W16,GDR G9,GDR G16':'GDR OPB,GDR WSTR,GDR KEY,GDR JAMB,GDR JWRP,GDR WIN,GDR DECO,GDR THRS,DMO HAUL',
+ 'GDR COM10,GDR COM12,GDR ROLL':'GDR WSTR,GDR THRS,DMO HAUL,FEE PERM',
+ 'GDR OPC,GDR OPB,GDR OPS,GDR OPW':'GDR KEY,GDR REM,GDR WALL,ELE OUT,GDR STRT,GDR TUNE',
+ 'GDR TOR1,GDR TOR2,GDR EXTS':'GDR CABL,GDR BEAR,GDR DRUM,GDR ROLR,GDR TUNE',
+ 'GDR CABL,GDR OFF,GDR TRK,GDR TRKA':'GDR ROLR,GDR HNG,GDR DRUM,GDR TUNE',
+ 'GDR PNL1,GDR PNL2':'GDR HNG,GDR ROLR,GDR STRT,GDR BSEA',
+ 'GDR BRD,GDR GEAR':'GDR EYES,GDR REM,GDR TUNE',
  'WDW V12,WDW V19':'FNC CAS,WDW SILL,WDW WRAP,WDW FOAM,WDW BLND/R,PNT TRIM,PNT CAULK',
  'WDW PAT':'FNC CAS,WDW WRAP,WDW FOAM,PNT TRIM,PNT CAULK',
  'RFG LAM,RFG 3T':'RFG SYN,RFG IWS,RFG DRIP,RFG STRT,RFG RIDG,RFG RVNT,RFG VENT,RFG PIPE,RFG STEP,RFG VAL,RFG CHIM,RFG APRN,RFG EXH,RFG LAY2,RFG STP,RFG HIGH,RFG SAT/R,RFG PNT,GTR AL5/R,DMO DUMP,FEE PERM',
@@ -5100,8 +5165,8 @@ function planLink(e,p){
 /* ============================================================
    PROJECTS + SCHEDULING
    ============================================================ */
-const ORDER=['CON','WTR','DMO','RFG','FRM','PLM','ELE','HVC','INS','WDW','DRY','TIL','FCT','CAB','CNT','PNT','FNC','DOR','FCW','FCV','FCC','APP','SDG','GTR','CHM','MSN','FEN','CNC','LAB','CUS','CLN'];
-const DUR={CHM:1,MSN:3,CON:1,WTR:3,DMO:1,RFG:2,FRM:2,PLM:2,ELE:2,HVC:1,INS:1,WDW:1,DRY:4,TIL:3,FCT:3,CAB:2,CNT:1,PNT:3,FNC:2,DOR:1,FCW:3,FCV:2,FCC:1,APP:1,SDG:4,GTR:1,FEN:2,CNC:2,LAB:1,EXT:1,HND:1,CUS:1,CLN:1};
+const ORDER=['CON','WTR','DMO','RFG','FRM','PLM','ELE','HVC','INS','WDW','DRY','TIL','FCT','CAB','CNT','PNT','FNC','DOR','GDR','FCW','FCV','FCC','APP','SDG','GTR','CHM','MSN','FEN','CNC','LAB','CUS','CLN'];
+const DUR={CHM:1,MSN:3,GDR:1,CON:1,WTR:3,DMO:1,RFG:2,FRM:2,PLM:2,ELE:2,HVC:1,INS:1,WDW:1,DRY:4,TIL:3,FCT:3,CAB:2,CNT:1,PNT:3,FNC:2,DOR:1,FCW:3,FCV:2,FCC:1,APP:1,SDG:4,GTR:1,FEN:2,CNC:2,LAB:1,EXT:1,HND:1,CUS:1,CLN:1};
 const TSTAT=['Pending','Scheduled','In progress','Done'],PSTAT=['Not started','In progress','On hold','Complete'];
 /* ---------- team, project managers & reminders ---------- */
 const ROLES=['Project manager','Admin','Accounting','Technician','Other'];
@@ -6414,7 +6479,7 @@ function viewToday0(){const t0=todayL(),me=meTeam(),hr=new Date().getHours(),all
 function byJob(items){const m=new Map();items.forEach(x=>{if(!m.has(x.e.id))m.set(x.e.id,{e:x.e,list:[]});m.get(x.e.id).list.push(x)});return[...m.values()]}
 function jobHead(e){return`<div class="jobh" data-a="open" data-id="${e.id}" data-tab="sched" title="Open this project"><span class="jobn"><b>${esc(estName(e))}</b><small>${esc([e.address,e.city].filter(Boolean).join(', ')||'No address')}${e.project&&e.project.pm?' · PM '+esc(teamName(e.project.pm)):''}</small></span><em>EST-${e.num}</em>${ICON.chevR}</div>`}
 // Logical order for estimate lines: tear-out & mitigation → structure → rough-ins → walls → cabinets → openings → trim → paint → floors → clean-up
-const LINE_ORDER=['WTR','CON','DMO','RFG','SDG','GTR','CHM','MSN','FRM','INS','PLM','ELE','HVC','DRY','TIL','CAB','CNT','APP','WDW','DOR','FNC','PNT','FCT','FCW','FCV','FCC','FEN','CNC','LAB','CUS','FEE','CLN'];
+const LINE_ORDER=['WTR','CON','DMO','RFG','SDG','GTR','CHM','MSN','FRM','INS','PLM','ELE','HVC','DRY','TIL','CAB','CNT','APP','WDW','DOR','GDR','FNC','PNT','FCT','FCW','FCV','FCC','FEN','CNC','LAB','CUS','FEE','CLN'];
 const ACT_ORDER={'-':0,'&':1,'+':2,'R':3,'P':4,'S':5};
 function sortLines(r){const pos=new Map(r.items.map((li,i)=>[li.id,i]));const ci=c=>{const i=LINE_ORDER.indexOf(c);return i<0?LINE_ORDER.indexOf('CUS'):i};
   r.items.sort((a,b)=>ci(a.cat)-ci(b.cat)||(ACT_ORDER[a.act]??2)-(ACT_ORDER[b.act]??2)||pos.get(a.id)-pos.get(b.id))}
@@ -6422,7 +6487,7 @@ function sortLines(r){const pos=new Map(r.items.map((li,i)=>[li.id,i]));const ci
 const CAL={scope:null,month:null,push:false,drag:null};
 const CALCOLORS=['#2457d6','#0f766e','#b45309','#7c3aed','#be123c','#0369a1','#4d7c0f','#a21caf'];
 // one color per trade so the calendar and timeline are easy to read at a glance
-const TRADECOL={WTR:'#0284c7',CON:'#64748b',DMO:'#7f1d1d',CLN:'#0d9488',DRY:'#2563eb',PNT:'#db2777',INS:'#ca8a04',FRM:'#92400e',FCC:'#9333ea',FCV:'#7c3aed',FCW:'#a16207',FCT:'#0891b2',TIL:'#0e7490',FNC:'#c2410c',DOR:'#4338ca',WDW:'#0369a1',CAB:'#78350f',CNT:'#475569',PLM:'#1d4ed8',ELE:'#d97706',HVC:'#059669',RFG:'#b91c1c',SDG:'#15803d',GTR:'#4d7c0f',CHM:'#7c2d12',MSN:'#9f4a2f',FEN:'#854d0e',CNC:'#57534e',APP:'#be185d',LAB:'#334155',FEE:'#6b7280',EXT:'#155e75',HND:'#9a3412',CUS:'#6d28d9'};
+const TRADECOL={WTR:'#0284c7',CON:'#64748b',DMO:'#7f1d1d',CLN:'#0d9488',DRY:'#2563eb',PNT:'#db2777',INS:'#ca8a04',FRM:'#92400e',FCC:'#9333ea',FCV:'#7c3aed',FCW:'#a16207',FCT:'#0891b2',TIL:'#0e7490',FNC:'#c2410c',DOR:'#4338ca',WDW:'#0369a1',CAB:'#78350f',CNT:'#475569',PLM:'#1d4ed8',ELE:'#d97706',HVC:'#059669',RFG:'#b91c1c',SDG:'#15803d',GTR:'#4d7c0f',CHM:'#7c2d12',MSN:'#9f4a2f',GDR:'#3f6212',FEN:'#854d0e',CNC:'#57534e',APP:'#be185d',LAB:'#334155',FEE:'#6b7280',EXT:'#155e75',HND:'#9a3412',CUS:'#6d28d9'};
 const tradeColor=c=>TRADECOL[c]||'#475569';
 function addDays(s,n){const d=pD(s);d.setDate(d.getDate()+n);return isoD(d)}
 function prevWD(s){const d=pD(s);while(isWE(d))d.setDate(d.getDate()-1);return isoD(d)}
