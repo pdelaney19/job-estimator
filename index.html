@@ -3423,7 +3423,7 @@ function viewEst0(){
     <label class="f">Terms &amp; conditions<textarea class="in" id="e-terms" data-c="est" data-k="terms">${esc(e.terms)}</textarea></label></div></div>`;
   const sowsH=e.sows.length?(()=>{const paid=e.sows.reduce((s,x)=>s+(x.wo?x.wo.pay:0),0),mat=e.sows.reduce((s,x)=>s+(x.wo&&x.wo.mat||0),0),rev=totals(e).sub+totals(e).oh+totals(e).pr;
     return`<div class="card"><div class="ch"><h3>Scopes &amp; work orders</h3>${paid?`<span class="muted" style="font-size:13.5px">Subs: <b style="color:var(--ink)">${money(paid)}</b>${mat?` · your materials (est.): <b style="color:var(--ink)">${money(mat)}</b>`:''} · left for you: <b style="color:var(--ok)">${money(r2(rev-paid-mat))}</b> before tax</span>`:''}</div>
-    ${e.sows.map(s=>`<div class="sowl"><div><b class="mono">${s.num}</b> · ${esc(s.subCompany||s.subName||'Subcontractor')}
+    ${e.sows.map(s=>`<div class="sowl"><div><b class="mono">${s.num}</b> · ${esc(s.subCompany||s.subName||'No sub picked')}
       <div class="muted" style="font-size:13.5px">${s.trades.map(c=>CATS[c]||c).join(', ')} · ${s.count} line items${(s.extra||[]).length?` + ${s.extra.length} extra`:''}${s.wo?` · <b style="color:var(--ink)">${money(s.wo.pay)}</b> ${s.wo.type==='labor'?'labor only':'labor & materials'}`:''}</div>${woSignTxt(e,s)}</div>
       <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end"><button class="pill ${s.sentAt?'s-Approved':'s-Draft'}" style="border:0;cursor:pointer" data-a="markSent" data-id="${s.id}" title="${s.sentAt?'Click to mark as not sent':'Click to mark as sent'}">${s.sentAt?'Sent '+fshort(s.sentAt):'Not sent'}</button>
       <button class="btn sm" data-a="viewSow" data-id="${s.id}">${ICON.print}Open &amp; send</button>${SUPA&&s.wo&&!s.subSigned?` <button class="btn sm ghost" data-a="woSign" data-id="${s.id}">${ICON.link}Send to sign</button>`:''} <button class="btn sm ghost" data-a="sowEdit" data-id="${s.id}">${ICON.edit||ICON.pen||''}Edit</button> <button class="btn sm ghost" data-a="sowX" data-id="${s.id}" title="Add work for the sub that isn't on the customer's estimate">${ICON.plus}Extra work</button>${s.wo?` <button class="btn sm ghost" data-a="sowTerms" data-id="${s.id}">${ICON.money}Payment terms</button>`:''} <button class="btn sm ghost" data-a="sowQty" data-id="${s.id}">${ICON.list}Materials</button> <button class="ib del" data-a="delSow" data-id="${s.id}">${ICON.trash}</button></div></div>`).join('')}</div>`})():'';
@@ -6659,7 +6659,7 @@ function taskAfter(e){
   // a sub's work order is payable once all its trades are done: note the date and say when payment is due
   activeWOs(e).forEach(s=>{const d=tradesDone(e,s);
     if(d&&!s.wo.doneAt){s.wo.doneAt=todayL();const bal=r2((+s.wo.pay||0)-woPaid(s)),tm=subTerms(s);
-      if(bal>0.005)setTimeout(()=>toast(`${s.subCompany||s.subName||'Sub'} finished ${s.trades.map(c=>CATS[c]||c).join(', ')} — ${money(bal)} ${tm[2]?`due ${fshort(woDue(e,s))} (${tm[1]})`:'can be paid now'}`),400)}
+      if(bal>0.005&&!woNoSub(s))setTimeout(()=>toast(`${s.subCompany||s.subName||'Sub'} finished ${s.trades.map(c=>CATS[c]||c).join(', ')} — ${money(bal)} ${tm[2]?`due ${fshort(woDue(e,s))} (${tm[1]})`:'can be paid now'}`),400)}
     else if(!d&&s.wo.doneAt)delete s.wo.doneAt});
   const p=e.project;if(e.schedule.length&&e.schedule.every(t=>t.status==='Done')&&p.status!=='Complete'){p.status='Complete';toast('All trades done. Project marked Complete');rvAfter(e)}
   else if(p.status==='Not started'&&e.schedule.some(t=>t.status==='In progress'||t.status==='Done'))p.status='In progress'}
@@ -6874,12 +6874,15 @@ function billSum(e){const c=totals(e).total,inv=r2(e.invoices.reduce((s,i)=>s+(+
 /* ---------- subcontractor payments & job budget ---------- */
 function woPaid(s){return r2(((s.wo&&s.wo.payments)||[]).reduce((a,p)=>a+(+p.amount||0),0))}
 function tradesDone(e,s){return s.trades.length>0&&s.trades.every(c=>{const tk=e.schedule.filter(t=>t.trade===c);return tk.length&&tk.every(t=>t.status==='Done')})}
-function woStatus(e,s){const paid=woPaid(s),pay=+s.wo.pay||0;if(pay>0&&paid>=pay-.005)return'Paid';if(tradesDone(e,s))return'Ready to pay';if(paid>0)return'Part paid';return'Not paid'}
-const WO_CLS={Paid:'s-Approved','Ready to pay':'s-Declined','Part paid':'s-Sent','Not paid':'s-Draft'};
+// nobody picked yet: it's only a budget number, so it isn't money owed to anyone
+const woNoSub=s=>!(s.subId||s.subCompany||s.subName);
+function woStatus(e,s){const paid=woPaid(s),pay=+s.wo.pay||0;if(pay>0&&paid>=pay-.005)return'Paid';if(woNoSub(s))return'No sub picked';if(tradesDone(e,s))return'Ready to pay';if(paid>0)return'Part paid';return'Not paid'}
+const WO_CLS={Paid:'s-Approved','No sub picked':'s-Declined','Ready to pay':'s-Declined','Part paid':'s-Sent','Not paid':'s-Draft'};
 // work orders that count: a newer version for the same sub replaces an older one (unless money was already paid on it)
 function activeWOs(e){const L=e.sows;return L.filter((s,i)=>s.wo&&(woPaid(s)>0||!L.some((o,j)=>j>i&&o.wo&&o.subId&&o.subId===s.subId&&s.trades.every(c=>o.trades.includes(c)))))}
 function subBill(e){const wos=activeWOs(e),committed=r2(wos.reduce((a,s)=>a+(+s.wo.pay||0),0)),paid=r2(wos.reduce((a,s)=>a+woPaid(s),0));
-  return{wos,committed,paid,owed:r2(committed-paid),ready:wos.filter(s=>woStatus(e,s)==='Ready to pay')}}
+  const open=r2(wos.filter(woNoSub).reduce((a,s)=>a+Math.max(0,(+s.wo.pay||0)-woPaid(s)),0));
+  return{wos,committed,paid,open,owed:r2(committed-paid-open),ready:wos.filter(s=>woStatus(e,s)==='Ready to pay')}}
 function woEnd(e,s){return e.schedule.filter(t=>s.trades.includes(t.trade)&&t.end).map(t=>t.end).sort().pop()||''}
 // referral fee: a % of the contract (before tax) or a set amount, paid to whoever sent the job — a job cost, never on customer documents
 function refFee(e){const r=e&&e.ref;if(!r||!(+r.pct||+r.amt))return null;const t=totals(e),rev=r2(t.sub+t.oh+t.pr),amt=r.mode==='amt'?r2(+r.amt||0):r2(rev*(+r.pct||0)/100);
@@ -7022,7 +7025,7 @@ function viewSubPay(e){const sb=subBill(e);
   if(!sb.wos.length)return`<div class="card"><div class="empty"><div class="ic">${ICON.users}</div><h3>No work orders yet</h3><p>Create a scope &amp; work order for a sub on the Work orders tab. Its amount shows up here so you can record what you pay them.</p>${can('projects')?`<button class="btn pri" data-a="tab" data-v="wo">Go to Work orders</button>`:''}</div></div>`;
   const pct=sb.committed?Math.round(sb.paid/sb.committed*100):0;
   const row=s=>{const st=woStatus(e,s),paid=woPaid(s),bal=r2((+s.wo.pay||0)-paid),over=s.wo.calc&&s.wo.pay>s.wo.calc+.5?r2(s.wo.pay-s.wo.calc):0,end=woEnd(e,s),rdy=st==='Ready to pay';
-    return`<div class="bir ${rdy?'birdue':''}"><button class="bim" data-a="viewSow" data-id="${s.id}" title="Open work order"><b>${esc(s.subId?subLabel(s.subId):(s.subCompany||s.subName||'Unassigned'))} · <span class="mono">${esc(s.num)}</span></b><small>${s.trades.map(c=>esc(CATS[c]||c)).join(', ')} · ${s.wo.type==='labor'?'labor only':'labor &amp; materials'}${end?' · ends '+fshort(end):''}</small><small>${subTerms(s)[1]}${rdy?` · <b style="color:${woDue(e,s)<todayL()?'var(--bad)':'var(--ink)'}">pay ${subTerms(s)[2]?'by '+fshort(woDue(e,s)):'now'}</b>`:''}</small></button>
+    return`<div class="bir ${rdy?'birdue':''}"><button class="bim" data-a="viewSow" data-id="${s.id}" title="Open work order"><b>${esc(s.subId?subLabel(s.subId):(s.subCompany||s.subName||'No sub picked'))} · <span class="mono">${esc(s.num)}</span></b><small>${s.trades.map(c=>esc(CATS[c]||c)).join(', ')} · ${s.wo.type==='labor'?'labor only':'labor &amp; materials'}${end?' · ends '+fshort(end):''}</small><small>${subTerms(s)[1]}${rdy?` · <b style="color:${woDue(e,s)<todayL()?'var(--bad)':'var(--ink)'}">pay ${subTerms(s)[2]?'by '+fshort(woDue(e,s)):'now'}</b>`:''}</small></button>
      <div class="bia"><b>${money(+s.wo.pay||0)}</b><small>${st==='Paid'?'paid in full':paid?`${money(paid)} paid · <b>${money(bal)}</b> left`:'nothing paid yet'}</small></div>
      <span class="pill ${WO_CLS[st]}">${st}</span>
      <div class="bib">${st!=='Paid'?`<button class="btn sm ${rdy?'pri':''}" data-a="subPay" data-id="${e.id}" data-sow="${s.id}">${ICON.money}Record payment</button>`:''}<button class="btn sm" data-a="viewSow" data-id="${s.id}">${ICON.doc}Work order</button></div>
@@ -7032,7 +7035,7 @@ function viewSubPay(e){const sb=subBill(e);
      ${(h=>h?`<div class="bfull">${h}</div>`:'')(woPaperH(e,s))}</div>`};
   return`<div class="card bsum"><div class="bsh"><div class="bsbig"><small>Paid to subs</small><div><b style="color:var(--ok)">${money(sb.paid)}</b><span> of ${money(sb.committed)}</span></div></div></div>
    <div class="bar bsbar"><i style="width:${pct}%"></i></div>
-   <div class="bsk"><div><span>Work orders</span><b>${money(sb.committed)}</b><small>${sb.wos.length} sub${sb.wos.length===1?'':'s'}</small></div><div><span>Still owed</span><b>${money(sb.owed)}</b><small>${pct}% paid</small></div><div><span>Ready to pay</span><b style="${sb.ready.length?'color:var(--bad)':''}">${sb.ready.length}</b><small>work is done</small></div></div></div>
+   <div class="bsk"><div><span>Work orders</span><b>${money(sb.committed)}</b><small>${sb.wos.length} sub${sb.wos.length===1?'':'s'}</small></div><div><span>Still owed</span><b>${money(sb.owed)}</b><small>${sb.open>0?money(sb.open)+' has no sub, not counted':pct+'% paid'}</small></div><div><span>Ready to pay</span><b style="${sb.ready.length?'color:var(--bad)':''}">${sb.ready.length}</b><small>work is done</small></div></div></div>
   <div class="card blist"><div class="rvh">Work orders<span class="muted" style="font-weight:400">· ${sb.wos.length}</span></div>${sb.wos.map(row).join('')}</div>`}
 // Workflow → Work orders: every sub's scope, work order and paperwork for this job in one place
 function subScopesH(e){const gs=subGroups(e);return gs.length?`<div class="card"><div class="ch"><h3>${ICON.users}Subs on this job</h3><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="muted" style="font-size:13.5px">Each sub’s trades in one scope &amp; work order</span><button class="btn sm" data-a="tradeList">${ICON.doc}Scope by trade</button></div></div>${gs.map(x=>`<div class="sowl"><div><b>${esc(subLabel(x.subId))}</b> ${x.sow?`<span class="pill ${x.sow.sentAt?'s-Approved':'s-Sent'}">${x.sow.sentAt?'Sent '+fshort(x.sow.sentAt):'Ready · not sent'}</span>`:x.old?'<span class="pill s-Draft">Trades changed</span>':'<span class="pill s-Draft">No scope yet</span>'}
@@ -7044,10 +7047,10 @@ function viewWOs(e){const wos=activeWOs(e),scopes=e.sows.filter(s=>!s.wo),bill=c
   gs.forEach(g=>get(g.subId).g=g);wos.forEach(s=>get(keyOf(s)).wos.push(s));scopes.forEach(s=>get(keyOf(s)).scopes.push(s));
   const list=[...M.values()];
   if(!list.length)return`<div class="card"><div class="empty"><div class="ic">${ICON.clip}</div><h3>No subs on this job yet</h3><p>Pick a sub for each trade on the Schedule. Each sub then shows here with their scope &amp; work order, invoices, lien waivers and insurance.</p><button class="btn pri" data-a="tab" data-v="sched">Go to Schedule</button></div></div>`;
-  const tot=r2(wos.reduce((a,s)=>a+(+s.wo.pay||0),0)),paid=r2(wos.reduce((a,s)=>a+woPaid(s),0));
+  const tot=r2(wos.reduce((a,s)=>a+(+s.wo.pay||0),0)),paid=r2(wos.reduce((a,s)=>a+woPaid(s),0)),sbl=subBill(e);
   const card=x=>{const s0=x.wos[0]||x.scopes[0],subId=(x.g&&x.g.subId)||(s0&&s0.subId)||'',sub=S.subs.find(y=>y.id===subId),ins=sub?subIns(sub):null;
-    const name=subId?subLabel(subId):(s0.subCompany||s0.subName||'Subcontractor'),full=subId?subFull(subId):'',ph=(sub&&sub.phone)||(s0&&s0.subPhone)||'';
-    const st=x.wos.length?(x.wos.every(s=>woStatus(e,s)==='Paid')?'Paid':x.wos.some(s=>woStatus(e,s)==='Ready to pay')?'Ready to pay':x.wos.some(s=>woPaid(s)>0)?'Part paid':'Not paid'):x.scopes.length?'Scope only':'No work order yet';
+    const none=x.wos.some(s=>woNoSub(s)&&woStatus(e,s)!=='Paid'),name=subId?subLabel(subId):(s0.subCompany||s0.subName||'No sub picked'),full=subId?subFull(subId):'',ph=(sub&&sub.phone)||(s0&&s0.subPhone)||'';
+    const st=x.wos.length?(x.wos.every(s=>woStatus(e,s)==='Paid')?'Paid':none?'No sub picked':x.wos.some(s=>woStatus(e,s)==='Ready to pay')?'Ready to pay':x.wos.some(s=>woPaid(s)>0)?'Part paid':'Not paid'):x.scopes.length?'Scope only':'No work order yet';
     const stc=x.wos.length?WO_CLS[st]:'s-Draft';
     // trades on the schedule this sub has that no current work order covers
     const covered=new Set([...x.wos,...x.scopes].flatMap(s=>s.trades)),miss=x.g?x.g.trades.filter(c=>!covered.has(c)):[];
@@ -7065,9 +7068,10 @@ function viewWOs(e){const wos=activeWOs(e),scopes=e.sows.filter(s=>!s.wo),bill=c
      ${!x.wos.length&&ins&&(ins.st==='expired'||ins.st==='missing')?`<div class="budwarn">${ICON.flag}${esc(ins.label)} <button class="linkbtn" data-a="subDocs" data-id="${sub.id}">Compliance</button></div>`:''}
      ${x.g&&!x.wos.length&&!x.scopes.length?`<div class="wonone"><span>No scope or work order yet for ${esc(name)}</span><span class="wobtn"><button class="btn sm pri" data-a="subSow" data-sub="${subId}">${ICON.clip}Create scope &amp; work order</button><button class="btn sm" data-a="subPeek" data-sub="${subId}">${ICON.doc}Preview</button></span></div>`:''}
      ${miss.length&&(x.wos.length||x.scopes.length)?`<div class="wonone wochg"><span>${ICON.flag}${miss.map(c=>esc(CATS[c]||c)).join(', ')} ${miss.length>1?'aren’t':'isn’t'} on their work order yet</span><span class="wobtn"><button class="btn sm" data-a="subSow" data-sub="${subId}">${ICON.clip}Make a new one with all their trades</button></span></div>`:''}
+     ${none?`<div class="wonone wochg"><span>${ICON.flag}Nobody is on this work order, so it isn’t counted as money you owe</span>${can('workorders')?`<span class="wobtn"><button class="btn sm" data-a="sowEdit" data-id="${x.wos[0].id}">Pick a sub</button></span>`:''}</div>`:''}
      ${[...x.wos,...x.scopes].map(woH).join('')}
      ${sub&&!(ins&&(ins.st==='expired'||ins.st==='missing'))?`<div class="wofoot">${ins?`<span class="${ins.st==='ok'?'ok':''}">${ins.st==='ok'?ICON.check:ICON.shield}${esc(ins.label)}</span>`:''}<button class="linkbtn" data-a="subDocs" data-id="${sub.id}">${ICON.shield}Compliance</button></div>`:''}</div>`};
-  return`<div class="wolist"><div class="wotop"><span><b>${list.length} sub${list.length===1?'':'s'}</b>${bill&&tot?` · work orders <b>${money(tot)}</b> · paid <b style="color:var(--ok)">${money(paid)}</b> · left <b>${money(r2(tot-paid))}</b>`:''}</span><button class="btn sm" data-a="tradeList">${ICON.doc}Scope by trade</button></div>${list.map(card).join('')}</div>`}
+  return`<div class="wolist"><div class="wotop"><span><b>${list.length} sub${list.length===1?'':'s'}</b>${bill&&tot?` · work orders <b>${money(tot)}</b> · paid <b style="color:var(--ok)">${money(paid)}</b> · left <b>${money(sbl.owed)}</b>${sbl.open>0?` · no sub picked <b>${money(sbl.open)}</b>`:''}`:''}</span><button class="btn sm" data-a="tradeList">${ICON.doc}Scope by trade</button></div>${list.map(card).join('')}</div>`}
 /* ---------- lien waiver form, generated from a work order for the sub to sign ---------- */
 function lwGenDialog(e,s){const paid=woPaid(s),pay=+s.wo.pay||0,bal=r2(pay-paid),last=(s.wo.payments||[]).slice(-1)[0],final=bal<=0.005||tradesDone(e,s);
   const defType=final?(bal<=0.005?'Unconditional — final':'Conditional — final'):(last?'Unconditional — progress':'Conditional — progress');
@@ -7252,7 +7256,7 @@ function finItems(){const t0=todayL(),out=[];
     (e.invoices||[]).forEach(i=>{const due=r2(i.amount-invPaid(i));if(due<=0.005)return;
       if(!i.sentAt)out.push({key:'send:'+i.id,date:i.issued||t0,kind:'send',dir:'in',amt:due,e,text:`Send ${i.num} to ${cust}`,sub:`${i.desc||i.type} · ${money(due)}`,go:`data-a="finGo" data-id="${e.id}" data-v="cust"`});
       else out.push({key:'col:'+i.id,date:i.due||i.issued||t0,kind:'collect',dir:'in',amt:due,e,text:`${i.num} — ${money(due)} due from ${cust}`,sub:`${i.desc||i.type}${(e.payLinks||[]).some(L=>L.inv===i.id&&!L.revoked&&L.status==='open')?' · pay link sent':''}`,go:`data-a="finGo" data-id="${e.id}" data-v="cust"`})});
-    activeWOs(e).forEach(s=>{const bal=r2((+s.wo.pay||0)-woPaid(s));if(bal<=0.005)return;const who=s.subCompany||s.subName||'Sub',tm=subTerms(s),trades=s.trades.map(c=>CATS[c]||c).join(', ');
+    activeWOs(e).forEach(s=>{const bal=r2((+s.wo.pay||0)-woPaid(s));if(bal<=0.005||woNoSub(s))return;const who=s.subCompany||s.subName||'Sub',tm=subTerms(s),trades=s.trades.map(c=>CATS[c]||c).join(', ');
       if(tradesDone(e,s))out.push({key:'sub:'+s.id,date:woDue(e,s)||t0,kind:'paysub',dir:'out',amt:bal,e,text:`Pay ${who} — ${money(bal)}`,sub:`${s.num} · ${trades} done · ${tm[1]}${(s.wo.subInv||[]).length?'':' · no invoice from them yet'}`,go:`data-a="finGo" data-id="${e.id}" data-v="subs"`});
       else{const end=woEnd(e,s),xd=end&&addDays(end,tm[2]);if(end)out.push({key:'subx:'+s.id,date:xd<t0?t0:xd,kind:'subexp',dir:'out',amt:bal,e,soft:true,text:`Expected: pay ${who} — ${money(bal)}`,sub:`${s.num} · when ${trades} finishes (${fshort(end)}) · ${tm[1]}`,go:`data-a="finGo" data-id="${e.id}" data-v="subs"`})}})});
   (S.expenses||[]).forEach(x=>{if(!x.receipt&&x.date&&x.date>=addDays(t0,-45))out.push({key:'rc:'+x.id,date:x.date,kind:'receipt',dir:'',amt:+x.amount||0,e:S.estimates.find(y=>y.id===x.job),text:`Add the receipt — ${x.vendor||x.category||'expense'} ${money(+x.amount||0)}`,sub:x.category||'',go:`data-a="expEdit" data-id="${x.id}"`})});
@@ -9423,7 +9427,7 @@ const A={
    sxWire($('#sxD'),e.rooms);if(!(s.extra||[]).length)$('#sxD .sxadd').click();
    $('#sxOk').onclick=()=>{const was=sxPay(s.extra);s.extra=sxRead($('#sxD'));sxApply(s);if(!s.extra.length)delete s.extra;touch(e);save();$('#dialog').innerHTML='';render();
      const d=sxPay(s.extra)-was;toast(`Saved${d&&s.wo?` — sub pay now ${money(s.wo.pay)}`:''}${s.sentAt?' · resend the scope so they have the update':''}`)}},
- genSow:a=>{const pv=a&&a.dataset&&a.dataset.pv;const e=curEst();const trades=[...document.querySelectorAll('.sw-cat:checked')].map(x=>x.value),rooms=[...document.querySelectorAll('.sw-room:checked')].map(x=>x.value);
+ genSow:async a=>{const pv=a&&a.dataset&&a.dataset.pv;const e=curEst();const trades=[...document.querySelectorAll('.sw-cat:checked')].map(x=>x.value),rooms=[...document.querySelectorAll('.sw-room:checked')].map(x=>x.value);
    const skip=ui.swSkip?ui.swSkip():[],count=e.rooms.filter(r=>rooms.includes(r.id)).reduce((s,r)=>s+r.items.filter(li=>(trades.includes(li.cat)&&!noTrade(li))&&!skip.includes(li.id)).length,0),extra=sxRead($('#sw-x'));
    if(!count&&!extra.length){toast('Select at least one trade and area with line items, or add an extra line','bad');return}
    const nums=e.sows.map(x=>+String(x.num).split('-').pop()||0);
@@ -9434,6 +9438,7 @@ const A={
    const edId=$('#modal .modal')&&$('#modal .modal').dataset.edit,old=edId&&e.sows.find(x=>x.id===edId);
    if(old&&!pv){Object.assign(s,{id:old.id,num:old.num,created:old.created});if(s.wo&&old.wo){const nt=s.wo.terms;s.wo=Object.assign({},old.wo,s.wo);if(nt===undefined)delete s.wo.terms}}
    if(pv){const who=s.subCompany||s.subName;preview(`Preview${who?' · '+who:''} · ${estName(e)}`,sowPackage(e,s));return}
+   if(s.wo&&woNoSub(s)&&!await ask({title:'No sub picked',msg:`This work order is for ${money(s.wo.pay)}, but nobody is on it. If you save it like this, it's marked “No sub picked” and isn't counted as money you owe until you pick one.`,ok:'Save without a sub',cancel:'Pick a sub'})){const p=$('#sw-sub');if(p){p.scrollIntoView({block:'center'});p.focus()}return}
    if(!$('#sw-sub').value&&(s.subName||s.subCompany)&&!S.subs.some(x=>(x.company||'')===s.subCompany&&(x.name||'')===s.subName))S.subs.push({id:uid(),name:s.subName,company:s.subCompany,phone:s.subPhone,email:s.subEmail,trade:trades.map(t=>CATS[t]).slice(0,2).join(', ')});
    if(old&&old.subSigned){old.subSignedOld=old.subSigned;delete old.subSigned}
    if(old){['wo','extra','skip'].forEach(k=>{if(!(k in s))delete old[k]});Object.assign(old,s);s=old}else e.sows.push(s);
