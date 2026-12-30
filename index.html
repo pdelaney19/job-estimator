@@ -8828,8 +8828,10 @@ function tplApply(e,tpl){(tpl.rooms||[]).forEach(tr=>{const r=newRoom(tr.type,tr
     else if(ti.custom)r.items.push(Object.assign({},ti.custom,{id:uid()}))})});
   ui.pick=null;if(tpl.notes)e.notes=tpl.notes;if(tpl.terms)e.terms=tpl.terms;if(tpl.title)e.title=tpl.title;e.fromTpl=tpl.name}
 // a duplicate is a new estimate the customer hasn't seen: drop everything that happened with them on the original (links, signatures,
-// emails, follow-ups, change orders, closeout, warranty). Pricing, lines, notes, terms, plan and payment schedule stay
-function dupClean(c){['esign','signed','sigOld','resign','ourSig','wa','mailLog','fuLog','payLinks','warranty'].forEach(k=>delete c[k]);
+// emails, follow-ups, change orders, closeout, warranty) and the job's own records (drying log and equipment, insurance checks, supplements).
+// Pricing, lines, notes, terms, plan, payment schedule and claim details stay
+function dupClean(c){['esign','signed','sigOld','resign','ourSig','wa','mailLog','fuLog','payLinks','warranty','mit','dryNew','dryBy'].forEach(k=>delete c[k]);
+  if(c.ins){c.ins.pays=[];c.ins.sups=[]}
   c.changeOrders=[];c.punch=[];const o=c.closeout||{};c.closeout={wy:o.wy||1};if(o.noWarrDoc)c.closeout.noWarrDoc=true;
   // lines added by approved change orders stay in the price, as ordinary lines
   c.rooms.forEach(r=>{delete r.coArea;r.items.forEach(li=>{if(!li.co)return;const t='Change order '+li.co,n=li.note||'';li.note=n===t?'':n.endsWith(' · '+t)?n.slice(0,-(t.length+3)):n;delete li.co;delete li.coLine})});
