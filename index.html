@@ -4140,22 +4140,47 @@ function viewSubs(){const trades=[...new Set(S.subs.map(s=>(s.trade||'').trim())
   ${S.subs.length?`<div class="subtools"><div class="search">${ICON.search}<input class="in" id="subQ" placeholder="Search name, trade, phone or email" value="${esc(ui.subQ||'')}" autocomplete="off"></div>
    ${trades.length>1?`<div class="subchips"><button class="chip ${!ui.subTr?'on':''}" data-a="subTr" data-v="">All <span>${S.subs.length}</span></button>${trades.map(t=>`<button class="chip ${ui.subTr===t?'on':''}" data-a="subTr" data-v="${esc(t)}">${esc(t)}</button>`).join('')}</div>`:''}</div>`:''}
   <div class="subgrid" id="subList">${subCards()}</div>`}
+// a sub's Social Security number never goes in the shared company data (every team member's device has a copy of that).
+// It lives in its own table that only the owner, admins and accounting can read; the sub only carries taxType:'ssn' and ssnOn.
+const canSSN=()=>SUPA&&!!SB&&!PLAT.legacy&&['owner','admin','accounting'].includes(PLAT.role)&&(!PLAT.testRole||['owner','admin','accounting'].includes(PLAT.testRole));
+const ssnFmt=d=>d.slice(0,3)+'-'+d.slice(3,5)+'-'+d.slice(5);
+const ssnRow=(q,id)=>q.eq('owner_id',PLAT.owner).eq('sub_id',id);
+async function ssnGet(id){const r=await ssnRow(SB.from('sub_tax').select('ssn'),id).maybeSingle();if(r.error)throw r.error;return r.data?r.data.ssn:''}
+async function ssnPut(id,ssn){const r=await SB.from('sub_tax').upsert({owner_id:PLAT.owner,sub_id:id,ssn,updated_at:new Date().toISOString()});if(r.error)throw r.error}
+async function ssnDel(id){const r=await ssnRow(SB.from('sub_tax').delete(),id);if(r.error)throw r.error}
 function subDialog(s){const isNew=!S.subs.includes(s),f=(k,l,cls,type,ph)=>`<label class="f ${cls||''}">${l}<input class="in" id="sd-${k}" type="${type||'text'}" value="${esc(s[k]||'')}" ${ph?`placeholder="${ph}"`:''}></label>`;
   const trades=[...new Set([...S.subs.map(x=>x.trade).filter(Boolean),...Object.values(CATS)])].sort();
   $('#dialog').innerHTML=`<div class="mback" style="z-index:80"><div class="modal" style="width:500px;height:auto"><div class="mh"><div><h3>${isNew?'New subcontractor':esc(s.nick||s.company||s.name||'Subcontractor')}</h3><p>${isNew?'Who they are and how to reach them':subJobs(s).length+' active job'+(subJobs(s).length===1?'':'s')}</p></div><button class="ib" data-dc title="Close">${ICON.x}</button></div>
    <div class="mbd grid g2">${f('company','Company','span2','text','e.g. Reyes Plumbing LLC')}${f('nick','Nickname','span2','text','What your team calls them, e.g. Mike the plumber')}<p class="muted span2" style="margin:-6px 0 0;font-size:13px">Shows in the app (schedule, calendar, jobs). Documents and messages they or your customers get still use the company name.</p>${f('name','Contact person')}<label class="f">Trade<input class="in" id="sd-trade" list="sdTrades" value="${esc(s.trade||'')}" placeholder="e.g. Plumbing"><datalist id="sdTrades">${trades.map(t=>`<option value="${esc(t)}">`).join('')}</datalist></label>
     ${f('phone','Phone','','tel')}${f('email','Email','','email')}
     <label class="f">Pay terms<select class="in" id="sd-terms">${PAYTERMS.map(p=>`<option value="${p[0]}" ${(s.terms||'completion')===p[0]?'selected':''}>${p[1]}</option>`).join('')}</select></label>${f('license','License #')}
-    ${f('ein','EIN (federal tax ID)','','text','12-3456789')}
+    <label class="f">Tax ID type<select class="in" id="sd-taxType"><option value="ein">EIN (business)</option><option value="ssn" ${s.taxType==='ssn'?'selected':''}>SSN (individual)</option></select></label>
+    <div id="sdEinB">${f('ein','EIN','','text','12-3456789')}</div>
+    <div id="sdSsnB">${canSSN()?`<label class="f">SSN<input class="in" id="sd-ssn" type="text" inputmode="numeric" autocomplete="off" placeholder="${s.ssnOn?'•••-••-•••• on file':'123-45-6789'}"></label>${s.ssnOn?'<button class="linkbtn" id="sdSsnV" type="button" style="font-size:13px">Show number</button>':''}`:`<label class="f">SSN<input class="in" disabled value="${s.ssnOn?'•••-••-•••• on file':''}" placeholder="Not available"></label>`}</div>
+    <p class="muted span2" id="sdSsnN" style="margin:-6px 0 0;font-size:13px">${canSSN()?'Kept separately from the rest of the app. Only the owner, admins and accounting can see it.':SUPA?'Only the owner, admins and accounting can see or change this.':'Needs your online account. This copy of the app can’t store it safely.'}</p>
     <label class="f span2">Address<textarea class="in" id="sd-address" style="min-height:56px" placeholder="Street&#10;City, State ZIP">${esc(s.address||'')}</textarea></label>
     <label class="f span2">Notes<textarea class="in" id="sd-notes" style="min-height:60px" placeholder="Rates, availability, crew size, anything worth remembering">${esc(s.notes||'')}</textarea></label></div>
    <div class="mf">${isNew?'':`<button class="btn ghost danger" id="sdDel" style="margin-right:auto">${ICON.trash}Delete</button>`}<button class="btn" data-dc>Cancel</button><button class="btn pri" id="sdOk">Save</button></div></div></div>`;
-  $('#sdOk').onclick=()=>{const ei=$('#sd-ein'),ev=ei.value.trim(),ed=ev.replace(/[\s-]/g,'');
-    if(ev&&ev!==(s.ein||'')){if(/^\d{3}-\d{2}-\d{4}$/.test(ev)){toast('That looks like a Social Security number. Only enter an EIN here, like 12-3456789','bad');ei.focus();return}
+  const tt=$('#sd-taxType'),ttShow=()=>{const n=tt.value==='ssn';$('#sdEinB').hidden=n;$('#sdSsnB').hidden=$('#sdSsnN').hidden=!n};ttShow();
+  // a number typed in the EIN box before switching to SSN moves over, so it can't be saved with the shared details
+  tt.onchange=()=>{const ei=$('#sd-ein'),si=$('#sd-ssn');if(tt.value==='ssn'&&ei.value.trim()!==(s.ein||'')){if(si&&!si.value)si.value=ei.value;ei.value=s.ein||''}ttShow()};
+  if($('#sdSsnV'))$('#sdSsnV').onclick=async()=>{const b=$('#sdSsnV'),i=$('#sd-ssn');b.disabled=true;try{const v=await ssnGet(s.id);if(!i.isConnected)return;if(v){i.value=ssnFmt(v);b.remove()}else{b.disabled=false;toast('No number was found for this sub. Type it in again','bad')}}catch(e){b.disabled=false;toast('Couldn’t get the number. Check your connection and try again','bad')}};
+  $('#sdOk').onclick=async()=>{const ssn=tt.value==='ssn',si=$('#sd-ssn'),sd=si?si.value.replace(/[\s-]/g,''):'',ei=$('#sd-ein'),ev=ssn?'':ei.value.trim(),ed=ev.replace(/[\s-]/g,'');
+    if(!$('#sd-company').value.trim()&&!$('#sd-name').value.trim()){toast('Add a company or contact name','bad');return}
+    if(ssn)ei.value='';
+    if(ssn&&sd&&(!/^\d{9}$/.test(sd)||/^(000|666)/.test(sd))){toast('An SSN has 9 digits, like 123-45-6789','bad');si.focus();return}
+    if(ev&&ev!==(s.ein||'')){if(/^\d{3}-\d{2}-\d{4}$/.test(ev)){toast('That looks like a Social Security number. Change “Tax ID type” to SSN first','bad');tt.focus();return}
       if(!/^\d{9}$/.test(ed)){toast('An EIN has 9 digits, like 12-3456789','bad');ei.focus();return}ei.value=ed.slice(0,2)+'-'+ed.slice(2)}
+    // the SSN is saved (or removed) first, in its own place: if that fails, nothing here changes
+    const put=ssn&&sd&&canSSN(),del=!ssn&&s.ssnOn;
+    if(del&&!canSSN()){toast('Only the owner, admins and accounting can change this sub from SSN to EIN','bad');return}
+    if(put||del){const b=$('#sdOk');b.disabled=true;try{if(put)await ssnPut(s.id,sd);else await ssnDel(s.id)}catch(e){if(b.isConnected)b.disabled=false;toast(put?'The SSN couldn’t be saved, so nothing was changed. Check your connection and try again':'The SSN on file couldn’t be removed, so nothing was changed. Try again','bad');return}if(isNew&&!b.isConnected){ssnDel(s.id).catch(()=>{});return}
+      if(put)s.ssnOn=true;else delete s.ssnOn;if(!b.isConnected){if(put)s.taxType='ssn';else delete s.taxType;save();render();return}}
+    if(ssn)s.taxType='ssn';else delete s.taxType;
     ['company','nick','name','trade','phone','email','license','ein','address','notes'].forEach(k=>s[k]=$('#sd-'+k).value.trim());if(!s.nick)delete s.nick;s.terms=$('#sd-terms').value;if(!s.company&&!s.name){toast('Add a company or contact name','bad');return}
     if(isNew)S.subs.push(s);$('#dialog').innerHTML='';save();render();toast(isNew?'Subcontractor added':'Saved')};
-  if($('#sdDel'))$('#sdDel').onclick=async()=>{$('#dialog').innerHTML='';const n=subJobs(s).length;if(!await ask({title:`Delete ${s.company||s.name||'this sub'}?`,msg:n?`They're on ${n} active job${n>1?'s':''}. Scopes already sent keep their name.`:'Scopes already sent keep their name.',ok:'Delete',danger:true}))return;S.subs=S.subs.filter(x=>x!==s);save();render()};
+  if($('#sdDel'))$('#sdDel').onclick=async()=>{$('#dialog').innerHTML='';const n=subJobs(s).length;if(!await ask({title:`Delete ${s.company||s.name||'this sub'}?`,msg:n?`They're on ${n} active job${n>1?'s':''}. Scopes already sent keep their name.`:'Scopes already sent keep their name.',ok:'Delete',danger:true}))return;if(s.ssnOn){try{if(!canSSN())throw 0;await ssnDel(s.id)}catch(e){toast(canSSN()?'Their SSN couldn’t be removed, so the sub wasn’t deleted. Check your connection and try again':'This sub has an SSN on file. Only the owner, admins and accounting can delete them','bad');return}}
+    S.subs=S.subs.filter(x=>x!==s);save();render()};
   setTimeout(()=>{const el=$(isNew?'#sd-company':'#sd-phone');el&&el.focus()},40)}
 
 /* ---------- Settings ---------- */
