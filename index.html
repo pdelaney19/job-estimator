@@ -7496,7 +7496,7 @@ function viewPunch(e){const P=e.punch,co=e.closeout,open=P.filter(x=>!x.done),do
    the customer, or logging it by hand, clears the reminder until the next date */
 const fuLead=e=>(S.leads||[]).find(L=>L.estId===e.id)||null;
 const fuLogs=e=>(e.fuLog||[]).slice().sort((a,b)=>a.at.localeCompare(b.at));
-function estSentOn(e){const s=((e.esign||[]).filter(x=>x.kind==='estimate').slice(-1)[0]||{}).created,f=(e.fuLog||[])[0];return s?locD(s):f&&f.sent||(e.updated||e.created||todayL()).slice(0,10)}
+function estSentOn(e){const s=((e.esign||[]).filter(x=>x.kind==='estimate'&&!linkElse(e,x)).slice(-1)[0]||{}).created,f=(e.fuLog||[])[0];return s?locD(s):f&&f.sent||(e.updated||e.created||todayL()).slice(0,10)}
 function estFuDate(e){if(e.status!=='Sent')return'';const L=fuLead(e),sent=estSentOn(e),f=fuLogs(e).slice(-1)[0],fd=f?locD(f.at):'',
     talks=L?(L.log||[]).filter(x=>x.type!=='Note').map(x=>locD(x.at)).filter(d=>d>sent).sort().slice(-1)[0]||'':'';
   if(f&&fd>=sent&&(!talks||talks<=fd))return f.next==='off'?'':f.next||addDays(fd,7);
@@ -7761,7 +7761,11 @@ function newToken(){const b=new Uint8Array(32);crypto.getRandomValues(b);return 
 const signUrl=t=>location.origin+location.pathname+'?sign='+encodeURIComponent(t);
 const locD=x=>{if(/^\d{4}-\d\d-\d\d$/.test(x))return x;const d=new Date(x);return isNaN(d)?String(x).slice(0,10):isoD(d)};
 function strHash(s){let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return(h>>>0).toString(36)}
-function activeLink(e,kind,ref){return(e.esign||[]).filter(x=>x.kind===kind&&(kind==='estimate'||x.ref===ref)&&!x.revoked).slice(-1)[0]||null}
+// a link belongs only to the estimate it was made for. Older duplicates carried a copy of the original's link: that copy is ignored,
+// so it can't show as sent, be signed, or be cancelled from the duplicate. (PLAT.signEst: what the server says; until then, the lower EST number owns it)
+function linkElse(e,L){const own=PLAT.signEst&&PLAT.signEst[L.token];if(own)return own!==e.id;
+  return S.estimates.some(x=>x.id!==e.id&&x.num<e.num&&(x.esign||[]).some(y=>y.token===L.token))}
+function activeLink(e,kind,ref){return(e.esign||[]).filter(x=>x.kind===kind&&(kind==='estimate'||x.ref===ref)&&!x.revoked&&!linkElse(e,x)).slice(-1)[0]||null}
 async function sendSign(e,kind,co){const L=await signLinkFor(e,kind,co);if(L)signShareDialog(e,L,kind,co)}
 // the customer's signing link for this document: reuses the current one if nothing changed, else makes a new one (null + a message if it can't)
 async function signLinkFor(e,kind,co){if(kind==='wo')return woLinkFor(e,co);
@@ -7911,17 +7915,19 @@ function signBar(e){const L=SUPA?activeLink(e,'estimate'):null,d=x=>x?fshort(loc
   return`<div class="signbar">${ICON.link}<span><b>Waiting for signature</b> · sent ${d(L.created)}${viewTxt(L)}</span><button class="btn sm ghost" data-a="signSend">Link</button><button class="btn sm ghost" data-a="signCancel">Cancel</button></div>`}
 // pick up answers from customers: on start, when the app comes back to the front, and every minute while open
 async function checkSigns(){if(!SUPA||!SB||PLAT.legacy||PLAT.state!=='ready'||PLAT.offBoot||!navigator.onLine||PLAT.chkSign)return;
-  const open=[];S.estimates.forEach(e=>(e.esign||[]).forEach(L=>{if(!L.revoked&&L.status==='sent')open.push([e,L])}));if(!open.length)return;
-  PLAT.chkSign=true;let r;const sc='token,viewed_at,signed_at,signed_name,signature,declined_at,decline_note',tk=open.map(x=>x[1].token);try{r=await SB.from('sign_links').select(sc+(PLAT.noViews?'':',view_count,last_viewed_at')).in('token',tk);if(r&&r.error&&!PLAT.noViews){PLAT.noViews=1;r=await SB.from('sign_links').select(sc).in('token',tk)}}catch(err){}PLAT.chkSign=false;
+  const open=[];S.estimates.forEach(e=>(e.esign||[]).forEach(L=>{const own=PLAT.signEst&&PLAT.signEst[L.token];if(!L.revoked&&L.status==='sent'&&(!own||own===e.id))open.push([e,L])}));if(!open.length)return;
+  PLAT.chkSign=true;let r;const sc='token,est_id,viewed_at,signed_at,signed_name,signature,declined_at,decline_note',tk=open.map(x=>x[1].token);try{r=await SB.from('sign_links').select(sc+(PLAT.noViews?'':',view_count,last_viewed_at')).in('token',tk);if(r&&r.error&&!PLAT.noViews){PLAT.noViews=1;r=await SB.from('sign_links').select(sc).in('token',tk)}}catch(err){}PLAT.chkSign=false;
   if(!r||r.error||!r.data)return;let ch=false;
-  r.data.forEach(row=>{const it=open.find(x=>x[1].token===row.token);if(!it)return;const[e,L]=it;
+  // the server knows which estimate each link was made for: an answer counts only there
+  const own=PLAT.signEst=PLAT.signEst||{};r.data.forEach(row=>{own[row.token]=row.est_id});const odd=open.some(x=>own[x[1].token]&&own[x[1].token]!==x[0].id);
+  r.data.forEach(row=>{const it=open.find(x=>x[1].token===row.token&&x[0].id===row.est_id);if(!it)return;const[e,L]=it;
     if(row.viewed_at&&!L.viewedAt){L.viewedAt=row.viewed_at;touch(e);ch=true;if(!row.signed_at&&!row.declined_at)notify(`${L.kind==='wo'?'The sub':(e.customer.name||'The customer').split(' ')[0]} opened ${L.kind==='wo'?'the work order':L.kind==='co'?'the change order':L.kind==='wa'?'the work authorization':L.kind==='close'?'the sign-off':'the estimate'} · ${estName(e)}`,{est:e.id,go:{k:L.kind,ref:L.ref}})}
     if(row.view_count!=null&&(row.view_count!==(L.views||0)||(row.last_viewed_at||null)!==(L.lastViewedAt||null))){L.views=row.view_count;L.lastViewedAt=row.last_viewed_at;touch(e);ch=true}
     if(row.signed_at){signApply(e,L,row);ch=true}
     else if(row.declined_at){L.status='declined';L.declinedAt=row.declined_at;L.note=row.decline_note||'';const co=L.kind==='co'&&e.changeOrders.find(c=>c.id===L.ref);
       if(co){if(co.status!=='Approved')co.status='Declined'}else if(L.kind==='estimate'&&e.status!=='Approved')e.status='Declined';touch(e);ch=true;
       notify(`${estName(e)}: ${L.kind==='wo'?'the sub declined the work order':'the customer declined '+(co?co.num:L.kind==='wa'?'the work authorization':L.kind==='close'?'the completion sign-off':'the estimate')}`,{est:e.id,bad:true,go:{k:L.kind,ref:L.ref}})}});
-  if(ch){save();if(ui.co)renderCO();render()}}
+  if(ch)save();if(ch||odd){if(ui.co)renderCO();render()}}
 function signApply(e,L,row){L.status='signed';L.signedAt=row.signed_at;L.name=row.signed_name;
   const sg={name:row.signed_name,at:row.signed_at,sig:row.signature,via:'e-signature'};
   if(L.kind==='co'){const co=e.changeOrders.find(c=>c.id===L.ref);if(!co)return;co.signed=sg;
@@ -8821,6 +8827,13 @@ function tplApply(e,tpl){(tpl.rooms||[]).forEach(tr=>{const r=newRoom(tr.type,tr
       if(ti.qty!=null){li.qty=ti.qty;delete li.autoQ}if(ti.desc){li.desc=ti.desc;li.customDesc=true}if(ti.unit){li.unit=ti.unit;li.unitEdited=true}if(ti.note)li.note=ti.note}
     else if(ti.custom)r.items.push(Object.assign({},ti.custom,{id:uid()}))})});
   ui.pick=null;if(tpl.notes)e.notes=tpl.notes;if(tpl.terms)e.terms=tpl.terms;if(tpl.title)e.title=tpl.title;e.fromTpl=tpl.name}
+// a duplicate is a new estimate the customer hasn't seen: drop everything that happened with them on the original (links, signatures,
+// emails, follow-ups, change orders, closeout, warranty). Pricing, lines, notes, terms, plan and payment schedule stay
+function dupClean(c){['esign','signed','sigOld','resign','ourSig','wa','mailLog','fuLog','payLinks','warranty'].forEach(k=>delete c[k]);
+  c.changeOrders=[];c.punch=[];const o=c.closeout||{};c.closeout={wy:o.wy||1};if(o.noWarrDoc)c.closeout.noWarrDoc=true;
+  // lines added by approved change orders stay in the price, as ordinary lines
+  c.rooms.forEach(r=>{delete r.coArea;r.items.forEach(li=>{if(!li.co)return;const t='Change order '+li.co,n=li.note||'';li.note=n===t?'':n.endsWith(' · '+t)?n.slice(0,-(t.length+3)):n;delete li.co;delete li.coLine})});
+  return c}
 function tplFromEst(e,name){return{id:uid(),name,desc:`${e.rooms.length} area${e.rooms.length===1?'':'s'} · ${e.rooms.reduce((n,r)=>n+r.items.length,0)} items`,color:'#2457d6',created:today(),title:e.title||'',notes:e.notes||'',
   rooms:e.rooms.filter(r=>!r.coArea).map(r=>{const o={type:r.type,name:r.name};DIMK.forEach(k=>{if(r[k]!=null&&r[k]!=='')o[k]=r[k]});
    o.items=r.items.filter(li=>!li.co).map(li=>itemMap()[li.code]&&!li.code.startsWith('CUS ')?{code:li.code,act:li.act,qty:li.autoQ?null:li.qty,desc:li.customDesc?li.desc:'',unit:li.unitEdited?li.unit:'',note:li.note||''}
@@ -8977,7 +8990,7 @@ const A={
  updPL:()=>{const e=curEst();e.plMonth=CUR;reprice(e);touch(e);save();render();toast('Estimate repriced to the '+monTag(CUR)+' price list (custom prices kept)')},
  undo:()=>undoGo(false),
  redo:()=>undoGo(true),
- dupEst:()=>{const e=curEst();const c=JSON.parse(JSON.stringify(e));c.id=uid();stampBy(c);c.num=S.settings.nextNum++;c.status='Draft';c.created=today();c.date=today();c.sows=[];c.schedule=[];c.photos=[];c.files=[];c.invoices=[];(c.materials||[]).forEach(m=>{m.status='To buy'});delete c.project;if(c.name)c.name+=' (copy)';c.plMonth=CUR;reprice(c);touch(c);S.estimates.push(c);save();V.id=c.id;render();toast('Duplicated as EST-'+c.num)},
+ dupEst:()=>{const e=curEst();const c=dupClean(JSON.parse(JSON.stringify(e)));c.id=uid();stampBy(c);c.num=S.settings.nextNum++;c.status='Draft';c.created=today();c.date=today();c.sows=[];c.schedule=[];c.photos=[];c.files=[];c.invoices=[];(c.materials||[]).forEach(m=>{m.status='To buy'});delete c.project;if(c.name)c.name+=' (copy)';c.plMonth=CUR;reprice(c);touch(c);S.estimates.push(c);save();V.id=c.id;render();toast('Duplicated as EST-'+c.num)},
  delEst:async()=>{const e=curEst();if(!await ask({title:`Delete EST-${e.num}?`,msg:`${estName(e)} and its photos and documents will be deleted. This can't be undone.`,ok:'Delete estimate',danger:true}))return;if(PLAT.assets)[...(e.photos||[]),...(e.files||[])].forEach(p=>PLAT.assets.delete(p.asset).catch(()=>{}));S.estimates=S.estimates.filter(x=>x!==e);save();V={view:'list'};render()},
  printEst:()=>{const e=curEst();preview(`EST-${e.num} ${estName(e)}`,estDoc(e)+(e.printPhotos?photoDoc(e,reportPhotos(e),'Estimate EST-'+e.num):''),{est:e.id,sign:'estimate'})},
  pvRepSign:()=>repSignDialog(),
