@@ -174,6 +174,20 @@ const toHtml = (t: string, accent?: unknown) => {
     .replace(/(?:<br>)?\u0000(\d+)\u0000(?:<br>)?/g, (_m, i) => btns[+i]);
   return `<div style="font-family:Segoe UI,Arial,sans-serif;font-size:14px;line-height:1.5;color:#111">${html}</div>`;
 };
+// the sender's own signature (the app sends it already tidied): formatting, links and small pictures only
+function signature(s: any): { html: string; inline: any[] } {
+  const raw = String(s?.html ?? "");
+  if (!raw || raw.length > 30_000) return { html: "", inline: [] };
+  const inline: any[] = [];
+  for (const i of (Array.isArray(s.images) ? s.images : []).slice(0, 4)) {
+    const cid = String(i?.cid ?? ""), type = String(i?.type ?? ""), data = String(i?.data ?? "");
+    if (!/^sig\d$/.test(cid) || !/^image\/(png|jpeg|gif)$/.test(type) || data.length > 200_000 || !/^[A-Za-z0-9+/=]+$/.test(data)) continue;
+    inline.push({ "@odata.type": "#microsoft.graph.fileAttachment", name: `${cid}.${type === "image/jpeg" ? "jpg" : type.slice(6)}`, contentType: type, contentBytes: data, contentId: cid, isInline: true });
+  }
+  const html = raw.replace(/<(script|style|iframe|object|embed|form|svg)\b[\s\S]*?<\/\1\s*>/gi, "").replace(/<\/?(script|style|iframe|object|embed|form|svg|meta|link|base|input)\b[^>]*>/gi, "")
+    .replace(/\son\w+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, "").replace(/javascript:/gi, "");
+  return { html: `<div style="margin-top:22px;font-family:Segoe UI,Arial,sans-serif;font-size:14px;color:#111">${html}</div>`, inline };
+}
 const list = (v: unknown) => (Array.isArray(v) ? v : String(v ?? "").split(/[,;]/)).map((x) => String(x).trim()).filter(Boolean);
 
 async function send(c: any, body: any) {
@@ -197,9 +211,11 @@ async function send(c: any, body: any) {
     attachments.push({ "@odata.type": "#microsoft.graph.fileAttachment", name, contentType: "application/pdf", contentBytes: data });
   }
   if (size > 3_900_000) return json({ error: "The attachment is too big to email (over about 3 MB). Send the link instead." }, 413);
+  const sig = signature(body.sig);
+  attachments.push(...sig.inline);
   const message: any = {
     subject,
-    body: { contentType: "HTML", content: toHtml(text, body.accent) },
+    body: { contentType: "HTML", content: toHtml(text, body.accent) + sig.html },
     toRecipients: to.map((address) => ({ emailAddress: { address } })),
   };
   if (cc.length) message.ccRecipients = cc.map((address) => ({ emailAddress: { address } }));
