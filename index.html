@@ -722,7 +722,8 @@ a.btn{text-decoration:none;color:var(--ink)}
 #dialog:empty{display:none}
 .pvscroll{overflow-x:auto}
 /* finances */
-.finper{width:auto}
+select.in.finper{width:auto;flex:none}
+@media (min-width:761px){.fjyr .fjh,.fjyr .fjr{grid-template-columns:minmax(140px,2fr) repeat(5,minmax(72px,1fr))}}
 .finstats{margin-bottom:16px}button.statbtn{text-align:left;font:inherit;color:inherit;cursor:pointer;width:100%;transition:border-color .15s}button.statbtn:hover{border-color:var(--brand,#8a6a4f)}.finby{padding-bottom:6px}.finby small{font-weight:400}
 .fingrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .signbar{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:9px 14px;border-radius:10px;background:var(--accbg);border:1px solid color-mix(in srgb,var(--acc) 18%,#fff);font-size:14.5px}
@@ -7253,8 +7254,17 @@ function subPayDialog(e,s){const due=r2((+s.wo.pay||0)-woPaid(s));
    FINANCES: money in, money out, profit by period and by job, expenses with receipts
    ============================================================ */
 const EXPCATS=['Materials','Subcontractor (other)','Equipment rental','Tools','Fuel & vehicle','Dumpster & disposal','Permits & fees','Insurance','Office & software','Marketing','Labor / payroll','Payment processing fees','Other'];
-function finRange(){const p=ui.finP||'month',t=todayL(),y=+t.slice(0,4),m=+t.slice(5,7);
-  if(p==='all')return{from:'',to:'9999',label:'All time'};
+// the year picked on the Money page: '' = this year, 'all' = every year, or a past year
+const finYr=()=>ui.finY&&ui.finY!==todayL().slice(0,4)?ui.finY:'';
+function finYears(){const now=+todayL().slice(0,4),s=new Set([now,now-1]),add=d=>{const y=+String(d||'').slice(0,4);if(y>=2000&&y<=now)s.add(y)};
+  S.estimates.forEach(e=>{(e.invoices||[]).forEach(i=>{add(i.issued);(i.payments||[]).forEach(p=>add(p.date))});activeWOs(e).forEach(w=>(w.wo.payments||[]).forEach(p=>add(p.date)));if(e.ref)add(e.ref.paidOn)});(S.expenses||[]).forEach(x=>add(x.date));
+  return[...s].sort((a,b)=>b-a)}
+function finRange(){const yr=finYr(),p=ui.finP||'month',t=todayL(),y=+t.slice(0,4),m=+t.slice(5,7);
+  if(yr==='all')return{from:'',to:'9999',label:'All years'};
+  if(yr){const py=+yr,q=/^q([1-4])$/.exec(p),mo=/^m(\d\d)$/.exec(p);
+    if(q){const a=(+q[1]-1)*3;return{from:isoD(new Date(py,a,1)),to:isoD(new Date(py,a+3,0)),label:`Q${q[1]} ${py}`}}
+    if(mo){const d=new Date(py,+mo[1]-1,1);return{from:isoD(d),to:isoD(new Date(py,+mo[1],0)),label:d.toLocaleDateString('en-US',{month:'long',year:'numeric'})}}
+    return{from:`${py}-01-01`,to:`${py}-12-31`,label:String(py)}}
   if(p==='year')return{from:`${y}-01-01`,to:`${y}-12-31`,label:String(y)};
   if(p==='quarter'){const q=Math.floor((m-1)/3),a=q*3+1;return{from:`${y}-${String(a).padStart(2,'0')}-01`,to:isoD(new Date(y,a+2,0)),label:`Q${q+1} ${y}`}}
   if(p==='last'){const d=new Date(y,m-2,1);return{from:isoD(d),to:isoD(new Date(y,m-1,0)),label:d.toLocaleDateString('en-US',{month:'long',year:'numeric'})}}
@@ -7268,13 +7278,15 @@ function finData(r){const inc=[],subs=[],exps=[];
   return{inc,subs,exps,ti,ts,te,out,net:r2(ti-out)}}
 const jobExp=e=>r2((S.expenses||[]).filter(x=>x.job===e.id).reduce((a,x)=>a+(+x.amount||0),0));
 function viewFinance(){const ft=ui.finT||'overview',r=finRange(),d=finData(r);
-  const per=`<select class="in finper" id="finPer">${[['month','This month'],['last','Last month'],['quarter','This quarter'],['year','This year'],['all','All time']].map(([v,l])=>`<option value="${v}" ${(ui.finP||'month')===v?'selected':''}>${l}</option>`).join('')}</select>`;
+  const yr=finYr(),now=todayL().slice(0,4),op=(v,l,on)=>`<option value="${v}" ${on?'selected':''}>${l}</option>`,cur=ui.finP||(yr?'year':'month');
+  // owed and the calendar are always about now, so the year and period only show where they change something
+  const per=ft==='ar'||ft==='cal'?'':`<select class="in finper" id="finYear" aria-label="Year">${finYears().map(y=>op(y,y,String(y)===(yr||now))).join('')}${op('all','All years',yr==='all')}</select>`+(yr==='all'||(ft==='jobs'&&!yr)?'':`<select class="in finper" id="finPer" aria-label="Period">${yr?op('year','Whole year',cur==='year')+`<optgroup label="Quarter">${[1,2,3,4].map(q=>op('q'+q,`Q${q} (${['Jan–Mar','Apr–Jun','Jul–Sep','Oct–Dec'][q-1]})`,cur==='q'+q)).join('')}</optgroup><optgroup label="Month">${[...Array(12)].map((_,i)=>{const v='m'+pad2(i+1);return op(v,new Date(2000,i,1).toLocaleDateString('en-US',{month:'long'}),cur===v)}).join('')}</optgroup>`:[['month','This month'],['last','Last month'],['quarter','This quarter'],['year','This year']].map(([v,l])=>op(v,l,cur===v)).join('')}</select>`);
   const top=`<div class="ph" style="flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px"><div><h1>Money</h1>${PHONE()?'':'<p class="sub">Who owes you, what you owe your subs and suppliers, and what’s left over.</p>'}</div>
    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${per}<button class="btn" data-a="qbOpen" style="flex:none" title="Export for QuickBooks or your bookkeeper">${ICON.doc}${PHONE()?'Export':'QuickBooks export'}</button><button class="btn pri" data-a="expAdd" style="flex:none">${ICON.plus}Expense</button></div></div>
    <div class="ptabs">${[['overview','Overview'],['ar',PHONE()?'Owed':'Owed to you',arList().filter(x=>x.late>0).length],['cal','Calendar'],['exp','Expenses',d.exps.length],['jobs','By job']].map(([k,l,n])=>`<button data-a="finT" data-v="${k}" class="${ft===k?'on':''}">${l}${n?` <span class="${k==='ar'?'red':''}">${n}</span>`:''}</button>`).join('')}</div>`;
   if(ft==='ar')return top+viewAR();
   if(ft==='exp')return top+finExpenses(d,r);
-  if(ft==='jobs')return top+finJobs();
+  if(ft==='jobs')return top+(yr&&yr!=='all'?finJobsYr(d,r):finJobs());
   if(ft==='cal')return top+finCalH();
   if(ft==='subs'||ft==='in')return top+finPayList(d,r,ft);
   const cats={};if(d.ts)cats['Subcontractor payments']=d.ts;d.exps.forEach(x=>{cats[x.category||'Other']=r2((cats[x.category||'Other']||0)+(+x.amount||0))});
@@ -7354,6 +7366,17 @@ function finJobs(){const js=S.estimates.filter(e=>e.status==='Approved');if(!js.
    <div class="fjtbl"><div class="fjh"><span>Job</span><span class="r">Contract</span><span class="r">Collected</span><span class="r">Paid to subs</span><span class="r">Job expenses</span><span class="r">Profit so far</span><span class="r">Projected</span></div>
    ${rows.map(x=>`<div class="fjr" data-a="open" data-id="${x.e.id}" data-tab="bill"><span><b>${esc(estName(x.e))}</b><small>EST-${x.e.num}${x.done?' · complete':''}</small></span><span class="r" data-l="Contract">${money0(x.c)}</span><span class="r" data-l="Collected">${money0(x.col)}</span><span class="r" data-l="Paid to subs">${money0(x.sp)}</span><span class="r" data-l="Job expenses">${money0(x.ex)}</span><b class="r" data-l="Profit so far" style="color:${x.act>=0?'var(--ok)':'var(--bad)'}">${money0(x.act)}</b><b class="r" data-l="Projected">${money0(x.proj)} <small>${x.pct}%</small></b></div>`).join('')}
    <div class="fjr fjt"><span><b>All jobs</b></span><span class="r" data-l="Contract">${money0(T('c'))}</span><span class="r" data-l="Collected">${money0(T('col'))}</span><span class="r" data-l="Paid to subs">${money0(T('sp'))}</span><span class="r" data-l="Job expenses">${money0(T('ex'))}</span><b class="r" data-l="Profit so far">${money0(T('act'))}</b><b class="r" data-l="Projected">${money0(T('proj'))}</b></div></div></div>`}
+// By job for a past year: only jobs that had money move in the period, with that period's amounts
+function finJobsYr(d,r){const by=new Map(),g=e=>{if(!by.has(e))by.set(e,{e,col:0,sp:0,ex:0});return by.get(e)};
+  d.inc.forEach(x=>{g(x.e).col+=x.amount});d.subs.forEach(x=>{g(x.e).sp+=x.amount});
+  d.exps.forEach(x=>{const e=x.job&&S.estimates.find(y=>y.id===x.job);if(e)g(e).ex+=+x.amount||0});
+  S.estimates.forEach(e=>{if(e.ref&&inR(e.ref.paidOn,r)){const f=refFee(e);if(f&&f.paid)g(e).ex+=f.amt}});
+  const rows=[...by.values()].map(x=>({...x,c:billSum(x.e).c,act:r2(x.col-x.sp-x.ex)})).sort((a,b)=>b.col-a.col),T=k=>r2(rows.reduce((a,x)=>a+x[k],0));
+  const cells=x=>`<span class="r" data-l="Collected">${money0(x.col)}</span><span class="r" data-l="Paid to subs">${money0(x.sp)}</span><span class="r" data-l="Job expenses">${money0(x.ex)}</span><b class="r" data-l="Profit" style="color:${x.act>=0?'var(--ok)':'var(--bad)'}">${money0(x.act)}</b>`;
+  return`<div class="card"><div class="ch"><h3>Profit by job · ${esc(r.label)}</h3><span class="muted" style="font-size:13.5px">Only money that moved in ${esc(r.label)}: collected − paid to subs − job expenses (paid referral fees included). Contract is the whole job.</span></div>
+   ${rows.length?`<div class="fjtbl fjyr"><div class="fjh"><span>Job</span><span class="r">Contract</span><span class="r">Collected</span><span class="r">Paid to subs</span><span class="r">Job expenses</span><span class="r">Profit</span></div>
+   ${rows.map(x=>`<div class="fjr" data-a="open" data-id="${x.e.id}" data-tab="bill"><span><b>${esc(estName(x.e))}</b><small>EST-${x.e.num}${x.e.project&&x.e.project.status==='Complete'?' · complete':''}</small></span><span class="r" data-l="Contract">${money0(x.c)}</span>${cells(x)}</div>`).join('')}
+   <div class="fjr fjt"><span><b>${rows.length} job${rows.length===1?'':'s'}</b></span><span class="r" data-l="Contract">${money0(T('c'))}</span>${cells({col:T('col'),sp:T('sp'),ex:T('ex'),act:T('act')})}</div></div>`:`<div class="empty" style="padding:28px 16px"><p>No job had money in or out in ${esc(r.label)}.</p></div>`}</div>`}
 /* Bookkeeper / QuickBooks export — CSV files for the chosen period, in formats QuickBooks Online imports */
 const csvStr=rows=>rows.map(rw=>rw.map(v=>{v=v==null?'':String(v);return/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\r\n');
 const qbD=d=>d?`${d.slice(5,7)}/${d.slice(8,10)}/${d.slice(0,4)}`:'';
@@ -9837,6 +9860,7 @@ document.addEventListener('change',ev=>{const t=ev.target;const c=t.dataset&&t.d
   if(t.id==='avFile'&&t.files&&t.files[0]){const fl=t.files[0];t.value='';setHeadshot(fl)}
   if(t.id==='pmFilter'){ui.pmF=t.value;render()}
   if(t.id==='finPer'){ui.finP=t.value;render()}
+  if(t.id==='finYear'){const was=finYr();ui.finY=t.value;const yr=finYr();if(!yr!==!was||yr==='all'||was==='all')ui.finP='year';render()}
   if(t.id==='expCat'){ui.expCat=t.value;render()}
   if(t.id==='expJob'){ui.expJob=t.value;render()}
   if(t.id==='planFile'&&t.files&&t.files[0]){const fl=t.files[0];t.value='';importPlanFile(fl)}
